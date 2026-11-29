@@ -48,6 +48,7 @@ import { initTokenCache } from './github-sync.js';
 import { initOverpassKey } from './overpass-key.js';
 
 import { loadAndInitializeMap } from './app-startup.js';
+import { countVisit } from './audience.js';
 import { setupWelcomeActions } from './welcome-actions.js';
 import { showVersionNoteIfNeeded } from './version-note.js';
 import { setupEventBusListeners } from './events-bus.js';
@@ -199,6 +200,10 @@ async function initializeApp() {
 
         // Lancement unique et propre de la carte
         await loadAndInitializeMap();
+
+        // Mesure d'audience anonyme (GoatCounter) : une visite par ouverture,
+        // jamais en admin ni hors ligne (cf. audience.js et confidentialite.html).
+        countVisit();
 
         // Câblage du choix d'usage (bouton « Que faire ? » de la topbar)
         setupWelcomeActions();
