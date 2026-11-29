@@ -200,10 +200,10 @@
   },
   {
     "id": "HW-01M28T9V3EP7SNPM7VV38HEXQ7",
-    "name": "Boucle autour de Rym Beach via le phare",
-    "file": "djerba/Boucle autour de Rym Beach via le phare.gpx",
+    "name": "Boucle autour de Rym Beach",
+    "file": "djerba/Boucle autour de Rym Beach.gpx",
     "description": "",
-    "distance": "8.0 km",
+    "distance": "8.4 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Midoun",
@@ -213,10 +213,19 @@
       "HW-01K77WPE671G6V27VYYNMJV2NC",
       "HW-01KZH0VGSJV12DKGE1N725T34M",
       "HW-01K77WPE6770BXCP2SW1Z2DTA2",
+      "HW-01M2NK4XWK0W7V5TTHXA1K9BN0",
       "HW-01M1RTWE1A2DVRQ2T0ZPYTFKX3",
       "HW-01K77WPE67RPHVJVH6A0PC0ZWD"
     ],
-    "trackHash": "362-34fe252b"
+    "trackHash": "404-75efaf16",
+    "stepsHash": "8-e2f97adc",
+    "ascend": 13,
+    "routing": {
+      "variant": "chemins",
+      "force": 0,
+      "avoid": true,
+      "weight": 1000
+    }
   },
   {
     "id": "HW-01M2A1A3DETTZ20WXYY7EG9DB6",
