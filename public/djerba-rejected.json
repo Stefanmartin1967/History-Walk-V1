@@ -196,5 +196,68 @@
     "lng": 10.7465991,
     "lat": 33.8870079,
     "rejectedAt": 1796059975886
+  },
+  "way/436207796": {
+    "osm_ref": "way/436207796",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.8469262,
+    "lat": 33.8816533,
+    "rejectedAt": 1796060705358
+  },
+  "way/437944533": {
+    "osm_ref": "way/437944533",
+    "name": "Zaouiya Brahima",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.8602686,
+    "lat": 33.8769248,
+    "rejectedAt": 1796060907825
+  },
+  "way/1473672757": {
+    "osm_ref": "way/1473672757",
+    "name": "المعاريس",
+    "nameAr": "المعاريس",
+    "category": "Site funéraire",
+    "lng": 10.7893456,
+    "lat": 33.8188555,
+    "rejectedAt": 1796061034401
+  },
+  "node/13720363497": {
+    "osm_ref": "node/13720363497",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.8974949,
+    "lat": 33.811669,
+    "rejectedAt": 1796061225917
+  },
+  "way/1429641961": {
+    "osm_ref": "way/1429641961",
+    "name": "Mosquée Kharroubi",
+    "nameAr": "",
+    "category": "Site archéologique",
+    "lng": 10.9001994,
+    "lat": 33.8091205,
+    "rejectedAt": 1796061321258
+  },
+  "node/13720363498": {
+    "osm_ref": "node/13720363498",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.9001841,
+    "lat": 33.8090294,
+    "rejectedAt": 1796061325960
+  },
+  "way/311017569": {
+    "osm_ref": "way/311017569",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.9640112,
+    "lat": 33.807172,
+    "rejectedAt": 1796061692140
   }
 }
