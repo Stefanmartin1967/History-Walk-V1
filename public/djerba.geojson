@@ -18735,6 +18735,39 @@
         "Horaires": "",
         "Facebook": ""
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.770295,
+          33.787907
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Huilerie souterraine (Bardaoui)",
+        "Catégorie": "Artisanat",
+        "Sous-type": "Huilerie",
+        "description": "Huilerie souterraine voisine de la mosquée Bardaoui, à Mezrene.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "osm_ref": "node/10935471736",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-11-30",
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M8P4P53EDTPMNA60DEEWW84J",
+        "accessPoint": [
+          10.7701992,
+          33.7880396
+        ],
+        "Zone": "Mezrene"
+      }
     }
   ]
 }
