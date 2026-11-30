@@ -160,5 +160,14 @@
     "lng": 10.9819018,
     "lat": 33.7736234,
     "rejectedAt": 1791627730070
+  },
+  "node/3417566382": {
+    "osm_ref": "node/3417566382",
+    "name": "Borj el Ghazi Mustapha",
+    "nameAr": "برج غازي مصطفى",
+    "category": "Musée",
+    "lng": 10.8604242,
+    "lat": 33.8838904,
+    "rejectedAt": 1796038672313
   }
 }
