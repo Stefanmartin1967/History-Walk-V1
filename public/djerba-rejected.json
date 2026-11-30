@@ -178,5 +178,23 @@
     "lng": 10.7704113,
     "lat": 33.7878614,
     "rejectedAt": 1796039614800
+  },
+  "node/10938444076": {
+    "osm_ref": "node/10938444076",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.8165612,
+    "lat": 33.8118755,
+    "rejectedAt": 1796039764789
+  },
+  "way/319531068": {
+    "osm_ref": "way/319531068",
+    "name": "Borj Jelij",
+    "nameAr": "",
+    "category": "Château",
+    "lng": 10.7465991,
+    "lat": 33.8870079,
+    "rejectedAt": 1796059975886
   }
 }
