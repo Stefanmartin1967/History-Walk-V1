@@ -8392,12 +8392,12 @@
       },
       "properties": {
         "Nom du site FR": "Borj Jelij",
-        "Nom du site arabe": "منارة برج جليج",
+        "Nom du site arabe": "برج جليج",
         "Catégorie": "Fortification",
         "Zone": "Mellita",
-        "Source": "https://fr.wikipedia.org/wiki/Phare_de_Bordj_Djillidj",
+        "Source": "Wikipédia, « Phare de Bordj Djillidj » | https://fr.wikipedia.org/wiki/Phare_de_Bordj_Djillidj",
         "HW_ID": "HW-01K77WPE6P5S30A1TBKN0MKF1E",
-        "description": "Egalement appelé Borj Djillij, il est situé près de Mellita. Il s'agit d'un fort, peint en blanc. Il a été construit au 16ème siècle, de forme octogonale où un feu de signalisation, installé depuis longtemps, est visible jusqu'à 16 kilomètres.",
+        "description": "Fort près de Mellita, qui porte un phare.\nL'article Wikipédia consacré au phare date le fort du 16ᵉ siècle et indique qu'un feu de signalisation y brille depuis longtemps. Le phare actuel, mis en service en 1895, est une tour octogonale de 12 m accolée à la maison des gardiens, dans l'ancienne forteresse ; son feu porte à 16 km.",
         "accessPoint": [
           10.7467654,
           33.8868677
