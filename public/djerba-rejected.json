@@ -259,5 +259,50 @@
     "lng": 10.9640112,
     "lat": 33.807172,
     "rejectedAt": 1796061692140
+  },
+  "way/408296035": {
+    "osm_ref": "way/408296035",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.8908578,
+    "lat": 33.8345524,
+    "rejectedAt": 1796061886754
+  },
+  "way/485272181": {
+    "osm_ref": "way/485272181",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Chapelle",
+    "lng": 10.9332723,
+    "lat": 33.8436946,
+    "rejectedAt": 1796062271362
+  },
+  "way/1315226033": {
+    "osm_ref": "way/1315226033",
+    "name": "Henchir Bourgou - mausolée",
+    "nameAr": "",
+    "category": "Monument",
+    "lng": 10.9703699,
+    "lat": 33.81977,
+    "rejectedAt": 1796062457301
+  },
+  "way/1368534117": {
+    "osm_ref": "way/1368534117",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.9374614,
+    "lat": 33.8439887,
+    "rejectedAt": 1796062648912
+  },
+  "way/1559383528": {
+    "osm_ref": "way/1559383528",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.9603615,
+    "lat": 33.7994716,
+    "rejectedAt": 1796062758078
   }
 }
