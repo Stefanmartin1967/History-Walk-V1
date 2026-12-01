@@ -716,6 +716,12 @@ export const processDecision = async (id, decision, scope = 'poi') => {
     // 1. Restauration des coordonnées originales (si déplacement tracé)
     const draftEntry = adminDraft.pendingPois[id] || {};
     const feature = state.loadedFeatures.find(f => getPoiId(f) === id);
+    // Suppression d'une fiche publiée : lue AVANT le nettoyage de l'overlay, qui
+    // efface `_deleted` et un éventuel osm_ref saisi mais pas encore publié.
+    const wasDeleted = draftEntry.type === 'delete'
+        || !!state.userData[id]?._deleted
+        || !!feature?.properties?.userData?._deleted;
+    const deletedOsmRef = wasDeleted && feature ? getPoiProp(feature, 'osm_ref') : null;
     if (feature && draftEntry.originalLat !== undefined && draftEntry.originalLng !== undefined) {
         feature.geometry.coordinates = [draftEntry.originalLng, draftEntry.originalLat];
     }
@@ -744,7 +750,17 @@ export const processDecision = async (id, decision, scope = 'poi') => {
         feature.properties.userData = state.userData[id] || {};
     }
 
-    showToast("Modification refusée et annulée", "info");
+    // 3 bis. Suppression annulée : la fiche sort des lieux masqués et le rejet de
+    //    son osm_ref, posé par deletePoi, sort de l'attente (data.js). Sans ça elle
+    //    restait invisible, et le rejet partait à la publication suivante.
+    if (wasDeleted) {
+        try {
+            const { restoreDeletedPoi } = await import('./data.js');
+            await restoreDeletedPoi(id, { osmRef: deletedOsmRef });
+        } catch (e) { console.warn('[CC] restauration de la fiche supprimée échouée:', id, e); }
+    }
+
+    showToast(wasDeleted ? "Suppression annulée, fiche restaurée" : "Modification refusée et annulée", "info");
 
     // 4. Persistance asynchrone — on AWAIT la sauvegarde du draft pour
     //    garantir qu'un F5 immédiat ne ressuscite pas l'entrée. Avant,

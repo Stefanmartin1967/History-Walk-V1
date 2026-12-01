@@ -37,6 +37,7 @@ const h = vi.hoisted(() => {
         fetchWithTimeoutSpy: vi.fn(),
         revertCircuitToPublishedSpy: vi.fn(() => Promise.resolve()),
         removeUnpublishedPoiSpy: vi.fn(() => Promise.resolve()),
+        restoreDeletedPoiSpy: vi.fn(() => Promise.resolve()),
         performCircuitDeletionSpy: vi.fn(() => Promise.resolve({ success: true })),
     };
 });
@@ -65,7 +66,9 @@ vi.mock('../src/state.js', () => {
 
 vi.mock('../src/utils.js', async (importOriginal) => ({
     escapeXml: (await importOriginal()).escapeXml,
-    getPoiId: (f) => f?.properties?.HW_ID
+    getPoiId: (f) => f?.properties?.HW_ID,
+    // Overlay prioritaire, comme le vrai.
+    getPoiProp: (f, k) => f?.properties?.userData?.[k] ?? f?.properties?.[k]
 }));
 
 vi.mock('../src/events.js', () => ({
@@ -158,7 +161,8 @@ vi.mock('../src/admin-control-ui.js', () => ({
 
 // Import dynamique depuis admin-control-center (création annulée).
 vi.mock('../src/data.js', () => ({
-    removeUnpublishedPoi: (id) => h.removeUnpublishedPoiSpy(id)
+    removeUnpublishedPoi: (id) => h.removeUnpublishedPoiSpy(id),
+    restoreDeletedPoi: (id, o) => h.restoreDeletedPoiSpy(id, o)
 }));
 
 // Import dynamique depuis admin-control-center (circuit NOUVEAU annulé → corbeille).
@@ -295,6 +299,44 @@ describe('processDecision — scope handling (PR B2)', () => {
 // scope='circuit' — « Annuler » une MODIFICATION non publiée (13/09/2026).
 // Avant, seule une suppression en attente était défaite : sur une carte
 // « MODIFIÉ », le diff était recalculé et la carte revenait, édition intacte.
+// « Restaurer » une SUPPRESSION de fiche publiée (01/12/2026, Mosquée Wersighen).
+describe("processDecision — scope='poi' : restaurer une fiche supprimée", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mockState.userData = {};
+        mockState.loadedFeatures = [];
+        document.body.innerHTML = '';
+    });
+
+    it('suppression : rend la fiche visible et retire le rejet de son osm_ref', async () => {
+        setupPoi('HW-mosquee', { osm_ref: 'way/1163763376' }, { _deleted: true });
+        addToDraft('poi', 'HW-mosquee', { type: 'delete' });
+
+        await processDecision('HW-mosquee', 'refuse', 'poi');
+
+        expect(h.restoreDeletedPoiSpy).toHaveBeenCalledWith('HW-mosquee', { osmRef: 'way/1163763376' });
+        expect(getAdminDraft().pendingPois['HW-mosquee']).toBeUndefined();
+        expect(mockState.userData['HW-mosquee']).toBeUndefined();
+    });
+
+    it("osm_ref saisi et non publié : lu dans l'overlay AVANT son nettoyage", async () => {
+        setupPoi('HW-x', {}, { _deleted: true, osm_ref: 'node/42' });
+        addToDraft('poi', 'HW-x', { type: 'delete' });
+
+        await processDecision('HW-x', 'refuse', 'poi');
+
+        expect(h.restoreDeletedPoiSpy).toHaveBeenCalledWith('HW-x', { osmRef: 'node/42' });
+    });
+
+    it("simple modification : la fiche n'est pas « restaurée »", async () => {
+        setupPoi('HW-y', { osm_ref: 'way/1' }, { Description: 'X' });
+
+        await processDecision('HW-y', 'refuse', 'poi');
+
+        expect(h.restoreDeletedPoiSpy).not.toHaveBeenCalled();
+    });
+});
+
 describe("processDecision — scope='circuit' : annuler une modification", () => {
     const PUBLISHED = { id: 'HW-off', name: 'Nom publié', poiIds: ['a', 'b'] };
     const okIndex = (list) => ({ ok: true, json: async () => JSON.parse(JSON.stringify(list)) });

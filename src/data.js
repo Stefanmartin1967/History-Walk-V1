@@ -22,7 +22,7 @@ import { showToast } from './toast.js';
 import { noteCandidatePosition, ORIG_KEY } from './candidate-edits.js';
 import { forgetNote } from './note-sync.js';
 import { getPoiId, getPoiName, getPoiProp, generateHWID, getDerivedZone, isCandidate, isOsmChecked, isMapsChecked, applyMovedPosition } from './utils.js';
-import { addRejected } from './rejected.js';
+import { addRejected, removeRejected, pendingRejected } from './rejected.js';
 import { savePendingRejected } from './rejected-store.js';
 import { deleteZoneCacheEntry } from './zones.js';
 import { addToDraft, getMigrationId, getAdminDraft } from './admin-control-center.js';
@@ -802,6 +802,33 @@ export async function removeUnpublishedPoi(poiId) {
     delete state.userData[poiId];
     await deletePoiData(state.currentMapId, poiId);
     deleteZoneCacheEntry(poiId);
+
+    applyFilters();
+}
+
+// Inverse de `deletePoi` pour une fiche PUBLIÉE : « Restaurer » sa suppression dans
+// le Centre de contrôle. `deletePoi` fait trois choses ; le CC n'annulait que la
+// dernière (l'intention de suppression). La fiche restait masquée (hiddenPoiIds) et
+// le rejet de son osm_ref restait en attente : la publication suivante l'aurait
+// poussé dans le fichier des rejets (01/12/2026, Mosquée Wersighen, supprimée au
+// lieu du puits voisin). `osmRef` est lu par l'appelant AVANT qu'il vide l'overlay
+// (un osm_ref saisi et non publié n'y vit que là). Seul un rejet EN ATTENTE est
+// retiré : un rejet déjà publié n'a pas été posé par cette suppression.
+export async function restoreDeletedPoi(poiId, { osmRef = null } = {}) {
+    const hidden = state.hiddenPoiIds || [];
+    if (hidden.includes(poiId)) {
+        setHiddenPoiIds(hidden.filter(id => id !== poiId));
+        await saveAppState(`hiddenPois_${state.currentMapId}`, state.hiddenPoiIds);
+    }
+
+    if (osmRef && Object.prototype.hasOwnProperty.call(pendingRejected, osmRef)) {
+        removeRejected(osmRef);
+        try {
+            await savePendingRejected(state.currentMapId);
+        } catch (e) {
+            console.warn('[data] retrait du rejet non enregistré sur cet appareil :', e);
+        }
+    }
 
     applyFilters();
 }
