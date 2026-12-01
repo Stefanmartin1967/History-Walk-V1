@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "postbuild": "node scripts/generate-poi-pages.mjs",
+    "postbuild": "node scripts/generate-poi-pages.mjs && node scripts/generate-circuit-links.mjs",
     "preview": "vite preview",
     "update-circuits": "node scripts/generate-circuit-index.js",
     "screenshots": "node scripts/capture-screenshots.mjs",

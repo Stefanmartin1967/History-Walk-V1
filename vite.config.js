@@ -55,7 +55,10 @@ export default defineConfig({
         // Pages légales (20/11/2026, exigées par Google) : servies par le réseau,
         // jamais remplacées par l'app, et hors précache (globIgnores) pour
         // qu'une correction du texte soit vue tout de suite.
-        navigateFallbackDenylist: [/\.gpx(\?.*)?$/i, /^\/lieux\//, /^\/(confidentialite|conditions)\.html/],
+        // Idem pour /c/ (01/12/2026) : liens courts de circuits générés
+        // post-build (scripts/generate-circuit-links.mjs) — la page porte la
+        // vignette Facebook et renvoie elle-même vers l'app avec ?map=&import=.
+        navigateFallbackDenylist: [/\.gpx(\?.*)?$/i, /^\/lieux\//, /^\/c\//, /^\/(confidentialite|conditions)\.html/],
         // Script chargé par le service worker avant Workbox : supprime, à
         // l'activation, les caches que plus aucune route n'utilise (ex. l'ancien
         // `map-tiles`, cf. tuiles plus bas). Fichier de public/ → copié à la

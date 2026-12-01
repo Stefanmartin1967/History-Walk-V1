@@ -1,0 +1,7 @@
+{
+  "_info": "Liens courts de circuits : https://heripia.com/c/<nom>/ ouvre le circuit dans l'app. Nom choisi à la main (minuscules, chiffres, tirets), rattaché à l'ID du circuit : renommer le circuit ne casse pas le lien. Pages générées au déploiement par scripts/generate-circuit-links.mjs.",
+  "liens": [
+    { "nom": "rym-beach", "destination": "djerba", "circuit": "HW-01M28T9V3EP7SNPM7VV38HEXQ7" },
+    { "nom": "mazraia", "destination": "djerba", "circuit": "HW-1771320398895" }
+  ]
+}
