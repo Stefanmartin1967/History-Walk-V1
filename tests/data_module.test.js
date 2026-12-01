@@ -89,7 +89,9 @@ vi.mock('../src/utils.js', async (importOriginal) => ({
 // vérifier.
 vi.mock('../src/rejected.js', () => ({
     addRejected: vi.fn(),
+    removeRejected: vi.fn(),
     rejectedData: {},
+    pendingRejected: {},
 }));
 vi.mock('../src/rejected-store.js', () => ({
     savePendingRejected: vi.fn(() => Promise.resolve()),
@@ -122,7 +124,7 @@ import { showToast } from '../src/toast.js';
 import { eventBus } from '../src/events.js';
 import { deleteZoneCacheEntry } from '../src/zones.js';
 import { isCandidate } from '../src/utils.js';
-import { addRejected } from '../src/rejected.js';
+import { addRejected, removeRejected, pendingRejected } from '../src/rejected.js';
 import { savePendingRejected } from '../src/rejected-store.js';
 import { pushDestinationRejected } from '../src/publish-destination.js';
 import {
@@ -140,6 +142,7 @@ import {
     addPoiFeature,
     updatePoiCoordinates,
     deletePoi,
+    restoreDeletedPoi,
     checkAndApplyMigrations,
     displayGeoJSON
 } from '../src/data.js';
@@ -1081,6 +1084,40 @@ describe('deletePoi', () => {
 
         expect(addRejected).not.toHaveBeenCalled();
         expect(state.hiddenPoiIds).toContain('cand_1');
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// « Restaurer » une suppression de fiche publiée (01/12/2026, Mosquée Wersighen) :
+// la fiche restait masquée et le rejet de son osm_ref restait en attente.
+describe('restoreDeletedPoi', () => {
+    afterEach(() => { for (const k of Object.keys(pendingRejected)) delete pendingRejected[k]; });
+
+    it('retire la fiche des lieux masqués et persiste la liste', async () => {
+        state.hiddenPoiIds = ['p0', 'p1'];
+        await restoreDeletedPoi('p1');
+        expect(state.hiddenPoiIds).toEqual(['p0']);
+        expect(saveAppState).toHaveBeenCalledWith('hiddenPois_djerba', ['p0']);
+    });
+
+    it("retire le rejet EN ATTENTE de son osm_ref et persiste l'attente", async () => {
+        pendingRejected['way/1163763376'] = { osm_ref: 'way/1163763376' };
+        await restoreDeletedPoi('p1', { osmRef: 'way/1163763376' });
+        expect(removeRejected).toHaveBeenCalledWith('way/1163763376');
+        expect(savePendingRejected).toHaveBeenCalledWith('djerba');
+    });
+
+    it('ne touche pas à un rejet déjà publié (pas posé par cette suppression)', async () => {
+        await restoreDeletedPoi('p1', { osmRef: 'way/1163763376' });
+        expect(removeRejected).not.toHaveBeenCalled();
+        expect(savePendingRejected).not.toHaveBeenCalled();
+    });
+
+    it('fiche non masquée : rien à persister, la carte est quand même rafraîchie', async () => {
+        state.hiddenPoiIds = ['p0'];
+        await restoreDeletedPoi('p1');
+        expect(saveAppState).not.toHaveBeenCalledWith('hiddenPois_djerba', expect.anything());
+        expect(eventBus.emit).toHaveBeenCalledWith('data:filtered', expect.anything());
     });
 });
 
