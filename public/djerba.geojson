@@ -9040,7 +9040,7 @@
       "properties": {
         "Nom du site FR": "Mausolée Ghardaïa",
         "Nom du site arabe": "معبد وضريح غرداية",
-        "Catégorie": "Mausolée",
+        "Catégorie": "Site archéologique",
         "Zone": "Sedouikech",
         "Source": "Wikipédia, « Sites archéologiques de Djerba » | https://fr.wikipedia.org/wiki/Sites_arch%C3%A9ologiques_de_Djerba",
         "HW_ID": "HW-01K77WPE6Q4P5NBGTBKW79MMJT",
@@ -9050,8 +9050,8 @@
           33.7183089
         ],
         "Sous-type": "",
-        "État": "Ruine",
-        "Accès": "Extérieur seulement",
+        "État": "",
+        "Accès": "",
         "info_gpx": "",
         "Temps_minutes": 0,
         "Prix_TND": 0,
@@ -18801,6 +18801,39 @@
         ],
         "Zone": "Arkou",
         "Nom du site arabe": "منزل أولاد عمر بن علي"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.89455,
+          33.846487
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Huilerie souterraine (Guechaine)",
+        "Catégorie": "Artisanat",
+        "Sous-type": "Huilerie",
+        "description": "Huilerie souterraine voisine de la mosquée El Cheikh, à Guechaine (Oualeg).\nOpenStreetMap y indique l'entrée d'une huilerie souterraine.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "osm_ref": "node/14145145382",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-02",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M8W41DD1H70T3755MET3HYXH",
+        "accessPoint": [
+          10.8947629,
+          33.8466663
+        ],
+        "Zone": "Oualeg"
       }
     }
   ]
