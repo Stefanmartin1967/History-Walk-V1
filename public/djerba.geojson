@@ -12505,7 +12505,7 @@
       "properties": {
         "Nom du site FR": "Mosquée Fguira Dabbousia",
         "Catégorie": "Mosquée",
-        "osm_ref": "node/13412315902",
+        "osm_ref": "way/1462201864",
         "HW_ID": "HW-01KZH0VF7ZH7QHAXKQDJJR96PR",
         "Sous-type": "À coupoles",
         "Temps_minutes": 0,
@@ -12525,7 +12525,7 @@
         "Zone": "Guellala",
         "descriptionPublic": true,
         "osmChecked": true,
-        "osmCheckedDate": null,
+        "osmCheckedDate": "2026-12-02",
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": true,
