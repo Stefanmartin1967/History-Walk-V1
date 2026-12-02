@@ -385,5 +385,23 @@
     "lng": 10.8617066,
     "lat": 33.7143579,
     "rejectedAt": 1796206549263
+  },
+  "way/1215440261": {
+    "osm_ref": "way/1215440261",
+    "name": "Henchir Ghardaia",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.9386298,
+    "lat": 33.7183934,
+    "rejectedAt": 1796206934265
+  },
+  "way/1390593154": {
+    "osm_ref": "way/1390593154",
+    "name": "Henchir Dar El Ghoula",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.9253238,
+    "lat": 33.7270044,
+    "rejectedAt": 1796226735699
   }
 }
