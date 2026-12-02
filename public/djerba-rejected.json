@@ -412,5 +412,14 @@
     "lng": 10.97347,
     "lat": 33.7761202,
     "rejectedAt": 1796226859688
+  },
+  "way/1472548729": {
+    "osm_ref": "way/1472548729",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site archéologique",
+    "lng": 10.9051089,
+    "lat": 33.7502956,
+    "rejectedAt": 1796227011128
   }
 }
