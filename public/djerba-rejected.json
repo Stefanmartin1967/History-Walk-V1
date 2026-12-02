@@ -376,5 +376,14 @@
     "lng": 10.7462295,
     "lat": 33.7360272,
     "rejectedAt": 1796206406777
+  },
+  "way/1462201864": {
+    "osm_ref": "way/1462201864",
+    "name": "Tadbousit Fadma",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.8617066,
+    "lat": 33.7143579,
+    "rejectedAt": 1796206549263
   }
 }
