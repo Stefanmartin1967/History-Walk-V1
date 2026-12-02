@@ -322,5 +322,32 @@
     "lng": 10.8847948,
     "lat": 33.6973443,
     "rejectedAt": 1796205673217
+  },
+  "node/13730181699": {
+    "osm_ref": "node/13730181699",
+    "name": "Puits sec non sécurisé",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.8811679,
+    "lat": 33.7816988,
+    "rejectedAt": 1796205862595
+  },
+  "way/1431401391": {
+    "osm_ref": "way/1431401391",
+    "name": "Sidi Amor",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.8813147,
+    "lat": 33.7817462,
+    "rejectedAt": 1796205921120
+  },
+  "way/990330547": {
+    "osm_ref": "way/990330547",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.7585626,
+    "lat": 33.7614926,
+    "rejectedAt": 1796206033233
   }
 }
