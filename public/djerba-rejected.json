@@ -349,5 +349,32 @@
     "lng": 10.7585626,
     "lat": 33.7614926,
     "rejectedAt": 1796206033233
+  },
+  "way/990344320": {
+    "osm_ref": "way/990344320",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.883715,
+    "lat": 33.7718193,
+    "rejectedAt": 1796206203360
+  },
+  "way/1434529809": {
+    "osm_ref": "way/1434529809",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Chapelle",
+    "lng": 10.8617912,
+    "lat": 33.7069085,
+    "rejectedAt": 1796206297007
+  },
+  "way/1443415356": {
+    "osm_ref": "way/1443415356",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Site funéraire",
+    "lng": 10.7462295,
+    "lat": 33.7360272,
+    "rejectedAt": 1796206406777
   }
 }
