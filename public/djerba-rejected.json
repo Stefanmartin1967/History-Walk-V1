@@ -313,5 +313,14 @@
     "lng": 10.9999268,
     "lat": 33.7974886,
     "rejectedAt": 1796147739901
+  },
+  "node/10825256854": {
+    "osm_ref": "node/10825256854",
+    "name": "Lieu inconnu",
+    "nameAr": "",
+    "category": "Puits",
+    "lng": 10.8847948,
+    "lat": 33.6973443,
+    "rejectedAt": 1796205673217
   }
 }
