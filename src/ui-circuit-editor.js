@@ -1,4 +1,4 @@
-import { state, updateMyCircuit, setCustomDraftName } from './state.js';
+import { state, updateMyCircuit, setCustomDraftName, getActiveMapId } from './state.js';
 import { DOM } from './ui-dom.js';
 import { switchSidebarTab } from './ui-sidebar.js';
 import { applyFilters } from './data.js';
@@ -11,6 +11,7 @@ import { performCircuitDeletion, getCircuitDeletionPrompt } from './circuit-acti
 import { eventBus } from './events.js';
 import { escapeHtml } from './utils.js';
 import { getActiveCircuit } from './circuit-lookup.js';
+import { getCircuitShortLinkUrl } from './circuit-short-link.js';
 
 import {
     setCircuitCreationMode,
@@ -99,7 +100,11 @@ export async function generateCircuitQR() {
         // Génération du lien "Ouvrir dans l'App" (Commun)
         const ids = state.currentCircuit.map(getPoiId).filter(Boolean);
         const baseUrl = window.location.origin + window.location.pathname;
-        const appDataString = `${baseUrl}?import=${ids.join(',')}&name=${encodeURIComponent(circuitName)}`;
+        // Officiel avec un nom court (circuits/liens-courts.json) → heripia.com/c/<nom>/,
+        // sinon le lien long. Officiel seulement : une copie perso modifiée n'a
+        // plus les étapes de la page courte.
+        const shortUrl = isOfficial ? await getCircuitShortLinkUrl(getActiveMapId(), activeCircuit.id) : null;
+        const appDataString = shortUrl || `${baseUrl}?import=${ids.join(',')}&name=${encodeURIComponent(circuitName)}`;
 
         let qrApp;
         try {
