@@ -1,6 +1,9 @@
-import { describe, it, expect } from 'vitest';
+// @vitest-environment jsdom
+
+import { describe, it, expect, afterEach } from 'vitest';
 import {
     detectInAppBrowser, inAppBrowserLabel, openInBrowserHint, openInBrowserSteps,
+    clearArrivalLink, markFacebookAndroid,
 } from '../src/in-app-browser.js';
 
 // Navigateurs intégrés de Meta (décision de Stefan, 05/12/2026). Identifiants
@@ -34,27 +37,27 @@ const ORDINARY = {
 
 describe('detectInAppBrowser — navigateurs intégrés de Meta', () => {
     it('Facebook sous Android : menu connu (⋮, « Ouvrir dans un navigateur externe »)', () => {
-        expect(detectInAppBrowser(UA.facebookAndroid)).toEqual({ app: 'facebook', name: 'Facebook', knownMenu: true });
+        expect(detectInAppBrowser(UA.facebookAndroid)).toEqual({ app: 'facebook', name: 'Facebook', facebookAndroid: true });
     });
 
     it("Facebook sur iPhone, y compris la variante « MetaIAB » : menu non vérifié", () => {
         for (const ua of [UA.facebookIphone, UA.facebookIphoneMetaIab]) {
-            expect(detectInAppBrowser(ua)).toEqual({ app: 'facebook', name: 'Facebook', knownMenu: false });
+            expect(detectInAppBrowser(ua)).toEqual({ app: 'facebook', name: 'Facebook', facebookAndroid: false });
         }
     });
 
     it('Messenger récent : mêmes marqueurs que Facebook, pris pour Facebook', () => {
-        expect(detectInAppBrowser(UA.messengerAndroid)).toEqual({ app: 'facebook', name: 'Facebook', knownMenu: true });
-        expect(detectInAppBrowser(UA.messengerIphone)).toMatchObject({ app: 'facebook', knownMenu: false });
+        expect(detectInAppBrowser(UA.messengerAndroid)).toEqual({ app: 'facebook', name: 'Facebook', facebookAndroid: true });
+        expect(detectInAppBrowser(UA.messengerIphone)).toMatchObject({ app: 'facebook', facebookAndroid: false });
     });
 
     it('Messenger qui se nomme (FBAN/MessengerForiOS) : reconnu avant Facebook', () => {
-        expect(detectInAppBrowser(UA.messengerForIos)).toEqual({ app: 'messenger', name: 'Messenger', knownMenu: false });
+        expect(detectInAppBrowser(UA.messengerForIos)).toEqual({ app: 'messenger', name: 'Messenger', facebookAndroid: false });
     });
 
     it('Instagram, sous Android et sur iPhone', () => {
         for (const ua of [UA.instagramAndroid, UA.instagramIphone]) {
-            expect(detectInAppBrowser(ua)).toEqual({ app: 'instagram', name: 'Instagram', knownMenu: false });
+            expect(detectInAppBrowser(ua)).toEqual({ app: 'instagram', name: 'Instagram', facebookAndroid: false });
         }
     });
 
@@ -105,5 +108,56 @@ describe('textes du geste', () => {
             expect(all).not.toContain('’');
             expect(all).not.toMatch(/\b(tu|ta|te|ton|tes)\b/);
         }
+    });
+});
+
+// Essai de Stefan du 05/12/2026 : « Ouvrir dans un navigateur externe » a mené
+// à l'accueil, parce que Heripia avait retiré le circuit de l'adresse.
+describe("clearArrivalLink — le lien d'arrivée dans l'adresse", () => {
+    const LINK = '/?map=djerba&import=HW-1,HW-2&name=Boucle%20autour%20du%20Rym%20Beach';
+    afterEach(() => window.history.replaceState({}, '', '/'));
+
+    it("navigateur d'une appli : l'adresse garde le lien", () => {
+        window.history.replaceState({}, '', LINK);
+        for (const ua of [UA.facebookAndroid, UA.instagramIphone]) {
+            expect(clearArrivalLink(detectInAppBrowser(ua))).toBe(false);
+            expect(window.location.pathname + window.location.search).toBe(LINK);
+        }
+    });
+
+    it('navigateur ordinaire : le lien est retiré, comme avant', () => {
+        window.history.replaceState({}, '', LINK);
+        expect(clearArrivalLink(detectInAppBrowser(ORDINARY.chromeAndroid))).toBe(true);
+        expect(window.location.href).toBe(`${window.location.origin}/`);
+    });
+
+    it("lit l'identifiant du navigateur quand on ne lui en donne pas", () => {
+        window.history.replaceState({}, '', LINK);
+        expect(clearArrivalLink()).toBe(true); // identifiant de l'environnement de test
+        expect(window.location.search).toBe('');
+    });
+});
+
+// Même essai : sous les boutons du dock, un vide d'environ 100 px, dû à la
+// marge basse que le navigateur de Facebook annonce à tort (base.css).
+describe('markFacebookAndroid — classe pour la mise en page', () => {
+    const root = document.documentElement;
+    afterEach(() => root.classList.remove('hw-fb-android'));
+
+    it('Facebook sous Android (et Messenger récent, mêmes marqueurs) : classe posée', () => {
+        for (const ua of [UA.facebookAndroid, UA.messengerAndroid]) {
+            root.classList.remove('hw-fb-android');
+            markFacebookAndroid(root, detectInAppBrowser(ua));
+            expect(root.classList.contains('hw-fb-android')).toBe(true);
+        }
+    });
+
+    it("ailleurs, y compris Instagram et Facebook sur iPhone : rien (pas mesuré)", () => {
+        for (const ua of [UA.facebookIphone, UA.instagramAndroid, ORDINARY.chromeAndroid]) {
+            markFacebookAndroid(root, detectInAppBrowser(ua));
+            expect(root.classList.contains('hw-fb-android')).toBe(false);
+        }
+        markFacebookAndroid();
+        expect(root.classList.contains('hw-fb-android')).toBe(false);
     });
 });

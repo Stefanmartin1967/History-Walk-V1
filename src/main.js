@@ -51,6 +51,7 @@ import { loadAndInitializeMap } from './app-startup.js';
 import { countVisit } from './audience.js';
 import { setupWelcomeActions } from './welcome-actions.js';
 import { showVersionNoteIfNeeded } from './version-note.js';
+import { clearArrivalLink, markFacebookAndroid } from './in-app-browser.js';
 import { setupEventBusListeners } from './events-bus.js';
 import { setupFilterPanel } from './filter-panel.js';
 import { setupActiveFiltersBand } from './active-filters-band.js';
@@ -70,6 +71,10 @@ function setupUnsavedChangesWarning() {
 }
 
 async function initializeApp() {
+
+    // Navigateur de Facebook sous Android : classe sur <html>, pour que base.css
+    // ôte du dock la marge basse que ce navigateur annonce à tort.
+    markFacebookAndroid();
 
     // Sécurité splash : si le boot crashe ou prend > 5s, on retire quand même
     // le splash pour ne pas bloquer l'utilisateur. Le set normal se fait à la
@@ -234,8 +239,9 @@ async function initializeApp() {
     const poiParam = urlParams.get('poi');
     const scoutResume = urlParams.get('scout');
     if (importIds) {
-        const newUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, newUrl);
+        // Lien lu : retiré de l'adresse, sauf dans le navigateur d'une appli,
+        // d'où le visiteur doit pouvoir l'emporter (cf. clearArrivalLink).
+        clearArrivalLink();
         setTimeout(() => {
             loadCircuitFromIds(importIds, importName);
         }, 500);
@@ -243,9 +249,9 @@ async function initializeApp() {
         // Deep-link ?poi=HW_ID — bouton « Voir sur la carte Heripia » des pages
         // SEO statiques (scripts/generate-poi-pages.mjs). Ouvre la fiche du
         // lieu et centre la carte dessus. Même patron que ?import= ci-dessus
-        // (URL nettoyée, délai pour laisser la carte finir son rendu).
-        const newUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, newUrl);
+        // (lien retiré de l'adresse, sauf dans le navigateur d'une appli ; délai
+        // pour laisser la carte finir son rendu).
+        clearArrivalLink();
         setTimeout(() => {
             const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiParam);
             if (index > -1) {
