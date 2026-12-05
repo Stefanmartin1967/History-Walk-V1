@@ -43,7 +43,15 @@ beforeEach(async () => {
     state.loadedFeatures = [feat('a'), feat('c1', true), feat('c2', true), feat('c3', true)];
     state.hiddenPoiIds = ['c3']; // capture supprimée : ne compte pas
     openControlCenterModal(diff(), {});
-    await tick(60);
+    // Attendre que le Centre ait fini de s'afficher, pas une durée fixe (05/12/2026).
+    // Il affiche le tableau de bord après 30 ms, puis branche ses boutons à la
+    // minuterie suivante. Sur une machine chargée, ce branchement tombait après le
+    // renderTab du test : le bouton « lieux à valider » recevait deux gestionnaires,
+    // donc deux import('./filter-panel.js') au même moment. Vitest ne sert alors la
+    // simulation qu'à l'un des deux ; l'autre chargeait le vrai module, jusqu'à map.js
+    // et leaflet.markercluster (« L is not defined » : tests verts, code de sortie 1).
+    await vi.waitFor(() => expect(content().querySelector('.cc-loading-state')).toBeNull());
+    await tick(); // la minuterie de branchement, posée avant celle-ci, est passée
 });
 afterEach(async () => { closeCCModal(); await tick(400); });
 
