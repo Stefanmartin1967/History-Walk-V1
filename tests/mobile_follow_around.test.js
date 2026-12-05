@@ -31,6 +31,7 @@ const h = vi.hoisted(() => {
         shown: vi.fn(() => true),
         openGeoHelp: vi.fn(),
         onGranted: null,
+        inAppSentence: '', // navigateur intégré (Facebook…) : la phrase de geo-permission.js
     };
 });
 
@@ -113,6 +114,7 @@ vi.mock('../src/geo-permission.js', () => ({
     isGeoBlocked: (err) => err?.code === 1,
     openGeoPermissionHelp: h.openGeoHelp,
     onGeoPermissionGranted: (fn) => { h.onGranted = fn; return () => { h.onGranted = null; }; },
+    inAppGeoSentence: () => h.inAppSentence,
 }));
 
 import {
@@ -302,5 +304,42 @@ describe('Autour de moi — position indisponible ou introuvable (tests S25, 24-
     it("à la fermeture, plus d'abonnement", () => {
         stopFollow();
         expect(h.onGranted).toBeNull();
+    });
+});
+
+// Navigateur intégré (Facebook, Messenger, Instagram ; décision du 05/12/2026) :
+// la position n'y arrive pas, quel que soit le code. L'encadré le dit, sans les
+// réglages du téléphone ; « Comment faire ? » ouvre l'aide (qui donne le geste),
+// et « Réessayer » ne s'affiche pas : il ne servirait à rien.
+describe('Autour de moi — navigateur intégré (Facebook…)', () => {
+    const invite = () => document.querySelector('#follow-invite');
+    const text = (id) => document.querySelector(id).textContent;
+    const retry = () => document.querySelector('#follow-invite-retry');
+    beforeEach(() => {
+        h.inAppSentence = 'Le navigateur de Facebook ne donne pas votre position.';
+        h.openGeoHelp.mockClear();
+    });
+    afterEach(() => { h.inAppSentence = ''; });
+
+    for (const err of [{ code: 1, message: 'User denied Geolocation' }, { code: 2 }, { code: 3 }]) {
+        it(`code ${err.code} : la phrase du navigateur, « Comment faire ? » seul, qui ouvre l'aide`, () => {
+            watchError(err);
+            expect(invite().hidden).toBe(false);
+            expect(text('#follow-invite-t')).toBe('Position indisponible');
+            expect(text('#follow-invite-s')).toBe('Les lieux restent affichés. Le navigateur de Facebook ne donne pas votre position.');
+            expect(invite().textContent).not.toMatch(/localisation du téléphone|autorisée pour Heripia/);
+            expect(text('#follow-invite-btn')).toBe('Comment faire ?');
+            expect(retry().hidden).toBe(true);
+            const before = watchCount;
+            document.querySelector('#follow-invite-btn').click();
+            expect(h.openGeoHelp).toHaveBeenCalledTimes(1);
+            expect(watchCount).toBe(before); // l'aide ne relance pas
+        });
+    }
+
+    it("une position qui arrive quand même efface l'encadré", () => {
+        watchError({ code: 1 });
+        watchSuccess({ coords: { latitude: 50.505, longitude: 4.480 } });
+        expect(invite().hidden).toBe(true);
     });
 });

@@ -54,7 +54,7 @@ import { arrowPositions, metersPerPixel } from './follow-arrows.js';
 import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { createWalkTracker, formatDistance as formatWalkDistance } from './walk-progress.js';
-import { isGeoBlocked, openGeoPermissionHelp, onGeoPermissionGranted } from './geo-permission.js';
+import { isGeoBlocked, openGeoPermissionHelp, onGeoPermissionGranted, inAppGeoSentence } from './geo-permission.js';
 
 let _overlay = null;     // header + contrôles, montés dans le conteneur Leaflet
 let _active = false;
@@ -68,6 +68,7 @@ let _lastLatLng = null;  // [lat, lng] de la dernière position connue
 let _hadFix = false;     // a-t-on déjà reçu au moins une position ?
 let _gpsErrStreak = 0;   // échecs GPS consécutifs après le 1er fix (audit R4)
 let _gpsState = null;    // 'acquiring' | 'live' | 'blocked' (indisponible) | 'unavailable' (introuvable)
+let _inviteHelp = false; // le bouton principal de l'encadré sans position ouvre l'aide (« Comment faire ? »)
 let _unsubGeoPerm = null; // abonnement « la position redevient autorisée »
 let _didInitialRecenter = false; // recentrage auto une seule fois (1er fix)
 let _visHandler = null;  // handler visibilitychange (ré-acquisition Wake Lock)
@@ -246,8 +247,9 @@ function buildOverlay(circuit) {
     // volets (écran 69), « Réessayer » relance la recherche (si la localisation
     // du téléphone est coupée, Android propose alors de l'activer).
     // Introuvable (pas de signal) : un seul bouton, « Réessayer ».
+    // Navigateur intégré (Facebook…) : « Comment faire ? » seul (fillInvite).
     overlay.querySelector('#follow-invite-btn').addEventListener('click', () => {
-        if (_gpsState === 'blocked') { openGeoPermissionHelp(); return; }
+        if (_inviteHelp) { openGeoPermissionHelp(); return; }
         restartWatch();
     });
     overlay.querySelector('#follow-invite-retry').addEventListener('click', restartWatch);
@@ -637,18 +639,25 @@ function setGpsState(stateName) {
 
 // Encadré sans position : bloquée (écran 68) → les deux réglages, « Comment
 // faire ? » + « Réessayer » ; introuvable (pas de signal) → « Réessayer » seul.
+// Navigateur intégré (Facebook…), quel que soit le code : la position n'y
+// arrivera pas, « Réessayer » ne servirait à rien ; « Comment faire ? » donne
+// le geste qui ouvre Heripia dans son navigateur (décision du 05/12/2026).
 function fillInvite(blocked) {
     const t = _overlay.querySelector('#follow-invite-t');
     const sub = _overlay.querySelector('#follow-invite-s');
     const btn = _overlay.querySelector('#follow-invite-btn');
     const retry = _overlay.querySelector('#follow-invite-retry');
     const lead = sub?.dataset.lead || '';
-    if (t) t.textContent = blocked ? 'Position indisponible' : 'Position introuvable';
-    if (sub) sub.textContent = blocked
-        ? `${lead} Pour vous voir avancer, vérifiez que la localisation du téléphone est activée et que la position est autorisée pour Heripia.`
-        : `${lead} Vérifiez que la localisation du téléphone est activée.`;
-    if (btn) btn.textContent = blocked ? 'Comment faire ?' : 'Réessayer';
-    if (retry) retry.hidden = !blocked;
+    const inApp = inAppGeoSentence(); // '' hors navigateur intégré
+    _inviteHelp = blocked || !!inApp;
+    if (t) t.textContent = _inviteHelp ? 'Position indisponible' : 'Position introuvable';
+    if (sub) sub.textContent = inApp
+        ? `${lead} ${inApp}`
+        : blocked
+            ? `${lead} Pour vous voir avancer, vérifiez que la localisation du téléphone est activée et que la position est autorisée pour Heripia.`
+            : `${lead} Vérifiez que la localisation du téléphone est activée.`;
+    if (btn) btn.textContent = _inviteHelp ? 'Comment faire ?' : 'Réessayer';
+    if (retry) retry.hidden = !blocked || !!inApp;
 }
 
 function restartWatch() {
@@ -960,6 +969,7 @@ export function stopFollow() {
     stopWatch();
     if (_unsubGeoPerm) { _unsubGeoPerm(); _unsubGeoPerm = null; }
     _gpsState = null;
+    _inviteHelp = false;
     releaseWakeLock();
     removePuck();
     if (_visHandler) { document.removeEventListener('visibilitychange', _visHandler); _visHandler = null; }

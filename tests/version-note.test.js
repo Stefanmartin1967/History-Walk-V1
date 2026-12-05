@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // « Avant de continuer » (version-note.js). Depuis le 23/11/2026 (PR 9 « synchro
 // users », écrans 11-12 validés le 19/11) : paragraphe « Vos données restent sur
@@ -113,5 +113,68 @@ describe('showVersionNoteIfNeeded — contenu', () => {
         expect(b).not.toMatch(/boussole/i);
         expect(b).not.toContain('ces services');
         expect(b).toMatch(/l'ouvrir\s+directement sur Google Maps ou OpenStreetMap/);
+    });
+});
+
+// Navigateur intégré d'une appli (décision de Stefan, 05/12/2026) : Google y
+// refuse sa connexion, la position n'y arrive pas. Le message prend la place de
+// la proposition Google ; « Continuer ici » laisse regarder sur place.
+// Identifiants relevés sur appareil (tests d'inapp-spy, voir in_app_browser.test.js).
+const FACEBOOK_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240905.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.83 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/488.0.0.62.79;IABMV/1;]';
+const INSTAGRAM_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Instagram 354.0.0.29.90 (iPhone12,8; iOS 18_1; en_US; en; scale=2.00; 750x1334; 654111336; IABMV/1)';
+const IN_APP_KEY = 'hw_in_app_note_seen';
+
+describe('showVersionNoteIfNeeded — navigateur intégré (Facebook, Messenger, Instagram)', () => {
+    const setUa = (ua) => Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
+    const flat = (html) => html.replace(/\s+/g, ' ');
+    afterEach(() => { delete navigator.userAgent; });
+
+    it('Facebook sous Android : le message et le geste exact, à la place de la proposition Google', () => {
+        setUa(FACEBOOK_ANDROID);
+        showVersionNoteIfNeeded();
+        const { body, footer } = h.opened[0];
+        expect(flat(body)).toContain('<strong>Vous êtes dans le navigateur de Facebook.</strong> Pour suivre un circuit avec votre position et garder vos visites, ouvrez Heripia dans votre navigateur : ⋮ en haut à droite, puis « Ouvrir dans un navigateur externe ».');
+        expect(body).not.toContain('Vos données restent sur cet appareil');
+        expect(body).not.toContain('compte Google');
+        expect(body.indexOf('Vous êtes dans')).toBeLessThan(body.indexOf('Pour commencer'));
+        expect(footer).toContain('Continuer ici');
+        expect(footer).not.toContain('Relier à mon compte Google');
+        expect(footer).not.toContain('Plus tard');
+    });
+
+    it('Instagram : nommé, et le menu sans libellé non vérifié', () => {
+        setUa(INSTAGRAM_IPHONE);
+        showVersionNoteIfNeeded();
+        const b = flat(h.opened[0].body);
+        expect(b).toContain("<strong>Vous êtes dans le navigateur d'Instagram.</strong>");
+        expect(b).toContain('ouvrez Heripia dans votre navigateur, depuis le menu ⋮ ou ••• de la page.');
+    });
+
+    it('« Continuer ici » ferme la note, sans liaison Google', async () => {
+        setUa(FACEBOOK_ANDROID);
+        document.body.innerHTML = '<div class="hw-modal-overlay"><div class="hw-modal-footer"><button data-note-ok></button></div></div>';
+        showVersionNoteIfNeeded();
+        document.querySelector('[data-note-ok]').click();
+        await flush();
+        expect(localStorage.getItem(NOTE_KEY)).toBe('2');
+        expect(localStorage.getItem(IN_APP_KEY)).toBe('1');
+        expect(linkNow).not.toHaveBeenCalled();
+    });
+
+    it("revue une fois même après la note d'avant (visiteurs venus de Facebook depuis le 23/11)", async () => {
+        setUa(FACEBOOK_ANDROID);
+        localStorage.setItem(NOTE_KEY, '2');
+        showVersionNoteIfNeeded();
+        expect(h.opened).toHaveLength(1);
+        h.resolve();
+        await flush();
+        showVersionNoteIfNeeded();
+        expect(h.opened).toHaveLength(1); // pas une deuxième fois
+    });
+
+    it('hors navigateur intégré, la clé à part ne change rien', () => {
+        localStorage.setItem(NOTE_KEY, '2');
+        showVersionNoteIfNeeded();
+        expect(h.opened).toHaveLength(0);
     });
 });

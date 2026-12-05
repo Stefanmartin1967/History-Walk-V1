@@ -820,7 +820,11 @@ export const GUIDE_MES_CIRCUITS = {
                 Touchez un lieu pour voir à quelle distance il se trouve.</p>
                 <p><strong>À activer côté téléphone</strong> : la <strong>localisation</strong>.
                 Sans elle, pas de point bleu pendant le suivi — et vos photos prises pendant la
-                marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>`,
+                marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>
+                <p><strong>Depuis un lien Facebook</strong>, Heripia s'ouvre dans le navigateur de
+                Facebook. Sous Android, la position n'y arrive pas : ouvrez Heripia dans votre
+                navigateur <span class="help-muted">(⋮ en haut à droite, puis « Ouvrir dans un
+                navigateur externe »)</span>.</p>`,
         },
     ],
     footnote: `Astuce : le tri <strong>Proximité</strong> se base sur votre <strong>lieu de
