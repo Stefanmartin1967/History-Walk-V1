@@ -12,8 +12,12 @@
 
 import { openHwModal, closeHwModal } from './modal.js';
 import { state } from './state.js';
+import { detectInAppBrowser, inAppBrowserLabel, openInBrowserHint } from './in-app-browser.js';
 
 const NOTE_KEY = 'hw_version_note_seen';
+// Note vue dans un navigateur intégré (Facebook…) : son paragraphe à lui n'existe
+// que depuis le 05/12/2026, d'où une clé à part (voir showVersionNoteIfNeeded).
+const IN_APP_NOTE_KEY = 'hw_in_app_note_seen';
 
 // Contenu courant de la note. Incrémenter NOTE_VERSION à chaque mise à jour
 // qui doit redéclencher l'affichage.
@@ -51,24 +55,43 @@ const SYNC_PARAGRAPH = `
 // le 11/10/2026 il a un libellé, « Que faire ? » : le citer serait un texte à
 // faire valider par Stefan.
 
+// Navigateur intégré d'une appli (Facebook, Messenger, Instagram ; décision de
+// Stefan, 05/12/2026). Google y refuse sa connexion : « Relier à mon compte
+// Google » ne peut pas marcher. Ce paragraphe prend la place de « Vos données
+// restent sur cet appareil », et un seul bouton, « Continuer ici », laisse le
+// visiteur regarder sur place.
+function inAppParagraph(browser) {
+    return `
+    <p><strong>Vous êtes dans ${inAppBrowserLabel(browser)}.</strong> Pour suivre un
+    circuit avec votre position et garder vos visites, ${openInBrowserHint(browser)}.</p>
+`;
+}
+
 function getSeenVersion() {
     return parseInt(localStorage.getItem(NOTE_KEY) || '0', 10);
 }
 
 export function showVersionNoteIfNeeded() {
-    if (getSeenVersion() >= NOTE_VERSION) return;
+    const inApp = detectInAppBrowser();
+    // Dans un navigateur intégré, la note est revue une fois, même déjà fermée :
+    // les visiteurs venus de Facebook depuis le 23/11 ont vu la version qui
+    // proposait Google.
+    const inAppNotSeen = !!inApp && !localStorage.getItem(IN_APP_NOTE_KEY);
+    if (getSeenVersion() >= NOTE_VERSION && !inAppNotSeen) return;
 
     // Admin : pas de proposition Google (ses données suivent par GitHub).
-    const offerGoogle = !state.isAdmin;
-    const body = offerGoogle
-        ? NOTE_BODY.replace('<p><strong>Pour commencer', `${SYNC_PARAGRAPH}<p><strong>Pour commencer`)
+    const offerGoogle = !state.isAdmin && !inApp;
+    const extra = inApp ? inAppParagraph(inApp) : (offerGoogle ? SYNC_PARAGRAPH : '');
+    const body = extra
+        ? NOTE_BODY.replace('<p><strong>Pour commencer', () => `${extra}<p><strong>Pour commencer`)
         : NOTE_BODY;
     const footer = offerGoogle
         ? `<button class="btn btn-secondary" type="button" data-note-later>Plus tard</button>
            <button class="btn btn-primary" type="button" data-note-link>Relier à mon compte Google</button>`
-        : `<button class="btn btn-primary" type="button" data-note-ok>J'ai compris</button>`;
+        : `<button class="btn btn-primary" type="button" data-note-ok>${inApp ? 'Continuer ici' : "J'ai compris"}</button>`;
     openHwModal({ size: 'md', title: NOTE_TITLE, body, footer }).then((v) => {
         localStorage.setItem(NOTE_KEY, String(NOTE_VERSION));
+        if (inApp) localStorage.setItem(IN_APP_NOTE_KEY, '1');
         if (v === 'link') void import('./sync-reminders.js').then(m => m.linkNow());
     });
     const root = document.querySelector('.hw-modal-overlay:last-of-type') || document;

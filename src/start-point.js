@@ -15,7 +15,8 @@ import { openHwModal, closeHwModal } from './modal.js';
 import { getPoiName, getPoiId, getPatrimonialName } from './data.js';
 import { getSearchResults } from './search.js';
 import { showToast } from './toast.js';
-import { isGeoBlocked } from './geo-permission.js';
+import { isGeoBlocked, geoErrorSentence } from './geo-permission.js';
+import { detectInAppBrowser } from './in-app-browser.js';
 
 const HOME_KEY = 'homeLocation';
 const MAX_RESULTS = 30;
@@ -99,9 +100,13 @@ function captureGps(btn) {
             btn.disabled = false;
             if (textEl) textEl.textContent = prevText;
             // Bloquée ≠ introuvable (écran 70, tests S25 des 24-26/11/2026).
-            const msg = isGeoBlocked(err)
-                ? "Position indisponible : vérifiez la localisation du téléphone et l'autorisation du navigateur, ou choisissez un lieu."
-                : 'Position introuvable : réessayez, ou choisissez un lieu.';
+            // Navigateur intégré (Facebook…) : la position n'y arrive pas,
+            // phrase commune de geo-permission.js.
+            const msg = detectInAppBrowser()
+                ? geoErrorSentence(err, ', ou choisissez un lieu')
+                : isGeoBlocked(err)
+                    ? "Position indisponible : vérifiez la localisation du téléphone et l'autorisation du navigateur, ou choisissez un lieu."
+                    : 'Position introuvable : réessayez, ou choisissez un lieu.';
             showToast(msg, 'error', 5000);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
