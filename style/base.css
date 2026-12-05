@@ -2878,6 +2878,20 @@ input[type=range] {
     #mobile-dock {
         padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
     }
+
+    /* Navigateur de Facebook sous Android (classe posée au démarrage,
+       in-app-browser.js → markFacebookAndroid). Essai de Stefan du 05/12/2026,
+       captures mesurées au pixel : env(safe-area-inset-bottom) y vaut la
+       hauteur des boutons d'Android (~49 px), alors que la page s'arrête
+       au-dessus d'eux. Le dock la comptait deux fois (padding de #mobile-nav,
+       plus haut, et de #mobile-dock ci-dessus) : un vide d'environ 100 px
+       sous ses boutons. Ici, le dock garde ses 4 px, comme dans Chrome. */
+    html.hw-fb-android #mobile-nav {
+        padding-bottom: 4px;
+    }
+    html.hw-fb-android #mobile-dock {
+        padding-bottom: 4px !important;
+    }
 }
 
 

@@ -11,6 +11,14 @@
 // dans la fenêtre « Avant de continuer » (version-note.js) et quand la
 // position manque (geo-permission.js, mobile-follow.js).
 //
+// L'essai du 05/12/2026 dans le navigateur de Facebook (Android) a amené deux
+// retouches :
+//  - l'adresse garde le lien d'arrivée (clearArrivalLink). « Ouvrir dans un
+//    navigateur externe » reprend l'adresse du moment, et le visiteur arrivait
+//    sur l'accueil au lieu du circuit ;
+//  - le dock perd la marge basse que ce navigateur annonce à tort
+//    (markFacebookAndroid, base.css).
+//
 // Marqueurs de l'identifiant (user agent), repris de deux détecteurs
 // maintenus, inapp-spy (ses tests portent des identifiants relevés sur
 // appareil) et ua-parser-js, relus le 05/12/2026 :
@@ -30,15 +38,17 @@ const APPS = [
     { app: 'facebook', name: 'Facebook', re: /\bFB_IAB\/|\bFBAN\/|\bFBAV\/|\bMetaIAB\b/i },
 ];
 
-// Seul libellé vérifié : Facebook sous Android (capture 16 de Stefan,
-// 05/12/2026 : ⋮ en haut à droite, puis « Ouvrir dans un navigateur externe »).
-// Ailleurs (iPhone, Instagram, ancien Messenger), le libellé n'est pas vérifié :
-// Heripia désigne le menu sans citer d'option.
+// Facebook sous Android : le seul navigateur d'appli essayé sur appareil
+// (Stefan, 05/12/2026). On n'y applique que ce qui y a été vu :
+//  - le libellé du menu (capture 16 : ⋮ en haut à droite, puis « Ouvrir dans
+//    un navigateur externe »). Ailleurs (iPhone, Instagram, ancien Messenger),
+//    Heripia désigne le menu sans citer d'option ;
+//  - la marge basse fausse (markFacebookAndroid).
 const FACEBOOK_ANDROID = /\bFB_IAB\/FB4A\b/i;
 
 /**
  * Navigateur intégré d'une appli de Meta, ou null ailleurs.
- * @returns {{ app: 'facebook'|'messenger'|'instagram', name: string, knownMenu: boolean } | null}
+ * @returns {{ app: 'facebook'|'messenger'|'instagram', name: string, facebookAndroid: boolean } | null}
  */
 export function detectInAppBrowser(ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '') {
     const found = APPS.find((a) => a.re.test(ua));
@@ -46,7 +56,7 @@ export function detectInAppBrowser(ua = (typeof navigator !== 'undefined' && nav
     return {
         app: found.app,
         name: found.name,
-        knownMenu: found.app === 'facebook' && FACEBOOK_ANDROID.test(ua),
+        facebookAndroid: found.app === 'facebook' && FACEBOOK_ANDROID.test(ua),
     };
 }
 
@@ -57,14 +67,40 @@ export function inAppBrowserLabel(browser) {
 
 /** Fin de phrase commune : « ouvrez Heripia dans votre navigateur », avec le geste. */
 export function openInBrowserHint(browser) {
-    return browser.knownMenu
+    return browser.facebookAndroid
         ? 'ouvrez Heripia dans votre navigateur : ⋮ en haut à droite, puis « Ouvrir dans un navigateur externe »'
         : 'ouvrez Heripia dans votre navigateur, depuis le menu ⋮ ou ••• de la page';
 }
 
 /** Le geste en étapes, pour l'aide « Retrouver votre position ». `chip` habille le symbole du menu. */
 export function openInBrowserSteps(browser, chip = (s) => s) {
-    return browser.knownMenu
+    return browser.facebookAndroid
         ? [`Touchez ${chip('⋮')} en haut à droite.`, 'Choisissez « Ouvrir dans un navigateur externe ».']
         : [`Touchez le menu de la page (${chip('⋮')} ou ${chip('•••')}).`, "Choisissez d'ouvrir la page dans votre navigateur."];
+}
+
+/**
+ * Lien d'arrivée (?import= d'un circuit, ?poi= d'un lieu) : une fois lu, Heripia
+ * le retire de l'adresse, pour qu'un rechargement ne le rouvre pas.
+ * Dans le navigateur d'une appli, l'adresse le garde, parce que « Ouvrir dans un
+ * navigateur externe » reprend l'adresse du moment. Recharger la page n'y crée
+ * pas de doublon : un circuit déjà là est rouvert, pas copié (circuit.js,
+ * « Déjà présent ? »).
+ * @returns {boolean} vrai si l'adresse a été nettoyée
+ */
+export function clearArrivalLink(browser = detectInAppBrowser()) {
+    if (browser) return false;
+    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+    return true;
+}
+
+/**
+ * Classe `hw-fb-android` sur <html> dans le navigateur de Facebook sous Android.
+ * Ce navigateur annonce une marge basse, env(safe-area-inset-bottom), égale à la
+ * hauteur des boutons d'Android, alors que la page s'arrête au-dessus d'eux.
+ * Le dock la comptait deux fois (#mobile-nav et #mobile-dock), d'où un vide
+ * d'environ 100 px sous ses boutons. base.css la lui retire avec cette classe.
+ */
+export function markFacebookAndroid(root = document.documentElement, browser = detectInAppBrowser()) {
+    root.classList.toggle('hw-fb-android', !!browser?.facebookAndroid);
 }
