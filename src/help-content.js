@@ -851,7 +851,7 @@ export const GUIDE_LIRE_LIEU = {
         ailleurs</strong> <span class="help-muted">(Google, Maps, fiche d'édition…)</span>.`,
     schema: [
         'Découvrir',
-        'Marquer <span class="help-muted">(visité / incontournable)</span>',
+        'Marquer <span class="help-muted">(visité / à voir)</span>',
         'Agir <span class="help-muted">(Google, Maps, Éditer)</span>',
         'Plus d\'actions <span class="help-muted">(kebab)</span>',
     ],
@@ -863,10 +863,10 @@ export const GUIDE_LIRE_LIEU = {
                         <strong>Cliquez sur la photo</strong> pour ouvrir le viewer plein écran
                         et voir toutes les photos. Si aucune photo, cliquez la zone pour
                         <strong>en ajouter une</strong>.</li>
-                    <li><strong>Tags sur la photo</strong> : état du lieu
-                        <span class="help-muted">(ex. ouvert, en ruine)</span>, accès
+                    <li><strong>Sous le titre</strong> : l'état du lieu
+                        <span class="help-muted">(ex. ouvert, en ruine)</span>, l'accès
                         <span class="help-muted">(libre, payant…)</span>, et l'étoile
-                        <strong>Incontournable</strong> si vous l'avez marqué.</li>
+                        <strong>À voir</strong> si vous avez marqué le lieu.</li>
                     <li><strong>Eyebrow</strong> au-dessus du titre : la <strong>zone</strong>,
                         la <strong>catégorie</strong>
                         <span class="help-muted">(et le sous-type si renseigné)</span>. Si vous
@@ -909,16 +909,18 @@ export const GUIDE_LIRE_LIEU = {
                         <span class="help-muted">(« Lieux visités »)</span> — utile pour
                         <strong>ne pas re-inclure</strong> des lieux déjà vus dans un prochain
                         circuit. Alimente aussi votre <strong>Carnet de Voyage</strong>.</li>
-                    <li><strong>Incontournable</strong> : marque un lieu que vous voulez
-                        <strong>toujours voir sur la carte</strong>, même quand vous filtrez par
-                        lieux visités ou planifiés.</li>
+                    <li><strong>À voir</strong> : pour vous faire une liste de lieux à voir.
+                        Ces lieux restent <strong>toujours sur la carte</strong>, même quand vous filtrez
+                        par lieux visités ou planifiés. Dans le panneau Filtres,
+                        <span class="help-muted">« Afficher uniquement les lieux à voir »</span>
+                        les montre seuls.</li>
                     <li><strong>Mes notes</strong> : cliquez pour écrire vos impressions, conseils,
                         photos manquantes… Un lien collé dans le texte devient cliquable.
                         <strong>Enregistrées sur votre appareil</strong> — pour les garder, reliez
                         Heripia à votre compte Google ou sauvegardez-les, via
                         <strong>Outils&nbsp;&gt; Sauvegarder</strong>.</li>
                 </ul>
-                <p class="help-muted">Marquer un lieu Incontournable n'ajoute <strong>pas</strong>
+                <p class="help-muted">Marquer un lieu <strong>À voir</strong> n'ajoute <strong>pas</strong>
                 de pastille spéciale sur la carte <span class="help-muted">(c'était le cas avant,
                 plus depuis)</span> — c'est désormais un marqueur <strong>privé</strong> qui ne
                 sert qu'au filtre.</p>`,

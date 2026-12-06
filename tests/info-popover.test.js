@@ -62,13 +62,13 @@ describe('showInfoPopover — contenu légende', () => {
         expect(document.querySelector('.legend-line-sample--done')).not.toBeNull();
     });
 
-    it('PAS de section "Marqueurs" (Visité/Planifié/Incontournable retirés du visuel carte)', () => {
+    it('PAS de section "Marqueurs" (Visité/Planifié/À voir retirés du visuel carte)', () => {
         showInfoPopover();
         const txt = document.getElementById('info-popover').textContent;
         expect(txt).not.toContain('Marqueurs');
         expect(txt).not.toContain('Visité');
         expect(txt).not.toContain('Planifié');
-        expect(txt).not.toContain('Incontournable');
+        expect(txt).not.toContain('À voir');
     });
 });
 

@@ -303,12 +303,12 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     // Ligne d'état du cartel (v3) — le STATUT descend de la photo vers le cartel,
     // sous le titre (.cartel-status). L'identité (zone, catégorie) reste portée
     // par l'eyebrow ; on ne double rien sur la photo. État · Accès ·
-    // Incontournable · (admin) « À évaluer ».
+    // À voir (champ `incontournable`) · (admin) « À évaluer ».
     const accesMeta = acces ? accessTagMeta(acces) : null;
     const statusItems = [
         etat ? `<span class="cartel-status-item cartel-status-item--${stateTagClass(etat)}"><span class="dot"></span>${escapeXml(etat)}</span>` : '',
         accesMeta ? `<span class="cartel-status-item cartel-status-item--${accesMeta.cls}"><i data-lucide="${accesMeta.icon}"></i>${escapeXml(acces)}</span>` : '',
-        isIncontournable ? `<span class="cartel-status-item cartel-status-item--brand"><i data-lucide="star"></i>Incontournable</span>` : '',
+        isIncontournable ? `<span class="cartel-status-item cartel-status-item--brand"><i data-lucide="star"></i>À voir</span>` : '',
         // P8 (renommé 15/08/2026) — badge visible seulement quand le lieu est
         // affiché : côté visiteur non-admin, ces POI sont désormais masqués par
         // défaut par le filtre `introuvableCarte` (state.js) avant même d'arriver
@@ -404,7 +404,7 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
                 </div>
                 <div class="poi-toggle amber ${isIncontournable ? 'is-on' : ''}" data-toggle="incontournable" id="poi-toggle-incontournable">
                     <i class="poi-toggle-icon" data-lucide="${isIncontournable ? 'star' : 'star-off'}"></i>
-                    <div class="lab-text">Incontournable<span class="lab-hint">Ignore les filtres visités/planifiés</span></div>
+                    <div class="lab-text">À voir<span class="lab-hint">Ignore les filtres visités/planifiés</span></div>
                 </div>
                 ${noteConflictHtml}
                 <div class="poi-note-block">

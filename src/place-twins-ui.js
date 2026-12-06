@@ -103,7 +103,7 @@ function attachedList(customId) {
     const out = [];
     if (ud.vuManual || ud.vu) out.push('Visité');
     if (typeof ud.notes === 'string' && ud.notes.trim()) out.push('Votre note');
-    if (ud.incontournable) out.push('Incontournable');
+    if (ud.incontournable) out.push('À voir');
     const inCircuits = (state.myCircuits || []).filter(c => !c.isDeleted && (c.poiIds || []).includes(customId)).length;
     if (inCircuits) out.push(`Dans ${inCircuits} circuit${inCircuits > 1 ? 's' : ''} perso`);
     return out;
