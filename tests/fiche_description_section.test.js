@@ -14,6 +14,9 @@ vi.mock('../src/state.js', () => ({
 }));
 vi.mock('../src/mobile-state.js', () => ({ isMobileView: vi.fn(() => false) }));
 vi.mock('../src/access-point.js', () => ({ getAccessPointStatus: vi.fn(() => null) }));
+// Règle de la photo d'un lieu : elle lit aussi le stockage de l'appareil, qui
+// touche `document` dès son chargement (comme access-point.js ci-dessus).
+vi.mock('../src/place-photo.js', () => ({ publishedPhotos: vi.fn(() => []) }));
 
 import { buildDetailsPanelHtml } from '../src/templates.js';
 import { state } from '../src/state.js';

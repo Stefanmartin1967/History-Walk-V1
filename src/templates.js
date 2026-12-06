@@ -11,6 +11,7 @@ import { renderDescriptionHtml } from './description-format.mjs';
 import { isDescriptionVisible } from './description-visibility.js';
 import { officialBannerHtml } from './official-updates.js';
 import { twinBannerHtml } from './place-twins.js';
+import { publishedPhotos } from './place-photo.js';
 
 export const ICONS = {
     mosque: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4v-7a8 8 0 0 1 16 0z"/><path d="M12 5V2"/><circle cx="12" cy="8" r="2"/></svg>`,
@@ -101,6 +102,13 @@ function accessTagMeta(acces) {
     }
 }
 
+// Compteur de photos du hero : puce papier, en haut à droite. Aussi posé par la
+// fiche quand sa photo vient de l'appareil (ui-details.js) : même puce, que la
+// photo soit publiée ou pas encore.
+export function heroPhotoCountHtml(count) {
+    return `<span class="cartel-hero-count"><span class="cartel-chip cartel-chip--muted"><i data-lucide="image"></i>${count} ${count > 1 ? 'photos' : 'photo'}</span></span>`;
+}
+
 function buildHero(opts) {
     const { photos, hasFullscreenClose } = opts;
     const photoCount = photos.length;
@@ -110,7 +118,7 @@ function buildHero(opts) {
     // v3 : le hero ne porte PLUS de statut (descendu dans le cartel, .cartel-status).
     // Il ne reste que la photo + le compteur (puce papier .cartel-chip), ou la
     // plaque « Ajouter une photo » à vide.
-    const count = `<span class="cartel-hero-count"><span class="cartel-chip cartel-chip--muted"><i data-lucide="image"></i>${photoCount} ${photoCount > 1 ? 'photos' : 'photo'}</span></span>`;
+    const count = heroPhotoCountHtml(photoCount);
 
     if (photoCount > 0) {
         // Le background-image est appliqué côté JS (CSSOM) pour rester CSP-safe
@@ -236,8 +244,9 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     const isVu = !!allProps.vu;
     const isIncontournable = !!allProps.incontournable;
 
-    // Photos
-    const photos = Array.isArray(allProps.photos) ? allProps.photos : [];
+    // Photos publiées : le 1er étage de la règle de la photo d'un lieu
+    // (place-photo.js). À défaut, ui-details.js hydrate le hero ensuite.
+    const photos = publishedPhotos(feature);
 
     // Description longue (override userData prioritaire). La clé canonique est
     // `description` lowercase depuis l'unification (cf. chantier unification

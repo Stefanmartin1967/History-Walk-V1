@@ -42,7 +42,7 @@ import { state, setActiveCircuitId } from './state.js';
 import { eventBus } from './events.js';
 import { notifyCircuitChanged } from './circuit.js';
 import { updatePoiData, getPatrimonialName } from './data.js';
-import { getPoiPhotos } from './database.js';
+import { publishedPhotos, unpublishedPhoto } from './place-photo.js';
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getZoneFromCoords, getPoiId, getPoiProp, calculateDistance, getAccessPoint } from './utils.js';
@@ -405,10 +405,9 @@ function sheetMarkup(feature, idx) {
     const excerpt = (getPoiProp(feature, 'info_gpx')
         || getPoiProp(feature, 'description') || '').toString().trim();
     const isVu = !!getPoiProp(feature, 'vu');
-    // getPoiProp (overlay-aware) comme cat/excerpt/vu ci-dessus : une photo curée via
-    // l'overlay userData s'affichait en placeholder avec la lecture brute.
-    const published = getPoiProp(feature, 'photos');
-    const photoUrl = Array.isArray(published) && published.length > 0 ? published[0] : null;
+    // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
+    // publiée tout de suite ; à défaut, celle de l'appareil (hydrateSheetPhoto).
+    const photoUrl = publishedPhotos(feature)[0] || null;
 
     return `
         <button type="button" class="pv-handle-row" id="pv-close" aria-label="Fermer l'aperçu">
@@ -459,10 +458,9 @@ function openPoiSheet(poiId) {
     _sheetEl.querySelector('#pv-visited').addEventListener('click', () => toggleVisited(poiId));
     _sheetEl.querySelector('#pv-fiche').addEventListener('click', () => exitToFiche(poiId));
 
-    // Photo locale (perso/admin) si aucune photo publiée — hydratation async.
-    // getPoiProp (overlay-aware), cohérent avec la vignette ci-dessus : on n'hydrate
-    // depuis l'IDB que s'il n'y a vraiment aucune photo (ni publiée ni curée overlay).
-    if (!getPoiProp(feature, 'photos')?.length) hydrateLocalPhoto(poiId);
+    // Sans photo publiée : la suite de la règle de la fiche, photo pas encore
+    // publiée puis, pour l'admin seul, photo de travail (hydratation async).
+    if (!publishedPhotos(feature).length) hydrateSheetPhoto(poiId);
 
     // Le marqueur tapé se place dans la moitié haute (visible au-dessus du sheet).
     const c = feature.geometry.coordinates;
@@ -472,18 +470,27 @@ function openPoiSheet(poiId) {
     if (firstOpen) pushMobileLevel('sheet');
 }
 
-async function hydrateLocalPhoto(poiId) {
-    const mapId = state.currentMapId;
-    if (!mapId) return;
-    let items = [];
-    try { items = await getPoiPhotos(mapId, poiId); } catch (_) { return; }
+async function hydrateSheetPhoto(poiId) {
+    let photo = null;
+    try { photo = await unpublishedPhoto(poiId); } catch (_) { return; }
     // Le sheet a pu être fermé ou avoir changé de POI pendant l'await.
-    if (!_sheetEl || _sheetPoiId !== poiId) return;
-    if (!items || !items.length || !items[0]?.blob) return;
+    if (!photo || !_sheetEl || _sheetPoiId !== poiId) return;
+    const box = _sheetEl.querySelector('#pv-photo');
+    if (!box) return;
     revokeSheetObjUrl();
-    _sheetObjUrl = URL.createObjectURL(items[0].blob);
-    const ph = _sheetEl.querySelector('#pv-photo');
-    if (ph) ph.innerHTML = `<img src="${_sheetObjUrl}" alt="">`;
+    _sheetObjUrl = URL.createObjectURL(photo.blob);
+    if (photo.kind !== 'work') {
+        box.innerHTML = `<img src="${_sheetObjUrl}" alt="">`;
+        return;
+    }
+    // Photo de travail (admin) : marquée comme dans la fiche, cadre en tirets et
+    // puce loupe, à l'échelle de la vignette. « Photo de travail » ne tient pas
+    // dans 84 px : la puce dit « Travail » (Stefan, 06/12/2026). Le texte
+    // complet passe par l'alt, la puce n'est qu'une marque visuelle.
+    box.classList.add('is-work');
+    box.innerHTML = `<img src="${_sheetObjUrl}" alt="Photo de travail">`
+        + '<span class="pv-photo-work" aria-hidden="true"><span class="cartel-chip cartel-chip--warn"><i data-lucide="search"></i>Travail</span></span>';
+    createIcons({ icons: appIcons, root: box });
 }
 
 async function toggleVisited(poiId) {

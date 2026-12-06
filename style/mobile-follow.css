@@ -322,6 +322,14 @@
 .pv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pv-photo-ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-soft); opacity: .5; }
 .pv-photo-ph svg { width: 26px; height: 26px; }
+/* Photo de travail (admin, 06/12/2026) : la marque de la fiche (cadre en tirets,
+   puce loupe, style/cartel.css) à l'échelle de la vignette. La puce de la fiche,
+   « Photo de travail », ne tient pas dans 84 px : même puce papier, plus petite,
+   « Travail » (Stefan). */
+.pv-photo.is-work { outline: 2px dashed var(--warn-fg); outline-offset: -4px; }
+.pv-photo-work { position: absolute; top: 8px; left: 8px; }
+.pv-photo-work .cartel-chip { padding: 3px 6px; gap: 4px; font-size: 11px; }
+.pv-photo-work .cartel-chip svg { width: 11px; height: 11px; }
 .pv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pv-eyebrow {
     font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
