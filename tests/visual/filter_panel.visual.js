@@ -152,7 +152,7 @@ test.describe('Desktop — Nouveau panneau de filtres', () => {
         await expect(visitGroup.locator('.hw-fp-radio-btn[data-value="all"]')).toHaveClass(/is-selected/);
     });
 
-    test('9 — Mon parcours : toggle Incontournable active la section', async ({ page }) => {
+    test('9 — Mon parcours : toggle À voir active la section', async ({ page }) => {
         await openPanelViaTopbar(page);
         const toggle = page.locator('.hw-fp-incontournable');
 

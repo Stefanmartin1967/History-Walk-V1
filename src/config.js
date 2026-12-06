@@ -96,7 +96,7 @@ export const PERSONAL_KEYS = [
     'vuUpdatedAt',         // date (ms) du dernier changement du statut visité — synchro Gist (visited-state.js)
     'visited',             // legacy — garde pour rétro-compat
     'notes',               // notes personnelles user
-    'incontournable',      // favori user (court-circuite filtres planifiés/visités)
+    'incontournable',      // favori user, affiché « À voir » (court-circuite filtres planifiés/visités)
     'planifie',            // legacy — plus stocké depuis 03/05/2026 (calculé à la volée), filet anti-leak data historique
     'planifieCounter',     // legacy — idem `planifie`, calculé via computePlanifieCounter()
     'hidden',              // POI masqué côté user

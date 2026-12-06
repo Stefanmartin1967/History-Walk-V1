@@ -524,7 +524,7 @@ function renderIncontournableToggle({ checked, onChange }) {
 
     const label = document.createElement('span');
     label.className = 'hw-fp-incontournable-label';
-    label.innerHTML = '<i data-lucide="star"></i>Afficher uniquement les incontournables';
+    label.innerHTML = '<i data-lucide="star"></i>Afficher uniquement les lieux à voir';
 
     row.appendChild(input);
     row.appendChild(box);
@@ -561,7 +561,7 @@ export function getActiveFilters() {
         if (v !== 'all') out.push({ id: key, section: 'parcours', label: `${label} : ${STATE_WORD[v] || v}` });
     });
     if (f.incontournablesOnly) {
-        out.push({ id: 'incontournablesOnly', section: 'parcours', label: 'Incontournables seulement' });
+        out.push({ id: 'incontournablesOnly', section: 'parcours', label: 'Lieux à voir seulement' });
     }
     FICHE_FILTERS.forEach(({ key, label }) => {
         const v = f[key] || 'all';

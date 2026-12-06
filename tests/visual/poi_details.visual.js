@@ -6,7 +6,7 @@
  *  1. Clic marker → panneau details devient actif + titre visible
  *  2. Toggle Visité ON → classe is-on appliquée
  *  3. Toggle Visité OFF → classe is-on retirée (round-trip)
- *  4. Toggle Incontournable → classe is-on appliquée
+ *  4. Toggle À voir → classe is-on appliquée
  *  5. Notes : saisie + reload page → IndexedDB persistance vérifiée
  *  6. Bouton fermer → panneau plus actif
  *
@@ -90,9 +90,9 @@ test.describe('Desktop — POI details panel', () => {
         await expect(toggle).not.toHaveClass(/is-on/);
     });
 
-    // ─── Test 4 : Toggle Incontournable ────────────────────────────────────────
+    // ─── Test 4 : Toggle À voir ────────────────────────────────────────
 
-    test('4 — toggle Incontournable applique la classe is-on', async ({ page }) => {
+    test('4 — toggle À voir applique la classe is-on', async ({ page }) => {
         await page.locator('.leaflet-marker-icon').first().click({ force: true });
         await page.waitForSelector('#poi-toggle-incontournable', { timeout: 5000 });
 

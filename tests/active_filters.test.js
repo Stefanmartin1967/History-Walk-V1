@@ -43,14 +43,14 @@ describe('getActiveFilters — ce qui compte comme « actif »', () => {
         expect(getActiveFilters()).toEqual([]);
     });
 
-    it('un filtre = une puce : zone, chaque catégorie, parcours, incontournables', () => {
+    it('un filtre = une puce : zone, chaque catégorie, parcours, à voir', () => {
         state.activeFilters = {
             introuvableCarte: 'hide', zone: 'Midoun', categories: ['Mosquée', 'Mausolée'],
             vus: 'hide', planifies: 'only', incontournablesOnly: true,
         };
         expect(labels()).toEqual([
             'Zone : Midoun', 'Mosquée', 'Mausolée',
-            'Lieux visités : masqués', 'Lieux planifiés : seulement', 'Incontournables seulement',
+            'Lieux visités : masqués', 'Lieux planifiés : seulement', 'Lieux à voir seulement',
         ]);
     });
 
