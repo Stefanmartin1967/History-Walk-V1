@@ -31,10 +31,11 @@ export function showLegalNoticeModal() {
             utilisent les données d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors,
             sous licence ODbL (Open Database License). Ces données restent la propriété de
             leurs contributeurs et ne sont pas couvertes par la licence du présent projet.</p>
-        <p>L'application utilise également les
-            <a href="https://www.google.com/intl/fr_fr/help/terms_maps/" target="_blank" rel="noopener noreferrer">fonds Google Maps</a>
-            (vue satellite et plan), soumis aux conditions d'utilisation de Google.
-            Le contenu Google reste la propriété exclusive de Google et de ses fournisseurs.</p>
+        <p>La vue « Satellite » vient d'<a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>
+            (images : Esri, Vantor, Earthstar Geographics et GIS User Community ; noms : Esri, TomTom,
+            Garmin, FAO, NOAA, USGS, OpenStreetMap contributors et GIS User Community), selon les
+            <a href="https://www.esri.com/en-us/legal/overview" target="_blank" rel="noopener noreferrer">conditions d'utilisation d'Esri</a>.
+            Ce contenu reste la propriété d'Esri et de ses fournisseurs.</p>
 
         <h3>Confidentialité et conditions</h3>
         <p>Heripia ne collecte aucune donnée personnelle. Le détail est dans les

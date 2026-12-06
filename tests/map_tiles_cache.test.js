@@ -42,4 +42,19 @@ describe('vite.config.js — cache des tuiles de carte', () => {
         expect(route).toMatch(/statuses:\s*\[200\]/);
         expect(route).toMatch(/maxEntries:\s*\d+/);
     });
+
+    // Satellite d'Esri (depuis v3.7.599) : pas gardé, faute de savoir ce que ses
+    // conditions permettent. Google, avant lui : ses règles interdisent de
+    // stocker son contenu (tuiles effacées par public/sw-cleanup.js).
+    it("ne garde ni le satellite d'Esri ni les tuiles Google", () => {
+        const pattern = new RegExp(tileRoute().match(/urlPattern:\s*\/(.+)\/,/)[1]);
+        expect(pattern.test('https://a.basemaps.cartocdn.com/rastertiles/voyager/12/2171/1638.png?key=k')).toBe(true);
+        for (const url of [
+            'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/12/1638/2171?token=k',
+            'https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/11/819/1085?token=k',
+            'https://mt0.google.com/vt/lyrs=y&x=2171&y=1638&z=12',
+        ]) {
+            expect(pattern.test(url), url).toBe(false);
+        }
+    });
 });

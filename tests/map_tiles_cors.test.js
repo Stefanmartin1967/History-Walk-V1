@@ -56,8 +56,17 @@ beforeAll(() => {
 });
 
 describe('map.js — fonds de carte', () => {
-    it('crée les quatre fonds de carte (Plan, Satellite, Voyager, Plan FR)', () => {
-        expect(h.tileLayers).toHaveLength(4);
+    it('crée les quatre fonds de carte (Plan, Satellite en deux couches, Voyager, Plan FR)', () => {
+        expect(h.tileLayers).toHaveLength(5);
+    });
+
+    it('Satellite : images Esri agrandies au-delà de z18, noms par-dessus en tuiles de 512 px', () => {
+        const imagery = h.tileLayers.find(({ url }) => url.includes('/World_Imagery/'));
+        const labels = h.tileLayers.find(({ url }) => url.includes('/arcgis/imagery/labels/'));
+        expect(imagery.options).toMatchObject({ maxNativeZoom: 18, maxZoom: 20 });
+        expect(imagery.options.attribution).toContain('Powered by');
+        expect(labels.options).toMatchObject({ tileSize: 512, zoomOffset: -1, maxZoom: 20 });
+        expect(h.tileLayers.some(({ url }) => url.includes('google.com'))).toBe(false);
     });
 
     it('les charge tous en CORS', () => {
