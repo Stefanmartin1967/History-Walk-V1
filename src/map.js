@@ -116,9 +116,9 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     //    heripia.com et localhost:5173. Esri ne les fait respecter que pour les
     //    noms : les images répondent depuis n'importe quel site (vérifié le
     //    06/12/2026). Volontairement en clair, comme CARTO_KEY et pour la même
-    //    raison. Créée le 06/12/2026, valable un an au plus (date exacte sur
-    //    sa page, location.arcgis.com → Content) : la renouveler avant, sinon
-    //    le satellite reste gris. Gratuit jusqu'à 2 millions de tuiles
+    //    raison. Créée le 06/12/2026, valable jusqu'au 05/12/2027 : la
+    //    renouveler avant (location.arcgis.com → Content), sinon le satellite
+    //    reste gris. Gratuit jusqu'à 2 millions de tuiles
     //    par mois (images et noms comptés ensemble), sans carte bancaire :
     //    au-delà, plus de tuiles jusqu'au mois suivant, mais aucune facture.
     //    « Powered by Esri » et les sources sont une condition d'usage : ne pas
