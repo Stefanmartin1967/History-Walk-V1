@@ -9,6 +9,7 @@ import { eventBus } from './events.js';
 import { showToast } from './toast.js';
 import { getPoiId, getPatrimonialName } from './data.js';
 import { isCandidate } from './utils.js';
+import { currentDestinationFrame } from './destination-frame.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { saveAppState } from './database.js';
 import { iconMap, getIconHtml, getIconForFeature } from './poi-icons.js';
@@ -26,9 +27,9 @@ let mapResizeObserver; // Pour observer les changements de taille du conteneur
 
 // --- INITIALISATION CARTE ---
 
-// Centre/zoom par défaut alignés sur destinations.json (Djerba). Servent uniquement
-// au moment de la création L.map ; fitMapToContent ajuste ensuite la vue selon
-// state.destinations.maps[currentMapId].bounds (la source de vérité du cadrage).
+// Centre/zoom par défaut alignés sur destinations.json (Djerba). Ne servent qu'à la
+// création de L.map quand aucune vue n'est connue : le cadrage vient du cadre des
+// lieux de la destination (destination-frame.js, fitFrame).
 const DEFAULT_CENTER = [33.77478, 10.94353];
 const DEFAULT_ZOOM = 12.7;
 
@@ -41,7 +42,7 @@ function hasBrokenTiles(layer) {
         .some((img) => img.complete && img.naturalWidth === 0);
 }
 
-export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZOOM) {
+export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZOOM, initialFrame = null) {
 
     // Si la carte existe déjà, on ignore (mais on pourrait repositionner si on le souhaitait)
     if (map) {
@@ -60,9 +61,11 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         zoomControl: false // On désactive le zoom par défaut pour le repositionner/styler nous-même si besoin
     });
 
-    // L.map est créé avec initialCenter/initialZoom comme état par défaut.
-    // fitMapToContent (appelé en fin d'initMap) ajuste la vue aux bounds de la
-    // destination active dès que state.destinations est disponible.
+    // Vue de départ : le cadre des lieux de la destination (destination-frame.js,
+    // décision du 06/12/2026), posé avant les fonds pour que les premières tuiles
+    // soient les bonnes. initialCenter/initialZoom (startView enregistré) ne
+    // restent que pour une destination encore vide.
+    if (initialFrame) fitFrame(initialFrame, { animate: false });
 
     // Ajout explicite du contrôle de zoom en haut à gauche (position standard)
     L.control.zoom({
@@ -238,7 +241,7 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
 
             link.onclick = function(e) {
                 e.preventDefault();
-                fitMapToContent(); // Retourne à la vue définie dans destinations.json
+                fitMapToContent(); // Revient au cadre des lieux de la destination
             };
 
             return container;
@@ -302,12 +305,10 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     initMapListeners();
     initResizeObserver(); // Activation de l'observateur de redimensionnement
 
-    // invalidateSize seul (pas de fitMapToContent ici) : on synchronise les
-    // dimensions internes Leaflet avec le DOM stabilisé du 1er frame.
-    // Le cadrage final est fait UNE SEULE FOIS dans loadAndInitializeMap
-    // (await fitMapToContent après displayGeoJSON), pour éviter le saut
-    // entre une 1re position (basée sur initialView ou destinations.bounds)
-    // et une 2e position (basée sur les markers réels).
+    // invalidateSize seul (pas de re-cadrage ici) : on synchronise les
+    // dimensions internes Leaflet avec le DOM stabilisé du 1er frame. Le cadrage
+    // est fait une seule fois, à la création de la carte (initialFrame), pour
+    // éviter un saut entre deux positions.
     requestAnimationFrame(() => {
         if (map) map.invalidateSize();
     });
@@ -739,31 +740,37 @@ export function startMarkerDrag(poiId, onDrag, onEnd) {
     return false;
 }
 
+// Montre un cadre [[sud, ouest], [nord, est]], avec 20 px d'air sur chaque bord.
+// maxZoom 16 : le cadre d'une destination d'un seul lieu n'est qu'un point, la
+// carte ne colle pas au zoom maximum.
+function fitFrame(frame, options = {}) {
+    const size = map.getSize();
+    if (!size.x || !size.y) return; // conteneur pas encore mesuré : la vue reste celle de départ
+    map.fitBounds(frame, {
+        paddingTopLeft: [20, 20],
+        paddingBottomRight: [rightSidebarOverlap() + 20, 20],
+        maxZoom: 16,
+        ...options
+    });
+}
+
+// Largeur de carte cachée par la sidebar droite. Aujourd'hui la carte s'arrête à
+// son bord (mesuré le 06/12/2026 en 1500 px : carte 0-1050, sidebar 1050-1500),
+// donc 0. Avant, on ajoutait toute sa largeur au bord droit, comme si elle
+// couvrait la carte : « Recentrer la vue » décalait le cadre vers la gauche.
+function rightSidebarOverlap() {
+    const sidebar = document.getElementById('right-sidebar');
+    if (!sidebar?.offsetWidth) return 0;
+    const mapRight = map.getContainer().getBoundingClientRect().right;
+    return Math.max(0, Math.round(mapRight - sidebar.getBoundingClientRect().left));
+}
+
+// « Recentrer la vue » (et démarrage sans lieux ni startView) : le cadre des lieux
+// de la destination (destination-frame.js) ; à défaut, pour une destination
+// encore vide, le cadre enregistré dans destinations.json.
 export function fitMapToContent() {
     if (!map) return;
-
-    // Niveau 1 : bounds définis dans destinations.json pour la carte active.
     const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
-    if (config?.bounds) {
-        // La sidebar droite est toujours visible sur desktop (PR 6).
-        // paddingBottomRight ajoute la largeur de la sidebar pour décaler le
-        // centre "utile" vers la gauche, plus 20px d'air. paddingTopLeft : 20px
-        // d'air uniforme sur les autres bords.
-        const sidebarWidth = document.getElementById('right-sidebar')?.offsetWidth || 0;
-        map.fitBounds(config.bounds, {
-            paddingTopLeft: [20, 20],
-            paddingBottomRight: [sidebarWidth + 20, 20],
-            maxZoom: 18
-        });
-        return;
-    }
-
-    // Niveau 2 (fallback) : fit sur les POIs chargés s'ils existent.
-    if (state.geojsonLayer && state.geojsonLayer.getLayers().length > 0) {
-        const bounds = state.geojsonLayer.getBounds();
-        if (bounds.isValid()) {
-            map.fitBounds(bounds.pad(0.05));
-        }
-    }
-    // Niveau 3 (rien) : la carte garde l'état initial (initialCenter/initialZoom).
+    const frame = currentDestinationFrame() || config?.bounds;
+    if (frame) fitFrame(frame);
 }

@@ -7,6 +7,7 @@ import { loadPendingRejected } from './rejected-store.js';
 import { mergeOfficialWithLocal } from './circuit-lookup.js';
 import { getAppState, saveAppState, deleteAppState, getAllPoiDataForMap, getAllCircuitsForMap, countCircuitsWithoutMapId, deleteCircuitById, clearModificationLog } from './database.js';
 import { initMap } from './map.js';
+import { currentDestinationFrame } from './destination-frame.js';
 import { displayGeoJSON, applyFilters, getPoiId, checkAndApplyMigrations } from './data.js';
 import { isMobileView } from './mobile-state.js';
 import { switchMobileView } from './mobile-nav.js';
@@ -655,9 +656,12 @@ export async function loadAndInitializeMap() {
         // CORRECTION: On doit aussi peupler loadedFeatures sur Desktop
         setLoadedFeatures(geojsonData.features || []);
 
-        // INIT MAP UNE SEULE FOIS AVEC LA BONNE VUE
-        // Plus de "Djerba default" puis "Jump"
-        initMap(initialView.center, initialView.zoom);
+        // INIT MAP UNE SEULE FOIS AVEC LA BONNE VUE (pas de saut ensuite) : le
+        // cadre des lieux de la destination (destination-frame.js, 06/12/2026).
+        // initialView (startView enregistré) ne sert plus qu'à une destination
+        // encore vide.
+        const startFrame = currentDestinationFrame();
+        initMap(initialView.center, initialView.zoom, startFrame);
 
         // NOUVEAU : On active la création desktop après que la map soit prête
         enableDesktopCreationMode();
@@ -668,15 +672,12 @@ export async function loadAndInitializeMap() {
             // au boot, dos à dos avec la première).
             await displayGeoJSON(geojsonData, activeMapId);
 
-            // Cadrage carte au boot : on fait confiance au startView défini
-            // dans destinations.json (utilisé par L.map à la création) et on
-            // ne re-cadre PAS — sinon glissement visible entre la position
-            // initiale et le fit recalculé sur les markers (zoom ~identique
-            // mais pas exact). fitMapToContent reste utilisé par le bouton
-            // "Reset view" et au boot SI aucun startView n'est défini (cas
-            // fallback : cadrage sur les markers).
+            // Cadrage carte au boot : déjà fait à la création de la carte
+            // (cadre des lieux, ou startView d'une destination encore vide). On
+            // ne re-cadre PAS ici, sinon glissement visible. Seul cas restant :
+            // ni lieux ni startView → le cadre enregistré (fitMapToContent).
             const hasStartView = !!state.destinations?.maps?.[activeMapId]?.startView;
-            if (!hasStartView) {
+            if (!startFrame && !hasStartView) {
                 try {
                     const { fitMapToContent } = await import('./map.js');
                     fitMapToContent();
