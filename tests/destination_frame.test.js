@@ -43,12 +43,13 @@ describe('computeDestinationFrame', () => {
         expect(frame).toEqual([[33.80, 10.90], [33.85, 10.95]]);
     });
 
-    it('un lieu trouvé par le Scout, pas encore validé, compte : un visiteur le voit', () => {
+    it('un lieu du Scout à valider ne compte pas : un visiteur ne le voit jamais', () => {
         const frame = computeDestinationFrame([
             place('A', 50.42, 4.43),
-            place('SCOUT', 49.90, 5.06, { candidate: true }),
+            place('B', 50.31, 5.05),
+            place('SCOUT', 49.90, 4.01, { candidate: true }),
         ]);
-        expect(frame).toEqual([[49.90, 4.43], [50.42, 5.06]]);
+        expect(frame).toEqual([[50.31, 4.43], [50.42, 5.05]]);
     });
 
     it('un lieu isolé élargit le cadre (aucun tri : il se voit, on le corrige)', () => {
