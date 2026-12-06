@@ -5,7 +5,7 @@ import { speakText } from './tts.js';
 import { isMobileView, pushMobileLevel, animateContainer, setMobileHeaderSlot, setMobileViewFooter } from './mobile-state.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
-import { buildDetailsPanelHtml as buildHTML } from './templates.js';
+import { buildDetailsPanelHtml as buildHTML, heroPhotoCountHtml } from './templates.js';
 import { sanitizeHTML, openPoiOnMap, commonsCategoryUrl, getPoiProp, getDerivedZone } from './utils.js';
 import { openPhotoGrid, downloadAllPhotos } from './ui-photo-grid.js';
 import { showConfirm } from './modal.js';
@@ -13,6 +13,7 @@ import { switchSidebarTab } from './ui-sidebar.js';
 import { DOM } from './ui-dom.js';
 import { getPoiPhotos, getPendingAdminPhotos } from './database.js';
 import { getWorkPhotosById, getKeptWorkPhotosById, loadWorkPhotoBlob } from './work-photos.js';
+import { unpublishedPhoto } from './place-photo.js';
 import { noteEdited, syncNote } from './note-sync.js';
 import { openNoteConflict } from './note-conflict-ui.js';
 import { openOfficialUpdate } from './official-update-ui.js';
@@ -128,60 +129,42 @@ function revokeHeroObjectUrl() {
     }
 }
 
-// Hydrate le hero avec un blob local quand aucune URL publiée n'est disponible
-// (ex: photo qui vient d'être ajoutée à un POI avant publication GitHub admin,
-// ou photo perso côté user). Lit depuis pendingAdminPhotos (admin) ou poiPhotos (user).
+// Hero vide au rendu (aucune photo publiée) : la suite de la règle de la photo
+// d'un lieu (place-photo.js), avec une photo de l'appareil. Photo pas encore
+// publiée (en attente de publication pour l'admin, perso pour un visiteur) : le
+// hero passe en has-photo, avec le compteur d'une photo publiée. Sinon, pour
+// l'admin seul, la photo de travail, marquée (markHeroWorkPhoto).
 async function hydrateHeroFromBlobs(poiId) {
     const hero = document.getElementById('poi-hero');
     if (!hero || !hero.classList.contains('is-empty')) return;
 
-    const mapId = state.currentMapId;
-    if (!mapId || !poiId) return;
-
-    const items = state.isAdmin
-        ? await getPendingAdminPhotos(mapId, poiId)
-        : await getPoiPhotos(mapId, poiId);
-
-    // Aucune vraie photo → repli sur les photos de travail (admin seul).
-    // L'ordre importe : une photo de travail n'apparaît QUE si le lieu n'a
-    // strictement rien d'autre. Les deux ne coexistent jamais dans le hero —
-    // c'est la règle « le provisoire s'efface devant le définitif ».
-    if (!items || items.length === 0) {
-        if (state.isAdmin) await hydrateHeroFromWorkPhotos(hero, poiId);
-        return;
-    }
+    const photo = await unpublishedPhoto(poiId);
+    if (!photo) return;
 
     // Le panel a pu être re-rendu pendant l'await (autre POI ouvert).
     // On vérifie que le hero ciblé est toujours dans le DOM courant.
-    const currentHero = document.getElementById('poi-hero');
-    if (currentHero !== hero) return;
-
-    const blob = items[0]?.blob;
-    if (!blob) return;
+    if (document.getElementById('poi-hero') !== hero) return;
 
     revokeHeroObjectUrl();
-    activeHeroObjectUrl = URL.createObjectURL(blob);
-
-    // Switch is-empty → has-photo : retire icône/label vides, ajoute compteur.
-    hero.classList.remove('is-empty');
-    hero.classList.add('has-photo');
+    activeHeroObjectUrl = URL.createObjectURL(photo.blob);
     hero.querySelector('.empty-icon')?.remove();
     hero.querySelector('.empty-label')?.remove();
 
-    const count = items.length;
-    const badge = document.createElement('span');
-    badge.className = 'poi-photo-count';
-    badge.innerHTML = `<i data-lucide="image"></i>${count} ${count > 1 ? 'photos' : 'photo'}`;
-    hero.appendChild(badge);
+    if (photo.kind === 'work') {
+        markHeroWorkPhoto(hero, photo.count);
+    } else {
+        hero.classList.remove('is-empty');
+        hero.classList.add('has-photo');
+        hero.insertAdjacentHTML('beforeend', heroPhotoCountHtml(photo.count));
+    }
 
     setHeroPhoto(hero, activeHeroObjectUrl, POI_HERO_PHOTO);
 
     createIcons({ icons: appIcons, root: hero });
 
-    // Pas de rebind ici : le listener posé par setupHeroClick teste .has-photo
-    // AU MOMENT du clic. On vient d'ajouter .has-photo → ce clic ouvrira donc le
-    // viewer de consultation (et non la grille). Supprime aussi le double-listener
-    // qui existait avant (setupHeroClick + ce bloc liaient tous deux le hero).
+    // Pas de rebind ici : le listener posé par setupHeroClick teste .has-photo et
+    // .has-work-photo AU MOMENT du clic. On vient de poser l'une des deux → ce
+    // clic ouvrira donc le viewer (et non la grille d'ajout).
 }
 
 /**
@@ -215,7 +198,7 @@ function addKeptPhotosChip(hero, poiId) {
 }
 
 /**
- * Repli du hero sur une photo de travail (admin, lieu sans aucune vraie photo).
+ * Hero replié sur une photo de travail (admin, lieu sans aucune vraie photo).
  *
  * Marquage volontairement voyant — cadre en pointillés ambre + puce « Photo de
  * travail » : ces images ne sont pas de Stefan et ne doivent jamais être prises
@@ -228,29 +211,13 @@ function addKeptPhotosChip(hero, poiId) {
  * scan d'archive à une vue récente). L'ajout de vraies photos garde sa porte
  * d'entrée propre — le kebab « Ajouter des photos », indépendant du hero.
  */
-async function hydrateHeroFromWorkPhotos(hero, poiId) {
-    const paths = getWorkPhotosById(poiId);
-    if (paths.length === 0) return;
-
-    // Premier affichage sur cet appareil = téléchargement réseau (dépôt privé).
-    // Ensuite, cache local → consultable hors-ligne sur le terrain.
-    const blob = await loadWorkPhotoBlob(paths[0]);
-    if (!blob) return; // Hors-ligne et jamais mise en cache : on laisse le hero vide
-
-    // Le panel a pu être re-rendu pendant l'await (autre POI ouvert).
-    if (document.getElementById('poi-hero') !== hero) return;
-
-    revokeHeroObjectUrl();
-    activeHeroObjectUrl = URL.createObjectURL(blob);
-
+function markHeroWorkPhoto(hero, count) {
     hero.classList.add('has-work-photo');
     // Le template pose aria-label="Ajouter une photo" : faux dès le repli, le
     // clic ouvre le viewer. Sans ça un lecteur d'écran annonce l'inverse du geste.
-    hero.setAttribute('aria-label', paths.length > 1
-        ? `Voir les ${paths.length} photos de travail`
+    hero.setAttribute('aria-label', count > 1
+        ? `Voir les ${count} photos de travail`
         : 'Voir la photo de travail');
-    hero.querySelector('.empty-icon')?.remove();
-    hero.querySelector('.empty-label')?.remove();
 
     // Puce papier du cartel (vocabulaire en vigueur), variante « warn » : la
     // couleur ne va que sur l'icône, jamais sur le fond — lisible sur photo
@@ -259,13 +226,8 @@ async function hydrateHeroFromWorkPhotos(hero, poiId) {
     // ancrages distincts évitent tout recouvrement si ça changeait un jour.
     const badge = document.createElement('span');
     badge.className = 'cartel-hero-work';
-    const n = paths.length;
-    badge.innerHTML = `<span class="cartel-chip cartel-chip--warn"><i data-lucide="search"></i>${n > 1 ? `${n} photos de travail` : 'Photo de travail'}</span>`;
+    badge.innerHTML = `<span class="cartel-chip cartel-chip--warn"><i data-lucide="search"></i>${count > 1 ? `${count} photos de travail` : 'Photo de travail'}</span>`;
     hero.appendChild(badge);
-
-    setHeroPhoto(hero, activeHeroObjectUrl, POI_HERO_PHOTO);
-
-    createIcons({ icons: appIcons, root: hero });
 }
 
 // Kebab + popover : remplace l'ancien drawer (PC) et bottom-sheet (mobile).
@@ -556,9 +518,9 @@ function setupHeroClick(poiId) {
     // Hero AVEC photo → viewer de CONSULTATION. Hero replié sur une photo de
     // travail (admin) → viewer de ces photos-là. Hero VIDE (.is-clickable, F1) →
     // grille d'édition pour AJOUTER une photo (on ne consulte pas zéro photo).
-    // On teste les classes AU CLIC : hydrateHeroFromBlobs et
-    // hydrateHeroFromWorkPhotos font passer un hero is-empty → has-photo /
-    // has-work-photo APRÈS le rendu, donc après la pose de ce listener.
+    // On teste les classes AU CLIC : hydrateHeroFromBlobs fait passer un hero
+    // is-empty → has-photo / has-work-photo APRÈS le rendu, donc après la pose
+    // de ce listener.
     if (!hero.classList.contains('has-photo') && !hero.classList.contains('is-clickable')) return;
     const handleOpen = async (e) => {
         if (e.target.closest('.poi-back-pill')) return;

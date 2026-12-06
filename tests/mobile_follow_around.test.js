@@ -32,6 +32,7 @@ const h = vi.hoisted(() => {
         openGeoHelp: vi.fn(),
         onGranted: null,
         inAppSentence: '', // navigateur intégré (Facebook…) : la phrase de geo-permission.js
+        unpublishedPhoto: vi.fn(async () => null), // règle de la photo d'un lieu (place-photo.js)
     };
 });
 
@@ -84,7 +85,10 @@ vi.mock('../src/events.js', () => ({
 }));
 vi.mock('../src/circuit.js', () => ({ notifyCircuitChanged: vi.fn() }));
 vi.mock('../src/data.js', () => ({ updatePoiData: vi.fn(), getPatrimonialName: vi.fn((f) => f.properties.name) }));
-vi.mock('../src/database.js', () => ({ getPoiPhotos: vi.fn(async () => []) }));
+vi.mock('../src/place-photo.js', () => ({
+    publishedPhotos: (f) => f?.properties?.photos || [],
+    unpublishedPhoto: h.unpublishedPhoto,
+}));
 vi.mock('../src/ui-details.js', () => ({ openDetailsPanel: h.openDetailsPanel }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 vi.mock('../src/utils.js', async () => {
@@ -152,6 +156,10 @@ beforeEach(() => {
     h.shown.mockImplementation(() => true);
     h.openDetailsPanel.mockClear();
     h.pushMobileLevel.mockClear();
+    h.unpublishedPhoto.mockReset();
+    h.unpublishedPhoto.mockResolvedValue(null);
+    URL.createObjectURL = vi.fn(() => 'blob:apercu');
+    URL.revokeObjectURL = vi.fn();
     h.state.loadedFeatures = [
         poi('A', 50.505, 4.480),            // dans la zone visible
         poi('B', 50.506, 4.485),            // dans la zone visible
@@ -209,6 +217,56 @@ describe('Autour de moi — déplacements', () => {
         h.mapHandlers.moveend();
         expect(liveMarkers()).toHaveLength(0);
         expect(document.getElementById('follow-zoom-hint').hidden).toBe(false);
+    });
+});
+
+describe("Autour de moi — photo de l'aperçu (règle de la fiche)", () => {
+    const openSheet = (id) => liveMarkers().find((m) => m.opts.title === `Lieu ${id}`).click();
+    const photoBox = () => document.getElementById('pv-photo');
+
+    it("photo publiée : la vignette tout de suite, sans lire l'appareil", () => {
+        h.state.loadedFeatures[0].properties.photos = ['https://exemple.org/a.jpg'];
+        openSheet('A');
+        expect(photoBox().querySelector('img').getAttribute('src')).toBe('https://exemple.org/a.jpg');
+        expect(h.unpublishedPhoto).not.toHaveBeenCalled();
+        delete h.state.loadedFeatures[0].properties.photos;
+    });
+
+    it('photo pas encore publiée : la vignette, sans marque', async () => {
+        h.unpublishedPhoto.mockResolvedValue({ kind: 'local', blob: new Blob(['x']), count: 1 });
+        openSheet('A');
+        await flush();
+        expect(h.unpublishedPhoto).toHaveBeenCalledWith('A');
+        expect(photoBox().querySelector('img').getAttribute('src')).toBe('blob:apercu');
+        expect(photoBox().classList.contains('is-work')).toBe(false);
+        expect(photoBox().querySelector('.pv-photo-work')).toBeNull();
+    });
+
+    it('photo de travail (admin) : cadre en tirets et puce « Travail »', async () => {
+        h.unpublishedPhoto.mockResolvedValue({ kind: 'work', blob: new Blob(['x']), count: 2 });
+        openSheet('A');
+        await flush();
+        expect(photoBox().classList.contains('is-work')).toBe(true);
+        expect(photoBox().querySelector('.pv-photo-work').textContent).toBe('Travail');
+        expect(photoBox().querySelector('img').getAttribute('alt')).toBe('Photo de travail');
+    });
+
+    it('aucune photo : la vignette vide reste', async () => {
+        openSheet('A');
+        await flush();
+        expect(photoBox().querySelector('.pv-photo-ph')).not.toBeNull();
+        expect(photoBox().querySelector('img')).toBeNull();
+    });
+
+    it("l'aperçu a changé de lieu pendant la lecture : la photo ne s'y pose pas", async () => {
+        let resolveA;
+        h.unpublishedPhoto.mockImplementationOnce(() => new Promise((r) => { resolveA = r; }));
+        openSheet('A');
+        openSheet('B');
+        resolveA({ kind: 'work', blob: new Blob(['x']), count: 1 });
+        await flush();
+        expect(photoBox().classList.contains('is-work')).toBe(false);
+        expect(photoBox().querySelector('.pv-photo-ph')).not.toBeNull();
     });
 });
 

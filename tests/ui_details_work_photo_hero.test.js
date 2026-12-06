@@ -68,6 +68,8 @@ vi.mock('../src/templates.js', () => ({
              role="button" tabindex="0" aria-label="Ajouter une photo">
             <i class="empty-icon"></i><span class="empty-label">Ajouter une photo</span>
         </div>`,
+    // Le compteur partagé avec une photo publiée (puce papier, templates.js).
+    heroPhotoCountHtml: (n) => `<span class="cartel-hero-count">${n}</span>`,
 }));
 
 vi.mock('../src/utils.js', () => ({ sanitizeHTML: vi.fn(s => s), openPoiOnMap: vi.fn() }));
@@ -95,6 +97,8 @@ vi.mock('../src/database.js', () => ({
 
 vi.mock('../src/work-photos.js', () => ({
     getWorkPhotosById: vi.fn(() => []),
+    // Lu par la puce « Photos gardées », posée sur un hero qui a une vraie photo.
+    getKeptWorkPhotosById: vi.fn(() => []),
     loadWorkPhotoBlob: vi.fn(() => Promise.resolve(null)),
 }));
 
@@ -109,6 +113,7 @@ vi.mock('../src/ui-photo-viewer.js', () => ({
 }));
 
 import { state } from '../src/state.js';
+import { getPendingAdminPhotos } from '../src/database.js';
 import { getWorkPhotosById, loadWorkPhotoBlob } from '../src/work-photos.js';
 import { openPhotoGrid } from '../src/ui-photo-grid.js';
 import { openPhotoViewer } from '../src/ui-photo-viewer.js';
@@ -191,6 +196,33 @@ describe('Repli du hero sur les photos de travail (admin)', () => {
 
         expect(openPhotoViewer).toHaveBeenCalledTimes(1);
         expect(openPhotoViewer.mock.calls[0][0]).toHaveLength(1);
+    });
+});
+
+describe('Photo pas encore publiée (règle de la photo d\'un lieu, place-photo.js)', () => {
+    it('en attente de publication : la photo, avec le compteur d\'une photo publiée', async () => {
+        getPendingAdminPhotos.mockResolvedValueOnce([
+            { id: 'p1', blob: blob('p1') },
+            { id: 'p2', blob: blob('p2') },
+        ]);
+
+        const hero = await openPoi([]);
+
+        expect(hero.classList.contains('has-photo')).toBe(true);
+        expect(hero.classList.contains('is-empty')).toBe(false);
+        expect(hero.querySelector('.cartel-hero-count').textContent).toBe('2');
+        // L'ancien compteur n'avait plus de style depuis la v3.7.279.
+        expect(hero.querySelector('.poi-photo-count')).toBeNull();
+    });
+
+    it("elle passe avant la photo de travail : le provisoire s'efface", async () => {
+        getPendingAdminPhotos.mockResolvedValueOnce([{ id: 'p1', blob: blob('p1') }]);
+
+        const hero = await openPoi(['work/a.jpg']);
+
+        expect(hero.classList.contains('has-work-photo')).toBe(false);
+        expect(hero.querySelector('.cartel-hero-work')).toBeNull();
+        expect(loadWorkPhotoBlob).not.toHaveBeenCalled();
     });
 });
 
