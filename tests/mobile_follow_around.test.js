@@ -227,16 +227,19 @@ describe("Autour de moi — photo de l'aperçu (règle de la fiche)", () => {
     it("photo publiée : la vignette tout de suite, sans lire l'appareil", () => {
         h.state.loadedFeatures[0].properties.photos = ['https://exemple.org/a.jpg'];
         openSheet('A');
+        expect(photoBox().hidden).toBe(false);
         expect(photoBox().querySelector('img').getAttribute('src')).toBe('https://exemple.org/a.jpg');
         expect(h.unpublishedPhoto).not.toHaveBeenCalled();
         delete h.state.loadedFeatures[0].properties.photos;
     });
 
-    it('photo pas encore publiée : la vignette, sans marque', async () => {
+    it('photo pas encore publiée : le cadre apparaît avec elle, sans marque', async () => {
         h.unpublishedPhoto.mockResolvedValue({ kind: 'local', blob: new Blob(['x']), count: 1 });
         openSheet('A');
+        expect(photoBox().hidden).toBe(true); // rien tant que l'appareil n'a pas répondu
         await flush();
         expect(h.unpublishedPhoto).toHaveBeenCalledWith('A');
+        expect(photoBox().hidden).toBe(false);
         expect(photoBox().querySelector('img').getAttribute('src')).toBe('blob:apercu');
         expect(photoBox().classList.contains('is-work')).toBe(false);
         expect(photoBox().querySelector('.pv-photo-work')).toBeNull();
@@ -246,15 +249,16 @@ describe("Autour de moi — photo de l'aperçu (règle de la fiche)", () => {
         h.unpublishedPhoto.mockResolvedValue({ kind: 'work', blob: new Blob(['x']), count: 2 });
         openSheet('A');
         await flush();
+        expect(photoBox().hidden).toBe(false);
         expect(photoBox().classList.contains('is-work')).toBe(true);
         expect(photoBox().querySelector('.pv-photo-work').textContent).toBe('Travail');
         expect(photoBox().querySelector('img').getAttribute('alt')).toBe('Photo de travail');
     });
 
-    it('aucune photo : la vignette vide reste', async () => {
+    it('aucune photo : pas de cadre vide, le texte prend la largeur (planche 06b)', async () => {
         openSheet('A');
         await flush();
-        expect(photoBox().querySelector('.pv-photo-ph')).not.toBeNull();
+        expect(photoBox().hidden).toBe(true);
         expect(photoBox().querySelector('img')).toBeNull();
     });
 
@@ -266,7 +270,7 @@ describe("Autour de moi — photo de l'aperçu (règle de la fiche)", () => {
         resolveA({ kind: 'work', blob: new Blob(['x']), count: 1 });
         await flush();
         expect(photoBox().classList.contains('is-work')).toBe(false);
-        expect(photoBox().querySelector('.pv-photo-ph')).not.toBeNull();
+        expect(photoBox().hidden).toBe(true);
     });
 });
 

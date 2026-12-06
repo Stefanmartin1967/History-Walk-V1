@@ -320,8 +320,9 @@
     background: var(--surface-muted); position: relative;
 }
 .pv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pv-photo-ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-soft); opacity: .5; }
-.pv-photo-ph svg { width: 26px; height: 26px; }
+/* Sans photo, pas de cadre vide : il est caché et le texte prend la largeur
+   (planche 06b, Stefan 06/12/2026). */
+.pv-photo[hidden] { display: none; }
 /* Photo de travail (admin, 06/12/2026) : la marque de la fiche (cadre en tirets,
    puce loupe, style/cartel.css) à l'échelle de la vignette. La puce de la fiche,
    « Photo de travail », ne tient pas dans 84 px : même puce papier, plus petite,

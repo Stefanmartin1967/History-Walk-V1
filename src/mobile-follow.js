@@ -407,6 +407,9 @@ function sheetMarkup(feature, idx) {
     const isVu = !!getPoiProp(feature, 'vu');
     // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
     // publiée tout de suite ; à défaut, celle de l'appareil (hydrateSheetPhoto).
+    // Sans photo, pas de cadre vide : le texte prend la largeur (maquette,
+    // planche 06b ; Stefan, 06/12/2026). Le cadre attend caché une photo de
+    // l'appareil.
     const photoUrl = publishedPhotos(feature)[0] || null;
 
     return `
@@ -414,10 +417,8 @@ function sheetMarkup(feature, idx) {
             <span class="pv-handle"></span>
         </button>
         <div class="pv-row">
-            <div class="pv-photo" id="pv-photo">
-                ${photoUrl
-                    ? `<img src="${escapeHtml(photoUrl)}" alt="" loading="lazy">`
-                    : `<div class="pv-photo-ph"><i data-lucide="image"></i></div>`}
+            <div class="pv-photo" id="pv-photo"${photoUrl ? '' : ' hidden'}>
+                ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="" loading="lazy">` : ''}
             </div>
             <div class="pv-body">
                 <span class="pv-eyebrow">${lead ? `${lead} · ` : ''}${escapeHtml(cat.toUpperCase())}</span>
@@ -479,6 +480,7 @@ async function hydrateSheetPhoto(poiId) {
     if (!box) return;
     revokeSheetObjUrl();
     _sheetObjUrl = URL.createObjectURL(photo.blob);
+    box.hidden = false; // le cadre, caché faute de photo publiée, apparaît avec elle
     if (photo.kind !== 'work') {
         box.innerHTML = `<img src="${_sheetObjUrl}" alt="">`;
         return;
