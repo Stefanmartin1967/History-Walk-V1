@@ -147,7 +147,7 @@ export default defineConfig({
           },
           {
             // Tuiles de carte (CARTO « Voyager » par défaut, OSM « Plan », OSM
-            // France « Plan (FR) », Google « Satellite ») : StaleWhileRevalidate —
+            // France « Plan (FR) ») : StaleWhileRevalidate —
             // la tuile en cache s'affiche tout de suite, et le service worker la
             // redemande en arrière-plan pour l'affichage suivant. Une tuile vue une
             // fois reste dispo hors ligne : c'est ce qui permet le « pack terrain »
@@ -155,6 +155,10 @@ export default defineConfig({
             // chargent) → sur le terrain elles sont déjà là, carte lisible même
             // sans réseau (la redemande échoue sans conséquence). Cf. map.js. Sur
             // mobile, seul Voyager s'affiche (contrôles Leaflet masqués en suivi).
+            // Le « Satellite » (Esri, depuis le 06/12/2026) n'est pas gardé : absent
+            // du motif, faute de savoir ce que les conditions d'Esri permettent
+            // (cf. map.js). Les tuiles Google gardées avant sont effacées par
+            // public/sw-cleanup.js.
             //
             // Jusqu'à v3.7.440, CacheFirst : une tuile vue au moins une fois tous
             // les 30 jours n'était JAMAIS redemandée. L'expiration de Workbox remet
@@ -164,7 +168,7 @@ export default defineConfig({
             //
             // La redemande passe par le cache HTTP du navigateur, qui suit les
             // en-têtes de chaque serveur (relevés le 19/10/2026 : CARTO 30 jours,
-            // Google 1 h, OSM et OSM France de quelques minutes à un jour). Tant
+            // OSM et OSM France de quelques minutes à un jour). Tant
             // qu'une tuile y est fraîche, rien ne part sur le réseau ; ensuite,
             // requête conditionnelle (ETag), réponse 304 sans image si la tuile n'a
             // pas changé. La charge des serveurs est donc celle d'un navigateur sans
@@ -192,11 +196,11 @@ export default defineConfig({
             // supprimée, donc un pack préparé en octobre aurait disparu en mars.
             // maxEntries 1000 (256 jusqu'à v3.7.442) : un circuit préparé, c'est
             // environ 28 tuiles (suivi mobile, mesuré le 20/10/2026), soit ~600
-            // pour les 21 circuits de Djerba. 1000 tuiles Voyager ≈ 5 Mo ; au pire
-            // ~30 Mo sur PC en Satellite (31 Ko la tuile). purgeOnQuotaError : ce
+            // pour les 21 circuits de Djerba. 1000 tuiles Voyager ≈ 5 Mo (le
+            // Satellite n'y entre plus depuis le 06/12/2026). purgeOnQuotaError : ce
             // cache, le plus facile à reconstituer, part en premier si le quota
             // sature.
-            urlPattern: /^https:\/\/(?:[a-c]\.tile\.openstreetmap\.org|[a-c]\.tile\.openstreetmap\.fr|[a-d]\.basemaps\.cartocdn\.com|mt[0-3]\.google\.com)\//,
+            urlPattern: /^https:\/\/(?:[a-c]\.tile\.openstreetmap\.org|[a-c]\.tile\.openstreetmap\.fr|[a-d]\.basemaps\.cartocdn\.com)\//,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'map-tiles-cors',

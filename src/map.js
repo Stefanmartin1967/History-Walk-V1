@@ -33,7 +33,9 @@ const DEFAULT_CENTER = [33.77478, 10.94353];
 const DEFAULT_ZOOM = 12.7;
 
 // Une tuile en erreur garde son <img> sans image : chargement fini, largeur nulle.
+// Le Satellite réunit deux couches (images et noms) : on regarde chacune.
 function hasBrokenTiles(layer) {
+    if (layer.getLayers) return layer.getLayers().some(hasBrokenTiles);
     const container = layer.getContainer();
     return !!container && [...container.querySelectorAll('img.leaflet-tile')]
         .some((img) => img.complete && img.naturalWidth === 0);
@@ -67,21 +69,22 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         position: 'topleft'
     }).addTo(map);
 
-    // Les quatre couches sont chargées en CORS (`crossOrigin: true`) : leurs
-    // serveurs renvoient tous `Access-Control-Allow-Origin: *` (vérifié le
-    // 18/10/2026). Sans cette option, Leaflet crée des <img> sans crossorigin,
-    // les tuiles arrivent en réponses « opaques » et Chrome compte chacune
-    // ~7,8 Mo dans le stockage du site (mesuré), au lieu de quelques Ko : 2,2 Go
-    // affichés pour heripia.com. Mise en cache : `map-tiles-cors` (vite.config.js).
-    // Si un serveur retirait un jour cet en-tête, ses tuiles ne s'afficheraient
-    // plus : retirer l'option de SA couche (tuiles de nouveau affichées, mais
-    // plus gardées hors-ligne, le cache n'acceptant que les réponses CORS).
+    // Les fonds sont chargés en CORS (`crossOrigin: true`) : leurs serveurs
+    // renvoient tous `Access-Control-Allow-Origin: *` (vérifié le 18/10/2026,
+    // Esri le 06/12/2026). Sans cette option, Leaflet crée des <img> sans
+    // crossorigin, les tuiles arrivent en réponses « opaques » et Chrome compte
+    // chacune ~7,8 Mo dans le stockage du site (mesuré), au lieu de quelques
+    // Ko : 2,2 Go affichés pour heripia.com. Mise en cache : `map-tiles-cors`
+    // (vite.config.js), sauf le Satellite. Si un serveur retirait un jour cet
+    // en-tête, ses tuiles ne s'afficheraient plus : retirer l'option de SA
+    // couche (tuiles de nouveau affichées, mais plus gardées hors-ligne, le
+    // cache n'acceptant que les réponses CORS).
 
     // 1. Couche "Plan" (OpenStreetMap) - Très léger
     const planLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         crossOrigin: true,
-        // Google Satellite monte à z20, pas OSM/Voyager (tuiles jusqu'à z19). Sans
+        // Le Satellite monte à z20, pas OSM/Voyager (tuiles jusqu'à z19). Sans
         // alignement, ces couches se GRISAIENT dans le contrôle de calques dès qu'on
         // zoomait à z20 (impossible de revenir en OSM/Voyager au zoom de pose d'un
         // point d'accès). Fix : maxNativeZoom=19 (tuiles agrandies au-delà) +
@@ -90,16 +93,56 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         maxZoom: 20
     });
 
-    // 2. Couche "Satellite Hybride" (Google Maps) - Le meilleur compromis
-    // HTTPS forcé : le CSP `img-src` n'autorise que `https://*.google.com`. En
-    // ligne, Chrome fait un Mixed Content Auto-Upgrade pour HTTP → HTTPS, mais
-    // en dev local (HTTP), pas d'auto-upgrade → la tile était bloquée.
-    const googleHybridLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    // 2. Couche "Satellite" (Esri), à la place de Google depuis le 06/12/2026
+    //    (décision de Stefan). Les règles de Google ne permettent son satellite
+    //    nulle part dans la carte de Heripia : ses tuiles étaient prises sur ses
+    //    serveurs sans clé, hors de son offre officielle, et gardées hors-ligne
+    //    alors qu'il interdit de stocker son contenu ; son offre officielle (Map
+    //    Tiles API) refuse le satellite aux nouveaux projets européens.
+    //
+    //    Deux couches réunies, comme la vue hybride de Google : les images
+    //    (World Imagery, tuiles de 256 px) et les noms par-dessus (style
+    //    « arcgis/imagery/labels » du service Static Basemap Tiles). Les tuiles
+    //    de noms font 512 px, avec un niveau de moins pour la même zone :
+    //    tileSize 512 + zoomOffset -1.
+    //
+    //    Images jusqu'à z18 sur Djerba, z19 en Wallonie ; plus près, rien
+    //    (404 ; le service public d'Esri y met une tuile « Map data not yet
+    //    available »), mesuré le 06/12/2026 → maxNativeZoom 18 : de z19 à z20,
+    //    les images de z18 sont agrandies.
+    //
+    //    Clé du compte ArcGIS Location Platform de Stefan (privilèges « Basemap
+    //    styles service » et « Static basemap tiles »), adresses autorisées :
+    //    heripia.com et localhost:5173. Esri ne les fait respecter que pour les
+    //    noms : les images répondent depuis n'importe quel site (vérifié le
+    //    06/12/2026). Volontairement en clair, comme CARTO_KEY et pour la même
+    //    raison. Créée le 06/12/2026, valable un an au plus (date exacte sur
+    //    sa page, location.arcgis.com → Content) : la renouveler avant, sinon
+    //    le satellite reste gris. Gratuit jusqu'à 2 millions de tuiles
+    //    par mois (images et noms comptés ensemble), sans carte bancaire :
+    //    au-delà, plus de tuiles jusqu'au mois suivant, mais aucune facture.
+    //    « Powered by Esri » et les sources sont une condition d'usage : ne pas
+    //    les retirer.
+    //
+    //    Pas gardé hors-ligne : absent du cache du service worker
+    //    (vite.config.js), faute de savoir ce que les conditions d'Esri
+    //    permettent.
+    const ESRI_KEY = 'AAPTa4in21bQZzeYWlbQ18e2WRQ..m-LDmMgzdgQMlvKGtQaIGxVqQCxvKXvzZYWLg90dnNgjirq8eZkrUF1SKCrVhP4ezkPWue8LEZFuGsJhu05VrdKMM-_NXEhDy0mMB7Ux6LiJVROuHg6IW3qo3ReDb5E6eg0DYhOJt-RDNM9QCFnWNAzNs3pJuVCC5gp2oCewvcyVe0FCKPUWYxVs7Easzh_8Gs0YomkHzmmOQymOtQnNUopRtzB39M5-PeJY2ntu4quBwUsl7aNJBg..AT1_1yexTegG';
+    const esriImageryLayer = L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_KEY}`, {
+        maxNativeZoom: 18,
         maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps',
+        attribution: 'Powered by <a href="https://www.esri.com/">Esri</a> | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
         crossOrigin: true
     });
+    const esriLabelsLayer = L.tileLayer(`https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token=${ESRI_KEY}`, {
+        tileSize: 512,
+        zoomOffset: -1,
+        maxZoom: 20,
+        zIndex: 2, // au-dessus des images
+        attribution: 'Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community',
+        crossOrigin: true
+    });
+    const satelliteLayer = L.layerGroup([esriImageryLayer, esriLabelsLayer]);
 
     // 3. Couche "Voyager" (CARTO) — beige clair, lisible pour les marqueurs
     //    ocre du chantier iconification. Devient la couche par défaut (20/05/2026).
@@ -135,6 +178,11 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         crossOrigin: true
     });
 
+    // Mention des sources AVANT le premier fond : au changement de fond, Leaflet
+    // 1.9 ne retire que la mention des couches ajoutées après elle. Créée après
+    // Voyager, la mention de CARTO restait sur tous les fonds (vu le 06/12/2026).
+    L.control.attribution({ position: 'bottomleft' }).addTo(map);
+
     // Ajout de la couche par défaut (Voyager — base claire, friendly pour les icônes ocre)
     voyagerLayer.addTo(map);
 
@@ -147,11 +195,10 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         "Voyager": voyagerLayer,
         "Plan": planLayer,
         "Plan (FR)": planFrLayer,
-        "Satellite": googleHybridLayer
+        "Satellite": satelliteLayer
     };
 
     L.control.layers(baseMaps, null, { position: 'topleft' }).addTo(map);
-    L.control.attribution({ position: 'bottomleft' }).addTo(map);
 
     // Retour du réseau (network-status.js) : une tuile demandée hors-ligne (zone
     // jamais vue) reste grise, Leaflet 1.9 ne redemandant une tuile en erreur
