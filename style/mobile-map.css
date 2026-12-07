@@ -10,6 +10,8 @@
    PR 5 : le suivi sur la même carte (planche 08).
    PR 6 : l'aperçu qu'on tire pour la fiche, et son bouton selon le moment
    (planches 06a à 06d).
+   PR 7 : la fenêtre « Filtres », en deux onglets (Lieux, Circuits) ; pas de
+   planche, elle reprend la fenêtre des filtres de « Mes Circuits ».
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -1181,4 +1183,172 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 @media (prefers-reduced-motion: reduce) {
     #mobile-container.is-settling { transition: none; }
+}
+
+/* ============================================================
+   LA FENÊTRE « FILTRES » (PR 7, map-filters.js)
+   ============================================================
+   La coque de la fenêtre des filtres de « Mes Circuits » (mobile.css,
+   .filter-sheet-*) et ses lignes (panels.css : .filter-section, .fchk, .fseg,
+   .ms-zone-*). En plus : les deux onglets, les groupes de « Type de lieu » et
+   les lignes à trois états. */
+.mf-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 10px 14px 0;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface-muted);
+    flex-shrink: 0;
+}
+.mf-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+.mf-tab.is-on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--line);
+}
+.mf-tab-n {
+    min-width: 18px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+}
+.mf-body { padding-bottom: 6px; }
+.filter-sheet-foot .filter-reset:disabled { opacity: .45; cursor: default; }
+
+/* La zone, repliée comme le menu du PC : la zone choisie, puis la liste. */
+.mf-zone-select {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.mf-zone-select.is-on { border-color: var(--brand); background: var(--brand-soft); }
+.mf-zone-select svg { width: 15px; height: 15px; color: var(--ink-soft); flex-shrink: 0; }
+.mf-zone-value { flex: 1; min-width: 0; }
+.mf-zone-select[aria-expanded="true"] .mf-zone-chev { transform: rotate(180deg); }
+.mf-zone-list { margin-top: 6px; }
+
+/* Une ligne à trois états : son nom, puis Tous / Masquer / Afficher. */
+.mf-seg-row + .mf-seg-row,
+.mf-seg-row + .fchk { margin-top: 12px; }
+.mf-seg-label {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.mf-seg-row .fseg button { min-height: 34px; font-size: 12.5px; }
+
+/* Type de lieu : un groupe, sa case (tout le groupe) et son nom (le déplie). */
+.mf-group + .mf-group { margin-top: 2px; }
+.mf-group-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.mf-group-check {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.mf-box {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+}
+.mf-box svg { width: 12px; height: 12px; color: #fff; opacity: 0; stroke-width: 3.5; }
+.mf-group-check.is-on .mf-box,
+.mf-group-check.is-mixed .mf-box { background: var(--brand); border-color: var(--brand); }
+.mf-group-check.is-on .mf-box svg,
+.mf-group-check.is-mixed .mf-box svg { opacity: 1; }
+.mf-group-toggle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 8px 0 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.mf-group-name { flex: 1; min-width: 0; }
+.mf-group-n {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+.mf-group-n.is-active { color: var(--brand); font-weight: 700; }
+.mf-group-toggle svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-soft);
+    transition: transform .15s;
+}
+.mf-group.is-open .mf-group-toggle svg { transform: rotate(180deg); }
+.mf-group-cats { padding: 0 0 6px 30px; }
+
+/* Une catégorie : son icône, son nom, ses lieux, sa case. */
+.mf-cat .mf-cat-ico {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--ink-soft);
+}
+.mf-cat .mf-cat-ico svg { width: 15px; height: 15px; }
+.mf-cat-n {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
 }

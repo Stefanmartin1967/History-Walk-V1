@@ -19,6 +19,8 @@
 // La fenêtre des filtres (bottom sheet aligné PC) : Type de circuit / Distance /
 // Tri / Zone / Mon parcours / Visibilité. Mode instant : chaque toucher
 // applique tout de suite ; celui qui l'a ouverte redessine sa liste (onChange).
+// Son contenu se monte aussi seul (mountCircuitFilters) : la partie « Circuits »
+// de la fenêtre « Filtres » de la nouvelle carte (map-filters.js, PR 7).
 
 import { state, setActiveFilter, setFilterCompleted } from './state.js';
 import { getPoiId, getSearchableNames } from './data.js';
@@ -46,7 +48,8 @@ let filterVisibility   = 'visible'; // 'visible' | 'hidden' | 'all' (Phase 1c �
 // pas de 'done').
 let lastSeenStateFilterCompleted = false;
 
-// La fenêtre ouverte : { el, onChange, count, onRequestClose }.
+// La fenêtre ouverte : { el, body, onChange, count, onRequestClose } ; ou le
+// contenu monté seul ailleurs : { el, body, onChange, embedded: true }.
 let sheet = null;
 let sheetOpen = false; // reste vrai pendant l'animation de fermeture
 
@@ -269,7 +272,7 @@ export function openCircuitFiltersSheet({ onChange, count, onRequestClose = null
     // elles, la croix était un bouton vide (trouvé le 07/12/2026). Celles du
     // contenu se dessinent avec lui (renderFilterSheetBody).
     createIcons({ icons: appIcons, root: overlay });
-    sheet = { el: overlay, onChange, count, onRequestClose };
+    sheet = { el: overlay, body: overlay.querySelector('#filter-sheet-body'), onChange, count, onRequestClose };
 
     renderFilterSheetBody();
 
@@ -292,6 +295,25 @@ export function openCircuitFiltersSheet({ onChange, count, onRequestClose = null
 
     // Animation d'entrée (next frame)
     requestAnimationFrame(() => overlay.classList.add('is-open'));
+}
+
+/**
+ * Monte le contenu de la fenêtre seul, dans un autre cadre (la partie
+ * « Circuits » de la fenêtre « Filtres » de la nouvelle carte). Mêmes filtres,
+ * même mode instant ; refreshCircuitFiltersSheet le redessine.
+ * @param {HTMLElement} container
+ * @param {object} opts
+ * @param {() => void} opts.onChange un filtre a changé
+ */
+export function mountCircuitFilters(container, { onChange }) {
+    if (sheetOpen) return;
+    sheet = { el: container, body: container, onChange, count: () => 0, onRequestClose: null, embedded: true };
+    renderFilterSheetBody();
+}
+
+/** Démonte le contenu monté seul. */
+export function unmountCircuitFilters() {
+    if (sheet?.embedded) sheet = null;
 }
 
 /** Ferme la fenêtre des filtres, si elle est ouverte. */
@@ -360,7 +382,7 @@ function updateSheetBadge() {
 
 function renderFilterSheetBody() {
     if (!sheet) return;
-    const body = sheet.el.querySelector('#filter-sheet-body');
+    const body = sheet.body;
     if (!body) return;
 
     const distLabel = (filterMinKm === 0 && filterMaxKm === DIST_MAX_KM)

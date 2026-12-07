@@ -17,8 +17,8 @@
 //     position), en contour (carte libre, après un geste). L'état reste tant que
 //     Heripia reste ouvert. Loin des lieux, la carte reste sur la destination ;
 //   - le dock à quatre boutons, avec leurs mots : Carte (cet écran), Filtre
-//     (« bientôt », jusqu'à la PR 7), Ajout et Menu, ceux d'aujourd'hui, qui
-//     quittent la carte ;
+//     (la fenêtre « Filtres » depuis la PR 7), Ajout et Menu, ceux
+//     d'aujourd'hui, qui quittent la carte ;
 //   - un lieu touché ouvre l'aperçu d'aujourd'hui (place-sheet.js). « Fiche »
 //     ouvre la fiche ; le Back depuis la fiche rend la carte où on l'a laissée.
 // PR 2, la recherche (plan validé par Stefan le 07/12/2026 : « Oui, on part ») :
@@ -72,10 +72,20 @@
 //   - la croix, ou le Back, arrêtent le suivi : l'écran du circuit revient tel
 //     qu'on l'a laissé, la carte reste où elle est, et la position s'éteint,
 //     sauf si on l'avait allumée avant.
+// PR 7, la fenêtre « Filtres » (plan validé par Stefan le 07/12/2026 : « Oui,
+// on part ») :
+//   - « Filtre » du dock ouvre la fenêtre (map-filters.js) sur l'onglet Lieux,
+//     le bouton des filtres du tiroir remonté sur l'onglet Circuits ;
+//   - la carte suit tout de suite ; un circuit ouvert, ou suivi, garde tous ses
+//     lieux (son propre calque) ; les drapeaux suivent les filtres des circuits ;
+//   - la zone est commune aux lieux et aux circuits : la changer, d'un côté ou
+//     de l'autre, passe par applyFilters ;
+//   - le point sur « Filtre » : un filtre actif, des lieux ou des circuits.
 // Historique : [.., #carte, #recherche?, #sheet?] ou [.., #carte, #sheet?] ou
-// [.., #carte, #liste, #filtres?]. Ouvrir la recherche remplace l'entrée de
-// l'aperçu, pour que la pile garde cette forme ; le tiroir remonté a sa propre
-// entrée (#liste), la fenêtre de ses filtres aussi (#filtres). L'écran d'un
+// [.., #carte, #liste?]. Ouvrir la recherche remplace l'entrée de l'aperçu,
+// pour que la pile garde cette forme ; le tiroir remonté a sa propre entrée
+// (#liste). La fenêtre « Filtres » pose la sienne (#filtres) sur le niveau
+// où on l'ouvre. L'écran d'un
 // circuit s'empile sur #carte, #liste ou #recherche, ou remplace #sheet :
 // [.., #circuit, #circuit-fiche?, #sheet?] (#circuit-fiche : son tiroir
 // remonté). Le suivi s'empile sur l'écran du circuit :
@@ -113,8 +123,9 @@ import {
 } from './geo-permission.js';
 import {
     filterCircuits, getActiveCircuitFilters, removeCircuitFilter, resetCircuitFilters,
-    circuitsEmptyHint, openCircuitFiltersSheet, closeCircuitFiltersSheet,
+    circuitsEmptyHint,
 } from './circuit-filters.js';
+import { openMapFilters, closeMapFilters } from './map-filters.js';
 import { mountCircuitDrawer } from './circuit-drawer.js';
 import { createStartLayer, circuitPassesIn } from './circuit-starts.js';
 import {
@@ -173,7 +184,9 @@ let _onResize = null;      // l'écran change de taille : les hauteurs du tiroir
 let _drawer = null;        // le tiroir (circuit-drawer.js)
 let _drawerHeight = 'mid'; // sa hauteur, gardée pour le retour d'un circuit ouvert depuis lui
 let _listLevel = false;    // l'entrée #liste est là (tiroir remonté)
-let _filtersLevel = false; // l'entrée #filtres est là (fenêtre des filtres du tiroir)
+let _filtersLevel = false; // l'entrée #filtres est là (la fenêtre « Filtres », PR 7)
+let _filtersBase = '';     // l'entrée sur laquelle elle s'est posée
+let _placeCount = 0;       // les lieux sur la carte : « Voir 312 lieux »
 let _starts = null;        // les drapeaux (circuit-starts.js)
 let _circuits = [];        // les circuits qui passent les filtres : les drapeaux
 let _here = [];            // ceux qui passent dans la partie visible : la liste
@@ -349,10 +362,8 @@ function buildOverlay() {
         if (chip) { removeActiveFilter(chip.dataset.remove); return; }
         if (e.target.closest('[data-clear]')) resetAll();
     });
-    // Filtre : la fenêtre des filtres arrive avec la PR 7.
-    overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => {
-        showMapToast({ icon: 'list-filter', title: 'Les filtres arrivent bientôt.' });
-    });
+    // Filtre : la fenêtre « Filtres », sur l'onglet Lieux (PR 7).
+    overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => openFilters('places'));
     // Ajout et Menu : ceux d'aujourd'hui, qui quittent la carte. Le Menu remet sa
     // vue, sous la carte, d'où l'on a ouvert la carte.
     overlay.querySelector('#mmap-dock-add').addEventListener('click', () => {
@@ -495,8 +506,10 @@ function fitDestination() {
 /**
  * Back pendant la carte d'essai (mobile-nav.onHwBack). Décidé d'après l'entrée
  * où l'on revient, la pile étant [.., #carte, #recherche?, #sheet?],
- * [.., #carte, #sheet?] ou [.., #carte, #liste, #filtres?] :
- *   - #liste : la fenêtre des filtres du tiroir se ferme ; il reste remonté ;
+ * [.., #carte, #sheet?] ou [.., #carte, #liste?] :
+ *   - la fenêtre « Filtres » ouverte (son entrée #filtres, posée sur n'importe
+ *     quel niveau où le dock se voit) : elle se ferme, rien d'autre ne bouge ;
+ *   - #liste : rien (un circuit ouvert depuis le tiroir remonté est fermé) ;
  *   - #recherche : on quitte l'aperçu d'un lieu choisi, la liste revient ;
  *   - #carte : la recherche, ou l'aperçu, se ferme ; le tiroir remonté revient
  *     à mi-hauteur, comme avec son bouton « Carte » ; la carte reste ;
@@ -513,6 +526,13 @@ function fitDestination() {
  */
 export function mobileMapBack() {
     const hash = location.hash;
+    // La fenêtre « Filtres » se ferme ; revenu sur l'entrée où elle s'est
+    // posée, rien d'autre ne bouge. Plus bas (Ajout, Menu), la suite aussi.
+    if (_filtersLevel) {
+        _filtersLevel = false;
+        closeMapFilters();
+        if (hash === _filtersBase) return;
+    }
     if (_fw) {
         // [.., #suivi, #sheet] : l'aperçu se ferme, le suivi continue.
         if (hash === '#suivi') {
@@ -534,13 +554,7 @@ export function mobileMapBack() {
         }
         if (hash === '#carte' || hash === '#liste' || hash === '#recherche') returnToExplore();
     }
-    if (hash === '#liste') {
-        if (_filtersLevel) {
-            _filtersLevel = false;
-            closeCircuitFiltersSheet();
-        }
-        return;
-    }
+    if (hash === '#liste') return;
     if (hash === '#recherche' && _searchLevel) {
         closeSheet();
         showSearch();
@@ -593,7 +607,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     _markersById = new Map();
     // Le tiroir et les drapeaux. Sa hauteur et la partie mesurée restent, pour
     // le retour d'un circuit ouvert depuis lui (resumeMobileMap).
-    if (_filtersLevel) closeCircuitFiltersSheet();
+    if (_filtersLevel) closeMapFilters();
     _filtersLevel = false;
     _listLevel = false;
     if (_onCircuitsChanged) { eventBus.off('circuit:list-updated', _onCircuitsChanged); _onCircuitsChanged = null; }
@@ -683,6 +697,7 @@ function showPlaces(features) {
     });
     // En une fois : addLayers active le chargement par morceaux (chunkedLoading).
     _cluster.addLayers(markers);
+    _placeCount = markers.length;
     // Le lieu choisi que cachait un filtre est revenu parmi les autres.
     if (_tempMarker && _markersById.has(_tempMarker.poiId)) removeTempMarker();
 }
@@ -1410,13 +1425,19 @@ function refreshFilterUi() {
     band.innerHTML = filters.length === 0 ? '' : filters.map(chipHtml).join('')
         + '<button type="button" class="mmap-band-clear" data-clear>Tout réinitialiser</button>';
     createIcons({ icons: appIcons, root: band });
+    refreshDockDot();
+}
+
+// Le point sur « Filtre » : un filtre actif, des lieux ou des circuits (la
+// zone, commune aux deux, ne compte qu'une fois).
+function refreshDockDot() {
+    if (!_overlay) return;
+    const n = getActiveFilters().length + getActiveCircuitFilters().length
+        - (state.activeFilters?.zone ? 1 : 0);
     const btn = _overlay.querySelector('#mmap-dock-filter');
-    btn.querySelector('.mmap-dock-dot').hidden = filters.length === 0;
-    if (filters.length > 0) {
-        btn.setAttribute('aria-label', `Filtre, ${filters.length} actif${filters.length > 1 ? 's' : ''}`);
-    } else {
-        btn.removeAttribute('aria-label');
-    }
+    btn.querySelector('.mmap-dock-dot').hidden = n === 0;
+    if (n > 0) btn.setAttribute('aria-label', `Filtre, ${n} actif${n > 1 ? 's' : ''}`);
+    else btn.removeAttribute('aria-label');
 }
 
 // La puce entière retire son filtre, d'un toucher.
@@ -1435,9 +1456,13 @@ function buildDrawer(resume) {
         onRequestHeight: requestDrawerHeight,
         onOpen: (id) => openCircuit(id),
         onToggled: refreshCircuits,
-        onFilters: openDrawerFilters,
-        onRemoveFilter: (id) => { if (removeCircuitFilter(id)) refreshCircuits(); },
-        onResetFilters: () => { resetCircuitFilters(); refreshCircuits(); },
+        onFilters: () => openFilters('circuits'),
+        onRemoveFilter: (id) => { if (removeCircuitFilter(id)) circuitFiltersChanged(id === 'zone'); },
+        onResetFilters: () => {
+            const zone = !!state.activeFilters?.zone;
+            resetCircuitFilters();
+            circuitFiltersChanged(zone);
+        },
     });
     // À mi-hauteur à l'ouverture. Au retour d'un circuit ouvert depuis lui, la
     // hauteur où on l'avait laissé : remonté, le Back a retrouvé l'entrée #liste.
@@ -1504,6 +1529,7 @@ function applyDrawerHeight(next) {
 function refreshCircuits() {
     if (!_active || !_drawer) return;
     _circuits = filterCircuits();
+    refreshDockDot();
     if (_cs) return; // l'écran d'un circuit cache les drapeaux et le tiroir
     if (_starts) _starts.show(_circuits);
     refreshHere();
@@ -1527,17 +1553,35 @@ function refreshHere() {
 }
 
 
-// Le bouton des filtres du tiroir remonté : la fenêtre de « Mes Circuits », sur
-// sa propre entrée d'historique ; le Back la ferme, comme sa croix.
-function openDrawerFilters() {
-    if (_filtersLevel || _drawerHeight !== 'high') return;
+// Un filtre des circuits retiré dans le tiroir. La zone vaut aussi pour les
+// lieux : elle passe par applyFilters (data:filtered redessine tout).
+function circuitFiltersChanged(zoneChanged) {
+    if (zoneChanged) applyFilters();
+    else refreshCircuits();
+}
+
+// La fenêtre « Filtres » (map-filters.js, PR 7), sur sa propre entrée
+// d'historique ; le Back la ferme, comme sa croix. Le dock l'ouvre sur Lieux,
+// le bouton des filtres du tiroir remonté sur Circuits. Pas pendant le suivi
+// (ni dock ni tiroir).
+function openFilters(tab) {
+    if (!_active || _filtersLevel || _fw) return;
+    _filtersBase = location.hash;
     pushMobileLevel('filtres');
     _filtersLevel = true;
-    openCircuitFiltersSheet({
-        onChange: refreshCircuits,
-        count: () => _here.length,
+    openMapFilters({
+        tab,
+        placesCount: () => _placeCount,
+        circuitsCount: circuitsHereCount,
+        onCircuitsChange: refreshCircuits,
         onRequestClose: () => history.back(),
     });
+}
+
+// « Voir 12 circuits » : ceux d'ici, comme le tiroir, même sous l'écran d'un
+// circuit (la partie de la carte mesurée avant lui).
+function circuitsHereCount() {
+    return _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)).length : _circuits.length;
 }
 
 // ─── LA PARTIE VISIBLE DE LA CARTE ────────────────────────────────────────────

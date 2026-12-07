@@ -71,8 +71,9 @@ const h = vi.hoisted(() => {
         circuitFilters: [],  // getActiveCircuitFilters
         removeCircuitFilter: vi.fn(() => true),
         resetCircuitFilters: vi.fn(),
-        openFiltersSheet: vi.fn(),
-        closeFiltersSheet: vi.fn(),
+        // La fenêtre « Filtres » (PR 7)
+        openMapFilters: vi.fn(),
+        closeMapFilters: vi.fn(),
         toggleDone: vi.fn(async () => ({ success: true })),
         size: null,          // taille de la carte : null tant qu'elle n'est pas mesurée
         // L'écran d'un circuit (PR 4)
@@ -254,8 +255,11 @@ vi.mock('../src/circuit-filters.js', () => ({
     removeCircuitFilter: h.removeCircuitFilter,
     resetCircuitFilters: h.resetCircuitFilters,
     circuitsEmptyHint: () => 'Aucun officiel pour ces critères.',
-    openCircuitFiltersSheet: h.openFiltersSheet,
-    closeCircuitFiltersSheet: h.closeFiltersSheet,
+}));
+// La fenêtre « Filtres » (PR 7) : map_filters.test.js.
+vi.mock('../src/map-filters.js', () => ({
+    openMapFilters: h.openMapFilters,
+    closeMapFilters: h.closeMapFilters,
 }));
 vi.mock('../src/circuit.js', () => ({
     isCircuitTested: () => false,
@@ -360,7 +364,7 @@ beforeEach(async () => {
     [h.fitBounds, h.flyTo, h.panTo, h.setView, h.setBaseLayer, h.emit, h.pushMobileLevel,
         h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
         h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
-        h.removeCircuitFilter, h.resetCircuitFilters, h.openFiltersSheet, h.closeFiltersSheet,
+        h.removeCircuitFilter, h.resetCircuitFilters, h.openMapFilters, h.closeMapFilters,
         h.toggleDone, h.loadCircuit, h.deleteCircuit, h.confirm,
         h.newPlace, h.nearby, h.createPlace].forEach((fn) => fn.mockClear());
     h.allCircuits = [];
@@ -394,7 +398,9 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-    if (mm.isMobileMapActive()) {
+    // La fenêtre « Filtres » posée sur #actions (son entrée est factice ici) :
+    // un premier Back la ferme, le suivant ferme la carte.
+    for (let i = 0; i < 3 && mm.isMobileMapActive(); i++) {
         setHash('#actions');
         mm.mobileMapBack();
     }
@@ -684,7 +690,9 @@ describe('la recherche en haut de la carte', () => {
 
     it('elle efface le message de la carte', () => {
         openMap();
-        $('#mmap-dock-filter').click();
+        posBtn().click();
+        fix(BRUXELLES); // « loin » : le message de la carte
+        expect(toast().hidden).toBe(false);
         searchBtn().click();
         expect(toast().hidden).toBe(true);
     });
@@ -991,11 +999,17 @@ describe('les gestes posés sur l\'écran de la carte (défaut trouvé par Stefa
 });
 
 describe('le dock pendant l\'essai', () => {
-    it('Filtre : les filtres arrivent bientôt', () => {
+    it('Filtre : la fenêtre « Filtres », sur l\'onglet Lieux et sa propre entrée (PR 7)', () => {
+        h.filtered = [poi(1, 33.80, 10.90), poi(2, 33.70, 10.80), poi(3, 33.75, 10.85)];
         openMap();
         $('#mmap-dock-filter').click();
-        expect(toast().hidden).toBe(false);
-        expect(toastTitle()).toBe('Les filtres arrivent bientôt.');
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('filtres');
+        expect(h.openMapFilters).toHaveBeenCalledTimes(1);
+        const win = h.openMapFilters.mock.calls[0][0];
+        expect(win.tab).toBe('places');
+        expect(win.placesCount()).toBe(3); // « Voir 3 lieux » : ceux de la carte
+        $('#mmap-dock-filter').click(); // déjà ouverte : rien de plus
+        expect(h.openMapFilters).toHaveBeenCalledTimes(1);
     });
 
     it('Menu quitte la carte et rend le Menu d\'aujourd\'hui', () => {
@@ -1653,14 +1667,15 @@ describe('les filtres du tiroir remonté', () => {
         openMap();
         handle().click();
         $('.mmap-dr-filters').click();
-        return h.openFiltersSheet.mock.calls[0][0];
+        return h.openMapFilters.mock.calls[0][0];
     }
 
-    it('son bouton ouvre la fenêtre des filtres de « Mes Circuits », sur sa propre entrée', () => {
+    it('son bouton ouvre la fenêtre « Filtres » sur l\'onglet Circuits, sur sa propre entrée', () => {
         h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
         const sheet = openFilters();
         expect(h.pushMobileLevel).toHaveBeenLastCalledWith('filtres');
-        expect(sheet.count()).toBe(2); // « Voir 2 circuits » : ceux d'ici
+        expect(sheet.tab).toBe('circuits');
+        expect(sheet.circuitsCount()).toBe(2); // « Voir 2 circuits » : ceux d'ici
     });
 
     it('sa croix remonte l\'historique ; ce Back la ferme, le tiroir reste remonté', () => {
@@ -1668,10 +1683,10 @@ describe('les filtres du tiroir remonté', () => {
         const sheet = openFilters();
         sheet.onRequestClose();
         expect(back).toHaveBeenCalledTimes(1);
-        expect(h.closeFiltersSheet).not.toHaveBeenCalled();
+        expect(h.closeMapFilters).not.toHaveBeenCalled();
         setHash('#liste');
         mm.mobileMapBack();
-        expect(h.closeFiltersSheet).toHaveBeenCalledTimes(1);
+        expect(h.closeMapFilters).toHaveBeenCalledTimes(1);
         expect(drawerHeight()).toBe('high');
         expect(mm.isMobileMapActive()).toBe(true);
         setHash('#carte'); // le Back suivant
@@ -1684,16 +1699,18 @@ describe('les filtres du tiroir remonté', () => {
         h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
         const sheet = openFilters();
         h.circuitList = [h.circuitList[1]];
-        sheet.onChange();
+        sheet.onCircuitsChange();
         expect(drawerCards()).toEqual(['c2']);
         expect(flags().map((m) => m.opts.title)).toEqual(['Circuit c2']);
     });
 
     it('la fenêtre ouverte se ferme avec la carte', () => {
+        setHash('#liste'); // l'entrée où la fenêtre se pose
         openFilters();
-        setHash('#actions');
+        setHash('#actions'); // Ajout ou Menu : plusieurs entrées d'un coup
         mm.mobileMapBack();
-        expect(h.closeFiltersSheet).toHaveBeenCalled();
+        expect(h.closeMapFilters).toHaveBeenCalledTimes(1);
+        expect(mm.isMobileMapActive()).toBe(false);
     });
 
     it('une puce par filtre : un toucher le retire ; « Tout réinitialiser » les retire tous', () => {
@@ -1713,6 +1730,69 @@ describe('les filtres du tiroir remonté', () => {
         handle().click();
         expect($('.mmap-dr-tools .mmap-chip')).toBeNull();
         expect($('.mmap-dr-tools [data-clear]')).toBeNull();
+    });
+});
+
+describe('la fenêtre « Filtres » (PR 7)', () => {
+    const dockAria = () => $('#mmap-dock-filter').getAttribute('aria-label');
+
+    it('ouverte sur l\'aperçu d\'un lieu : le Back ne ferme qu\'elle', () => {
+        openMap();
+        placeMarker('A').click();
+        setHash('#sheet');
+        $('#mmap-dock-filter').click();
+        mm.mobileMapBack(); // revenu sur #sheet
+        expect(h.closeMapFilters).toHaveBeenCalledTimes(1);
+        expect($('.pv-sheet')).not.toBeNull();
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('sur l\'écran d\'un circuit, « Filtre » l\'ouvre aussi ; le Back ne ferme qu\'elle', async () => {
+        h.allCircuits = [screenCircuit('c1')];
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        openMap();
+        $('.mmap-dr-list .mc-card[data-id="c1"]').click();
+        await settle();
+        setHash('#circuit');
+        $('#mmap-dock-filter').click();
+        expect(h.openMapFilters).toHaveBeenCalledTimes(1);
+        expect(h.openMapFilters.mock.calls[0][0].tab).toBe('places');
+        mm.mobileMapBack();
+        expect(h.closeMapFilters).toHaveBeenCalledTimes(1);
+        expect(csName()).toBe('Circuit c1'); // le circuit reste
+    });
+
+    it('la zone vaut aussi pour les lieux : retirée dans le tiroir, elle passe par applyFilters', () => {
+        h.circuitFilters = [{ id: 'zone', label: 'Midoun' }, { id: 'official', label: 'Officiels' }];
+        openMap();
+        handle().click();
+        $('.mmap-dr-tools [data-remove="official"]').click();
+        expect(h.applyFilters).not.toHaveBeenCalled();
+        $('.mmap-dr-tools [data-remove="zone"]').click();
+        expect(h.applyFilters).toHaveBeenCalledTimes(1);
+    });
+
+    it('« Tout réinitialiser » du tiroir, une zone choisie : applyFilters aussi', () => {
+        h.state.activeFilters = { zone: 'Midoun' };
+        h.circuitFilters = [{ id: 'zone', label: 'Midoun' }];
+        openMap();
+        handle().click();
+        $('.mmap-dr-tools [data-clear]').click();
+        expect(h.resetCircuitFilters).toHaveBeenCalledTimes(1);
+        expect(h.applyFilters).toHaveBeenCalledTimes(1);
+    });
+
+    it('le point sur « Filtre » compte aussi les filtres des circuits ; la zone, une fois', () => {
+        h.circuitFilters = [{ id: 'official', label: 'Officiels' }];
+        openMap();
+        expect($('.mmap-dock-dot').hidden).toBe(false);
+        expect($('#mmap-band').hidden).toBe(true); // la bande reste aux lieux
+        expect(dockAria()).toBe('Filtre, 1 actif');
+        h.state.activeFilters = { zone: 'Midoun' };
+        h.activeFilters = [{ id: 'zone', section: 'localisation', label: 'Zone : Midoun' }];
+        h.circuitFilters = [{ id: 'zone', label: 'Midoun' }, { id: 'official', label: 'Officiels' }];
+        h.listeners['data:filtered'](h.filtered);
+        expect(dockAria()).toBe('Filtre, 2 actifs');
     });
 });
 
