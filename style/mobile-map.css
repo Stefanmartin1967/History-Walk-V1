@@ -1,0 +1,328 @@
+/* style/mobile-map.css
+   La nouvelle carte du téléphone, en essai pour l'admin (src/mobile-map.js).
+   PR 1 du chantier « carte du téléphone » (note de conception, § 11) : la carte
+   de la destination en plein écran, ses pastilles, le bouton Plan / Satellite,
+   l'icône de position, le message de la carte et le dock à quatre boutons.
+   Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
+   téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
+   style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
+   sur la carte (pastilles, mention des sources) est fixe, comme le fond ; ce qui
+   flotte au-dessus (boutons, message, dock, aperçu) suit le moment. */
+
+/* Marge du bas du téléphone (barre de gestes). Dans le navigateur de Facebook
+   sous Android, env(safe-area-inset-bottom) vaut la hauteur des boutons
+   d'Android, alors que la page s'arrête au-dessus d'eux : on ne l'ajoute pas
+   (même règle que le dock d'aujourd'hui, base.css). */
+:root { --mmap-safe-bottom: env(safe-area-inset-bottom, 0px); }
+html.hw-fb-android { --mmap-safe-bottom: 0px; }
+
+/* ============================================================
+   1. LA CARTE EN PLEIN ÉCRAN (téléphone seulement)
+   ============================================================
+   Comme le suivi (mobile-follow.css § 1) : base.css cache #map sur le
+   téléphone ; la classe body.mmap-active la révèle et cache #mobile-container.
+   Requête = MOBILE_LAYOUT_QUERY (mobile-state.js). */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+    body.mmap-active #map {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        z-index: 1100 !important;
+    }
+    body.mmap-active #mobile-container {
+        display: none !important;
+    }
+    /* Les contrôles Leaflet (zoom, calques) laissent la place à ceux de
+       l'écran ; on zoome au doigt. Seule la mention des sources reste. */
+    body.mmap-active .leaflet-top {
+        display: none !important;
+    }
+    body.mmap-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution) {
+        display: none !important;
+    }
+    /* Mention des sources : une ligne à gauche, 8 px au-dessus du dock
+       (planche 10), sans passer sous l'icône de position. Un toucher la
+       montre en entier, un autre la replie (mobile-map.js). */
+    body.mmap-active .leaflet-bottom.leaflet-left {
+        left: 8px;
+        right: calc(12px + var(--map-ctl-size) + 8px);
+        bottom: calc(var(--dock-h) + var(--mmap-safe-bottom) + 8px);
+    }
+    body.mmap-active .leaflet-control-attribution {
+        margin: 0;
+        max-width: 100%;
+        padding: 1px 5px;
+        font-size: 10px;
+        line-height: 1.4;
+        color: var(--warm-ink-500);
+        background: var(--map-label-halo);
+        border-radius: var(--radius-xs);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+    body.mmap-active .leaflet-control-attribution.is-open {
+        white-space: normal;
+    }
+    /* Le tracé d'un circuit a son propre écran (PR 4) : pas sur la carte. */
+    body.mmap-active .circuit-polyline,
+    body.mmap-active .real-track-polyline,
+    body.mmap-active .real-track-polyline-done {
+        display: none;
+    }
+}
+
+/* ============================================================
+   2. L'ÉCRAN : ce qui flotte sur la carte
+   ============================================================
+   Monté dans le conteneur Leaflet. Il laisse passer les gestes sur la carte,
+   sauf sur ses boutons, son message, son dock et l'aperçu. */
+.mmap-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 1200;
+    pointer-events: none;
+}
+/* [hidden] doit l'emporter sur les display: flex / block ci-dessous. */
+.mmap-ui [hidden] {
+    display: none !important;
+}
+
+/* En haut : le message de la carte, puis le bouton des fonds, à la place
+   qu'ils garderont sous la recherche (PR 2) : 12 + 48 + 12 px (planche 09). */
+.mmap-top {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 72px);
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+/* En bas : l'icône de position, 12 px au-dessus du dock ou de l'aperçu, qui
+   monte et descend avec lui (planche 09, « Place »). */
+.mmap-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--dock-h) + var(--mmap-safe-bottom));
+    display: flex;
+    flex-direction: column;
+}
+.mmap-ctl-row {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 12px 12px;
+}
+
+/* Bouton rond-carré posé sur la carte */
+.mmap-ctl {
+    width: var(--map-ctl-size);
+    height: var(--map-ctl-size);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--map-ctl-bg);
+    color: var(--map-ctl-fg);
+    box-shadow: var(--map-ctl-shadow);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-ctl svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Icône de position : son état se lit à sa forme (planche 09). Éteinte :
+   grise ; la carte suit : pleine ; carte libre : contour. */
+.mmap-pos.is-off {
+    color: var(--pos-off-fg);
+}
+.mmap-pos.is-on {
+    background: var(--pos-on-bg);
+    color: var(--pos-on-fg);
+}
+.mmap-pos.is-free {
+    color: var(--pos-free-fg);
+    box-shadow: inset 0 0 0 2px var(--pos-free-ring), var(--map-ctl-shadow);
+}
+
+/* Bouton des fonds : la vignette de l'autre fond, avec son nom (planches 10a
+   et 10b). */
+.mmap-layer {
+    width: var(--map-ctl-size);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-layer-th {
+    position: relative;
+    display: block;
+    width: var(--map-ctl-size);
+    height: var(--map-ctl-size);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--map-ctl-bg);
+    box-shadow: var(--map-ctl-shadow);
+}
+.mmap-layer-th img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Liseré blanc par-dessus la vignette : une ombre intérieure passerait sous
+   l'image. Il tient sur le Plan comme sur le Satellite. */
+.mmap-layer-th::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--map-pin-ring);
+    pointer-events: none;
+}
+.mmap-layer-lb {
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--map-ctl-bg);
+    color: var(--ink);
+    box-shadow: var(--map-ctl-shadow);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Message de la carte (« loin », position indisponible, « bientôt ») : toute
+   la largeur, sous la recherche ; il se ferme seul (planche 09). */
+.mmap-toast {
+    align-self: stretch;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--map-ctl-bg);
+    color: var(--ink);
+    box-shadow: var(--map-ctl-shadow);
+    font-size: 14px;
+    line-height: 1.35;
+    pointer-events: auto;
+}
+.mmap-toast > svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--link-fill);
+}
+.mmap-toast-txt {
+    flex: 1;
+    min-width: 0;
+}
+.mmap-toast-txt small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+.mmap-toast-btn {
+    flex-shrink: 0;
+    align-self: center;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Dock : quatre boutons, chacun avec son mot sous l'icône (Stefan,
+   06/12/2026 : la maquette n'avait que les icônes). */
+.mmap-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--dock-h) + var(--mmap-safe-bottom));
+    padding: 0 8px var(--mmap-safe-bottom);
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    pointer-events: auto;
+}
+.mmap-dock-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-dock-btn svg {
+    width: 24px;
+    height: 24px;
+}
+.mmap-dock-btn.is-active {
+    color: var(--brand);
+}
+
+/* ============================================================
+   3. PASTILLES DES LIEUX REGROUPÉS
+   ============================================================
+   Disque sable, bord terre cuite, chiffre au centre (planche 01). Posées sur
+   la carte : les mêmes dans les quatre moments. Le diamètre vient du nombre de
+   lieux (pastilleDiameter, mobile-map.js). Sélecteur double : leaflet.css,
+   chargée après cette feuille, met display: block sur .leaflet-marker-icon. */
+.leaflet-marker-icon.mmap-pastille {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--map-pin-bg);
+    color: var(--warm-ink-900);
+    border: 2px solid var(--map-cluster-edge);
+    box-shadow: 0 0 0 5px var(--map-cluster-ring), var(--map-pin-shadow);
+    font: 700 13px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   4. APERÇU D'UN LIEU
+   ============================================================
+   Celui d'aujourd'hui (place-sheet.js, dessin de mobile-follow.css § 9),
+   posé au-dessus du dock, sous l'icône de position. */
+.mmap-bottom .pv-sheet {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    box-shadow: var(--sheet-shadow);
+    padding-bottom: 14px;
+    pointer-events: auto;
+}

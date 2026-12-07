@@ -1,0 +1,666 @@
+// mobile-map.js — la nouvelle carte du téléphone, en essai.
+//
+// Chantier « carte du téléphone » : note de conception
+// (C:\Heripia\Documentation\Carte mobile - note de conception.md), § 3 pour les
+// décisions, § 11 pour le découpage en PR. PR 1, le socle (plan validé par
+// Stefan le 06/12/2026 : « Oui, on part ») :
+//   - un écran neuf, ouvert par « Nouvelle carte (essai) » dans les Outils admin
+//     du Menu : un visiteur ne le voit pas. Il deviendra l'écran d'ouverture de
+//     Heripia à la PR 8 ;
+//   - la carte de la destination, cadrée sur ses lieux (destination-frame.js),
+//     au-dessus du dock ;
+//   - les lieux de la carte du PC, avec ses filtres (getFilteredFeatures),
+//     regroupés en pastilles comme sur PC (rayon de 50 px), au dessin de la
+//     maquette ;
+//   - le bouton Plan / Satellite, en haut à droite, à la place qu'il gardera
+//     sous la future recherche (PR 2) ;
+//   - l'icône de position et ses trois états : éteinte, pleine (la carte suit la
+//     position), en contour (carte libre, après un geste). L'état reste tant que
+//     Heripia reste ouvert. Loin des lieux, la carte reste sur la destination ;
+//   - le dock à quatre boutons, avec leurs mots : Carte (cet écran), Filtre
+//     (« bientôt », jusqu'à la PR 7), Ajout et Menu, ceux d'aujourd'hui, qui
+//     quittent la carte ;
+//   - un lieu touché ouvre l'aperçu d'aujourd'hui (place-sheet.js). « Fiche »
+//     ouvre la fiche ; le Back depuis la fiche rend la carte où on l'a laissée.
+//
+// Même carte Leaflet que le suivi et « Autour de moi » (map.js, #map), révélée
+// en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
+// écrans ne sont jamais ouverts ensemble.
+
+import L from 'leaflet';
+import {
+    map, initMap, createHistoryWalkIcon,
+    setBaseLayer, getBaseLayerName, baseLayerThumbUrl,
+} from './map.js';
+import { state, getActiveDestinationName } from './state.js';
+import { eventBus } from './events.js';
+import { getFilteredFeatures, getPatrimonialName } from './data.js';
+import { openDetailsPanel } from './ui-details.js';
+import { createIcons, appIcons } from './lucide-icons.js';
+import { escapeHtml, getPoiId } from './utils.js';
+import { pushMobileLevel, getCurrentView } from './mobile-state.js';
+import { showToast } from './toast.js';
+import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
+import { gpsPuckIcon } from './gps-puck.js';
+import {
+    currentDestinationFrame, currentDestinationPlaces, distanceToFrame, nearestPlaceDistance,
+} from './destination-frame.js';
+import {
+    isGeoBlocked, geoErrorTexts, openGeoPermissionHelp, onGeoPermissionGranted, inAppGeoSentence,
+} from './geo-permission.js';
+
+// Message « loin » (décision du 06/12/2026, valable pour toutes les
+// destinations) : la position est à plus de 10 km du cadre des lieux.
+const FAR_FROM_FRAME_M = 10000;
+const TOAST_MS = 6000;         // un message de la carte se ferme seul (planche 09)
+const TOAST_ACTION_MS = 8000;  // un peu plus tard quand il porte un bouton
+const GPS_LOSS_STREAK = 3;     // comme le suivi : ~45 s sans position, le point bleu s'efface
+
+// Icône de position : sa forme dit l'état (planche 09), son nom dit ce que fait
+// un toucher.
+const POS_LOOK = {
+    off: { icon: 'locate', label: 'Afficher ma position' },
+    on: { icon: 'locate-fixed', label: 'Couper ma position' },
+    free: { icon: 'locate-fixed', label: 'Aller à ma position' },
+};
+
+let _active = false;
+let _overlay = null;       // .mmap-ui : boutons, message et dock, montés dans le conteneur Leaflet
+let _bottom = null;        // .mmap-bottom : l'icône de position, et l'aperçu sous elle
+let _cluster = null;       // L.markerClusterGroup des lieux
+let _onFiltered = null;    // abonnement 'data:filtered' (les filtres changent)
+let _onMoveEnd = null;     // vignette du bouton des fonds
+let _dragHandler = null;   // un geste sur la carte : carte libre
+let _attrEl = null;        // mention des sources de Leaflet
+let _attrHandler = null;
+let _toastTimer = null;
+let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
+let _ficheVisited = false; // la fiche ouverte depuis la carte a remplacé la vue du dessous
+let _resume = false;       // « Fiche » : le Back depuis la fiche rouvre la carte
+let _baseChoice = 'plan';  // fond choisi sur cette carte, gardé tant que Heripia reste ouvert
+
+// Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
+// option A) ; la recherche de la position s'arrête quand la carte se ferme et
+// reprend à sa réouverture.
+let _posState = 'off';     // 'off' | 'on' (la carte suit) | 'free' (carte libre)
+let _watchId = null;
+let _puck = null;
+let _lastLatLng = null;
+let _hadFix = false;
+let _gpsErrStreak = 0;
+let _onFix = null;         // au prochain fix : 'recenter' (allumage) ou 'go' (aller à la position)
+let _announceFar = false;  // le message « loin » ne vient qu'après un allumage
+let _unavailableShown = false;
+let _quietErrors = false;  // nouvel essai de soi-même (autorisation revenue) : pas de message
+let _awaitingPermission = false; // bloquée : on réessaie quand elle redevient autorisée
+let _unsubGeoPerm = null;
+let _visHandler = null;
+
+export function isMobileMapActive() {
+    return _active;
+}
+
+export function getResumeMobileMap() {
+    return _resume;
+}
+
+/**
+ * Diamètre d'une pastille selon son nombre de lieux : de 32 à 50 px, comme la
+ * maquette (36 px pour 26 lieux, 50 px pour 128).
+ * @param {number} count
+ * @returns {number}
+ */
+export function pastilleDiameter(count) {
+    return Math.round(Math.min(50, Math.max(32, 36 + 6 * (Math.log2(count) - 4.7))));
+}
+
+/**
+ * Distance du message « loin » : « 12 km », « 340 km », « 1 900 km ».
+ * Arrondie selon sa grandeur, comme on la dirait.
+ * @param {number} meters
+ * @returns {string}
+ */
+export function formatFarDistance(meters) {
+    const km = meters / 1000;
+    const step = km < 100 ? 1 : km < 1000 ? 10 : 100;
+    const rounded = Math.round(km / step) * step;
+    return `${String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0km`;
+}
+
+// ─── ÉCRAN ────────────────────────────────────────────────────────────────────
+
+function buildOverlay() {
+    const overlay = document.createElement('div');
+    overlay.className = 'mmap-ui';
+    overlay.innerHTML = `
+        <div class="mmap-top">
+            <div class="mmap-toast" id="mmap-toast" role="status" aria-live="polite" hidden></div>
+            <button type="button" class="mmap-layer" id="mmap-layer">
+                <span class="mmap-layer-th"><img id="mmap-layer-img" alt="" hidden></span>
+                <span class="mmap-layer-lb" id="mmap-layer-lb"></span>
+            </button>
+        </div>
+        <div class="mmap-bottom" id="mmap-bottom">
+            <div class="mmap-ctl-row">
+                <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
+            </div>
+        </div>
+        <nav class="mmap-dock" aria-label="Navigation de la carte">
+            <button type="button" class="mmap-dock-btn is-active" aria-current="page">
+                <i data-lucide="map"></i><span>Carte</span>
+            </button>
+            <button type="button" class="mmap-dock-btn" id="mmap-dock-filter">
+                <i data-lucide="list-filter"></i><span>Filtre</span>
+            </button>
+            <button type="button" class="mmap-dock-btn" id="mmap-dock-add">
+                <i data-lucide="plus-circle"></i><span>Ajout</span>
+            </button>
+            <button type="button" class="mmap-dock-btn" id="mmap-dock-menu">
+                <i data-lucide="settings"></i><span>Menu</span>
+            </button>
+        </nav>
+    `;
+    map.getContainer().appendChild(overlay);
+    createIcons({ icons: appIcons, root: overlay });
+
+    const img = overlay.querySelector('#mmap-layer-img');
+    img.addEventListener('load', () => { img.hidden = false; });
+    img.addEventListener('error', () => { img.hidden = true; });
+    overlay.querySelector('#mmap-layer').addEventListener('click', toggleBaseLayer);
+    overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
+    overlay.querySelector('#mmap-toast').addEventListener('click', (e) => {
+        if (!e.target.closest('button')) hideMapToast();
+    });
+    // Filtre : la fenêtre des filtres arrive avec la PR 7.
+    overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => {
+        showMapToast({ icon: 'list-filter', title: 'Les filtres arrivent bientôt.' });
+    });
+    // Ajout et Menu : ceux d'aujourd'hui, qui quittent la carte. Le Menu remet sa
+    // vue, sous la carte, d'où l'on a ouvert la carte.
+    overlay.querySelector('#mmap-dock-add').addEventListener('click', () => {
+        leaveMap(() => eventBus.emit('mobile:switch-view', 'add-poi'));
+    });
+    overlay.querySelector('#mmap-dock-menu').addEventListener('click', () => {
+        leaveMap(() => eventBus.emit('mobile:switch-view', 'actions'));
+    });
+    return overlay;
+}
+
+// Ajout et Menu quittent la carte : retour dans l'historique jusqu'à l'entrée
+// d'avant la carte (l'aperçu en a posé une de plus) ; le Back qui en résulte
+// ferme la carte (mobileMapBack), puis la suite se fait.
+function leaveMap(next) {
+    _afterClose = next;
+    history.go(isPlaceSheetOpen() ? -2 : -1);
+}
+
+/**
+ * Ouvre la carte d'essai.
+ * @param {object} [opts]
+ * @param {boolean} [opts.resume] retour depuis une fiche : pas de nouvelle entrée
+ *   d'historique, la carte reste où on l'a laissée
+ */
+export function openMobileMap(opts = {}) {
+    if (_active) return;
+    _active = true;
+    // La carte est révélée AVANT d'initialiser Leaflet : son conteneur a ainsi
+    // ses vraies dimensions (sur le téléphone, la carte n'existe pas encore).
+    document.body.classList.add('mmap-active');
+    if (!map) initMap();
+    if (!map) {
+        _active = false;
+        document.body.classList.remove('mmap-active');
+        showToast('Carte indisponible.', 'error');
+        return;
+    }
+    if (!opts.resume) _ficheVisited = false;
+
+    setBaseLayer(_baseChoice);
+    _overlay = buildOverlay();
+    _bottom = _overlay.querySelector('#mmap-bottom');
+    setPosState(_posState);
+    refreshLayerButton();
+    buildPlaces();
+
+    _onMoveEnd = () => refreshLayerThumb();
+    map.on('moveend', _onMoveEnd);
+    // Un geste sur la carte la libère de la position (planche 09). Les
+    // déplacements faits par le code ne déclenchent pas 'dragstart'.
+    _dragHandler = () => { if (_posState === 'on') setPosState('free'); };
+    map.on('dragstart', _dragHandler);
+    bindAttribution();
+
+    if (!opts.resume) pushMobileLevel('carte');
+
+    requestAnimationFrame(() => {
+        if (!_active || !map) return;
+        map.invalidateSize();
+        if (!opts.resume) fitDestination();
+        refreshLayerThumb();
+    });
+
+    // Position autorisée de nouveau (réglages changés, retour dans l'app) après
+    // un blocage : nouvel essai, sans message s'il échoue encore.
+    _unsubGeoPerm = onGeoPermissionGranted(() => {
+        if (_active && _awaitingPermission) turnOn({ quiet: true });
+    });
+    _visHandler = () => {
+        if (document.visibilityState === 'visible' && _active && _awaitingPermission) turnOn({ quiet: true });
+    };
+    document.addEventListener('visibilitychange', _visHandler);
+
+    // La position garde son état : allumée, sa recherche reprend. Si la carte
+    // la suivait, elle la rejoint au premier fix (sauf au retour d'une fiche).
+    if (_posState !== 'off') {
+        _onFix = _posState === 'on' && !opts.resume ? 'recenter' : null;
+        _announceFar = false;
+        startWatch();
+    }
+}
+
+// Vue de départ : le cadre des lieux de la destination, au-dessus du dock et
+// sous la future recherche ; à défaut, le cadre enregistré d'une destination
+// encore vide.
+function fitDestination() {
+    const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
+    const frame = currentDestinationFrame() || config?.bounds;
+    if (!frame) return;
+    const dock = _overlay && _overlay.querySelector('.mmap-dock');
+    map.fitBounds(frame, {
+        paddingTopLeft: [20, 72],
+        paddingBottomRight: [20, (dock?.offsetHeight || 64) + 20],
+        maxZoom: 16,
+        animate: false,
+    });
+}
+
+/**
+ * Back pendant la carte d'essai (mobile-nav.onHwBack) : l'aperçu se ferme
+ * d'abord, puis la carte. Décidé d'après l'entrée où l'on revient : Ajout et
+ * Menu remontent de deux entrées d'un coup quand l'aperçu est ouvert.
+ */
+export function mobileMapBack() {
+    if (location.hash === '#carte' && isPlaceSheetOpen()) {
+        closePlaceSheet();
+        return;
+    }
+    closeMobileMap();
+    const next = _afterClose;
+    _afterClose = null;
+    const ficheVisited = _ficheVisited;
+    _ficheVisited = false;
+    if (next) { next(); return; }
+    // La fermeture de la fiche a rendu la liste des circuits sous la carte :
+    // on remet la vue d'où l'on avait ouvert la carte.
+    if (ficheVisited) eventBus.emit('mobile:switch-view', getCurrentView());
+}
+
+function closeMobileMap() {
+    if (!_active) return;
+    _active = false;
+    closePlaceSheet();
+    hideMapToast();
+    if (_onFiltered) { eventBus.off('data:filtered', _onFiltered); _onFiltered = null; }
+    if (_cluster) { _cluster.remove(); _cluster = null; }
+
+    // L'état de la position reste ; sa recherche s'arrête avec la carte.
+    stopWatch();
+    removePuck();
+    _lastLatLng = null;
+    _hadFix = false;
+    _onFix = null;
+    _awaitingPermission = false;
+    if (_unsubGeoPerm) { _unsubGeoPerm(); _unsubGeoPerm = null; }
+    if (_visHandler) { document.removeEventListener('visibilitychange', _visHandler); _visHandler = null; }
+
+    if (map) {
+        if (_dragHandler) map.off('dragstart', _dragHandler);
+        if (_onMoveEnd) map.off('moveend', _onMoveEnd);
+    }
+    _dragHandler = null;
+    _onMoveEnd = null;
+    unbindAttribution();
+    // Le suivi et « Autour de moi » n'ont que le Plan.
+    setBaseLayer('plan');
+
+    document.body.classList.remove('mmap-active');
+    if (_overlay && _overlay.parentNode) _overlay.parentNode.removeChild(_overlay);
+    _overlay = null;
+    _bottom = null;
+    // La carte redevient display:none : resynchronise sa taille pour le prochain affichage.
+    requestAnimationFrame(() => { if (map) map.invalidateSize(); });
+}
+
+/** Back depuis une fiche ouverte par l'aperçu : la carte revient où on l'a laissée. */
+export function resumeMobileMap() {
+    _resume = false;
+    openMobileMap({ resume: true });
+}
+
+// ─── LIEUX ET PASTILLES ───────────────────────────────────────────────────────
+
+function buildPlaces() {
+    // Mêmes réglages que la carte du PC (refreshMapMarkers, map.js) ; seul le
+    // dessin des pastilles change (maquette : disque sable, bord terre cuite).
+    _cluster = L.markerClusterGroup({
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        chunkedLoading: true,
+        maxClusterRadius: 50,
+        iconCreateFunction: pastilleIcon,
+    }).addTo(map);
+    showPlaces(getFilteredFeatures());
+    _onFiltered = (visible) => showPlaces(visible);
+    eventBus.on('data:filtered', _onFiltered);
+}
+
+function showPlaces(features) {
+    if (!_cluster) return;
+    _cluster.clearLayers();
+    const markers = [];
+    (features || []).forEach((feature) => {
+        const c = feature?.geometry?.coordinates;
+        if (feature?.geometry?.type !== 'Point' || !c) return;
+        const marker = L.marker([c[1], c[0]], {
+            icon: createHistoryWalkIcon(feature),
+            title: getPatrimonialName(feature),
+        });
+        marker.on('click', () => openSheet(feature));
+        markers.push(marker);
+    });
+    // En une fois : addLayers active le chargement par morceaux (chunkedLoading).
+    _cluster.addLayers(markers);
+}
+
+function pastilleIcon(cluster) {
+    const count = cluster.getChildCount();
+    const size = pastilleDiameter(count);
+    return L.divIcon({ html: `<span>${count}</span>`, className: 'mmap-pastille', iconSize: [size, size] });
+}
+
+// ─── APERÇU D'UN LIEU ─────────────────────────────────────────────────────────
+
+function openSheet(feature) {
+    if (!_active || !_bottom) return;
+    // Monté sous l'icône de position, qui reste juste au-dessus de lui.
+    openPlaceSheet(_bottom, feature, {
+        lead: distanceLead(_lastLatLng, feature),
+        onFiche: exitToFiche,
+    });
+    revealAboveSheet(feature);
+}
+
+// Le lieu touché reste visible au-dessus de l'aperçu (planche 06a) : la carte le
+// centre dans la partie libre, entre le haut de l'écran et l'aperçu.
+function revealAboveSheet(feature) {
+    const c = feature.geometry.coordinates;
+    const sheet = _bottom.querySelector('.pv-sheet');
+    const dock = _overlay.querySelector('.mmap-dock');
+    const covered = (sheet?.offsetHeight || 0) + (dock?.offsetHeight || 0);
+    const zoom = map.getZoom();
+    const center = map.unproject(map.project(L.latLng(c[1], c[0]), zoom).add([0, covered / 2]), zoom);
+    map.panTo(center, { animate: true, duration: 0.4 });
+}
+
+// « Fiche » : la fiche se rend sous la carte, qu'on ferme. Elle remplace
+// l'entrée de l'aperçu : un seul Back la ferme et rouvre la carte (onHwBack).
+function exitToFiche(poiId) {
+    const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
+    if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
+    const replaceLevel = location.hash === '#sheet';
+    closeMobileMap();
+    _resume = true;
+    _ficheVisited = true;
+    openDetailsPanel(index, null, false, { replaceLevel });
+}
+
+// ─── FONDS DE CARTE ───────────────────────────────────────────────────────────
+
+function otherBase() {
+    return getBaseLayerName() === 'satellite' ? 'plan' : 'satellite';
+}
+
+function toggleBaseLayer() {
+    _baseChoice = otherBase();
+    setBaseLayer(_baseChoice);
+    refreshLayerButton();
+}
+
+// Le bouton montre l'autre fond, avec son nom (planches 10a et 10b).
+function refreshLayerButton() {
+    const btn = _overlay && _overlay.querySelector('#mmap-layer');
+    if (!btn) return;
+    const label = otherBase() === 'satellite' ? 'Satellite' : 'Plan';
+    btn.setAttribute('aria-label', `Passer en ${label}`);
+    btn.querySelector('#mmap-layer-lb').textContent = label;
+    refreshLayerThumb();
+}
+
+function refreshLayerThumb() {
+    const img = _overlay && _overlay.querySelector('#mmap-layer-img');
+    if (!img || !map) return;
+    const url = baseLayerThumbUrl(otherBase(), map.getCenter(), map.getZoom());
+    if (!url) { img.hidden = true; return; }
+    if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+}
+
+// Mention des sources : une ligne au-dessus du dock ; un toucher la montre en
+// entier, un autre (hors de ses liens) la replie.
+function bindAttribution() {
+    _attrEl = map.getContainer().querySelector('.leaflet-control-attribution');
+    if (!_attrEl) return;
+    _attrHandler = (e) => {
+        if (!_attrEl.classList.contains('is-open')) {
+            e.preventDefault(); // le premier toucher déplie, il n'ouvre pas un lien
+            _attrEl.classList.add('is-open');
+        } else if (!e.target.closest('a')) {
+            _attrEl.classList.remove('is-open');
+        }
+    };
+    _attrEl.addEventListener('click', _attrHandler);
+}
+
+function unbindAttribution() {
+    if (_attrEl) {
+        _attrEl.removeEventListener('click', _attrHandler);
+        _attrEl.classList.remove('is-open');
+    }
+    _attrEl = null;
+    _attrHandler = null;
+}
+
+// ─── MESSAGE DE LA CARTE ──────────────────────────────────────────────────────
+
+function showMapToast({ icon, title, text = '', action = null }) {
+    const el = _overlay && _overlay.querySelector('#mmap-toast');
+    if (!el) return;
+    el.innerHTML = `<i data-lucide="${icon}"></i>`
+        + `<span class="mmap-toast-txt">${escapeHtml(title)}${text ? `<small>${escapeHtml(text)}</small>` : ''}</span>`
+        + (action ? `<button type="button" class="mmap-toast-btn">${escapeHtml(action.label)}</button>` : '');
+    createIcons({ icons: appIcons, root: el });
+    if (action) {
+        el.querySelector('.mmap-toast-btn').addEventListener('click', () => {
+            hideMapToast();
+            action.run();
+        });
+    }
+    el.hidden = false;
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(hideMapToast, action ? TOAST_ACTION_MS : TOAST_MS);
+}
+
+function hideMapToast() {
+    clearTimeout(_toastTimer);
+    _toastTimer = null;
+    const el = _overlay && _overlay.querySelector('#mmap-toast');
+    if (el) { el.hidden = true; el.innerHTML = ''; }
+}
+
+// ─── POSITION ─────────────────────────────────────────────────────────────────
+
+function setPosState(next) {
+    _posState = next;
+    const btn = _overlay && _overlay.querySelector('#mmap-pos');
+    if (!btn) return;
+    const look = POS_LOOK[next];
+    btn.className = `mmap-ctl mmap-pos is-${next}`;
+    btn.setAttribute('aria-label', look.label);
+    btn.innerHTML = `<i data-lucide="${look.icon}"></i>`;
+    createIcons({ icons: appIcons, root: btn });
+}
+
+function onPosTap() {
+    if (_posState === 'off') { turnOn(); return; }
+    if (_posState === 'on') { turnOff(); return; }
+    // Carte libre : retour sur la position, que la carte suit de nouveau, même
+    // loin des lieux.
+    setPosState('on');
+    if (_lastLatLng) flyToPosition(_lastLatLng);
+    else _onFix = 'go';
+}
+
+function turnOn({ quiet = false } = {}) {
+    _awaitingPermission = false;
+    _quietErrors = quiet;
+    _unavailableShown = false;
+    setPosState('on');
+    _onFix = 'recenter';
+    _announceFar = true;
+    startWatch();
+}
+
+function turnOff() {
+    stopWatch();
+    removePuck();
+    _lastLatLng = null;
+    _hadFix = false;
+    _onFix = null;
+    _awaitingPermission = false;
+    setPosState('off');
+}
+
+function flyToPosition(ll) {
+    map.flyTo(ll, Math.max(map.getZoom(), 16), { animate: true, duration: 0.6 });
+}
+
+function startWatch() {
+    stopWatch();
+    _hadFix = false;
+    _gpsErrStreak = 0;
+    if (!navigator.geolocation) { onGpsError({ code: 2 }); return; }
+    _watchId = navigator.geolocation.watchPosition(onPosition, onGpsError,
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+}
+
+function stopWatch() {
+    if (_watchId !== null) { navigator.geolocation.clearWatch(_watchId); _watchId = null; }
+}
+
+function updatePuck(ll) {
+    if (!_puck) {
+        _puck = L.marker(ll, {
+            icon: gpsPuckIcon(),
+            interactive: false, // laisse les lieux cliquables
+            keyboard: false,
+            zIndexOffset: 1000, // au-dessus des lieux
+        }).addTo(map);
+    } else {
+        _puck.setLatLng(ll);
+    }
+}
+
+function removePuck() {
+    if (_puck) { _puck.remove(); _puck = null; }
+}
+
+function isFarFromDestination(ll) {
+    const frame = currentDestinationFrame();
+    return !!frame && distanceToFrame(ll, frame) > FAR_FROM_FRAME_M;
+}
+
+// « Vous êtes à 1 900 km du lieu le plus proche. La carte reste sur les lieux
+// de Djerba. » (Stefan, 06/12/2026)
+function showFarToast(ll) {
+    const nearest = nearestPlaceDistance(ll, currentDestinationPlaces());
+    const name = getActiveDestinationName();
+    showMapToast({
+        icon: 'locate-fixed',
+        title: `Vous êtes à ${formatFarDistance(nearest)} du lieu le plus proche.`,
+        text: `La carte reste sur les lieux de ${name || 'la destination'}.`,
+    });
+}
+
+function onPosition(pos) {
+    if (!_active) return;
+    _hadFix = true;
+    _gpsErrStreak = 0;
+    _quietErrors = false;
+    const ll = [pos.coords.latitude, pos.coords.longitude];
+    _lastLatLng = ll;
+    updatePuck(ll);
+
+    const next = _onFix;
+    _onFix = null;
+    const announce = _announceFar;
+    _announceFar = false;
+    if (next === 'recenter' && _posState === 'on') {
+        if (isFarFromDestination(ll)) {
+            // Loin (planche 09) : la carte reste sur la destination et l'icône
+            // passe en contour ; la toucher mène quand même à la position.
+            setPosState('free');
+            if (announce) showFarToast(ll);
+        } else {
+            flyToPosition(ll);
+        }
+        return;
+    }
+    if (next === 'go') { flyToPosition(ll); return; }
+    // La carte suit : elle ne bouge que quand le point quitte le milieu de
+    // l'écran, et jamais sous un aperçu ouvert (comme le suivi).
+    if (_posState === 'on' && !isPlaceSheetOpen() && !map.getBounds().pad(-0.25).contains(ll)) {
+        map.panTo(ll, { animate: true, duration: 0.5 });
+    }
+}
+
+function showGeoToast(err, withHelp) {
+    const { title, text } = geoErrorTexts(err);
+    showMapToast({
+        icon: 'map-pin-off',
+        title,
+        text,
+        action: withHelp ? { label: 'Comment faire ?', run: openGeoPermissionHelp } : null,
+    });
+}
+
+function onGpsError(err) {
+    if (!_active) return;
+    // Bloquée (refusée, ou localisation du téléphone coupée), ou navigateur
+    // d'une appli (Facebook…), qui ne la donne jamais : elle ne viendra pas
+    // seule. L'icône s'éteint ; « Comment faire ? » ouvre l'aide
+    // (geo-permission.js). Quand la position redevient autorisée, nouvel essai.
+    if (isGeoBlocked(err) || inAppGeoSentence()) {
+        const quiet = _quietErrors;
+        turnOff();
+        _awaitingPermission = true;
+        _quietErrors = false;
+        if (!quiet) showGeoToast(err, true);
+        return;
+    }
+    if (!_hadFix) {
+        // Introuvable (pas de signal, délai dépassé) : la recherche continue et
+        // la position arrivera peut-être ; le message ne vient qu'une fois.
+        if (!_unavailableShown && !_quietErrors) {
+            _unavailableShown = true;
+            showGeoToast(err, false);
+        }
+        return;
+    }
+    // Perte après une position : au-delà de ~45 s, le point bleu figé ferait
+    // croire qu'on est encore là. Le prochain fix le remet.
+    _gpsErrStreak++;
+    if (_gpsErrStreak >= GPS_LOSS_STREAK) removePuck();
+}
+
+// Toute fermeture normale de la fiche (sa croix, ou un Back qui ne la reprend
+// pas) annule la reprise de la carte. La reprise elle-même ne passe pas par là.
+eventBus.on('details-panel:closed', () => { _resume = false; });

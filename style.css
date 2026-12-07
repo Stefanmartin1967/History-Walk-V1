@@ -14,6 +14,7 @@
      filter-panel.css   — panneau de filtres unifié (refonte Claude Design)
      topbar-v2.css      — refonte topbar : destination selector + Filtres unique
      circuit-compare.css — panneau « Choisir l'itinéraire » (comparateur de tracé, PC)
+     mobile-map.css     — nouvelle carte du téléphone, en essai pour l'admin
    ============================================================ */
 
 @import "./style/base.css";
@@ -29,6 +30,7 @@
 @import "./style/topbar-v2.css";
 @import "./style/modals.css";
 @import "./style/mobile-follow.css";
+@import "./style/mobile-map.css";
 @import "./style/osm-pass.css";
 @import "./style/circuit-trace.css";
 @import "./style/circuit-compare.css";

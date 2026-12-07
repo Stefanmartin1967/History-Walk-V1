@@ -6,7 +6,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../src/state.js', () => ({ state: { loadedFeatures: [], customFeatures: [] } }));
 
 import { state } from '../src/state.js';
-import { computeDestinationFrame, currentDestinationFrame } from '../src/destination-frame.js';
+import {
+    computeDestinationFrame, currentDestinationFrame, currentDestinationPlaces,
+    distanceToFrame, nearestPlaceDistance,
+} from '../src/destination-frame.js';
 
 const place = (id, lat, lng, props = {}) => ({
     type: 'Feature',
@@ -82,5 +85,55 @@ describe('currentDestinationFrame', () => {
 
     it('rien de chargé : pas de cadre', () => {
         expect(currentDestinationFrame()).toBeNull();
+    });
+});
+
+// Nouvelle carte du téléphone (PR 1, 06/12/2026) : le message « loin » vient
+// quand la position est à plus de 10 km du cadre ; il donne la distance au lieu
+// le plus proche.
+describe('currentDestinationPlaces', () => {
+    it('les lieux du cadre : sans ceux de l’appareil, ni « Existence à confirmer », ni lieux du Scout à valider', () => {
+        const perso = place('PERSO', 34.50, 11.50);
+        state.loadedFeatures = [
+            place('A', 33.80, 10.90),
+            place('DOUTE', 33.81, 10.91, { introuvableCarte: true }),
+            place('SCOUT', 33.82, 10.92, { candidate: true }),
+            perso,
+        ];
+        state.customFeatures = [perso];
+        expect(currentDestinationPlaces().map(f => f.properties.HW_ID)).toEqual(['A']);
+    });
+});
+
+describe('distanceToFrame', () => {
+    const frame = [[33.60, 10.70], [33.95, 11.10]]; // Djerba, à peu près
+
+    it('0 dans le cadre', () => {
+        expect(distanceToFrame([33.80, 10.90], frame)).toBe(0);
+    });
+
+    it('se mesure jusqu’au bord le plus proche, pas jusqu’au centre', () => {
+        // 0,1° de latitude au nord du bord : environ 11,1 km
+        const d = distanceToFrame([34.05, 10.90], frame);
+        expect(d).toBeGreaterThan(11000);
+        expect(d).toBeLessThan(11300);
+    });
+
+    it('sans cadre (destination encore vide), rien n’est loin', () => {
+        expect(distanceToFrame([50.85, 4.35], null)).toBe(0);
+    });
+});
+
+describe('nearestPlaceDistance', () => {
+    it('la distance au lieu le plus proche', () => {
+        const places = [place('A', 33.80, 10.90), place('B', 33.70, 10.80)];
+        // 0,01° de longitude à 33,8° de latitude : environ 925 m
+        const d = nearestPlaceDistance([33.80, 10.91], places);
+        expect(d).toBeGreaterThan(900);
+        expect(d).toBeLessThan(950);
+    });
+
+    it('sans lieu : Infinity', () => {
+        expect(nearestPlaceDistance([33.8, 10.9], [])).toBe(Infinity);
     });
 });

@@ -24,6 +24,11 @@ export { iconMap, getIconHtml, getIconForFeature };
 export let map;
 let svgRenderer; // Renderer SVG spécifique pour les tracés (permet le CSS styling)
 let mapResizeObserver; // Pour observer les changements de taille du conteneur
+// Fonds de la carte, posés par initMap : tous ceux du sélecteur du PC, et les
+// deux du téléphone (setBaseLayer), avec le modèle d'adresse de leurs tuiles
+// (vignette du bouton des fonds, baseLayerThumbUrl).
+let allBaseLayers = null;
+let phoneBases = null;
 
 // --- INITIALISATION CARTE ---
 
@@ -131,7 +136,8 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     //    (vite.config.js), faute de savoir ce que les conditions d'Esri
     //    permettent.
     const ESRI_KEY = 'AAPTa4in21bQZzeYWlbQ18e2WRQ..m-LDmMgzdgQMlvKGtQaIGxVqQCxvKXvzZYWLg90dnNgjirq8eZkrUF1SKCrVhP4ezkPWue8LEZFuGsJhu05VrdKMM-_NXEhDy0mMB7Ux6LiJVROuHg6IW3qo3ReDb5E6eg0DYhOJt-RDNM9QCFnWNAzNs3pJuVCC5gp2oCewvcyVe0FCKPUWYxVs7Easzh_8Gs0YomkHzmmOQymOtQnNUopRtzB39M5-PeJY2ntu4quBwUsl7aNJBg..AT1_1yexTegG';
-    const esriImageryLayer = L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_KEY}`, {
+    const esriImageryUrl = `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_KEY}`;
+    const esriImageryLayer = L.tileLayer(esriImageryUrl, {
         maxNativeZoom: 18,
         maxZoom: 20,
         attribution: 'Powered by <a href="https://www.esri.com/">Esri</a> | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
@@ -159,7 +165,8 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     //    L'attribution CARTO + OSM ci-dessous est une CONDITION de la gratuité :
     //    ne pas la retirer.
     const CARTO_KEY = 'cb1_27w5_1_b786b64232460ab9f5878690';
-    const voyagerLayer = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
+    const voyagerUrl = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`;
+    const voyagerLayer = L.tileLayer(voyagerUrl, {
         maxNativeZoom: 19, // tuiles Voyager jusqu'à z19, agrandies au-delà (cf. planLayer : évite le grisé à z20)
         maxZoom: 20,
         subdomains: 'abcd',
@@ -202,6 +209,13 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     };
 
     L.control.layers(baseMaps, null, { position: 'topleft' }).addTo(map);
+
+    // Le téléphone n'a que deux fonds : Plan (Voyager) et Satellite (Esri).
+    allBaseLayers = baseMaps;
+    phoneBases = {
+        plan: { layer: voyagerLayer, url: voyagerUrl },
+        satellite: { layer: satelliteLayer, url: esriImageryUrl },
+    };
 
     // Retour du réseau (network-status.js) : une tuile demandée hors-ligne (zone
     // jamais vue) reste grise, Leaflet 1.9 ne redemandant une tuile en erreur
@@ -773,4 +787,38 @@ export function fitMapToContent() {
     const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
     const frame = currentDestinationFrame() || config?.bounds;
     if (frame) fitFrame(frame);
+}
+
+// --- FONDS DE LA CARTE DU TÉLÉPHONE (nouvelle carte, mobile-map.js) ---
+// Deux fonds sur le téléphone (décision du 06/12/2026) : Plan (Voyager) et
+// Satellite (Esri). Le sélecteur du PC suit ces changements de lui-même, et la
+// mention des sources aussi (contrôle posé avant les fonds, cf. initMap).
+
+/** Fond affiché : 'satellite', ou 'plan' (Voyager, et les autres fonds du PC). */
+export function getBaseLayerName() {
+    return map && phoneBases && map.hasLayer(phoneBases.satellite.layer) ? 'satellite' : 'plan';
+}
+
+/** Affiche le fond 'plan' ou 'satellite', à la place de celui qui l'était. */
+export function setBaseLayer(name) {
+    const target = phoneBases?.[name]?.layer;
+    if (!map || !target || map.hasLayer(target)) return;
+    Object.values(allBaseLayers).forEach((layer) => {
+        if (map.hasLayer(layer)) map.removeLayer(layer);
+    });
+    target.addTo(map);
+}
+
+/**
+ * Adresse de la tuile du fond 'plan' ou 'satellite' qui contient `latlng` au
+ * zoom donné : la vignette du bouton des fonds montre l'autre fond, au même
+ * endroit (maquette, planches 10a et 10b).
+ * @returns {string} '' avant la création de la carte
+ */
+export function baseLayerThumbUrl(name, latlng, zoom) {
+    const base = phoneBases?.[name];
+    if (!map || !base) return '';
+    const z = Math.max(1, Math.min(18, Math.round(zoom)));
+    const tile = map.project(latlng, z).divideBy(256).floor();
+    return L.Util.template(base.url, { s: 'a', r: L.Browser.retina ? '@2x' : '', x: tile.x, y: tile.y, z });
 }
