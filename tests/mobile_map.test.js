@@ -5,6 +5,9 @@
 // (« Oui, on part »). La carte de la destination cadrée sur ses lieux, les
 // pastilles, Plan / Satellite, l'icône de position et ses trois états, le
 // message « loin », le dock à quatre boutons, l'aperçu et la fiche.
+// PR 2, plan validé le 07/12/2026 : la recherche en haut de la carte (le volet
+// lui-même : map_search.test.js), un lieu, une catégorie ou un circuit choisis,
+// la bande « Filtres actifs » et le point sur Filtre, le Back.
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -27,20 +30,33 @@ const h = vi.hoisted(() => {
         fitBounds: vi.fn(),
         flyTo: vi.fn(),
         panTo: vi.fn(),
+        setView: vi.fn(),
         base: 'plan',
         setBaseLayer: vi.fn((name) => { h.base = name; }),
-        state: { loadedFeatures: [], customFeatures: [], currentMapId: 'djerba', destinations: { maps: {} } },
+        state: {
+            loadedFeatures: [], customFeatures: [], currentMapId: 'djerba', destinations: { maps: {} }, activeFilters: {},
+        },
         destName: 'Djerba',
         filtered: [],
         listeners: {},
         emit: vi.fn(),
         pushMobileLevel: vi.fn(),
+        replaceMobileLevel: vi.fn(),
         currentView: 'actions',
         openDetailsPanel: vi.fn(),
         showToast: vi.fn(),
         openGeoHelp: vi.fn(),
         onGranted: null,
         inAppSentence: '',
+        // Recherche et filtres (PR 2)
+        setActiveFilters: vi.fn((f) => { h.state.activeFilters = f; }),
+        applyFilters: vi.fn(),
+        activeFilters: [],
+        removeActiveFilter: vi.fn(),
+        resetAll: vi.fn(),
+        counts: {},
+        places: [],
+        circuits: [],
     };
 });
 
@@ -64,6 +80,8 @@ function fakeCluster(opts) {
         clearLayers: () => { c.layers = []; return c; },
         addLayers: (list) => { c.layers.push(...list); return c; },
         remove: () => { c.removed = true; return c; },
+        // Encore dans une pastille, le lieu choisi se montre (zoom ou éventail).
+        zoomToShowLayer: (m, cb) => { c.shown = m; cb(); },
     };
     return c;
 }
@@ -75,6 +93,7 @@ vi.mock('leaflet', () => ({
             if (prop === 'markerClusterGroup') return fakeCluster;
             if (prop === 'divIcon') return (o) => ({ divIcon: o });
             if (prop === 'latLng') return (lat, lng) => ({ lat, lng });
+            if (prop === 'latLngBounds') return (points) => ({ points });
             if (prop === 'then' || typeof prop === 'symbol') return undefined;
             return () => h.chain;
         },
@@ -94,6 +113,7 @@ function mapModule() {
                 if (prop === 'fitBounds') return h.fitBounds;
                 if (prop === 'flyTo') return h.flyTo;
                 if (prop === 'panTo') return h.panTo;
+                if (prop === 'setView') return h.setView;
                 if (prop === 'getBounds') return () => ({
                     pad: () => ({
                         contains: ([lat, lng]) => lat >= h.bounds.minLat && lat <= h.bounds.maxLat
@@ -112,7 +132,9 @@ function mapModule() {
     };
 }
 vi.mock('../src/map.js', () => mapModule());
-vi.mock('../src/state.js', () => ({ state: h.state, getActiveDestinationName: () => h.destName }));
+vi.mock('../src/state.js', () => ({
+    state: h.state, getActiveDestinationName: () => h.destName, setActiveFilters: h.setActiveFilters,
+}));
 vi.mock('../src/events.js', () => ({
     eventBus: { on: (evt, fn) => { h.listeners[evt] = fn; }, emit: h.emit, off: vi.fn() },
 }));
@@ -120,6 +142,7 @@ vi.mock('../src/data.js', () => ({
     getFilteredFeatures: () => h.filtered,
     getPatrimonialName: (f) => f.properties.name,
     updatePoiData: vi.fn(),
+    applyFilters: h.applyFilters,
 }));
 vi.mock('../src/place-photo.js', () => ({
     publishedPhotos: (f) => f?.properties?.photos || [],
@@ -134,12 +157,23 @@ vi.mock('../src/utils.js', async () => {
         getPoiId: (f) => f?.properties?.HW_ID,
         getPoiProp: (f, k) => f?.properties?.[k],
         calculateDistance: real.calculateDistance,
+        getZoneFromCoords: () => 'Midoun',
     };
 });
 vi.mock('../src/mobile-state.js', () => ({
     pushMobileLevel: h.pushMobileLevel,
+    replaceMobileLevel: h.replaceMobileLevel,
     getCurrentView: () => h.currentView,
 }));
+// La bande « Filtres actifs » lit la même source que celle du PC.
+vi.mock('../src/filter-panel.js', () => ({
+    getActiveFilters: () => h.activeFilters,
+    removeActiveFilter: h.removeActiveFilter,
+    resetAll: h.resetAll,
+    getCategoryCounts: () => h.counts,
+}));
+vi.mock('../src/search.js', () => ({ getSearchResults: () => h.places }));
+vi.mock('../src/circuit-list-service.js', () => ({ getProcessedCircuits: () => h.circuits }));
 vi.mock('../src/toast.js', () => ({ showToast: h.showToast }));
 vi.mock('../src/geo-permission.js', () => ({
     isGeoBlocked: (err) => err?.code === 1,
@@ -201,8 +235,9 @@ beforeEach(async () => {
     h.zoom = 11;
     h.base = 'plan';
     h.bounds = { minLat: 33.6, maxLat: 34.0, minLng: 10.7, maxLng: 11.1 };
-    [h.fitBounds, h.flyTo, h.panTo, h.setBaseLayer, h.emit, h.pushMobileLevel,
-        h.openDetailsPanel, h.showToast, h.openGeoHelp].forEach((fn) => fn.mockClear());
+    [h.fitBounds, h.flyTo, h.panTo, h.setView, h.setBaseLayer, h.emit, h.pushMobileLevel,
+        h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
+        h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll].forEach((fn) => fn.mockClear());
     navigator.geolocation.clearWatch.mockClear();
     watchSuccess = null;
     watchError = null;
@@ -216,7 +251,12 @@ beforeEach(async () => {
         poi('SCOUT', 36.80, 10.20, { candidate: true }), // à valider : hors du cadre
     ];
     h.state.customFeatures = [];
+    h.state.activeFilters = {};
     h.filtered = h.state.loadedFeatures.slice(0, 3);
+    h.activeFilters = [];
+    h.counts = { 'Mosquée': 3 };
+    h.places = [];
+    h.circuits = [];
     setHash('#actions');
 });
 
@@ -311,7 +351,7 @@ describe('ouverture', () => {
 
     it('le dock : quatre boutons, chacun avec son mot ; Carte est l\'écran où l\'on est', () => {
         openMap();
-        const words = [...document.querySelectorAll('.mmap-dock-btn span')].map((s) => s.textContent);
+        const words = [...document.querySelectorAll('.mmap-dock-btn span:not(.mmap-dock-dot)')].map((s) => s.textContent);
         expect(words).toEqual(['Carte', 'Filtre', 'Ajout', 'Menu']);
         expect($('.mmap-dock-btn.is-active').getAttribute('aria-current')).toBe('page');
     });
@@ -411,7 +451,7 @@ describe('« Fiche », puis retour à la carte', () => {
         openFiche();
         expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { replaceLevel: true });
         expect(mm.isMobileMapActive()).toBe(false);
-        expect(mm.getResumeMobileMap()).toBe(true);
+        expect(mm.getResumeMobileMap()).toBe('fiche');
     });
 
     it('le Back depuis la fiche rouvre la carte où on l\'a laissée', () => {
@@ -439,6 +479,329 @@ describe('« Fiche », puis retour à la carte', () => {
         openFiche();
         h.listeners['details-panel:closed']();
         expect(mm.getResumeMobileMap()).toBe(false);
+    });
+});
+
+// ─── PR 2 : LA RECHERCHE ─────────────────────────────────────────────────────
+
+const searchBtn = () => $('#mmap-search-btn');
+const pane = () => $('#mmap-search-pane');
+const searchInput = () => $('#mmap-search-input');
+const isSearching = () => $('.mmap-ui').classList.contains('is-searching');
+const typeSearch = (text) => {
+    searchInput().value = text;
+    searchInput().dispatchEvent(new Event('input'));
+};
+// Ouvre la recherche et choisit un lieu de ses résultats.
+function choosePlace(id) {
+    h.places = [h.state.loadedFeatures.find((f) => f.properties.HW_ID === id)];
+    searchBtn().click();
+    typeSearch('lieu');
+    $(`[data-id="${id}"]`).click();
+}
+
+describe('la recherche en haut de la carte', () => {
+    it('fermée : « Rechercher à Djerba », au-dessus de Plan / Satellite', () => {
+        openMap();
+        expect(searchBtn().textContent.replace(/\s+/g, ' ').trim()).toBe('Rechercher à Djerba');
+        const top = $('.mmap-top');
+        expect(top.firstElementChild.id).toBe('mmap-head');
+        expect(top.lastElementChild.id).toBe('mmap-layer');
+        expect(pane().hidden).toBe(true);
+    });
+
+    it('touchée : elle s\'ouvre sur sa propre entrée d\'historique, avec la grille des catégories', () => {
+        openMap();
+        searchBtn().click();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('recherche');
+        expect(isSearching()).toBe(true);
+        expect(pane().hidden).toBe(false);
+        expect($('[data-cat="Mosquée"]')).not.toBeNull();
+    });
+
+    it('aperçu ouvert : la recherche le ferme et prend la place de son entrée', () => {
+        openMap();
+        placeMarker('A').click();
+        searchBtn().click();
+        expect($('.pv-sheet')).toBeNull();
+        expect(h.replaceMobileLevel).toHaveBeenCalledWith('recherche');
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('recherche');
+    });
+
+    it('elle efface le message de la carte', () => {
+        openMap();
+        $('#mmap-dock-filter').click();
+        searchBtn().click();
+        expect(toast().hidden).toBe(true);
+    });
+
+    it('la flèche remonte l\'historique ; ce Back referme la recherche, la carte reste', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        searchBtn().click();
+        typeSearch('lieu');
+        $('#mmap-search-back').click();
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(isSearching()).toBe(false);
+        expect(pane().hidden).toBe(true);
+        expect(mm.isMobileMapActive()).toBe(true);
+        searchBtn().click(); // rouverte : champ vide
+        expect(searchInput().value).toBe('');
+        back.mockRestore();
+    });
+});
+
+describe('un lieu choisi dans la recherche', () => {
+    it('la carte le centre et ouvre son aperçu, comme un lieu touché', () => {
+        openMap();
+        choosePlace('A');
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.80, lng: 10.90 }, 16, { animate: false });
+        expect(cluster().shown).toBe(placeMarker('A'));
+        expect($('.pv-sheet')).not.toBeNull();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('sheet');
+        expect(pane().hidden).toBe(true);
+        expect(isSearching()).toBe(false);
+    });
+
+    it('déjà plus près que le zoom 16 : la carte garde son zoom', () => {
+        openMap();
+        h.zoom = 18;
+        choosePlace('A');
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.80, lng: 10.90 }, 18, { animate: false });
+    });
+
+    it('le Back rend la liste des résultats (Stefan, 07/12/2026)', () => {
+        openMap();
+        choosePlace('A');
+        setHash('#recherche');
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect(pane().hidden).toBe(false);
+        expect(isSearching()).toBe(true);
+        expect(searchInput().value).toBe('lieu');
+        expect($('[data-id="A"]')).not.toBeNull();
+    });
+
+    it('la barre touchée sous l\'aperçu fait le même Back', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        choosePlace('A');
+        searchBtn().click();
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(h.pushMobileLevel).not.toHaveBeenLastCalledWith('recherche');
+        back.mockRestore();
+    });
+
+    it('caché par un filtre : il a un repère le temps de son aperçu', () => {
+        h.filtered = h.state.loadedFeatures.slice(0, 2); // C caché
+        openMap();
+        choosePlace('C');
+        const temp = h.markers.filter((m) => m.opts?.zIndexOffset === 500);
+        expect(temp).toHaveLength(1);
+        expect(temp[0].opts.title).toBe('Lieu C');
+        expect($('.pv-sheet')).not.toBeNull();
+        setHash('#recherche');
+        mm.mobileMapBack();
+        expect(temp[0].removed).toBe(true);
+    });
+
+    it('le filtre retiré pendant son aperçu : son repère part, le lieu revient parmi les autres', () => {
+        h.filtered = h.state.loadedFeatures.slice(0, 2);
+        openMap();
+        choosePlace('C');
+        const temp = h.markers.find((m) => m.opts?.zIndexOffset === 500);
+        h.listeners['data:filtered'](h.state.loadedFeatures.slice(0, 3));
+        expect(temp.removed).toBe(true);
+        expect(placeMarker('C')).toBeDefined();
+    });
+
+    it('« Fiche », puis Back : la carte revient avec la liste des résultats', () => {
+        openMap();
+        choosePlace('C');
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { replaceLevel: true });
+        expect(mm.getResumeMobileMap()).toBe('fiche');
+        setHash('#recherche'); // le Back depuis la fiche
+        mm.resumeMobileMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(pane().hidden).toBe(false);
+        expect(searchInput().value).toBe('lieu');
+        expect($('[data-id="C"]')).not.toBeNull();
+        setHash('#carte'); // Back suivant : la recherche se ferme
+        mm.mobileMapBack();
+        expect(pane().hidden).toBe(true);
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('Menu, aperçu ouvert sous la recherche : remonte les trois entrées d\'un coup', () => {
+        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        openMap();
+        choosePlace('A');
+        $('#mmap-dock-menu').click();
+        expect(go).toHaveBeenCalledWith(-3);
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+        go.mockRestore();
+    });
+});
+
+describe('une catégorie choisie dans la grille', () => {
+    it('c\'est le filtre « catégories » du PC ; la recherche se ferme, la carte cadre ses lieux sous la bande', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        h.state.activeFilters = { zone: 'Midoun', categories: [] };
+        openMap();
+        h.fitBounds.mockClear();
+        searchBtn().click();
+        $('[data-cat="Mosquée"]').click();
+        expect(h.setActiveFilters).toHaveBeenCalledWith({ zone: 'Midoun', categories: ['Mosquée'] });
+        expect(h.applyFilters).toHaveBeenCalled();
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds).not.toHaveBeenCalled(); // pas avant que la recherche soit fermée
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(pane().hidden).toBe(true);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        const [frame, opts] = h.fitBounds.mock.calls[0];
+        expect(frame.points).toEqual([[33.80, 10.90], [33.70, 10.80], [33.88, 11.02]]);
+        expect(opts.maxZoom).toBe(16);
+        back.mockRestore();
+    });
+
+    it('la recherche refermée sans choix ne recadre pas la carte', () => {
+        openMap();
+        h.fitBounds.mockClear();
+        searchBtn().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+    });
+});
+
+describe('la bande « Filtres actifs » et le point sur Filtre', () => {
+    const FILTERS = [
+        { id: 'zone', section: 'localisation', label: 'Zone : Midoun' },
+        { id: 'categorie:Mosquée', section: 'categories', label: 'Mosquée' },
+    ];
+
+    it('sans filtre : ni bande, ni point', () => {
+        openMap();
+        expect($('#mmap-band').hidden).toBe(true);
+        expect($('.mmap-dock-dot').hidden).toBe(true);
+        expect($('#mmap-dock-filter').hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('une puce par filtre, puis « Tout réinitialiser », sans « Filtres actifs » devant', () => {
+        h.activeFilters = FILTERS;
+        openMap();
+        const band = $('#mmap-band');
+        expect(band.hidden).toBe(false);
+        const chips = [...band.querySelectorAll('.mmap-chip')];
+        expect(chips.map((c) => c.dataset.remove)).toEqual(['zone', 'categorie:Mosquée']);
+        const words = [...band.querySelectorAll('.mmap-chip > span:not(.mmap-chip-ico)')].map((w) => w.textContent);
+        expect(words).toEqual(['Zone : Midoun', 'Mosquée']);
+        expect(chips[0].querySelector('.mmap-chip-ico')).toBeNull();
+        expect(chips[1].querySelector('.mmap-chip-ico svg')).not.toBeNull(); // l'icône de la catégorie
+        expect(chips[1].getAttribute('aria-label')).toBe('Retirer le filtre Mosquée');
+        expect(band.lastElementChild.textContent).toBe('Tout réinitialiser');
+        expect(band.textContent).not.toContain('Filtres actifs');
+    });
+
+    it('un point sur le bouton Filtre, et son nom le dit', () => {
+        h.activeFilters = FILTERS;
+        openMap();
+        expect($('.mmap-dock-dot').hidden).toBe(false);
+        expect($('#mmap-dock-filter').getAttribute('aria-label')).toBe('Filtre, 2 actifs');
+    });
+
+    it('une puce touchée retire son filtre ; la carte reste où elle est', () => {
+        h.activeFilters = FILTERS;
+        openMap();
+        h.fitBounds.mockClear();
+        $('[data-remove="categorie:Mosquée"] span').click();
+        expect(h.removeActiveFilter).toHaveBeenCalledWith('categorie:Mosquée');
+        expect(h.fitBounds).not.toHaveBeenCalled();
+    });
+
+    it('« Tout réinitialiser » les retire tous', () => {
+        h.activeFilters = FILTERS;
+        openMap();
+        $('.mmap-band-clear').click();
+        expect(h.resetAll).toHaveBeenCalled();
+    });
+
+    it('les filtres changent : la bande et le point suivent', () => {
+        openMap();
+        h.activeFilters = FILTERS.slice(1);
+        h.listeners['data:filtered'](h.filtered);
+        expect($('#mmap-band').hidden).toBe(false);
+        expect($('.mmap-dock-dot').hidden).toBe(false);
+        expect($('#mmap-dock-filter').getAttribute('aria-label')).toBe('Filtre, 1 actif');
+        h.activeFilters = [];
+        h.listeners['data:filtered'](h.filtered);
+        expect($('#mmap-band').hidden).toBe(true);
+        expect($('#mmap-band').innerHTML).toBe('');
+        expect($('.mmap-dock-dot').hidden).toBe(true);
+    });
+});
+
+describe('un circuit choisi dans la recherche (jusqu\'à la PR 4)', () => {
+    function chooseCircuit() {
+        h.circuits = [{ id: 'c1', name: 'Circuit de Midoun', _zoneName: 'Midoun', _poiCount: 3, _distDisplay: '2.0 km' }];
+        openMap();
+        searchBtn().click();
+        typeSearch('midoun');
+        $('[data-circuit="c1"]').click();
+    }
+
+    it('sa page d\'aujourd\'hui s\'ouvre à la place de la recherche ; la carte se ferme', () => {
+        chooseCircuit();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: true });
+        expect(mm.getResumeMobileMap()).toBe('circuit');
+    });
+
+    it('le Back depuis elle rouvre la carte où on l\'a laissée, recherche fermée', () => {
+        chooseCircuit();
+        h.pushMobileLevel.mockClear();
+        h.fitBounds.mockClear();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.pushMobileLevel).not.toHaveBeenCalled();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(pane().hidden).toBe(true);
+        expect(mm.getResumeMobileMap()).toBe(false);
+        searchBtn().click(); // la recherche repart de zéro
+        expect(searchInput().value).toBe('');
+    });
+
+    it('en quittant la carte ensuite, la vue d\'où on l\'avait ouverte revient', () => {
+        chooseCircuit();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+    });
+
+    it('une autre vue choisie entre-temps : plus de reprise', () => {
+        chooseCircuit();
+        mm.cancelMobileMapResume();
+        expect(mm.getResumeMobileMap()).toBe(false);
+    });
+
+    it('une fiche ouverte depuis sa page et refermée ne touche pas à la reprise', () => {
+        chooseCircuit();
+        h.listeners['details-panel:closed']();
+        expect(mm.getResumeMobileMap()).toBe('circuit');
     });
 });
 
@@ -474,6 +837,31 @@ describe('le dock pendant l\'essai', () => {
         expect($('.pv-sheet')).toBeNull();
         expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'add-poi');
         go.mockRestore();
+    });
+
+    it('Ajout, recherche ouverte : remonte ses deux entrées d\'un coup', () => {
+        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        openMap();
+        searchBtn().click();
+        $('#mmap-dock-add').click();
+        expect(go).toHaveBeenCalledWith(-2);
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'add-poi');
+        go.mockRestore();
+    });
+
+    it('la carte fermée oublie la recherche', () => {
+        openMap();
+        searchBtn().click();
+        typeSearch('lieu');
+        setHash('#actions');
+        mm.mobileMapBack();
+        openMap();
+        searchBtn().click();
+        expect(searchInput().value).toBe('');
+        expect($('[data-cat="Mosquée"]')).not.toBeNull();
     });
 });
 

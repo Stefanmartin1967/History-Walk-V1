@@ -169,3 +169,16 @@ export function pushMobileLevel(levelHash) {
         console.warn('[mobile-state] pushMobileLevel failed', err);
     }
 }
+
+// Remplace l'entrée courante au lieu d'empiler : la page d'un circuit choisi
+// dans la recherche de la carte d'essai prend la place de l'entrée #recherche
+// (mobile-map.js), comme la fiche prend celle de l'aperçu.
+export function replaceMobileLevel(levelHash) {
+    if (!isMobileView()) return;
+    const target = levelHash ? `#${levelHash}` : (location.pathname + location.search);
+    try {
+        history.replaceState({ hwLevel: levelHash || 'root' }, '', target);
+    } catch (err) {
+        console.warn('[mobile-state] replaceMobileLevel failed', err);
+    }
+}

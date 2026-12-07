@@ -10,6 +10,7 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import { getIconForFeature, getIconHtml } from './poi-icons.js';
 import { escapeHtml, sanitizeHTML, getZoneFromCoords, getPoiProp } from './utils.js';
 import { getSearchResults } from './search.js';
+import { highlightSearchTerm } from './map-search.js';
 import { eventBus } from './events.js';
 import { showAdminLoginModal } from './admin.js';
 import {
@@ -25,7 +26,9 @@ import {
 import { renderMobileCircuitsList } from './mobile-circuits.js';
 import { renderMobileMenu } from './mobile-menu.js';
 import { isFollowActive, followBack, getResumeFollow, resumeFollow, startAroundMe } from './mobile-follow.js';
-import { isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap } from './mobile-map.js';
+import {
+    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, cancelMobileMapResume,
+} from './mobile-map.js';
 import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 
@@ -43,7 +46,7 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 //   circuit-details (POIs)   : #c
 //   poi (fiche)              : #p
 //   search/actions/add-poi   : #<view>
-//   carte d'essai            : #carte (son aperçu : #sheet, cf. mobile-map.js)
+//   carte d'essai            : #carte, puis #recherche et #sheet (cf. mobile-map.js)
 let _backHandled = false;
 export function onHwBack() {
     // Déduplication : popstate + hashchange peuvent firer pour un même Back
@@ -55,11 +58,13 @@ export function onHwBack() {
 
     // Reprise de la carte d'essai (mobile-map.js) : Back depuis une fiche
     // ouverte par « Fiche » de son aperçu. La fiche a remplacé l'entrée #sheet
-    // par #p : ce Back repop #carte, et la carte revient où on l'a laissée.
-    // Même règle que la reprise du suivi, ci-dessous. La fiche fermée rend la
-    // liste des circuits sous la carte ; la vue d'où l'on avait ouvert la carte
-    // revient quand on la quitte (mobileMapBack).
-    if (getResumeMobileMap() && state.currentFeatureId !== null) {
+    // par #p : ce Back repop #carte (ou #recherche, si le lieu venait de la
+    // recherche), et la carte revient où on l'a laissée. Même règle que la
+    // reprise du suivi, ci-dessous. La fiche fermée rend la liste des circuits
+    // sous la carte ; la vue d'où l'on avait ouvert la carte revient quand on
+    // la quitte (mobileMapBack).
+    const mapResume = getResumeMobileMap();
+    if (mapResume === 'fiche' && state.currentFeatureId !== null) {
         closeDetailsPanel(false);
         resumeMobileMap();
         return;
@@ -104,6 +109,16 @@ export function onHwBack() {
     // Niveau 3 : POI ouvert → fermer le panneau (retour liste POIs ou circuits)
     if (hasPoi) {
         closeDetailsPanel(!!state.activeCircuitId);
+        return;
+    }
+
+    // Reprise de la carte d'essai : Back depuis la page d'un circuit choisi
+    // dans sa recherche (en attendant son écran sur la carte, PR 4). La page a
+    // remplacé l'entrée #recherche par #c : ce Back repop #carte. Une fiche
+    // ouverte depuis la page s'est fermée d'abord (branche ci-dessus).
+    if (mapResume === 'circuit' && view === 'circuit-details') {
+        eventBus.emit('circuit:clear', false);
+        resumeMobileMap();
         return;
     }
 
@@ -247,6 +262,10 @@ export function initMobileMode() {
 // ─── Routeur de vues ──────────────────────────────────────────────────────────
 
 export function switchMobileView(viewName) {
+    // Une vue choisie autrement (le dock d'aujourd'hui, la croix d'une page)
+    // annule la reprise de la carte d'essai : le Back ne la rouvrira plus.
+    cancelMobileMapResume();
+
     // Proactif C7 : pousser une entrée d'historique pour toute navigation
     // depuis la racine vers un niveau 2 (search/actions/add-poi). Le Back
     // Android pop alors l'entrée et popstate handler rend la racine.
@@ -347,15 +366,6 @@ function getCategoryMatches(category) {
                  || null;
         return cat === category;
     });
-}
-
-function highlightSearchTerm(name, term) {
-    if (!term || term.length < 2) return escapeHtml(name);
-    const lowerName = name.toLowerCase();
-    const lowerTerm = term.toLowerCase();
-    const idx = lowerName.indexOf(lowerTerm);
-    if (idx < 0) return escapeHtml(name);
-    return `${escapeHtml(name.slice(0, idx))}<mark>${escapeHtml(name.slice(idx, idx + term.length))}</mark>${escapeHtml(name.slice(idx + term.length))}`;
 }
 
 function renderMobileSearchEmpty(container) {

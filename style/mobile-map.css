@@ -3,6 +3,8 @@
    PR 1 du chantier « carte du téléphone » (note de conception, § 11) : la carte
    de la destination en plein écran, ses pastilles, le bouton Plan / Satellite,
    l'icône de position, le message de la carte et le dock à quatre boutons.
+   PR 2 : la recherche, son volet et la bande « Filtres actifs » (planches 04a,
+   04b et 05).
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -90,11 +92,12 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     display: none !important;
 }
 
-/* En haut : le message de la carte, puis le bouton des fonds, à la place
-   qu'ils garderont sous la recherche (PR 2) : 12 + 48 + 12 px (planche 09). */
+/* En haut : la recherche et la bande « Filtres actifs », puis le message de
+   la carte, puis le bouton des fonds (planches 05 et 09). Sans filtre, le
+   bouton reste à 12 + 48 + 12 px du haut. */
 .mmap-top {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 72px);
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
     left: 12px;
     right: 12px;
     display: flex;
@@ -207,8 +210,11 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 
 /* Message de la carte (« loin », position indisponible, « bientôt ») : toute
-   la largeur, sous la recherche ; il se ferme seul (planche 09). */
+   la largeur, sous la recherche ; il se ferme seul (planche 09). Il passe
+   au-dessus du volet de la recherche. */
 .mmap-toast {
+    position: relative;
+    z-index: 3;
     align-self: stretch;
     display: flex;
     align-items: flex-start;
@@ -250,6 +256,206 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     cursor: pointer;
 }
 
+/* ============================================================
+   2 bis. LA RECHERCHE ET LA BANDE « FILTRES ACTIFS »
+   ============================================================
+   La barre et la bande passent au-dessus du volet (z-index 3 contre 2) ; le
+   bouton des fonds et l'icône de position restent dessous, cachés. */
+.mmap-head {
+    position: relative;
+    z-index: 3;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Barre fermée : « Rechercher à Djerba » (planche 05). */
+.mmap-search-btn {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--map-ctl-bg);
+    color: var(--ink-soft);
+    box-shadow: var(--map-ctl-shadow);
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-search-btn b {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+/* Barre ouverte : la flèche ferme la recherche, la croix efface le mot
+   (planches 04a et 04b). Le champ garde 16 px : en dessous, l'iPhone zoome. */
+.mmap-search-field {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    border-radius: var(--radius-lg);
+    background: var(--map-ctl-bg);
+    box-shadow: inset 0 0 0 2px var(--link-fill);
+    pointer-events: auto;
+}
+.mmap-search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+}
+.mmap-search-field input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+.mmap-search-back,
+.mmap-search-clear {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-search-clear {
+    color: var(--ink-soft);
+}
+.mmap-search-back svg {
+    width: 24px;
+    height: 24px;
+}
+.mmap-search-clear svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Le volet : de haut en bas de l'écran, jusqu'au dock, sur le fond des écrans
+   du téléphone ; la grille et les résultats d'aujourd'hui (style/mobile.css). */
+.mmap-search-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--dock-h) + var(--mmap-safe-bottom));
+    z-index: 2;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
+    background: var(--surface-muted);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+}
+.mmap-search-body {
+    padding: 0 12px 16px;
+}
+.mmap-sr-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.mmap-sr-results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.mmap-sr-results .search-section-title {
+    margin: 10px 0 2px;
+}
+.mmap-sr-results .search-section-title:first-child {
+    margin-top: 0;
+}
+/* Un circuit : le drapeau terre cuite de son départ sur la carte (planche 04b). */
+.search-result-ico.mmap-sr-flag {
+    background: var(--map-start-bg);
+    color: var(--map-start-fg);
+}
+.mmap-sr-more {
+    align-self: flex-start;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Recherche ouverte : la bande, le bouton des fonds et l'icône de position
+   attendent sous le volet. */
+.mmap-ui.is-searching .mmap-band,
+.mmap-ui.is-searching .mmap-layer,
+.mmap-ui.is-searching .mmap-bottom {
+    display: none;
+}
+
+/* Bande « Filtres actifs », sous la recherche (planche 05) : une puce par
+   filtre, qu'on retire d'un toucher, puis « Tout réinitialiser ». */
+.mmap-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.mmap-chip,
+.mmap-band-clear {
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--map-ctl-bg);
+    box-shadow: var(--map-ctl-shadow);
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-chip {
+    gap: 4px;
+    padding: 0 8px 0 10px;
+    color: var(--ink);
+}
+.mmap-chip-ico {
+    display: inline-grid;
+    color: var(--brand-ink);
+}
+.mmap-chip-ico svg {
+    width: 14px;
+    height: 14px;
+}
+.mmap-chip > svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ink-soft);
+}
+.mmap-band-clear {
+    padding: 0 12px;
+    color: var(--brand-ink);
+    font-weight: 600;
+}
+
 /* Dock : quatre boutons, chacun avec son mot sous l'icône (Stefan,
    06/12/2026 : la maquette n'avait que les icônes). */
 .mmap-dock {
@@ -266,6 +472,7 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     pointer-events: auto;
 }
 .mmap-dock-btn {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -288,6 +495,17 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 .mmap-dock-btn.is-active {
     color: var(--brand);
+}
+/* Un filtre actif : un point sur le bouton Filtre (planche 05). */
+.mmap-dock-dot {
+    position: absolute;
+    top: 9px;
+    left: calc(50% + 8px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 2px var(--surface);
 }
 
 /* ============================================================

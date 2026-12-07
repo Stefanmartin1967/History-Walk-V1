@@ -174,7 +174,7 @@ function getAvailableCategories() {
 // `skipCategories` : on applique tous les filtres SAUF la catégorie, sinon le menu
 // s'auto-annule — cocher « Mosquée » mettrait « Café » à 0 et on ne pourrait plus
 // l'ajouter à la sélection. Exactement le `skipZone` du menu Zone.
-function getCategoryCounts() {
+export function getCategoryCounts() {
     const counts = {};
     if (!state.loadedFeatures) return counts;
     // Toutes les catégories affichées démarrent à 0 : depuis que les compteurs sont

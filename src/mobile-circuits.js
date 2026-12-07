@@ -27,7 +27,7 @@ import { openStartPointModal } from './start-point.js';
 import {
     getMobileSort, setMobileSort, DEFAULT_MOBILE_SORT,
     setCurrentView, setAllCircuitsOrdered, getAllCircuitsOrdered,
-    pushMobileLevel,
+    pushMobileLevel, replaceMobileLevel,
     setMobileHeaderSlot,
     clearMobileViewFooter,
     setMobileFilterStrip,
@@ -39,12 +39,18 @@ export function initMobileCircuitsListeners() {
     // Circuit scanné ou reçu par lien (circuit.js, loadCircuitFromIds) : sa
     // fiche s'ouvre, comme un toucher sur sa carte (test 5, S25, 26/11/2026 :
     // « déjà dans Heripia », mais on restait sur la liste).
-    eventBus.on('mobile:open-circuit', (id) => openMobileCircuit(id));
+    eventBus.on('mobile:open-circuit', (arg) => {
+        // Circuit choisi dans la recherche de la carte d'essai (mobile-map.js) :
+        // { id, replaceLevel } — sa page remplace l'entrée #recherche.
+        if (arg && typeof arg === 'object') openMobileCircuit(arg.id, { replaceLevel: arg.replaceLevel });
+        else openMobileCircuit(arg);
+    });
 }
 
 // Fiche d'un circuit (niveau 2 au-dessus de la liste, Back → la liste).
-async function openMobileCircuit(id) {
-    pushMobileLevel('c'); // Proactif C7 : pousser entrée avant descente
+async function openMobileCircuit(id, { replaceLevel = false } = {}) {
+    if (replaceLevel) replaceMobileLevel('c');
+    else pushMobileLevel('c'); // Proactif C7 : pousser entrée avant descente
     setCurrentView('circuit-details'); // Autorise renderMobilePoiList
     await loadCircuitById(id);
 }
