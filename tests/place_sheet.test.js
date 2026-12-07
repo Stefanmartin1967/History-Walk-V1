@@ -159,3 +159,129 @@ describe('closePlaceSheet', () => {
         expect(h.pushMobileLevel).toHaveBeenCalledTimes(2);
     });
 });
+
+// PR 6 du chantier « carte du téléphone » (plan validé par Stefan le
+// 07/12/2026 : « Oui, on part ») : sur la nouvelle carte, l'aperçu est le
+// début de la fiche, et son bouton suit le moment.
+describe('le bouton selon le moment : « À voir » quand on prépare', () => {
+    it('écrit l\'étoile de la fiche, étoile pleine une fois marqué ; « Visité » ne bouge pas', async () => {
+        const onVisitedChange = vi.fn();
+        openPlaceSheet(host, poi('A', 33.8, 10.9), { action: 'aVoir', onVisitedChange });
+        const btn = () => host.querySelector('#pv-visited');
+        expect(btn().textContent.trim()).toBe('À voir');
+        expect(btn().classList.contains('is-star')).toBe(true);
+        expect(btn().getAttribute('aria-pressed')).toBe('false');
+        btn().click();
+        await flush();
+        expect(h.updatePoiData).toHaveBeenCalledWith('A', 'incontournable', true);
+        expect(btn().classList.contains('is-done')).toBe(true);
+        expect(btn().getAttribute('aria-pressed')).toBe('true');
+        expect(onVisitedChange).not.toHaveBeenCalled();
+    });
+
+    it('déjà marqué : étoile pleine dès l\'ouverture', () => {
+        openPlaceSheet(host, poi('A', 33.8, 10.9, { incontournable: true }), { action: 'aVoir' });
+        expect(host.querySelector('#pv-visited').classList.contains('is-done')).toBe(true);
+    });
+
+    it('sans `action` : « Marquer visité », comme les autres cartes', () => {
+        openPlaceSheet(host, poi('A', 33.8, 10.9));
+        expect(host.querySelector('#pv-visited').textContent.trim()).toBe('Marquer visité');
+    });
+});
+
+describe('l\'aperçu qu\'on tire pour la fiche (option `pull`)', () => {
+    let onFiche;
+    let back;
+    const sheet = () => host.querySelector('.pv-sheet');
+
+    // Le doigt part de y = 600 et tire de dy px (vers le haut si négatif) en ms
+    // millisecondes : lentement par défaut.
+    function drag(dy, { ms = 1500 } = {}) {
+        const fire = (type, y, t) => {
+            const e = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', clientY: y });
+            Object.defineProperty(e, 'timeStamp', { value: t });
+            host.querySelector('.pv-name').dispatchEvent(e);
+        };
+        fire('pointerdown', 600, 0);
+        for (let i = 1; i <= 4; i++) fire('pointermove', 600 + (dy * i) / 4, (ms * i) / 4);
+        fire('pointerup', 600 + dy, ms);
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        onFiche = vi.fn();
+        back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openPlaceSheet(host, poi('A', 33.8, 10.9), { onFiche, pull: true });
+        // 200 px de haut, posé à 700 px du haut de l'écran : 492 px de place au-dessus.
+        sheet().getBoundingClientRect = () => ({ top: 500, bottom: 700, height: 200 });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        back.mockRestore();
+    });
+
+    it('la poignée, la photo et le nom touchés ouvrent la fiche (planche 06a)', () => {
+        expect(host.querySelector('#pv-close').getAttribute('aria-label')).toBe('Ouvrir la fiche');
+        host.querySelector('#pv-close').click();
+        host.querySelector('#pv-photo').click();
+        host.querySelector('.pv-name').click();
+        expect(onFiche).toHaveBeenCalledTimes(3);
+        expect(onFiche).toHaveBeenCalledWith('A');
+        expect(back).not.toHaveBeenCalled();
+    });
+
+    it('tiré assez haut : il monte jusqu\'en haut, puis la fiche s\'ouvre', () => {
+        drag(-200);
+        expect(sheet().style.height).toBe('692px');
+        expect(onFiche).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(300);
+        expect(onFiche).toHaveBeenCalledWith('A');
+    });
+
+    it('tiré un peu : il reprend sa place ; d\'un geste vif : la fiche', () => {
+        drag(-60);
+        vi.advanceTimersByTime(300);
+        expect(onFiche).not.toHaveBeenCalled();
+        expect(sheet().style.height).toBe('');
+        drag(-60, { ms: 40 });
+        vi.advanceTimersByTime(300);
+        expect(onFiche).toHaveBeenCalledTimes(1);
+    });
+
+    it('vers le bas : il se ferme (le Back) ; un peu : il reste', () => {
+        drag(30);
+        vi.advanceTimersByTime(300);
+        expect(back).not.toHaveBeenCalled();
+        expect(sheet().style.transform).toBe('');
+        drag(120);
+        vi.advanceTimersByTime(300);
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(onFiche).not.toHaveBeenCalled();
+    });
+
+    it('le toucher qui suit de près un glissement ne compte pas', () => {
+        drag(-60);
+        host.querySelector('.pv-name').click();
+        expect(onFiche).not.toHaveBeenCalled();
+    });
+
+    it('les boutons gardent leur toucher : un glissement parti de « Fiche » ne tire pas', () => {
+        const fire = (type, y, t) => {
+            const e = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', clientY: y });
+            Object.defineProperty(e, 'timeStamp', { value: t });
+            host.querySelector('#pv-fiche').dispatchEvent(e);
+        };
+        fire('pointerdown', 600, 0);
+        fire('pointermove', 400, 500);
+        fire('pointerup', 400, 1000);
+        expect(sheet().style.height).toBe('');
+    });
+
+    it('son entrée d\'historique déjà là (retour de la fiche) : il n\'en pose pas', () => {
+        closePlaceSheet();
+        h.pushMobileLevel.mockClear();
+        openPlaceSheet(host, poi('B', 33.8, 10.9), { pull: true, pushLevel: false });
+        expect(h.pushMobileLevel).not.toHaveBeenCalled();
+    });
+});

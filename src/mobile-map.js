@@ -159,6 +159,9 @@ let _toastTimer = null;
 let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
 let _restoreView = null;   // vue d'où l'on a ouvert la carte, quand une fiche ou un circuit l'a remplacée
 let _resume = false;       // 'fiche' : le Back depuis la fiche rouvre la carte
+let _sheetCtx = null;      // l'aperçu ouvert : { kind: 'place'|'step', feature, index }
+let _sheetBack = null;     // la fiche ouverte depuis l'aperçu : { base, poiId, ctx } (PR 6)
+let _readLatLng = null;    // la position lue une fois, sans rien demander (déjà autorisée)
 let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
 let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois la recherche fermée
 let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
@@ -232,6 +235,7 @@ export function getResumeMobileMap() {
 /** La vue change par un autre chemin (le dock d'aujourd'hui) : plus de reprise. */
 export function cancelMobileMapResume() {
     _resume = false;
+    _sheetBack = null;
 }
 
 /**
@@ -396,7 +400,13 @@ export function openMobileMap(opts = {}) {
         _restoreView = null;
         resetSearch();
         _hereBounds = null;
+        _sheetBack = null;
     }
+    // Retour de la fiche ouverte depuis l'aperçu : l'entrée #sheet est revenue,
+    // l'aperçu aussi, sur le niveau d'en dessous (PR 6, décidé le 07/12/2026).
+    const sheetBack = opts.resume && location.hash === '#sheet' ? _sheetBack : null;
+    _sheetBack = null;
+    const level = sheetBack ? `#${sheetBack.base}` : location.hash;
 
     setBaseLayer(_baseChoice);
     _overlay = buildOverlay();
@@ -428,10 +438,15 @@ export function openMobileMap(opts = {}) {
     if (!opts.resume) pushMobileLevel('carte');
     // Retour d'une fiche, ou du suivi, lancés de l'écran d'un circuit : il
     // revient comme on l'a laissé.
-    else if (_csId) resumeCircuit();
+    else if (_csId) resumeCircuit(level);
     // Retour d'une fiche ouverte depuis un lieu choisi dans la recherche : la
-    // liste des résultats revient, comme au Back depuis son aperçu.
-    else if (location.hash === '#recherche') showSearch();
+    // recherche attend sous son aperçu, et le Back rend la liste des résultats.
+    else if (level === '#recherche') {
+        if (sheetBack) _searchLevel = true;
+        else showSearch();
+    }
+    if (sheetBack) restoreSheet(sheetBack);
+    readQuietPosition();
 
     requestAnimationFrame(() => {
         if (!_active || !map) return;
@@ -590,6 +605,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     stopWatch();
     removePuck();
     _lastLatLng = null;
+    _readLatLng = null;
     _hadFix = false;
     _onFix = null;
     _awaitingPermission = false;
@@ -679,15 +695,56 @@ function pastilleIcon(cluster) {
 
 // ─── APERÇU D'UN LIEU ─────────────────────────────────────────────────────────
 
-function openSheet(feature) {
+function openSheet(feature, { pushLevel = true, reveal = true } = {}) {
     if (!_active || !_bottom) return;
     if (_tempMarker && _tempMarker.poiId !== String(getPoiId(feature))) removeTempMarker();
+    _sheetCtx = { kind: 'place', feature, index: -1 };
     // Monté sous l'icône de position, qui reste juste au-dessus de lui.
     openPlaceSheet(_bottom, feature, {
-        lead: distanceLead(_lastLatLng, feature),
-        onFiche: exitToFiche,
+        lead: distanceLead(knownLatLng(), feature),
+        ...sheetOptions(),
+        pushLevel,
     });
-    revealAboveSheet(feature);
+    if (reveal) revealAboveSheet(feature);
+}
+
+// L'aperçu de la nouvelle carte : le début de la fiche, qu'on tire ; son bouton
+// suit le moment (décidé le 05/12/2026, PR 6).
+function sheetOptions() {
+    return { onFiche: exitToFiche, action: sheetAction(), pull: true };
+}
+
+// « Marquer visité » sur place : pendant le suivi, ou quand Heripia sait qu'on
+// est sur la destination (la position de la carte, ou lue une fois sans rien
+// demander). Sinon on prépare : « À voir ».
+function sheetAction() {
+    if (_fw) return 'visited';
+    const ll = knownLatLng();
+    return ll && !isFarFromDestination(ll) ? 'visited' : 'aVoir';
+}
+
+function knownLatLng() {
+    return _lastLatLng || _readLatLng;
+}
+
+// La position arrive (ou se lit) pendant qu'un aperçu est ouvert : son bouton
+// suit, sans rien d'autre (ni entrée d'historique, ni déplacement de la carte).
+function refreshSheetAction() {
+    if (!isPlaceSheetOpen() || !_sheetCtx) return;
+    if (_sheetCtx.kind === 'step') openStep(_sheetCtx.index, { reveal: false });
+    else openSheet(_sheetCtx.feature, { reveal: false });
+}
+
+// À l'ouverture de la carte, position éteinte mais déjà autorisée : lue une
+// fois, sans rien demander ni rien montrer (pas de point bleu), pour le bouton
+// de l'aperçu, comme « départ à … » (décidé le 05/12/2026). Rien dans le
+// navigateur d'une appli.
+async function readQuietPosition() {
+    if (_posState !== 'off' || detectInAppBrowser() || !await geoAlreadyGranted()) return;
+    const ll = await readPositionOnce();
+    if (!_active || !ll || _lastLatLng) return;
+    _readLatLng = ll;
+    refreshSheetAction();
 }
 
 // Le lieu touché reste visible au-dessus de l'aperçu (planche 06a) : la carte le
@@ -705,6 +762,7 @@ function revealAboveSheet(feature) {
 function closeSheet() {
     closePlaceSheet();
     removeTempMarker();
+    _sheetCtx = null;
 }
 
 function removeTempMarker() {
@@ -716,15 +774,16 @@ function removeTempMarker() {
 // dans une pastille, la carte zoome jusqu'à lui. Caché par un filtre (la
 // recherche, comme sur PC, n'en tient pas compte), il a un repère le temps de
 // son aperçu.
-function showPlaceOnMap(feature) {
+function showPlaceOnMap(feature, { pushLevel = true, move = true } = {}) {
     const c = feature.geometry.coordinates;
     const ll = L.latLng(c[1], c[0]);
     const id = String(getPoiId(feature));
     removeTempMarker();
-    map.setView(ll, Math.max(map.getZoom(), 16), { animate: false });
+    if (move) map.setView(ll, Math.max(map.getZoom(), 16), { animate: false });
     const marker = _markersById.get(id);
     if (marker) {
-        _cluster.zoomToShowLayer(marker, () => openSheet(feature));
+        if (!move) { openSheet(feature, { pushLevel, reveal: false }); return; }
+        _cluster.zoomToShowLayer(marker, () => openSheet(feature, { pushLevel }));
         return;
     }
     _tempMarker = L.marker(ll, {
@@ -734,21 +793,46 @@ function showPlaceOnMap(feature) {
     }).addTo(map);
     _tempMarker.poiId = id;
     _tempMarker.on('click', () => openSheet(feature));
-    openSheet(feature);
+    openSheet(feature, { pushLevel, reveal: move });
 }
 
-// « Fiche » : la fiche se rend sous la carte, qu'on ferme. Elle remplace
-// l'entrée de l'aperçu : un seul Back la ferme et rouvre la carte (onHwBack),
-// avec la liste des résultats si le lieu venait de la recherche.
+// La fiche (« Fiche », la poignée, la photo, le nom, ou l'aperçu tiré) : elle se
+// rend sous la carte, qu'on ferme, et s'empile sur l'entrée de l'aperçu. La
+// baisser (sa croix, le Back, ou la tirer par son haut) rouvre la carte avec
+// l'aperçu (onHwBack), un second Back le ferme (décidé le 07/12/2026, PR 6).
 function exitToFiche(poiId) {
     const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
-    const replaceLevel = location.hash === '#sheet';
     const view = getCurrentView();
+    _sheetBack = isPlaceSheetOpen() && _sheetCtx
+        ? { base: sheetBase(), poiId, ctx: _sheetCtx }
+        : null;
     closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
     _resume = 'fiche';
     keepRestoreView(view);
-    openDetailsPanel(index, null, false, { replaceLevel });
+    openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+}
+
+// Le niveau sous l'entrée de l'aperçu.
+function sheetBase() {
+    if (_fw) return 'suivi';
+    if (_cs) return _csHigh ? 'circuit-fiche' : 'circuit';
+    if (_searchLevel) return 'recherche';
+    if (_listLevel) return 'liste';
+    return 'carte';
+}
+
+// Retour de la fiche : l'aperçu revient, sur le lieu que montrait la fiche (on a
+// pu y passer au lieu voisin). Même lieu : la carte ne bouge pas.
+function restoreSheet(back) {
+    const feature = state.loadedFeatures.find(f => String(getPoiId(f)) === String(back.poiId));
+    if (!feature) return; // le lieu n'est plus là : l'entrée #sheet, vide, se refermera au Back
+    const moved = String(back.poiId) !== String(getPoiId(back.ctx.feature));
+    if (back.ctx.kind === 'step') {
+        const index = (state.currentCircuit || []).findIndex(f => String(getPoiId(f)) === String(back.poiId));
+        if (index >= 0) { openStep(index, { pushLevel: false, reveal: moved }); return; }
+    }
+    showPlaceOnMap(feature, { pushLevel: false, move: moved });
 }
 
 // ─── RECHERCHE ────────────────────────────────────────────────────────────────
@@ -939,8 +1023,7 @@ function fitCircuit(points) {
 
 // Retour d'une fiche, ou du suivi, lancés de l'écran du circuit : il revient
 // comme on l'a laissé, la carte où elle était.
-function resumeCircuit() {
-    const hash = location.hash;
+function resumeCircuit(hash = location.hash) {
     // Retour d'une fiche ouverte pendant le suivi : on revient sur #suivi.
     const following = !!_fwRun && hash === '#suivi';
     if ((!following && hash !== '#circuit' && hash !== '#circuit-fiche')
@@ -991,16 +1074,18 @@ function resetSheetHeight() {
 
 // Un lieu du circuit touché, sur la carte ou dans les étapes : son aperçu à la
 // place du tiroir, « ÉTAPE 3 / 9 » comme dans le suivi.
-function openStep(index) {
+function openStep(index, { pushLevel = true, reveal = true } = {}) {
     const steps = state.currentCircuit || [];
     const feature = steps[index];
     if (!feature || !_bottom) return;
+    _sheetCtx = { kind: 'step', feature, index };
     openPlaceSheet(_bottom, feature, {
         lead: `ÉTAPE ${index + 1} / ${steps.length}`,
-        onFiche: exitToFiche,
+        ...sheetOptions(),
         onVisitedChange: () => renderCircuit(),
+        pushLevel,
     });
-    revealAboveSheet(feature);
+    if (reveal) revealAboveSheet(feature);
 }
 
 // « ‹ Carte », « Carte » du dock, ou le circuit supprimé : retour dans
@@ -1059,7 +1144,7 @@ async function readStartDistance() {
     const seq = ++_startSeq;
     const first = state.currentCircuit?.[0]?.geometry?.coordinates;
     if (!first || detectInAppBrowser()) return;
-    let ll = _lastLatLng;
+    let ll = knownLatLng();
     if (!ll && await geoAlreadyGranted()) ll = await readPositionOnce();
     if (seq !== _startSeq || !_cs || !ll || isFarFromDestination(ll)) return;
     _cs.setStart(formatStartDistance(calculateDistance(ll[0], ll[1], first[1], first[0])));
@@ -1712,12 +1797,14 @@ function showFarToast(ll) {
 
 function onPosition(pos) {
     if (!_active) return;
+    const firstFix = !_lastLatLng;
     _hadFix = true;
     _gpsErrStreak = 0;
     _quietErrors = false;
     const ll = [pos.coords.latitude, pos.coords.longitude];
     _lastLatLng = ll;
     updatePuck(ll);
+    if (firstFix && !_fw) refreshSheetAction();
     if (_fw) { followPosition(ll); return; }
 
     const next = _onFix;
@@ -1788,3 +1875,6 @@ function onGpsError(err) {
 // Une fiche ouverte depuis la page d'un circuit ne touche pas à la reprise du
 // circuit : le Back depuis la page rouvre toujours la carte.
 eventBus.on('details-panel:closed', () => { if (_resume === 'fiche') _resume = false; });
+// Dans la fiche, on passe au lieu voisin (‹ 3/12 ›, ou d'un geste) : au retour,
+// l'aperçu montre ce lieu-là.
+eventBus.on('details-panel:opened', ({ poiId } = {}) => { if (_sheetBack && poiId) _sheetBack.poiId = poiId; });

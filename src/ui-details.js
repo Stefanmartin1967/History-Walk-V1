@@ -25,6 +25,7 @@ import { openWebSearch } from './web-search.js';
 import { setHeroPhoto } from './hero-photo.js';
 import { getPhotoFocus } from './photo-focus.js';
 import { attachHeroFraming, canFrameHero } from './hero-framing.js';
+import { attachFichePull, detachFichePull } from './fiche-pull.js';
 
 // Aide « ? » général de la fiche d'un lieu : le patron rend l'icône via createIcons.
 // Idempotent (configureHelp est déjà appelé par ui-photo-batch et ui-circuit-list ;
@@ -121,6 +122,9 @@ eventBus.on('poi:photos-updated', ({ id }) => {
 
 // Tracking de l'objectURL utilisé par le hero pour pouvoir le révoquer au prochain render.
 let activeHeroObjectUrl = null;
+// Fiche ouverte depuis l'aperçu de la nouvelle carte du téléphone (PR 6) : sa
+// croix, sa poignée et son haut tiré vers le bas rendent la carte (le Back).
+let mobileClose = null;
 
 function revokeHeroObjectUrl() {
     if (activeHeroObjectUrl) {
@@ -734,7 +738,10 @@ function setupDetailsEventListeners(poiId) {
     // Nav prev/next : eyebrow chevrons (PC + mobile, cf. setupEyebrowNav)
     // + swipe horizontal sur mobile (cf. mobile-nav.js).
     if (isMobileView()) {
-        document.getElementById('details-close-btn')?.addEventListener('click', () => closeDetailsPanel(true));
+        document.getElementById('details-close-btn')?.addEventListener('click', () => {
+            if (mobileClose) mobileClose();
+            else closeDetailsPanel(true);
+        });
     } else {
         document.getElementById('close-details-button')?.addEventListener('click', () => closeDetailsPanel());
     }
@@ -758,6 +765,7 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
 
     // Proactif Back Android (C7)
     const isFreshOpen = state.currentFeatureId === null;
+    if (isFreshOpen) mobileClose = isMobileView() && opts.onMobileClose ? opts.onMobileClose : null;
     if (isFreshOpen && isMobileView()) {
         if (opts.replaceLevel) {
             // Ouverture « fiche complète » depuis le suivi : on REMPLACE l'entrée
@@ -795,6 +803,10 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
         setMobileHeaderSlot(html.header);
         targetPanel.innerHTML = html.body;
         setMobileViewFooter(html.footer);
+        if (mobileClose) {
+            attachFichePull(document.getElementById('mobile-header-slot'),
+                document.getElementById('mobile-container'), () => mobileClose?.());
+        }
     } else {
         targetPanel.innerHTML = html;
     }
@@ -844,6 +856,10 @@ export function closeDetailsPanel(goBackToList = false) {
     }
 
     setCurrentFeatureId(null);
+    if (mobileClose) {
+        mobileClose = null;
+        detachFichePull(document.getElementById('mobile-header-slot'), document.getElementById('mobile-container'));
+    }
 
     // Pair de l'émission dans openDetailsPanel : cf. access-point-editor qui
     // ferme sa barre de pose dès que la fiche du POI cible n'est plus active.

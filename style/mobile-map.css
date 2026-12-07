@@ -8,6 +8,8 @@
    PR 3 : le tiroir des circuits et les drapeaux de départ (planches 01 à 03).
    PR 4 : l'écran d'un circuit (planches 07a à 07c).
    PR 5 : le suivi sur la même carte (planche 08).
+   PR 6 : l'aperçu qu'on tire pour la fiche, et son bouton selon le moment
+   (planches 06a à 06d).
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -1115,4 +1117,68 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     box-shadow: var(--sheet-shadow);
     padding-bottom: 14px;
     pointer-events: auto;
+}
+
+/* L'aperçu qu'on tire (PR 6, planches 06a à 06d) : le geste reste à l'aperçu
+   (place-sheet.js), la page ne défile pas dessous. Il grandit avec le doigt,
+   son contenu en haut ; au lâcher, il finit son mouvement. */
+.mmap-bottom .pv-sheet.can-pull {
+    touch-action: none;
+    justify-content: flex-start;
+}
+.mmap-bottom .pv-sheet.can-pull .pv-photo,
+.mmap-bottom .pv-sheet.can-pull .pv-name {
+    cursor: pointer;
+}
+.mmap-bottom .pv-sheet.is-dragging {
+    animation: none;
+}
+.mmap-bottom .pv-sheet.is-settling {
+    animation: none;
+    transition: height .24s cubic-bezier(.2, .7, .3, 1), transform .24s cubic-bezier(.2, .7, .3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .mmap-bottom .pv-sheet.is-settling { transition: none; }
+}
+
+/* « À voir » : l'étoile de la fiche (« Mon suivi »), mêmes couleurs une fois
+   marqué (panels.css). */
+.pv-visited.is-star.is-done {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--ink);
+}
+.pv-visited.is-star.is-done svg {
+    color: var(--brand);
+    fill: var(--brand);
+}
+
+/* La fiche venue de l'aperçu (fiche-pull.js) : une poignée en haut (planche
+   06d), et son haut qu'on tire vers le bas pour rendre la carte. */
+#mobile-header-slot.can-pull {
+    touch-action: none;
+}
+.fiche-grip {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 8px 0 2px;
+    border: 0;
+    background: var(--surface);
+    cursor: pointer;
+}
+.fiche-grip span {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+}
+#mobile-header-slot.can-pull .poi-mobile-header {
+    padding-top: 4px;
+}
+#mobile-container.is-settling {
+    transition: transform .24s cubic-bezier(.2, .7, .3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    #mobile-container.is-settling { transition: none; }
 }
