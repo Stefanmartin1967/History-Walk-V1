@@ -15,6 +15,8 @@
 // PR 4, plan validé le 07/12/2026 : l'écran d'un circuit (son tiroir lui-même :
 // circuit_screen.test.js), son ouverture, son historique, le retour, le suivi,
 // le lien d'un circuit partagé et « départ à … ».
+// PR 5, plan validé le 07/12/2026 : le suivi sur la même carte (son écran :
+// follow-screen.js ; son tableau : walk_progress.test.js).
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -81,10 +83,12 @@ const h = vi.hoisted(() => {
             h.state.activeCircuitId = String(id);
             h.state.currentCircuit = (c.poiIds || []).map((pid) => h.state.loadedFeatures.find((f) => f.properties.HW_ID === pid)).filter(Boolean);
         }),
-        startFollow: vi.fn(() => { h.following = true; }),
-        following: false,
         deleteCircuit: vi.fn(async () => ({ success: true })),
         confirm: vi.fn(async () => true),
+        // Le suivi (PR 5)
+        newPlace: vi.fn(async () => null),       // la fenêtre « Nouveau lieu »
+        nearby: vi.fn(async () => 'create'),     // « Il y a déjà un lieu tout près »
+        createPlace: vi.fn(() => 7),
     };
 });
 
@@ -221,6 +225,7 @@ vi.mock('../src/utils.js', async () => {
         getPoiProp: (f, k) => f?.properties?.[k],
         calculateDistance: real.calculateDistance,
         getZoneFromCoords: () => 'Midoun',
+        getAccessPoint: () => null,
         getRealDistance: real.getRealDistance,
         getOrthodromicDistance: real.getOrthodromicDistance,
     };
@@ -268,10 +273,13 @@ vi.mock('../src/circuit-actions.js', () => ({
     isOfficialCircuitId: (id) => String(id).startsWith('HW-'),
 }));
 vi.mock('../src/mobile-follow.js', () => ({
-    startFollow: h.startFollow,
-    isFollowActive: () => h.following,
     circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
+vi.mock('../src/mobile-new-place.js', () => ({
+    showNewPlaceModal: h.newPlace,
+    createPlaceAt: h.createPlace,
+}));
+vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: h.nearby }));
 vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: vi.fn() }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
 vi.mock('../src/toast.js', () => ({ showToast: h.showToast }));
@@ -353,8 +361,8 @@ beforeEach(async () => {
         h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
         h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
         h.removeCircuitFilter, h.resetCircuitFilters, h.openFiltersSheet, h.closeFiltersSheet,
-        h.toggleDone, h.loadCircuit, h.startFollow, h.deleteCircuit, h.confirm].forEach((fn) => fn.mockClear());
-    h.following = false;
+        h.toggleDone, h.loadCircuit, h.deleteCircuit, h.confirm,
+        h.newPlace, h.nearby, h.createPlace].forEach((fn) => fn.mockClear());
     h.allCircuits = [];
     h.state.activeCircuitId = null;
     h.state.currentCircuit = [];
@@ -2040,23 +2048,13 @@ describe('l\'écran d\'un circuit', () => {
         expect(h.emit).toHaveBeenCalledWith('circuit:clear', false);
     });
 
-    it('« Suivre ce circuit » lance le suivi d\'aujourd\'hui ; à son arrêt, l\'écran revient comme on l\'a laissé', async () => {
+    it('« Suivre ce circuit » commence le suivi sur la même carte (PR 5)', async () => {
         await openCircuitScreen();
         $('.mmap-cs-head [data-follow]').click();
-        expect(mm.isMobileMapActive()).toBe(false);
-        expect(h.startFollow).toHaveBeenCalledTimes(1);
-        expect(mm.getResumeMobileMap()).toBe('follow');
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('suivi');
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
         expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
-        h.following = false;
-        h.loadCircuit.mockClear();
-        h.setView.mockClear();
-        setHash('#circuit');
-        mm.resumeMobileMap();
-        runRafs();
-        expect(csName()).toBe('Circuit c1');
-        expect(h.loadCircuit).not.toHaveBeenCalled();
-        expect(h.setView).toHaveBeenCalledWith({ lat: 33.8, lng: 10.9 }, 11, { animate: false });
-        expect(mm.getResumeMobileMap()).toBe(false);
     });
 
     it('« Fiche » depuis l\'aperçu d\'une étape : le Back rend l\'écran du circuit', async () => {
@@ -2111,6 +2109,277 @@ describe('l\'écran d\'un circuit', () => {
         await settle();
         expect(csName()).toBe('Circuit c2');
         expect(document.querySelectorAll('.mmap-cs')).toHaveLength(1);
+    });
+});
+
+// ─── PR 5 : LE SUIVI SUR LA MÊME CARTE ──────────────────────────────────────
+
+describe('le suivi sur la même carte (PR 5)', () => {
+    const WEST_OF_START = { latitude: 33.80, longitude: 10.88 }; // ~1,9 km à l'ouest du départ
+    const ON_TRACE = { latitude: 33.775, longitude: 10.875 };    // au milieu du premier tronçon
+    const board = () => $('.mmap-follow [data-board]');
+    const inBoard = (sel) => $(`.mmap-follow ${sel}`);
+    const stepMarker = (name) => h.markers.filter((m) => !m.removed && m.opts?.title === name
+        && String(m.opts?.icon?.divIcon?.className).includes('mmap-cs-mk')).at(-1);
+    let go;
+    let back;
+
+    beforeEach(() => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        h.allCircuits = [screenCircuit('c1')];
+        go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        back = vi.spyOn(history, 'back').mockImplementation(() => {});
+    });
+    afterEach(() => { go.mockRestore(); back.mockRestore(); });
+
+    async function openCircuitScreen() {
+        setHash('#carte');
+        flagOf('c1').click();
+        await settle();
+        setHash('#circuit');
+        h.size = { x: 375, y: 812 };
+    }
+
+    async function startFollowing() {
+        openMap();
+        await openCircuitScreen();
+        $('.mmap-cs-head [data-follow]').click();
+        setHash('#suivi');
+    }
+
+    it('l\'écran du suivi : la carte du titre, sans tiroir ni dock ; la position s\'allume', async () => {
+        const before = watchCount;
+        await startFollowing();
+        expect(inBoard('.follow-title').textContent).toBe('Circuit c1');
+        expect(inBoard('.follow-eyebrow').textContent).toContain('SUIVI · MIDOUN');
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect($('#mmap-zoom-in')).not.toBeNull();
+        expect($('#mmap-add-place')).not.toBeNull();
+        expect(posBtn().classList.contains('is-on')).toBe(true);
+        expect(watchCount).toBe(before + 1);
+        expect($('.mmap-follow-acq').hidden).toBe(false);
+        expect(board().hidden).toBe(true);
+    });
+
+    it('avant le tracé : « Départ à … km, vers l\'est », la position et le départ cadrés ensemble', async () => {
+        await startFollowing();
+        h.fitBounds.mockClear();
+        h.flyTo.mockClear();
+        fix(WEST_OF_START);
+        expect(board().hidden).toBe(false);
+        expect($('.mmap-follow-acq').hidden).toBe(true);
+        expect(inBoard('[data-start]').hidden).toBe(false);
+        expect(inBoard('[data-start]').textContent).toMatch(/Départ à 1,[89] km/);
+        expect(inBoard('[data-start]').textContent).toContain('vers l\'est');
+        expect(inBoard('[data-next]').hidden).toBe(true);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds.mock.calls[0][0].points).toEqual([[33.80, 10.88], [33.80, 10.90]]);
+        expect(h.flyTo).not.toHaveBeenCalled();
+    });
+
+    it('en chemin vers le départ, les deux restent en vue', async () => {
+        await startFollowing();
+        fix(WEST_OF_START);
+        h.fitBounds.mockClear();
+        h.bounds = { minLat: 33.79, maxLat: 33.81, minLng: 10.885, maxLng: 10.91 }; // la position sort
+        fix({ latitude: 33.80, longitude: 10.882 });
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+    });
+
+    it('le tracé rejoint après le guidage : la carte va vers la position, au zoom de la marche', async () => {
+        await startFollowing();
+        fix(WEST_OF_START);
+        h.fitBounds.mockClear();
+        h.flyTo.mockClear();
+        fix(ON_TRACE);
+        expect(h.flyTo).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(inBoard('[data-start]').hidden).toBe(true);
+        h.flyTo.mockClear();
+        fix({ latitude: 33.776, longitude: 10.875 });
+        expect(h.flyTo).not.toHaveBeenCalled();
+    });
+
+    it('déjà sur le tracé : la carte va vers la position, le tableau compte depuis là', async () => {
+        await startFollowing();
+        h.fitBounds.mockClear();
+        h.flyTo.mockClear();
+        fix(ON_TRACE);
+        expect(h.flyTo).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(inBoard('[data-start]').hidden).toBe(true);
+        expect(inBoard('[data-done]').textContent).toBe('0 m');
+        expect(inBoard('[data-next]').hidden).toBe(false);
+        expect(inBoard('[data-name]').textContent).toBe('Lieu B');
+    });
+
+    it('loin de la destination : la carte reste, avec le message ; l\'icône en contour', async () => {
+        await startFollowing();
+        h.fitBounds.mockClear();
+        h.flyTo.mockClear();
+        fix(BRUXELLES);
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(h.flyTo).not.toHaveBeenCalled();
+        expect(toast().hidden).toBe(false);
+        expect(posBtn().classList.contains('is-free')).toBe(true);
+    });
+
+    it('l\'icône touchée ne coupe jamais la position : la carte revient', async () => {
+        await startFollowing();
+        fix(WEST_OF_START);
+        h.mapHandlers.dragstart();
+        expect(posBtn().classList.contains('is-free')).toBe(true);
+        h.fitBounds.mockClear();
+        navigator.geolocation.clearWatch.mockClear();
+        posBtn().click();
+        expect(posBtn().classList.contains('is-on')).toBe(true);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        posBtn().click();
+        expect(posBtn().classList.contains('is-on')).toBe(true);
+        expect(navigator.geolocation.clearWatch).not.toHaveBeenCalled();
+    });
+
+    it('carte libre : la position ne la fait plus bouger', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        h.mapHandlers.dragstart();
+        h.panTo.mockClear();
+        h.fitBounds.mockClear();
+        h.bounds = { minLat: 33.0, maxLat: 33.1, minLng: 10.0, maxLng: 10.1 }; // la position hors de vue
+        fix({ latitude: 33.770, longitude: 10.870 });
+        expect(h.panTo).not.toHaveBeenCalled();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+    });
+
+    it('un lieu touché : son aperçu « ÉTAPE 2 / 2 » ; le Back le ferme, le suivi continue', async () => {
+        await startFollowing();
+        stepMarker('Lieu B').click();
+        expect($('.pv-sheet').textContent).toContain('ÉTAPE 2 / 2');
+        setHash('#suivi');
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+    });
+
+    it('la croix, ou le Back : le suivi s\'arrête, l\'écran du circuit revient, la carte reste, la position s\'éteint', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        inBoard('[data-close]').click();
+        expect(back).toHaveBeenCalled();
+        h.setView.mockClear();
+        h.fitBounds.mockClear();
+        h.flyTo.mockClear();
+        navigator.geolocation.clearWatch.mockClear();
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);
+        expect($('.mmap-follow')).toBeNull();
+        expect(csName()).toBe('Circuit c1');
+        expect(posBtn().classList.contains('is-off')).toBe(true);
+        expect(navigator.geolocation.clearWatch).toHaveBeenCalled();
+        expect(h.setView).not.toHaveBeenCalled();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(h.flyTo).not.toHaveBeenCalled();
+        expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
+    });
+
+    it('la position allumée avant le suivi le reste à l\'arrêt', async () => {
+        openMap();
+        posBtn().click();
+        fix(HOUMT_SOUK);
+        await openCircuitScreen();
+        $('.mmap-cs-head [data-follow]').click();
+        setHash('#suivi');
+        navigator.geolocation.clearWatch.mockClear();
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect(posBtn().classList.contains('is-on')).toBe(true);
+        expect(navigator.geolocation.clearWatch).not.toHaveBeenCalled();
+    });
+
+    it('« Fiche » ne coupe pas le suivi : au retour, il reprend, la carte où on l\'a laissée, le tableau où il en était', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        stepMarker('Lieu B').click();
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { replaceLevel: true });
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(mm.getResumeMobileMap()).toBe('fiche');
+        h.flyTo.mockClear();
+        h.fitBounds.mockClear();
+        h.setView.mockClear();
+        setHash('#suivi');
+        mm.resumeMobileMap();
+        runRafs();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect(board().hidden).toBe(false);
+        expect(inBoard('[data-name]').textContent).toBe('Lieu B');
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.8, lng: 10.9 }, 11, { animate: false });
+        fix(ON_TRACE);
+        expect(h.flyTo).not.toHaveBeenCalled();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
+        // Le suivi s'arrête ensuite comme d'habitude.
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);
+        expect(posBtn().classList.contains('is-off')).toBe(true);
+    });
+
+    it('position refusée : l\'encadré du suivi, « Comment faire ? » et « Réessayer »', async () => {
+        await startFollowing();
+        watchError({ code: 1 });
+        const invite = $('.mmap-follow-invite');
+        expect(invite.hidden).toBe(false);
+        expect(invite.textContent).toContain('Position indisponible');
+        expect($('.mmap-ui').classList.contains('has-invite')).toBe(true);
+        invite.querySelector('[data-invite-btn]').click();
+        expect(h.openGeoHelp).toHaveBeenCalledTimes(1);
+        const before = watchCount;
+        invite.querySelector('[data-invite-retry]').click();
+        expect(watchCount).toBe(before + 1);
+        expect(invite.hidden).toBe(true);
+        expect($('.mmap-follow-acq').hidden).toBe(false);
+    });
+
+    it('position introuvable : « Réessayer » seul', async () => {
+        await startFollowing();
+        watchError({ code: 3 });
+        const invite = $('.mmap-follow-invite');
+        expect(invite.textContent).toContain('Position introuvable');
+        expect(invite.querySelector('[data-invite-btn]').textContent).toBe('Réessayer');
+        expect(invite.querySelector('[data-invite-retry]').hidden).toBe(true);
+    });
+
+    it('« Nouveau lieu » : la fiche du nouveau lieu ; le suivi est gardé pour le retour', async () => {
+        await startFollowing();
+        h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
+        $('#mmap-add-place').click();
+        await vi.waitFor(() => expect(h.openDetailsPanel).toHaveBeenCalledWith(7));
+        expect(h.createPlace).toHaveBeenCalledTimes(1);
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(mm.getResumeMobileMap()).toBe('fiche');
+    });
+
+    it('« Nouveau lieu » annulé : on reste dans le suivi', async () => {
+        await startFollowing();
+        $('#mmap-add-place').click();
+        await settle();
+        expect(h.createPlace).not.toHaveBeenCalled();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+    });
+
+    it('un circuit sans tracé ne se suit pas', async () => {
+        h.allCircuits = [screenCircuit('c1', ['A', 'B'], { file: null, realTrack: null })];
+        openMap();
+        await openCircuitScreen();
+        const cta = $('.mmap-cs-head [data-follow]');
+        expect(cta.hidden).toBe(true);
+        cta.click();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('suivi');
     });
 });
 

@@ -15,6 +15,12 @@
 //    celle qui prolonge la précédente.
 //
 // Module pur : coordonnées [lat, lon], aucune dépendance (tests compris).
+//
+// Le suivi de la nouvelle carte du téléphone (PR 5 du chantier « carte du
+// téléphone », plan validé par Stefan le 07/12/2026 : « Oui, on part ») passe
+// guideToStart : tant qu'on n'a pas rejoint le tracé, le tableau vise le départ
+// (« Départ à 2,1 km, vers l'est », décidé le 06/12) ; rejoint ailleurs qu'au
+// départ, il compte depuis ce point, et non la partie d'avant comme faite.
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
@@ -137,12 +143,17 @@ export function formatDistance(m) {
  * Suivi d'une marche sur un tracé : état gardé d'une position à l'autre.
  * @param {number[][]} track
  * @param {number[][]} places points des lieux, dans l'ordre du circuit
+ * @param {object} [opts]
+ * @param {boolean} [opts.guideToStart] avant le tracé, viser le départ ; une
+ *   fois dessus, compter depuis l'endroit où on l'a rejoint
  */
-export function createWalkTracker(track, places) {
+export function createWalkTracker(track, places, { guideToStart = false } = {}) {
     const prep = prepareTrack(track);
     if (!prep) return null;
     const alongs = placesAlong(places, prep);
+    const start = prep.pts[0];
     let along = null;   // progression retenue (gelée hors du tracé)
+    let joinedAt = 0;   // où l'on a rejoint le tracé (guideToStart) : on compte depuis là
     let off = false;
     let passed = 0;     // lieux déjà dépassés : on ne les « dé-passe » pas en tournant autour
     return {
@@ -150,26 +161,42 @@ export function createWalkTracker(track, places) {
         /**
          * @returns {{done: number, left: number, share: number, off: boolean,
          *   offM: number, nearest: number[], direction: string,
-         *   next: {index: number, inM: number}|null}}
+         *   next: {index: number, inM: number}|null,
+         *   toStart: {m: number, direction: string, point: number[]}|null}}
          */
         update(p) {
             const hit = locateOnTrack(p, prep, along);
             off = off ? hit.distM > OFF_TRACK_BACK_M : hit.distM > OFF_TRACK_M;
-            if (!off) along = hit.along;
-            const done = along ?? 0;
+            if (!off) {
+                if (along == null && guideToStart) {
+                    joinedAt = hit.along;
+                    // Les lieux d'avant ne comptent pas comme passés : le
+                    // prochain est le premier après ce point.
+                    const first = nextPlace(alongs, hit.along);
+                    passed = first ? first.index : alongs.length;
+                }
+                along = hit.along;
+            }
+            const done = along == null ? 0 : along - joinedAt;
+            const length = prep.total - joinedAt;
             let next = along == null ? null : nextPlace(alongs, along);
             if (next && next.index < passed) next = { index: passed, inM: Math.max(0, alongs[passed] - along) };
             if (next) passed = next.index;
             else if (along != null) passed = alongs.length;
+            // Pas encore sur le tracé : le départ, à vol d'oiseau (06/12/2026).
+            const toStart = guideToStart && along == null
+                ? { m: dist(p, start), direction: directionWord(p, start), point: start }
+                : null;
             return {
                 done,
-                left: Math.max(0, prep.total - done),
-                share: prep.total > 0 ? done / prep.total : 0,
+                left: Math.max(0, prep.total - (along ?? joinedAt)),
+                share: length > 0 ? Math.max(0, done) / length : 0,
                 off,
                 offM: hit.distM,
                 nearest: hit.point,
                 direction: directionWord(p, hit.point),
                 next: passed >= alongs.length ? null : next,
+                toStart,
             };
         },
     };

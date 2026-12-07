@@ -60,8 +60,9 @@ vi.mock('../src/ui.js', () => ({ DOM: {} }));
 
 // Carte d'essai (mobile-map.js, PR 1 de la nouvelle carte du téléphone,
 // 06/12/2026) : le Back passe par elle quand elle est ouverte, et la rouvre
-// depuis une fiche ouverte par son aperçu ; PR 4 (07/12/2026) : ou à l'arrêt
-// du suivi lancé de l'écran d'un circuit.
+// depuis une fiche ouverte par son aperçu. Depuis la PR 5 (07/12/2026), le
+// suivi lancé de l'écran d'un circuit vit sur la carte : son Back passe par
+// elle (mobileMapBack).
 vi.mock('../src/mobile-map.js', () => ({
     isMobileMapActive: vi.fn(() => false),
     mobileMapBack: vi.fn(),
@@ -255,17 +256,7 @@ describe('onHwBack (bouton Back Android)', () => {
             expect(resumeMobileMap).not.toHaveBeenCalled();
         });
 
-        it("suivi lancé de l'écran d'un circuit, arrêté par le Back → l'écran du circuit revient", () => {
-            follow.active = true;
-            getResumeMobileMap.mockReturnValue('follow');
-
-            onHwBack();
-
-            expect(resumeMobileMap).toHaveBeenCalledTimes(1);
-            expect(eventBus.emit).not.toHaveBeenCalledWith('circuit:clear', false);
-        });
-
-        it("suivi lancé d'ailleurs → il s'arrête, la carte ne s'ouvre pas", () => {
+        it("suivi d'aujourd'hui (la page d'un circuit) → il s'arrête, la carte ne s'ouvre pas", () => {
             follow.active = true;
 
             onHwBack();

@@ -53,20 +53,35 @@
 //     circuits se cachent ;
 //   - un lieu du circuit touché, sur la carte ou dans les étapes : son aperçu,
 //     avec « ÉTAPE 3 / 9 », à la place du tiroir ;
-//   - « Suivre ce circuit » lance le suivi d'aujourd'hui (jusqu'à la PR 5) ; à
-//     son arrêt, l'écran du circuit revient ;
+//   - « Suivre ce circuit » lance le suivi (PR 5) ;
 //   - le retour (« ‹ Carte », le Back, ou « Carte » du dock) rend la carte et
 //     le tiroir des circuits comme on les avait laissés, ou la liste des
 //     résultats pour un circuit choisi dans la recherche ; le circuit se ferme.
+// PR 5, le suivi sur la même carte (plan validé par Stefan le 07/12/2026 :
+// « Oui, on part ») :
+//   - « Suivre ce circuit » ne quitte pas la carte : le tiroir, « ‹ Carte », le
+//     bouton des fonds et le dock s'effacent ; l'écran du suivi d'aujourd'hui
+//     prend le haut (follow-screen.js) ; à droite, le zoom, « Nouveau lieu » et
+//     l'icône de position, qui ne coupe jamais la position pendant le suivi ;
+//   - avant le tracé, la carte garde en vue la position et le départ, qu'un
+//     pointillé relie ; le tableau vise le départ (walk-progress.js,
+//     guideToStart). Sur le tracé, la carte suit la position ;
+//   - les lieux restent numérotés, comme sur l'écran du circuit ;
+//   - « Fiche » ne coupe pas le suivi : au retour, il reprend, la carte où on
+//     l'a laissée, le tableau où il en était ;
+//   - la croix, ou le Back, arrêtent le suivi : l'écran du circuit revient tel
+//     qu'on l'a laissé, la carte reste où elle est, et la position s'éteint,
+//     sauf si on l'avait allumée avant.
 // Historique : [.., #carte, #recherche?, #sheet?] ou [.., #carte, #sheet?] ou
 // [.., #carte, #liste, #filtres?]. Ouvrir la recherche remplace l'entrée de
 // l'aperçu, pour que la pile garde cette forme ; le tiroir remonté a sa propre
 // entrée (#liste), la fenêtre de ses filtres aussi (#filtres). L'écran d'un
 // circuit s'empile sur #carte, #liste ou #recherche, ou remplace #sheet :
 // [.., #circuit, #circuit-fiche?, #sheet?] (#circuit-fiche : son tiroir
-// remonté).
+// remonté). Le suivi s'empile sur l'écran du circuit :
+// [.., #circuit, #circuit-fiche?, #suivi, #sheet?].
 //
-// Même carte Leaflet que le suivi et « Autour de moi » (map.js, #map), révélée
+// Même carte Leaflet que le suivi d'aujourd'hui et « Autour de moi » (map.js, #map), révélée
 // en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
 // écrans ne sont jamais ouverts ensemble.
 
@@ -80,7 +95,7 @@ import { eventBus } from './events.js';
 import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js';
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { escapeHtml, getPoiId, calculateDistance } from './utils.js';
+import { escapeHtml, getPoiId, calculateDistance, getAccessPoint, getZoneFromCoords } from './utils.js';
 import { pushMobileLevel, replaceMobileLevel, getCurrentView } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
@@ -107,8 +122,14 @@ import {
 } from './circuit-screen.js';
 import { loadCircuitById } from './circuit.js';
 import { getActiveCircuit } from './circuit-lookup.js';
-import { startFollow, isFollowActive } from './mobile-follow.js';
+import { circuitHasTrace } from './mobile-follow.js';
 import { detectInAppBrowser } from './in-app-browser.js';
+import { createWalkTracker } from './walk-progress.js';
+import {
+    mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
+} from './follow-screen.js';
+import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
+import { askNearbyBeforeCreate } from './place-twins-ui.js';
 
 // Message « loin » (décision du 06/12/2026, valable pour toutes les
 // destinations) : la position est à plus de 10 km du cadre des lieux.
@@ -137,7 +158,7 @@ let _attrHandler = null;
 let _toastTimer = null;
 let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
 let _restoreView = null;   // vue d'où l'on a ouvert la carte, quand une fiche ou un circuit l'a remplacée
-let _resume = false;       // 'fiche' | 'follow' : le Back depuis la fiche, ou l'arrêt du suivi, rouvre la carte
+let _resume = false;       // 'fiche' : le Back depuis la fiche rouvre la carte
 let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
 let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois la recherche fermée
 let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
@@ -170,6 +191,14 @@ let _openSeq = 0;          // un circuit s'ouvre (son tracé se télécharge)
 let _startSeq = 0;         // « départ à … » se lit
 let _onCircuitUpdated = null; // le tracé arrive au retour du réseau
 
+// Le suivi (PR 5).
+let _fw = null;            // son écran (follow-screen.js) ; null hors du suivi
+let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitte :
+                           // { tracker, track, start, prevPos, last, hadFix }
+let _fwArrows = null;      // les flèches de sens
+let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
+let _fwWake = null;        // l'écran maintenu allumé
+
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
 // option A) ; la recherche de la position s'arrête quand la carte se ferme et
 // reprend à sa réouverture.
@@ -192,9 +221,9 @@ export function isMobileMapActive() {
 }
 
 /**
- * 'fiche' ou 'follow' : le Back depuis la fiche ouverte par l'aperçu, ou l'arrêt
- * du suivi lancé de l'écran d'un circuit, rouvre la carte (mobile-nav).
- * @returns {false|'fiche'|'follow'}
+ * 'fiche' : le Back depuis la fiche ouverte par l'aperçu, ou par « Nouveau
+ * lieu » pendant le suivi, rouvre la carte (mobile-nav).
+ * @returns {false|'fiche'}
  */
 export function getResumeMobileMap() {
     return _resume;
@@ -249,6 +278,11 @@ function buildOverlay() {
         </div>
         <div class="mmap-bottom" id="mmap-bottom">
             <div class="mmap-ctl-row">
+                <div class="mmap-fw-ctl">
+                    <button type="button" class="mmap-ctl" id="mmap-zoom-in" aria-label="Zoomer"><i data-lucide="plus"></i></button>
+                    <button type="button" class="mmap-ctl" id="mmap-zoom-out" aria-label="Dézoomer"><i data-lucide="minus"></i></button>
+                    <button type="button" class="mmap-ctl mmap-fw-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
+                </div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>
         </div>
@@ -291,6 +325,11 @@ function buildOverlay() {
     img.addEventListener('error', () => { img.hidden = true; });
     overlay.querySelector('#mmap-layer').addEventListener('click', toggleBaseLayer);
     overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
+    // Pendant le suivi (planche 08) : un niveau de zoom entier par toucher,
+    // comme le suivi d'aujourd'hui, et « Nouveau lieu ».
+    overlay.querySelector('#mmap-zoom-in').addEventListener('click', () => map.zoomIn(1));
+    overlay.querySelector('#mmap-zoom-out').addEventListener('click', () => map.zoomOut(1));
+    overlay.querySelector('#mmap-add-place').addEventListener('click', addPlaceDuringFollow);
     // « ‹ Carte », et « Carte » du dock sur l'écran d'un circuit : la carte
     // comme on l'avait laissée.
     overlay.querySelector('#mmap-cs-back').addEventListener('click', leaveCircuit);
@@ -327,7 +366,7 @@ function buildOverlay() {
 // suite se fait.
 function leaveMap(next) {
     _afterClose = next;
-    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel, !!_cs, _csHigh]
+    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel, !!_cs, _csHigh, !!_fw]
         .filter(Boolean).length;
     history.go(-(1 + levels));
 }
@@ -407,10 +446,10 @@ export function openMobileMap(opts = {}) {
     // Position autorisée de nouveau (réglages changés, retour dans l'app) après
     // un blocage : nouvel essai, sans message s'il échoue encore.
     _unsubGeoPerm = onGeoPermissionGranted(() => {
-        if (_active && _awaitingPermission) turnOn({ quiet: true });
+        if (_active && _awaitingPermission) retryPosition();
     });
     _visHandler = () => {
-        if (document.visibilityState === 'visible' && _active && _awaitingPermission) turnOn({ quiet: true });
+        if (document.visibilityState === 'visible' && _active && _awaitingPermission) retryPosition();
     };
     document.addEventListener('visibilitychange', _visHandler);
 
@@ -453,9 +492,22 @@ function fitDestination() {
  *   - #carte, #liste ou #recherche : on quitte le circuit ; la carte et le
  *     tiroir des circuits reviennent comme on les avait laissés, ou la liste
  *     des résultats de la recherche.
+ * Pendant le suivi, [.., #circuit, #circuit-fiche?, #suivi, #sheet?] :
+ *   - #suivi : l'aperçu d'un lieu se ferme ;
+ *   - #circuit, #circuit-fiche : le suivi s'arrête, l'écran du circuit revient.
  */
 export function mobileMapBack() {
     const hash = location.hash;
+    if (_fw) {
+        // [.., #suivi, #sheet] : l'aperçu se ferme, le suivi continue.
+        if (hash === '#suivi') {
+            closeSheet();
+            return;
+        }
+        // Sous #suivi : le suivi s'arrête, l'écran du circuit revient.
+        endFollow();
+        if (hash === '#circuit' || hash === '#circuit-fiche') return;
+    }
     if (_cs) {
         if (hash === '#circuit' || hash === '#circuit-fiche') {
             if (isPlaceSheetOpen()) { closeSheet(); return; }
@@ -512,6 +564,9 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     _startSeq++;
     const keepCs = keepCircuit && !!_cs;
     if (keepCs) _csView = { center: map.getCenter(), zoom: map.getZoom() };
+    // Une fiche quitte le suivi sans l'arrêter : il reprend au retour.
+    closeFollowScreen();
+    if (!keepCs) endFollowRun();
     closeCircuitScreen();
     if (!keepCs) forgetCircuit();
     if (!keepSearch) resetSearch();
@@ -886,17 +941,24 @@ function fitCircuit(points) {
 // comme on l'a laissé, la carte où elle était.
 function resumeCircuit() {
     const hash = location.hash;
-    if ((hash !== '#circuit' && hash !== '#circuit-fiche') || String(state.activeCircuitId) !== _csId) {
+    // Retour d'une fiche ouverte pendant le suivi : on revient sur #suivi.
+    const following = !!_fwRun && hash === '#suivi';
+    if ((!following && hash !== '#circuit' && hash !== '#circuit-fiche')
+        || String(state.activeCircuitId) !== _csId) {
         forgetCircuit();
         return;
     }
-    _csHigh = hash === '#circuit-fiche';
-    if (_csHigh) _csHeight = 'high';
-    else if (_csHeight === 'high') _csHeight = 'mid';
+    if (!following) {
+        endFollowRun();
+        _csHigh = hash === '#circuit-fiche';
+        if (_csHigh) _csHeight = 'high';
+        else if (_csHeight === 'high') _csHeight = 'mid';
+    }
     if (_csOverSearch) _searchLevel = true; // la recherche attend sous le circuit
     showCircuit({ fit: false });
     if (_csView) map.setView(_csView.center, _csView.zoom, { animate: false });
     _csView = null;
+    if (following) showFollow();
 }
 
 // Le doigt, la poignée ou « Carte » demandent une hauteur : comme le tiroir des
@@ -978,6 +1040,7 @@ function closeCircuitScreen() {
 }
 
 function forgetCircuit() {
+    endFollowRun();
     _openSeq++;
     _startSeq++;
     if (_csId && String(state.activeCircuitId) === _csId) eventBus.emit('circuit:clear', false);
@@ -987,17 +1050,6 @@ function forgetCircuit() {
     _csView = null;
 }
 
-// « Suivre ce circuit » : le suivi d'aujourd'hui jusqu'à la PR 5. La carte se
-// ferme en gardant le circuit ; à l'arrêt du suivi, son écran revient
-// (mobile-nav.onHwBack).
-function followCircuit() {
-    const view = getCurrentView();
-    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
-    _resume = 'follow';
-    keepRestoreView(view);
-    startFollow();
-    if (!isFollowActive()) resumeMobileMap(); // suivi impossible : on reste sur le circuit
-}
 
 // « départ à 2,3 km » (règle du 05/12/2026) : la position lue une fois, sans
 // rien demander : la dernière de la carte, ou une lecture si elle est déjà
@@ -1031,6 +1083,233 @@ function readPositionOnce() {
             { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 },
         );
     });
+}
+
+// ─── SUIVI (PR 5) ─────────────────────────────────────────────────────────────
+
+// « Suivre ce circuit » : le suivi commence sur la même carte. Son entrée
+// d'historique s'empile sur celle de l'écran du circuit. La position s'allume
+// d'office ; à l'arrêt, elle reprend l'état d'avant (décidé le 05/12/2026).
+function followCircuit() {
+    const circuit = getActiveCircuit();
+    if (!_cs || _fw || !circuitHasTrace(circuit)) return;
+    const track = Array.isArray(circuit.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
+    const steps = (state.currentCircuit || []).filter(f => f?.geometry?.coordinates);
+    // Les lieux sur le tracé : leur point d'accès s'il y en a un (là où le tracé
+    // les rejoint), sinon le lieu lui-même (comme le suivi d'aujourd'hui).
+    const places = steps.map((f) => {
+        const c = getAccessPoint(f) || f.geometry.coordinates;
+        return [c[1], c[0]];
+    });
+    _fwRun = {
+        track,
+        tracker: track ? createWalkTracker(track, places, { guideToStart: true }) : null,
+        prevPos: _posState,
+        last: null,     // le dernier état du tableau, rendu au retour d'une fiche
+        hadFix: false,  // une position est arrivée depuis le début du suivi
+    };
+    pushMobileLevel('suivi');
+    showFollow();
+    setPosState('on');
+    _onFix = 'follow';
+    _announceFar = true;
+    _awaitingPermission = false;
+    startWatch();
+}
+
+// L'écran du suivi, au début ou au retour d'une fiche (resumeCircuit).
+function showFollow() {
+    const circuit = getActiveCircuit();
+    const first = _fwRun.track?.[0];
+    _overlay.classList.add('is-follow');
+    closeSheet();
+    _fw = mountFollowScreen(_overlay, {
+        name: circuit?.name,
+        zone: first ? getZoneFromCoords(first[0], first[1]) || '' : '',
+        onClose: () => history.back(),
+        onHelp: openGeoPermissionHelp,
+        onRetry: retryPosition,
+    });
+    _fwArrows = createFollowArrows(map, _fwRun.track);
+    _fwLine = createGuideLine(map);
+    _fwWake = createWakeLock((on) => _fw?.setWake(on));
+    _fwWake.start();
+    _fw.setGps('acquiring');
+    if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
+    // Le bouton des fonds est caché (planche 08) : le Plan ou le Satellite
+    // choisi reste.
+}
+
+function stepName(index) {
+    const f = (state.currentCircuit || []).filter(s => s?.geometry?.coordinates)[index];
+    return f ? getPatrimonialName(f) : '';
+}
+
+// L'écran du suivi se démonte ; le suivi reste (une fiche le quitte), ou
+// s'arrête (endFollowRun).
+function closeFollowScreen() {
+    if (!_fw) return;
+    _fwWake.stop();
+    _fw.remove();
+    _fwArrows.remove();
+    _fwLine.remove();
+    _fw = null;
+    _fwArrows = null;
+    _fwLine = null;
+    _fwWake = null;
+    if (_overlay) _overlay.classList.remove('is-follow');
+}
+
+// La croix, ou le Back : l'écran du circuit revient comme on l'a laissé, la
+// carte reste où elle est.
+function endFollow() {
+    closeSheet();
+    closeFollowScreen();
+    endFollowRun();
+}
+
+// Le suivi est fini : la position reprend l'état d'avant lui. Éteinte avant,
+// elle s'éteint ; allumée, elle reste, et l'icône reprend son état.
+function endFollowRun() {
+    if (!_fwRun) return;
+    const prev = _fwRun.prevPos;
+    _fwRun = null;
+    _onFix = null;
+    if (prev === 'off') turnOff();
+    else if (_posState !== 'off') setPosState(prev);
+}
+
+// Une position pendant le suivi : le tableau, le pointillé, puis la carte.
+function followPosition(ll) {
+    const run = _fwRun;
+    run.hadFix = true;
+    _fw.setGps('live');
+    const wasGuided = !!run.last?.toStart;
+    const s = run.tracker ? run.tracker.update(ll) : null;
+    run.last = s;
+    _fw.setBoard(s, stepName);
+    const far = isFarFromDestination(ll);
+    // Pas de pointillé de l'autre bout du monde : la carte reste sur la
+    // destination (planche 09).
+    if (far) _fwLine.clear();
+    else if (s?.toStart) _fwLine.toStart(ll, s.toStart.point);
+    else if (s?.off) _fwLine.offTrack(ll, s.nearest);
+    else _fwLine.clear();
+
+    const next = _onFix;
+    _onFix = null;
+    const announce = _announceFar;
+    _announceFar = false;
+    if (next === 'follow') {
+        if (far) {
+            setPosState('free');
+            if (announce) showFarToast(ll);
+            return;
+        }
+        // Avant le tracé : la position et le départ, ensemble (décidé le
+        // 06/12/2026). Déjà sur le tracé : vers la position, comme aujourd'hui.
+        if (s?.toStart) fitGuide(ll, s.toStart.point);
+        else flyToPosition(ll);
+        return;
+    }
+    if (next === 'go') { recenterFollow(); return; }
+    if (_posState !== 'on' || isPlaceSheetOpen()) return;
+    if (s?.toStart && !far) {
+        // Les deux restent en vue jusqu'au tracé.
+        const visible = visibleBounds(currentCover());
+        if (!visible || !visible.contains(ll) || !visible.contains(s.toStart.point)) fitGuide(ll, s.toStart.point);
+        return;
+    }
+    // Le tracé rejoint : la carte quitte le cadre du guidage pour la position,
+    // au zoom de la marche, comme un suivi qui commence sur le tracé.
+    if (wasGuided && s && !s.toStart) { flyToPosition(ll); return; }
+    if (!followBounds().contains(ll)) map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
+}
+
+// La position et le départ cadrés entre la carte du titre et le bas de
+// l'écran, à côté des boutons.
+function fitGuide(ll, start) {
+    const size = map.getSize();
+    if (!size || !(size.y > 0)) return;
+    map.fitBounds(L.latLngBounds([ll, start]), {
+        paddingTopLeft: [32, headBottom() + 32],
+        paddingBottomRight: [80, currentCover() + 48],
+        maxZoom: 17,
+        animate: true,
+        duration: 0.5,
+    });
+}
+
+// L'icône touchée pendant le suivi : la carte revient sur la position (et le
+// départ, avant le tracé). Elle ne coupe jamais la position (planche 09).
+function recenterFollow() {
+    const ll = _lastLatLng;
+    if (!ll) {
+        _onFix = 'go';
+        showMapToast({ icon: 'locate', title: 'Position pas encore disponible…' });
+        return;
+    }
+    const s = _fwRun?.last;
+    if (s?.toStart && !isFarFromDestination(ll)) fitGuide(ll, s.toStart.point);
+    else flyToPosition(ll);
+}
+
+// Bloquée, introuvable, ou perdue longtemps, pendant le suivi : l'encadré du
+// suivi d'aujourd'hui, qui reste (« Comment faire ? », « Réessayer »).
+function followGpsError(err) {
+    if (isGeoBlocked(err) || inAppGeoSentence()) {
+        stopWatch();
+        removePuck();
+        _fwLine.clear();
+        _awaitingPermission = true;
+        _fw.setGps('blocked');
+        return;
+    }
+    if (!_hadFix) {
+        _fw.setGps('unavailable');
+        return;
+    }
+    _gpsErrStreak++;
+    if (_gpsErrStreak >= GPS_LOSS_STREAK) {
+        removePuck();
+        _fw.setGps('acquiring');
+    }
+}
+
+// Nouvel essai : « Réessayer », ou la position de nouveau autorisée.
+function retryPosition() {
+    if (!_fw) { turnOn({ quiet: true }); return; }
+    _awaitingPermission = false;
+    _onFix = _fwRun.hadFix ? null : 'follow';
+    _fw.setGps('acquiring');
+    startWatch();
+}
+
+// « Nouveau lieu » pendant le suivi (le dock est caché), comme le suivi
+// d'aujourd'hui : la fenêtre de l'Ajout, puis la fiche du nouveau lieu pour le
+// nommer. La fiche quitte la carte sans arrêter le suivi ; le Back y revient.
+async function addPlaceDuringFollow() {
+    if (!_fw) return;
+    const position = await showNewPlaceModal();
+    if (!position) return;
+    // Un lieu existe déjà tout près ? « Ouvrir ce lieu » ouvre sa fiche.
+    const answer = await askNearbyBeforeCreate(position.latitude, position.longitude);
+    if (answer === 'cancel') return;
+    if (answer === 'opened') {
+        if (_fw) leaveForFiche();
+        return;
+    }
+    const index = createPlaceAt(position);
+    if (!_fw) { openDetailsPanel(index); return; }
+    leaveForFiche();
+    openDetailsPanel(index);
+}
+
+function leaveForFiche() {
+    const view = getCurrentView();
+    closeMobileMap({ keepCircuit: true });
+    _resume = 'fiche';
+    keepRestoreView(view);
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────
@@ -1191,13 +1470,15 @@ function drawerCover(height) {
 // Hauteur couverte maintenant : l'aperçu ouvert, ou le tiroir.
 function currentCover() {
     const sheet = _bottom && _bottom.querySelector('.pv-sheet');
+    // Le suivi n'a ni dock ni tiroir.
+    if (_fw) return sheet ? sheet.offsetHeight : 0;
     if (!sheet) return drawerCover(_cs ? _csHeight : _drawerHeight);
     const dock = _overlay.querySelector('.mmap-dock');
     return (dock?.offsetHeight || 64) + sheet.offsetHeight;
 }
 
 function headBottom() {
-    const head = _overlay && _overlay.querySelector('.mmap-head');
+    const head = _overlay && (_fw ? _fw.el : _overlay.querySelector('.mmap-head'));
     if (!head) return 0;
     const top = map.getContainer().getBoundingClientRect().top;
     return Math.max(0, Math.round(head.getBoundingClientRect().bottom - top));
@@ -1343,6 +1624,11 @@ function setPosState(next) {
 }
 
 function onPosTap() {
+    if (_fw) {
+        setPosState('on');
+        recenterFollow();
+        return;
+    }
     if (_posState === 'off') { turnOn(); return; }
     if (_posState === 'on') { turnOff(); return; }
     // Carte libre : retour sur la position, que la carte suit de nouveau, même
@@ -1432,6 +1718,7 @@ function onPosition(pos) {
     const ll = [pos.coords.latitude, pos.coords.longitude];
     _lastLatLng = ll;
     updatePuck(ll);
+    if (_fw) { followPosition(ll); return; }
 
     const next = _onFix;
     _onFix = null;
@@ -1468,6 +1755,7 @@ function showGeoToast(err, withHelp) {
 
 function onGpsError(err) {
     if (!_active) return;
+    if (_fw) { followGpsError(err); return; }
     // Bloquée (refusée, ou localisation du téléphone coupée), ou navigateur
     // d'une appli (Facebook…), qui ne la donne jamais : elle ne viendra pas
     // seule. L'icône s'éteint ; « Comment faire ? » ouvre l'aide

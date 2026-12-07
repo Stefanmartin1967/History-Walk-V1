@@ -1,0 +1,313 @@
+// follow-screen.js — l'écran du suivi, sur la nouvelle carte du téléphone
+// (mobile-map.js). PR 5 du chantier « carte du téléphone » (plan validé par
+// Stefan le 07/12/2026 : « Oui, on part ») ; maquette de Claude Design,
+// planche 08.
+//
+// L'écran du suivi d'aujourd'hui garde sa forme (décidé le 05/12) : en haut, la
+// carte du titre (SUIVI · zone, le nom du circuit, la croix, « Écran maintenu
+// allumé ») et son tableau de marche ; l'encadré sans position (« Comment
+// faire ? », « Réessayer ») ; « Recherche du signal GPS… ». Mêmes classes, même
+// dessin que mobile-follow.js (style/mobile-follow.css), qui reste celui des
+// visiteurs jusqu'à la bascule (PR 8).
+//
+// Ce qui change : avant d'avoir rejoint le tracé, le tableau vise le départ
+// (« Départ à 2,1 km, vers l'est », décidé le 06/12), et un pointillé relie la
+// position au départ (planche 08).
+//
+// Ce module dessine ; mobile-map.js tient la position, la carte et l'historique.
+
+import L from 'leaflet';
+import { trackRenderer } from './map.js';
+import { createIcons, appIcons } from './lucide-icons.js';
+import { escapeHtml } from './utils.js';
+import { formatDistance } from './walk-progress.js';
+import { arrowPositions, metersPerPixel } from './follow-arrows.js';
+import { inAppGeoSentence } from './geo-permission.js';
+
+const ARROW_SPACING_PX = 90; // écart entre deux flèches, constant à l'écran (comme le suivi)
+
+/**
+ * Le nom du circuit dans la carte du titre, sans « Circuit de » (comme le suivi).
+ * @param {string} name
+ * @returns {string}
+ */
+export function followTitle(name) {
+    return (name || 'Circuit').replace(/^(Circuit de |Boucle de |Boucle autour du )/i, '');
+}
+
+/**
+ * Monte l'écran du suivi.
+ * @param {HTMLElement} host l'écran de la carte (.mmap-ui)
+ * @param {object} opts
+ * @param {string} opts.name le nom du circuit
+ * @param {string} opts.zone la zone de son départ
+ * @param {() => void} opts.onClose la croix
+ * @param {() => void} opts.onHelp « Comment faire ? »
+ * @param {() => void} opts.onRetry « Réessayer »
+ */
+export function mountFollowScreen(host, opts) {
+    const top = document.createElement('div');
+    top.className = 'follow-top mmap-follow';
+    top.innerHTML = `
+        <div class="follow-title-card">
+            <div class="follow-head">
+                <div class="follow-head-txt">
+                    <div class="follow-eyebrow"><i data-lucide="route"></i>${opts.zone ? `SUIVI · ${escapeHtml(opts.zone.toUpperCase())}` : 'SUIVI'}</div>
+                    <div class="follow-title">${escapeHtml(followTitle(opts.name))}</div>
+                </div>
+                <button type="button" class="follow-close" data-close aria-label="Arrêter le suivi">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="wake-chip" data-wake hidden><i data-lucide="sun"></i> Écran maintenu allumé</div>
+            <div class="walk-board" data-board hidden aria-live="polite">
+                <div class="wb-row">
+                    <span class="wb-done" data-done></span><span class="wb-lbl">faits</span>
+                    <span class="wb-left">reste <b data-left></b></span>
+                </div>
+                <div class="wb-bar" aria-hidden="true"><span data-bar></span></div>
+                <div class="wb-start" data-start hidden>
+                    <i data-lucide="flag"></i>
+                    <span><b>Départ à <span data-start-m></span></b>, vers <span data-start-dir></span></span>
+                </div>
+                <div class="wb-next" data-next hidden>
+                    <span class="wb-num" data-num></span>
+                    <span class="wb-name" data-name></span>
+                    <span class="wb-in">dans <b data-in></b></span>
+                </div>
+                <div class="wb-end" data-end hidden><i data-lucide="flag"></i> Tous les lieux sont passés</div>
+                <div class="wb-off" data-off hidden>
+                    <i data-lucide="alert-triangle"></i>
+                    <span><b>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
+                </div>
+            </div>
+        </div>
+    `;
+    const acq = document.createElement('div');
+    acq.className = 'acq-toast mmap-follow-acq';
+    acq.hidden = true;
+    acq.innerHTML = '<span class="acq-spin"></span> Recherche du signal GPS…';
+    const invite = document.createElement('div');
+    invite.className = 'gps-invite mmap-follow-invite';
+    invite.hidden = true;
+    invite.innerHTML = `
+        <div class="gps-invite-ico"><i data-lucide="map-pin-off"></i></div>
+        <div class="gps-invite-body">
+            <div class="gps-invite-t" data-invite-t></div>
+            <div class="gps-invite-s" data-invite-s></div>
+        </div>
+        <button type="button" class="gps-invite-btn" data-invite-btn></button>
+        <button type="button" class="gps-invite-btn is-secondary" data-invite-retry>Réessayer</button>
+    `;
+    host.append(top, acq, invite);
+    [top, invite].forEach((root) => createIcons({ icons: appIcons, root }));
+
+    const $ = (sel) => top.querySelector(sel);
+    const board = $('[data-board]');
+    let inviteHelp = false; // le bouton principal de l'encadré ouvre l'aide
+
+    top.querySelector('[data-close]').addEventListener('click', opts.onClose);
+    invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
+        if (inviteHelp) opts.onHelp();
+        else opts.onRetry();
+    });
+    invite.querySelector('[data-invite-retry]').addEventListener('click', opts.onRetry);
+
+    // L'encadré sans position, comme le suivi (fillInvite) : bloquée, les deux
+    // réglages ; introuvable, « Réessayer » seul ; navigateur d'une appli, le
+    // geste qui ouvre Heripia dans son navigateur.
+    function fillInvite(blocked) {
+        const lead = 'Le tracé reste affiché.';
+        const inApp = inAppGeoSentence();
+        inviteHelp = blocked || !!inApp;
+        invite.querySelector('[data-invite-t]').textContent = inviteHelp ? 'Position indisponible' : 'Position introuvable';
+        invite.querySelector('[data-invite-s]').textContent = inApp
+            ? `${lead} ${inApp}`
+            : blocked
+                ? `${lead} Pour vous voir avancer, vérifiez que la localisation du téléphone est activée et que la position est autorisée pour Heripia.`
+                : `${lead} Vérifiez que la localisation du téléphone est activée.`;
+        invite.querySelector('[data-invite-btn]').textContent = inviteHelp ? 'Comment faire ?' : 'Réessayer';
+        invite.querySelector('[data-invite-retry]').hidden = !blocked || !!inApp;
+    }
+
+    return {
+        /** La carte du titre, pour cadrer la carte sous elle. */
+        el: top,
+        /**
+         * Le tableau de marche (walk-progress.js), ou rien encore.
+         * @param {object|null} s l'état du tableau
+         * @param {(index: number) => string} placeName le nom d'un lieu du circuit
+         */
+        setBoard(s, placeName) {
+            if (!s) { board.hidden = true; return; }
+            board.hidden = false;
+            const guiding = !!s.toStart;
+            board.classList.toggle('is-off', s.off && !guiding);
+            $('[data-done]').textContent = formatDistance(s.done);
+            $('[data-left]').textContent = formatDistance(s.left);
+            // Largeur posée par le CSSOM (la CSP de prod refuse les attributs style).
+            $('[data-bar]').style.width = `${Math.round(Math.min(1, s.share) * 100)}%`;
+            const next = s.next;
+            $('[data-start]').hidden = !guiding;
+            $('[data-next]').hidden = guiding || s.off || !next;
+            $('[data-end]').hidden = guiding || s.off || !!next || s.done === 0;
+            $('[data-off]').hidden = guiding || !s.off;
+            if (guiding) {
+                $('[data-start-m]').textContent = formatDistance(s.toStart.m);
+                $('[data-start-dir]').textContent = s.toStart.direction;
+            } else if (s.off) {
+                $('[data-off-m]').textContent = formatDistance(s.offM);
+                $('[data-off-dir]').textContent = s.direction;
+            } else if (next) {
+                $('[data-num]').textContent = String(next.index + 1);
+                $('[data-name]').textContent = placeName(next.index);
+                $('[data-in]').textContent = formatDistance(next.inM);
+            }
+        },
+        /**
+         * L'état de la position : 'acquiring' | 'live' | 'blocked' (bloquée) |
+         * 'unavailable' (introuvable).
+         * @param {string} name
+         */
+        setGps(name) {
+            const noPosition = name === 'blocked' || name === 'unavailable';
+            acq.hidden = name !== 'acquiring';
+            invite.hidden = !noPosition;
+            if (noPosition) {
+                fillInvite(name === 'blocked');
+                // Sans position, le tableau n'a plus rien à dire de vrai.
+                board.hidden = true;
+            }
+            host.classList.toggle('has-invite', noPosition);
+        },
+        /** @param {boolean} on l'écran reste allumé */
+        setWake(on) {
+            $('[data-wake]').hidden = !on;
+        },
+        remove() {
+            top.remove();
+            acq.remove();
+            invite.remove();
+            host.classList.remove('has-invite');
+        },
+    };
+}
+
+/**
+ * Les flèches de sens sur le tracé, comme le suivi (décision du 06/11/2026) :
+ * un écart constant à l'écran, recalculé à chaque zoom, sous les lieux.
+ * @param {L.Map} map
+ * @param {number[][]|null} track [[lat, lng], …]
+ * @returns {{remove: () => void}}
+ */
+export function createFollowArrows(map, track) {
+    const group = L.layerGroup().addTo(map);
+    const usable = Array.isArray(track) && track.length >= 2;
+    function draw() {
+        group.clearLayers();
+        if (!usable) return;
+        const spacingM = ARROW_SPACING_PX * metersPerPixel(map.getCenter().lat, map.getZoom());
+        arrowPositions(track, spacingM).forEach(({ lat, lng, bearing }) => {
+            L.marker([lat, lng], {
+                icon: arrowIcon(bearing),
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: -1000, // sous les lieux et le point bleu
+            }).addTo(group);
+        });
+    }
+    map.on('zoomend', draw);
+    draw();
+    return {
+        remove() {
+            map.off('zoomend', draw);
+            group.remove();
+        },
+    };
+}
+
+function arrowIcon(bearing) {
+    const el = document.createElement('div');
+    el.className = 'follow-arrow';
+    el.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M6 4.5 L10 8 L6 11.5"/></svg>';
+    // CSSOM (permis par la CSP de prod). Le chevron dessiné pointe vers l'est.
+    el.style.transform = `rotate(${Math.round(bearing - 90)}deg)`;
+    return L.divIcon({ className: 'follow-arrow-icon', html: el, iconSize: [18, 18], iconAnchor: [9, 9] });
+}
+
+/**
+ * Le pointillé de la position : vers le départ, avant le tracé (planche 08) ;
+ * vers le point le plus proche du tracé, quand on s'en est écarté (comme le
+ * suivi). Rendu SVG (trackRenderer) : la carte peint en canvas, où les classes
+ * CSS ne s'appliquent pas.
+ * @param {L.Map} map
+ * @returns {{toStart: Function, offTrack: Function, clear: Function, remove: Function}}
+ */
+export function createGuideLine(map) {
+    const group = L.layerGroup().addTo(map);
+    const line = (from, to, className) => L.polyline([from, to], {
+        className, interactive: false, renderer: trackRenderer(),
+    }).addTo(group);
+    return {
+        /** @param {number[]} from @param {number[]} to */
+        toStart(from, to) {
+            group.clearLayers();
+            line(from, to, 'mmap-fw-link');
+        },
+        /** @param {number[]} from @param {number[]} to */
+        offTrack(from, to) {
+            group.clearLayers();
+            line(from, to, 'follow-off-line');
+            L.circleMarker(to, {
+                className: 'follow-off-dot', radius: 5, interactive: false, renderer: trackRenderer(),
+            }).addTo(group);
+        },
+        clear() {
+            group.clearLayers();
+        },
+        remove() {
+            group.remove();
+        },
+    };
+}
+
+/**
+ * L'écran reste allumé pendant le suivi (Screen Wake Lock), comme aujourd'hui :
+ * relâché par le navigateur quand Heripia passe en arrière-plan, repris au
+ * retour.
+ * @param {(on: boolean) => void} onChange
+ * @returns {{start: () => void, stop: () => void}}
+ */
+export function createWakeLock(onChange) {
+    let sentinel = null;
+    let wanted = false;
+    async function request() {
+        if (!('wakeLock' in navigator)) return; // pas pris en charge : pas de puce
+        try {
+            const s = await navigator.wakeLock.request('screen');
+            if (!wanted) { s.release().catch(() => {}); return; }
+            sentinel = s;
+            s.addEventListener('release', () => { if (sentinel === s) sentinel = null; onChange(false); });
+            onChange(true);
+        } catch {
+            sentinel = null; // refusé (batterie faible…) : on continue sans
+            onChange(false);
+        }
+    }
+    const onVisible = () => {
+        if (wanted && document.visibilityState === 'visible' && !sentinel) request();
+    };
+    return {
+        start() {
+            wanted = true;
+            document.addEventListener('visibilitychange', onVisible);
+            request();
+        },
+        stop() {
+            wanted = false;
+            document.removeEventListener('visibilitychange', onVisible);
+            if (sentinel) { sentinel.release().catch(() => {}); sentinel = null; }
+            onChange(false);
+        },
+    };
+}
