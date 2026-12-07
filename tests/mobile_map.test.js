@@ -8,6 +8,8 @@
 // PR 2, plan validé le 07/12/2026 : la recherche en haut de la carte (le volet
 // lui-même : map_search.test.js), un lieu, une catégorie ou un circuit choisis,
 // la bande « Filtres actifs » et le point sur Filtre, le Back.
+// Défaut de la PR 2, trouvé par Stefan le 07/12/2026 : les gestes posés sur
+// l'écran de la carte restent à l'écran (la liste des résultats défile).
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -86,19 +88,26 @@ function fakeCluster(opts) {
     return c;
 }
 
-vi.mock('leaflet', () => ({
-    default: new Proxy({}, {
-        get: (_t, prop) => {
-            if (prop === 'marker') return fakeMarker;
-            if (prop === 'markerClusterGroup') return fakeCluster;
-            if (prop === 'divIcon') return (o) => ({ divIcon: o });
-            if (prop === 'latLng') return (lat, lng) => ({ lat, lng });
-            if (prop === 'latLngBounds') return (points) => ({ points });
-            if (prop === 'then' || typeof prop === 'symbol') return undefined;
-            return () => h.chain;
-        },
-    }),
-}));
+// Leaflet factice, sauf DomEvent : le vrai, pour qu'un geste posé sur l'écran
+// de la carte suive le même chemin que sur le téléphone.
+vi.mock('leaflet', async () => {
+    const real = await vi.importActual('leaflet');
+    const { DomEvent } = real.default ?? real;
+    return {
+        default: new Proxy({}, {
+            get: (_t, prop) => {
+                if (prop === 'DomEvent') return DomEvent;
+                if (prop === 'marker') return fakeMarker;
+                if (prop === 'markerClusterGroup') return fakeCluster;
+                if (prop === 'divIcon') return (o) => ({ divIcon: o });
+                if (prop === 'latLng') return (lat, lng) => ({ lat, lng });
+                if (prop === 'latLngBounds') return (points) => ({ points });
+                if (prop === 'then' || typeof prop === 'symbol') return undefined;
+                return () => h.chain;
+            },
+        }),
+    };
+});
 // La carte factice (map.js) : une fonction, pour la remettre après le test de
 // la carte indisponible (vi.doMock).
 function mapModule() {
@@ -802,6 +811,53 @@ describe('un circuit choisi dans la recherche (jusqu\'à la PR 4)', () => {
         chooseCircuit();
         h.listeners['details-panel:closed']();
         expect(mm.getResumeMobileMap()).toBe('circuit');
+    });
+});
+
+// ─── LES GESTES POSÉS SUR L'ÉCRAN ────────────────────────────────────────────
+
+describe('les gestes posés sur l\'écran de la carte (défaut trouvé par Stefan le 07/12/2026)', () => {
+    // Leaflet écoute le doigt, la souris et la molette sur le conteneur de la
+    // carte : un geste qui lui arrive déplace ou zoome la carte, et une liste
+    // posée dessus ne défile plus.
+    const GESTURES = ['touchstart', 'mousedown', 'wheel'];
+    let reached;
+    beforeEach(() => {
+        reached = [];
+        GESTURES.forEach((type) => h.container.addEventListener(type, () => reached.push(type)));
+    });
+    function gesture(el) {
+        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true }));
+        el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 120 }));
+    }
+
+    it('sur la liste des résultats, ils n\'arrivent pas à la carte ; un résultat touché s\'ouvre toujours', () => {
+        h.places = h.state.loadedFeatures.slice(0, 3);
+        openMap();
+        searchBtn().click();
+        typeSearch('lieu');
+        gesture($('[data-id="B"]'));
+        gesture(pane());
+        expect(reached).toEqual([]);
+        $('[data-id="B"]').click();
+        expect($('.pv-sheet')).not.toBeNull();
+    });
+
+    it('pareil sur la barre, la bande, le dock et l\'aperçu', () => {
+        h.activeFilters = [{ id: 'zone', section: 'localisation', label: 'Zone : Midoun' }];
+        openMap();
+        placeMarker('A').click();
+        [searchBtn(), $('#mmap-band'), $('#mmap-dock-filter'), $('.pv-sheet')].forEach(gesture);
+        expect(reached).toEqual([]);
+    });
+
+    it('sur la carte elle-même, ils lui arrivent toujours', () => {
+        const tiles = document.createElement('div'); // les tuiles et les lieux, à côté de l'écran
+        h.container.append(tiles);
+        openMap();
+        gesture(tiles);
+        expect(reached).toEqual(GESTURES);
     });
 });
 
