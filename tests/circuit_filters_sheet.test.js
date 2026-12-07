@@ -128,6 +128,34 @@ describe('la fenêtre des filtres des circuits', () => {
     });
 });
 
+describe('le contenu monté seul (la fenêtre « Filtres » de la carte, PR 7)', () => {
+    it('les mêmes filtres, dans le cadre donné ; un toucher appelle onChange', () => {
+        const host = document.createElement('div');
+        document.body.appendChild(host);
+        const onChange = vi.fn();
+        cf.mountCircuitFilters(host, { onChange });
+        expect(scrim()).toBeNull(); // pas de fenêtre à elle
+        const labels = [...host.querySelectorAll('.filter-section > .lbl')].map((l) => l.firstChild.textContent.trim());
+        expect(labels).toEqual(['Type de circuit', 'Distance', 'Tri', 'Zone', 'Mon parcours', 'Visibilité']);
+        host.querySelector('.fchk[data-fchk="official"]').click();
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(host.querySelector('.fchk[data-fchk="official"]').classList.contains('is-on')).toBe(true);
+        expect(cf.getActiveCircuitFilters().map((f) => f.id)).toEqual(['official']);
+    });
+
+    it('redessiné quand les filtres changent ailleurs ; démonté, plus rien', () => {
+        const host = document.createElement('div');
+        cf.mountCircuitFilters(host, { onChange: vi.fn() });
+        cf.removeCircuitFilter('official');
+        cf.refreshCircuitFiltersSheet();
+        expect(host.querySelector('.fchk[data-fchk="official"]').classList.contains('is-on')).toBe(false);
+        cf.unmountCircuitFilters();
+        host.innerHTML = '';
+        cf.refreshCircuitFiltersSheet();
+        expect(host.innerHTML).toBe('');
+    });
+});
+
 describe('retirer un filtre', () => {
     it('un filtre connu repasse à son défaut ; un id inconnu ne change rien', () => {
         cf.openCircuitFiltersSheet({ onChange: vi.fn(), count: () => 1 });

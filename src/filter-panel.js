@@ -15,7 +15,8 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import { eventBus } from './events.js';
 
 const PANEL_ID = 'hw-filter-panel';
-const VISIT_OPTIONS = [
+// Aussi la fenêtre « Filtres » de la nouvelle carte du téléphone (map-filters.js).
+export const VISIT_OPTIONS = [
     { value: 'all',  label: 'Tous'     },
     { value: 'hide', label: 'Masquer'  },
     { value: 'only', label: 'Afficher' },
@@ -191,28 +192,36 @@ export function getCategoryCounts() {
     return counts;
 }
 
-function populateCategoriesSection() {
-    const list = document.getElementById('hw-fp-categories-list');
-    if (!list) return;
-
-    const available = getAvailableCategories();
-    const counts = getCategoryCounts();
-    const selected = state.activeFilters.categories || [];
-
-    // Répartit les catégories disponibles par groupe (ordre du référentiel
-    // taxonomy.js). Une catégorie hors référentiel tombe dans le bloc "Autres".
+/**
+ * Les catégories disponibles, rangées par groupe (ordre du référentiel
+ * taxonomy.js) ; une catégorie hors référentiel tombe dans « Autres ». Un groupe
+ * sans catégorie n'y est pas. Source unique : ce panneau et la fenêtre
+ * « Filtres » de la nouvelle carte du téléphone (map-filters.js).
+ * @returns {{group: string, cats: string[]}[]}
+ */
+export function getCategoryGroups() {
     const groups = getGroups();
     const buckets = new Map(groups.map(g => [g, []]));
     const orphans = [];
-    available.forEach(cat => {
+    getAvailableCategories().forEach(cat => {
         const g = getGroupForCategory(cat);
         if (g && buckets.has(g)) buckets.get(g).push(cat);
         else orphans.push(cat);
     });
+    const out = groups.map(group => ({ group, cats: buckets.get(group) })).filter(({ cats }) => cats.length > 0);
+    if (orphans.length > 0) out.push({ group: 'Autres', cats: orphans });
+    return out;
+}
+
+function populateCategoriesSection() {
+    const list = document.getElementById('hw-fp-categories-list');
+    if (!list) return;
+
+    const counts = getCategoryCounts();
+    const selected = state.activeFilters.categories || [];
 
     list.innerHTML = '';
-    groups.forEach(g => renderCategoryGroup(list, g, buckets.get(g), counts, selected));
-    if (orphans.length > 0) renderCategoryGroup(list, 'Autres', orphans, counts, selected);
+    getCategoryGroups().forEach(({ group, cats }) => renderCategoryGroup(list, group, cats, counts, selected));
 }
 
 // Applique une nouvelle sélection de catégories puis re-rend la section :
@@ -426,14 +435,21 @@ function ficheFilterDefault(key) {
     return 'all';
 }
 
+/**
+ * Les lignes « État de la fiche » qu'on montre : celles de l'admin pour lui
+ * seul. Aussi la fenêtre « Filtres » de la nouvelle carte (map-filters.js).
+ * @returns {{key: string, label: string}[]}
+ */
+export function getFicheFilterRows() {
+    return FICHE_FILTERS.filter(({ adminOnly }) => !adminOnly || state.isAdmin);
+}
+
 function populateFicheSection() {
     const wrap = document.getElementById('hw-fp-fiche-content');
     if (!wrap) return;
     wrap.innerHTML = '';
 
-    const fiche = FICHE_FILTERS.filter(({ adminOnly }) => !adminOnly || state.isAdmin);
-
-    fiche.forEach(({ key, label }) => {
+    getFicheFilterRows().forEach(({ key, label }) => {
         wrap.appendChild(renderRadioGroup({
             label,
             value: state.activeFilters[key] || 'all',
@@ -449,6 +465,9 @@ function populateFicheSection() {
 }
 
 // ─── Atoms : checkbox / radio group / incontournable ──────────────────────
+
+// Aussi la fenêtre « Filtres » de la nouvelle carte du téléphone (map-filters.js).
+export const A_VOIR_ONLY_LABEL = 'Afficher uniquement les lieux à voir';
 
 function renderCheckbox({ label, count, checked, onChange }) {
     const row = document.createElement('label');
@@ -524,7 +543,7 @@ function renderIncontournableToggle({ checked, onChange }) {
 
     const label = document.createElement('span');
     label.className = 'hw-fp-incontournable-label';
-    label.innerHTML = '<i data-lucide="star"></i>Afficher uniquement les lieux à voir';
+    label.innerHTML = `<i data-lucide="star"></i>${A_VOIR_ONLY_LABEL}`;
 
     row.appendChild(input);
     row.appendChild(box);
