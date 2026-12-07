@@ -580,11 +580,16 @@ describe('« Fiche », puis retour à la carte', () => {
         $('#pv-fiche').click();
     }
 
-    it('« Fiche » ouvre la fiche à la place de l\'aperçu et ferme la carte', () => {
+    it('« Fiche » ouvre la fiche par-dessus l\'aperçu et ferme la carte (PR 6)', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
         openFiche();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { replaceLevel: true });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
+        // Sa croix : le Back, qui rend la carte avec l'aperçu.
+        h.openDetailsPanel.mock.calls.at(-1)[3].onMobileClose();
+        expect(back).toHaveBeenCalledTimes(1);
+        back.mockRestore();
     });
 
     it('le Back depuis la fiche rouvre la carte où on l\'a laissée', () => {
@@ -624,7 +629,7 @@ describe('« Fiche », puis retour à la carte', () => {
         expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuits');
     });
 
-    it('la fiche fermée autrement (sa croix) ne rouvre pas la carte', () => {
+    it('la fiche fermée sans le Back (le dock change de vue) ne rouvre pas la carte', () => {
         openFiche();
         h.listeners['details-panel:closed']();
         expect(mm.getResumeMobileMap()).toBe(false);
@@ -771,12 +776,17 @@ describe('un lieu choisi dans la recherche', () => {
         choosePlace('C');
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { replaceLevel: true });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.getResumeMobileMap()).toBe('fiche');
-        setHash('#recherche'); // le Back depuis la fiche
+        setHash('#sheet'); // le Back depuis la fiche : l'aperçu revient, la recherche attend dessous
         mm.resumeMobileMap();
         runRafs();
         expect(mm.isMobileMapActive()).toBe(true);
+        expect($('.pv-name').textContent).toBe('Lieu C');
+        expect(pane().hidden).toBe(true);
+        setHash('#recherche'); // Back suivant : la liste des résultats
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
         expect(pane().hidden).toBe(false);
         expect(searchInput().value).toBe('lieu');
         expect($('[data-id="C"]')).not.toBeNull();
@@ -2062,11 +2072,15 @@ describe('l\'écran d\'un circuit', () => {
         stepBtn(1).click();
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { replaceLevel: true });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
-        setHash('#circuit');
+        setHash('#sheet'); // le Back depuis la fiche : l'aperçu de l'étape revient
         mm.resumeMobileMap();
         runRafs();
+        expect($('.pv-eyebrow').textContent).toContain('ÉTAPE 2 / 2');
+        setHash('#circuit'); // Back suivant : l'écran du circuit
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
         expect(csName()).toBe('Circuit c1');
         expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
     });
@@ -2303,16 +2317,21 @@ describe('le suivi sur la même carte (PR 5)', () => {
         stepMarker('Lieu B').click();
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { replaceLevel: true });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
         h.flyTo.mockClear();
         h.fitBounds.mockClear();
         h.setView.mockClear();
-        setHash('#suivi');
+        setHash('#sheet');
         mm.resumeMobileMap();
         runRafs();
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect($('.pv-name').textContent).toBe('Lieu B'); // l'aperçu revient
+        expect($('#pv-visited').textContent).toContain('Marquer visité');
+        setHash('#suivi'); // Back suivant : l'aperçu se ferme, le suivi continue
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
         expect(board().hidden).toBe(false);
         expect(inBoard('[data-name]').textContent).toBe('Lieu B');
         expect(h.setView).toHaveBeenCalledWith({ lat: 33.8, lng: 10.9 }, 11, { animate: false });
@@ -2459,5 +2478,100 @@ describe('« départ à … » sur l\'écran d\'un circuit (règle du 05/12/2026
         expect(startText()).toBe(' · départ à 1,1 km');
         expect(puck()).toEqual([]);
         expect(watchCount).toBe(0);
+    });
+});
+
+// ─── PR 6 : L'APERÇU QU'ON TIRE POUR LA FICHE ────────────────────────────────
+
+describe('l\'aperçu, début de la fiche, et son bouton selon le moment (PR 6)', () => {
+    const action = () => $('#pv-visited').textContent.trim();
+    afterEach(() => { delete navigator.permissions; delete navigator.geolocation.getCurrentPosition; });
+
+    it('on prépare : « À voir » ; la position arrive sur la destination : « Marquer visité »', () => {
+        openMap();
+        placeMarker('C').click();
+        expect(action()).toBe('À voir');
+        expect($('.pv-sheet').classList.contains('can-pull')).toBe(true);
+        posBtn().click();
+        fix(HOUMT_SOUK);
+        expect(action()).toBe('Marquer visité');
+        expect(h.pushMobileLevel.mock.calls.filter(([l]) => l === 'sheet')).toHaveLength(1);
+    });
+
+    it('loin de la destination : « À voir »', () => {
+        openMap();
+        posBtn().click();
+        fix(BRUXELLES);
+        placeMarker('C').click();
+        expect(action()).toBe('À voir');
+    });
+
+    it('position déjà autorisée : lue une fois, sans rien demander ni point bleu, et le bouton suit', async () => {
+        const read = vi.fn((ok) => ok({ coords: { latitude: 33.81, longitude: 10.90 } }));
+        navigator.geolocation.getCurrentPosition = read;
+        navigator.permissions = { query: async () => ({ state: 'granted' }) };
+        openMap();
+        placeMarker('C').click();
+        await settle();
+        await settle();
+        expect(read).toHaveBeenCalledTimes(1);
+        expect(action()).toBe('Marquer visité');
+        expect(puck()).toEqual([]);
+        expect(watchCount).toBe(0);
+    });
+
+    it('non autorisée : rien n\'est lu, « À voir »', async () => {
+        const read = vi.fn();
+        navigator.geolocation.getCurrentPosition = read;
+        navigator.permissions = { query: async () => ({ state: 'prompt' }) };
+        openMap();
+        placeMarker('C').click();
+        await settle();
+        expect(read).not.toHaveBeenCalled();
+        expect(action()).toBe('À voir');
+    });
+
+    it('la poignée touchée ouvre la fiche, par-dessus l\'aperçu', () => {
+        openMap();
+        placeMarker('C').click();
+        setHash('#sheet');
+        $('#pv-close').click();
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
+        expect(mm.isMobileMapActive()).toBe(false);
+    });
+
+    it('la fiche baissée : la carte où on l\'a laissée, avec l\'aperçu ; un second Back le ferme', () => {
+        openMap();
+        placeMarker('C').click();
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        h.setView.mockClear();
+        h.panTo.mockClear();
+        h.pushMobileLevel.mockClear();
+        setHash('#sheet');
+        mm.resumeMobileMap();
+        runRafs();
+        expect($('.pv-name').textContent).toBe('Lieu C');
+        expect(h.pushMobileLevel).not.toHaveBeenCalled(); // l'entrée #sheet est déjà là
+        expect(h.setView).not.toHaveBeenCalled();
+        expect(h.panTo).not.toHaveBeenCalled();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('passé au lieu voisin dans la fiche : au retour, l\'aperçu montre ce lieu, centré', () => {
+        openMap();
+        placeMarker('C').click();
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        h.listeners['details-panel:opened']({ poiId: 'A' });
+        h.setView.mockClear();
+        setHash('#sheet');
+        mm.resumeMobileMap();
+        runRafs();
+        expect($('.pv-name').textContent).toBe('Lieu A');
+        expect(h.setView).toHaveBeenCalled();
     });
 });

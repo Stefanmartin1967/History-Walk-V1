@@ -14,6 +14,16 @@
 // contenu) : la poignée revient en arrière, et la carte, qui reçoit le Back,
 // appelle closePlaceSheet.
 //
+// La nouvelle carte (PR 6 du chantier, plan validé par Stefan le 07/12/2026 :
+// « Oui, on part ») en fait le début de la fiche (option `pull`) :
+//   - on le tire vers le haut : il suit le doigt, et lâché assez haut (ou d'un
+//     geste vif) il monte jusqu'en haut, puis la fiche s'ouvre ; vers le bas,
+//     il se ferme ;
+//   - la poignée, la photo et le nom touchés ouvrent la fiche (planche 06a) ;
+//   - son bouton suit le moment (option `action`) : « Marquer visité » sur
+//     place, « À voir » quand on prépare (l'étoile de la fiche).
+// Les autres cartes gardent l'aperçu d'avant.
+//
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
 import { updatePoiData, getPatrimonialName } from './data.js';
@@ -22,10 +32,19 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, getPoiProp, calculateDistance } from './utils.js';
 import { pushMobileLevel } from './mobile-state.js';
 
+const DRAG_SLOP = 6;       // px : en deçà, c'est un toucher, pas un glissement
+const FLING = 0.5;         // px/ms : un geste vif décide seul
+const OPEN_SHARE = 0.3;    // tiré de 30 % de la place au-dessus : la fiche s'ouvre
+const CLOSE_SHARE = 0.35;  // baissé de 35 % de sa hauteur : il se ferme
+const TOP_GAP = 8;         // px gardés en haut quand il monte jusqu'en haut
+const SETTLE_MS = 240;     // la fin de sa montée, ou de sa descente
+const CLICK_AFTER_DRAG_MS = 400; // le clic qui suit un glissement ne compte pas
+
 let _el = null;      // l'aperçu (null = fermé)
 let _host = null;    // l'élément de la carte où il est monté
 let _poiId = null;   // lieu affiché
 let _objUrl = null;  // objectURL d'une photo de l'appareil (à révoquer)
+let _settleTimer = null;
 
 export function isPlaceSheetOpen() {
     return !!_el;
@@ -57,20 +76,33 @@ export function distanceLead(fromLatLng, feature) {
     return formatDistance(calculateDistance(fromLatLng[0], fromLatLng[1], c[1], c[0]));
 }
 
-function sheetMarkup(feature, lead) {
+// Le bouton de l'aperçu : « Marquer visité » (le champ `vu`), ou « À voir »
+// (l'étoile de la fiche, le champ `incontournable`, étoile pleine une fois
+// marqué).
+function actionField(action) {
+    return action === 'aVoir' ? 'incontournable' : 'vu';
+}
+
+function actionInner(action, on) {
+    if (action === 'aVoir') return '<i data-lucide="star"></i><span>À voir</span>';
+    return `<i data-lucide="${on ? 'check-circle' : 'circle'}"></i><span>${on ? 'Visité' : 'Marquer visité'}</span>`;
+}
+
+function sheetMarkup(feature, lead, action, pull) {
     const cat = (getPoiProp(feature, 'Catégorie') || 'Lieu').toString();
     const excerpt = (getPoiProp(feature, 'info_gpx')
         || getPoiProp(feature, 'description') || '').toString().trim();
-    const isVu = !!getPoiProp(feature, 'vu');
+    const on = !!getPoiProp(feature, actionField(action));
     // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
     // publiée tout de suite ; à défaut, celle de l'appareil (hydratePhoto).
     // Sans photo, pas de cadre vide : le texte prend la largeur (maquette,
     // planche 06b ; Stefan, 06/12/2026). Le cadre attend caché une photo de
     // l'appareil.
     const photoUrl = publishedPhotos(feature)[0] || null;
+    const handleLabel = pull ? 'Ouvrir la fiche' : "Fermer l'aperçu";
 
     return `
-        <button type="button" class="pv-handle-row" id="pv-close" aria-label="Fermer l'aperçu">
+        <button type="button" class="pv-handle-row" id="pv-close" aria-label="${handleLabel}">
             <span class="pv-handle"></span>
         </button>
         <div class="pv-row">
@@ -84,9 +116,8 @@ function sheetMarkup(feature, lead) {
             </div>
         </div>
         <div class="pv-actions">
-            <button type="button" class="pv-visited ${isVu ? 'is-done' : ''}" id="pv-visited">
-                <i data-lucide="${isVu ? 'check-circle' : 'circle'}"></i>
-                <span>${isVu ? 'Visité' : 'Marquer visité'}</span>
+            <button type="button" class="pv-visited${action === 'aVoir' ? ' is-star' : ''}${on ? ' is-done' : ''}" id="pv-visited"${action === 'aVoir' ? ` aria-pressed="${on}"` : ''}>
+                ${actionInner(action, on)}
             </button>
             <button type="button" class="pv-fiche" id="pv-fiche">
                 Fiche <i data-lucide="arrow-right"></i>
@@ -101,10 +132,18 @@ function sheetMarkup(feature, lead) {
  * @param {object} feature le lieu
  * @param {object} [opts]
  * @param {string} [opts.lead] ligne du haut, avant la catégorie (« ÉTAPE 2 / 5 », « À 350 M »)
- * @param {(poiId: string) => void} [opts.onFiche] « Fiche » touché
+ * @param {(poiId: string) => void} [opts.onFiche] « Fiche » touché (et, avec
+ *   `pull`, la poignée, la photo, le nom, ou l'aperçu tiré jusqu'en haut)
  * @param {(poiId: string, visited: boolean) => void} [opts.onVisitedChange] après un changement de « Visité »
+ * @param {'visited'|'aVoir'} [opts.action] le bouton : « Marquer visité » (par
+ *   défaut), ou « À voir »
+ * @param {boolean} [opts.pull] l'aperçu, début de la fiche, se tire (nouvelle carte)
+ * @param {boolean} [opts.pushLevel] false : son entrée d'historique est déjà là
+ *   (retour de sa fiche)
  */
-export function openPlaceSheet(host, feature, { lead = '', onFiche, onVisitedChange } = {}) {
+export function openPlaceSheet(host, feature, {
+    lead = '', onFiche, onVisitedChange, action = 'visited', pull = false, pushLevel = true,
+} = {}) {
     if (!host || !feature) return;
     const poiId = getPoiId(feature);
     _poiId = poiId;
@@ -118,19 +157,115 @@ export function openPlaceSheet(host, feature, { lead = '', onFiche, onVisitedCha
         host.classList.add('has-sheet'); // chaque carte décide de ses boutons sous l'aperçu
         _host = host;
     }
-    _el.innerHTML = sheetMarkup(feature, lead);
+    _el.innerHTML = sheetMarkup(feature, lead, action, pull);
     createIcons({ icons: appIcons, root: _el });
 
-    _el.querySelector('#pv-close').addEventListener('click', () => history.back());
-    _el.querySelector('#pv-visited').addEventListener('click', () => toggleVisited(feature, onVisitedChange));
-    _el.querySelector('#pv-fiche').addEventListener('click', () => onFiche?.(poiId));
+    const fiche = () => onFiche?.(poiId);
+    _el.querySelector('#pv-visited').addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
+    _el.querySelector('#pv-fiche').addEventListener('click', fiche);
+    if (pull) {
+        // Planche 06a : la poignée « Ouvrir la fiche » ; la photo et le nom aussi.
+        // Un clic qui suit un glissement ne compte pas.
+        const tap = () => { if (!_drag.afterDrag()) fiche(); };
+        _el.querySelector('#pv-close').addEventListener('click', tap);
+        _el.querySelector('#pv-photo').addEventListener('click', tap);
+        _el.querySelector('.pv-name').addEventListener('click', tap);
+        if (firstOpen) bindPull(_el, fiche);
+    } else {
+        _el.querySelector('#pv-close').addEventListener('click', () => history.back());
+    }
+    _el.classList.toggle('can-pull', pull);
 
     // Sans photo publiée : la suite de la règle de la fiche, photo pas encore
     // publiée puis, pour l'admin seul, photo de travail (lecture de l'appareil).
     if (!publishedPhotos(feature).length) hydratePhoto(poiId);
 
     // Une seule entrée d'historique pour l'aperçu (un autre lieu = son contenu change).
-    if (firstOpen) pushMobileLevel('sheet');
+    if (firstOpen && pushLevel) pushMobileLevel('sheet');
+}
+
+// ─── L'aperçu qu'on tire (nouvelle carte) ─────────────────────────────────────
+
+let _drag = { afterDrag: () => false };
+
+// Le doigt tire l'aperçu : vers le haut, il grandit ; vers le bas, il glisse.
+// Au lâcher, il monte jusqu'en haut et la fiche s'ouvre, il se ferme (le Back,
+// que reçoit la carte), ou il reprend sa place.
+function bindPull(el, openFiche) {
+    let d = null;
+    let endedAt = 0;
+    _drag = { afterDrag: () => Date.now() - endedAt < CLICK_AFTER_DRAG_MS };
+
+    const room = () => Math.max(0, el.getBoundingClientRect().bottom - TOP_GAP);
+
+    el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('.pv-actions') || _settleTimer) return;
+        const h0 = el.getBoundingClientRect().height;
+        d = { id: e.pointerId, y0: e.clientY, h0, max: room(), dy: 0, moved: false, samples: [] };
+    });
+    el.addEventListener('pointermove', (e) => {
+        if (!d || e.pointerId !== d.id) return;
+        const dy = d.y0 - e.clientY; // positif vers le haut
+        if (!d.moved) {
+            if (Math.abs(dy) < DRAG_SLOP) return;
+            d.moved = true;
+            try { el.setPointerCapture(e.pointerId); } catch { /* pointeur déjà parti */ }
+            el.classList.add('is-dragging');
+        }
+        d.dy = dy;
+        if (dy >= 0) {
+            el.style.transform = '';
+            el.style.height = `${Math.min(d.max, d.h0 + dy)}px`;
+        } else {
+            el.style.height = '';
+            el.style.transform = `translateY(${-dy}px)`;
+        }
+        d.samples.push({ y: e.clientY, t: e.timeStamp });
+        if (d.samples.length > 5) d.samples.shift();
+    });
+    const end = (e) => {
+        if (!d || e.pointerId !== d.id) return;
+        const g = d;
+        d = null;
+        if (!g.moved) return;
+        try { el.releasePointerCapture(e.pointerId); } catch { /* déjà relâché */ }
+        el.classList.remove('is-dragging');
+        endedAt = Date.now();
+        const first = g.samples[0];
+        const last = g.samples[g.samples.length - 1];
+        const dt = first && last ? last.t - first.t : 0;
+        const velocity = dt > 0 ? (first.y - last.y) / dt : 0; // positive vers le haut
+        const cancelled = e.type === 'pointercancel';
+        if (!cancelled && g.dy > 0 && (velocity > FLING
+            || (velocity >= -FLING && g.dy > (g.max - g.h0) * OPEN_SHARE))) {
+            settle(el, () => { el.style.height = `${g.max}px`; }, openFiche);
+            return;
+        }
+        if (!cancelled && g.dy < 0 && (velocity < -FLING
+            || (velocity <= FLING && -g.dy > g.h0 * CLOSE_SHARE))) {
+            settle(el, () => { el.style.transform = 'translateY(100%)'; }, () => history.back());
+            return;
+        }
+        el.style.height = '';
+        el.style.transform = '';
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+}
+
+// Il finit son mouvement (transition CSS), puis la suite. Rendu à sa place
+// ensuite : la fiche le recouvre, ou la carte l'a déjà fermé.
+function settle(el, move, next) {
+    el.classList.add('is-settling');
+    move();
+    _settleTimer = setTimeout(() => {
+        _settleTimer = null;
+        el.classList.remove('is-settling');
+        next();
+        el.style.height = '';
+        el.style.transform = '';
+    }, SETTLE_MS);
 }
 
 async function hydratePhoto(poiId) {
@@ -157,29 +292,33 @@ async function hydratePhoto(poiId) {
     createIcons({ icons: appIcons, root: box });
 }
 
-async function toggleVisited(feature, onVisitedChange) {
+async function toggleAction(feature, action, onVisitedChange) {
     const poiId = getPoiId(feature);
-    const next = !getPoiProp(feature, 'vu');
-    await updatePoiData(poiId, 'vu', next); // écrit vuManual + recalcule vu
+    const field = actionField(action);
+    const next = !getPoiProp(feature, field);
+    await updatePoiData(poiId, field, next); // `vu` : écrit vuManual + recalcule vu
     // Retour immédiat sur le bouton : pas de fermeture ni de passage au lieu
     // suivant ; le lieu reste sur la carte.
     if (_el && _poiId === poiId) {
         const btn = _el.querySelector('#pv-visited');
         if (btn) {
             btn.classList.toggle('is-done', next);
-            btn.innerHTML = `<i data-lucide="${next ? 'check-circle' : 'circle'}"></i><span>${next ? 'Visité' : 'Marquer visité'}</span>`;
+            if (action === 'aVoir') btn.setAttribute('aria-pressed', String(next));
+            btn.innerHTML = actionInner(action, next);
             createIcons({ icons: appIcons, root: btn });
         }
     }
-    onVisitedChange?.(poiId, next);
+    if (field === 'vu') onVisitedChange?.(poiId, next);
 }
 
 /** Ferme l'aperçu, sans toucher à l'historique (la carte vient de recevoir le Back). */
 export function closePlaceSheet() {
     revokeObjUrl();
+    if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
     if (_el && _el.parentNode) _el.parentNode.removeChild(_el);
     _el = null;
     _poiId = null;
+    _drag = { afterDrag: () => false };
     if (_host) _host.classList.remove('has-sheet');
     _host = null;
 }
