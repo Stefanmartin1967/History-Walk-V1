@@ -10,6 +10,8 @@
 // la bande « Filtres actifs » et le point sur Filtre, le Back.
 // Défaut de la PR 2, trouvé par Stefan le 07/12/2026 : les gestes posés sur
 // l'écran de la carte restent à l'écran (la liste des résultats défile).
+// PR 3, plan validé le 07/12/2026 : le tiroir des circuits (ses trois
+// hauteurs, « ici », ses filtres, le Back) et les drapeaux de départ.
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -59,6 +61,16 @@ const h = vi.hoisted(() => {
         counts: {},
         places: [],
         circuits: [],
+        // Tiroir et drapeaux (PR 3)
+        circuitList: [],     // filterCircuits : les circuits qui passent les filtres
+        circuitFilters: [],  // getActiveCircuitFilters
+        removeCircuitFilter: vi.fn(() => true),
+        resetCircuitFilters: vi.fn(),
+        openFiltersSheet: vi.fn(),
+        closeFiltersSheet: vi.fn(),
+        toggleDone: vi.fn(async () => ({ success: true })),
+        setOrdered: vi.fn(),
+        size: null,          // taille de la carte : null tant qu'elle n'est pas mesurée
     };
 });
 
@@ -73,6 +85,19 @@ function fakeMarker(latlng, opts) {
         click: () => handlers.click?.(),
     };
     return m;
+}
+
+// Zone factice entre deux coins (L.latLngBounds(a, b)).
+function fakeBounds(a, b) {
+    const minLat = Math.min(a.lat, b.lat);
+    const maxLat = Math.max(a.lat, b.lat);
+    const minLng = Math.min(a.lng, b.lng);
+    const maxLng = Math.max(a.lng, b.lng);
+    return {
+        minLat, maxLat, minLng, maxLng,
+        contains: ([lat, lng]) => lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng,
+        pad: () => fakeBounds(a, b),
+    };
 }
 
 function fakeCluster(opts) {
@@ -101,7 +126,7 @@ vi.mock('leaflet', async () => {
                 if (prop === 'markerClusterGroup') return fakeCluster;
                 if (prop === 'divIcon') return (o) => ({ divIcon: o });
                 if (prop === 'latLng') return (lat, lng) => ({ lat, lng });
-                if (prop === 'latLngBounds') return (points) => ({ points });
+                if (prop === 'latLngBounds') return (a, b) => (b ? fakeBounds(a, b) : { points: a });
                 if (prop === 'then' || typeof prop === 'symbol') return undefined;
                 return () => h.chain;
             },
@@ -123,6 +148,19 @@ function mapModule() {
                 if (prop === 'flyTo') return h.flyTo;
                 if (prop === 'panTo') return h.panTo;
                 if (prop === 'setView') return h.setView;
+                // Un point de l'écran : la zone visible factice (h.bounds) étalée
+                // sur la taille de la carte (h.size).
+                if (prop === 'getSize') return () => h.size;
+                if (prop === 'containerPointToLatLng') return ([x, y]) => ({
+                    lat: h.bounds.maxLat - (y / h.size.y) * (h.bounds.maxLat - h.bounds.minLat),
+                    lng: h.bounds.minLng + (x / h.size.x) * (h.bounds.maxLng - h.bounds.minLng),
+                });
+                // Projection factice : 1000 px par degré, y vers le bas.
+                if (prop === 'project') return (ll) => ({
+                    x: ll.lng * 1000, y: -ll.lat * 1000,
+                    add: ([dx, dy]) => ({ x: ll.lng * 1000 + dx, y: -ll.lat * 1000 + dy }),
+                });
+                if (prop === 'unproject') return (p) => ({ lat: -p.y / 1000, lng: p.x / 1000 });
                 if (prop === 'getBounds') return () => ({
                     pad: () => ({
                         contains: ([lat, lng]) => lat >= h.bounds.minLat && lat <= h.bounds.maxLat
@@ -173,6 +211,7 @@ vi.mock('../src/mobile-state.js', () => ({
     pushMobileLevel: h.pushMobileLevel,
     replaceMobileLevel: h.replaceMobileLevel,
     getCurrentView: () => h.currentView,
+    setAllCircuitsOrdered: h.setOrdered,
 }));
 // La bande « Filtres actifs » lit la même source que celle du PC.
 vi.mock('../src/filter-panel.js', () => ({
@@ -182,7 +221,22 @@ vi.mock('../src/filter-panel.js', () => ({
     getCategoryCounts: () => h.counts,
 }));
 vi.mock('../src/search.js', () => ({ getSearchResults: () => h.places }));
-vi.mock('../src/circuit-list-service.js', () => ({ getProcessedCircuits: () => h.circuits }));
+vi.mock('../src/circuit-list-service.js', () => ({
+    getProcessedCircuits: () => h.circuits,
+    formatUnseenLabel: () => '',
+}));
+// Les filtres des circuits, ceux de « Mes Circuits » (circuit-filters.js).
+vi.mock('../src/circuit-filters.js', () => ({
+    filterCircuits: () => h.circuitList,
+    getActiveCircuitFilters: () => h.circuitFilters,
+    removeCircuitFilter: h.removeCircuitFilter,
+    resetCircuitFilters: h.resetCircuitFilters,
+    circuitsEmptyHint: () => 'Aucun officiel pour ces critères.',
+    openCircuitFiltersSheet: h.openFiltersSheet,
+    closeCircuitFiltersSheet: h.closeFiltersSheet,
+}));
+vi.mock('../src/circuit.js', () => ({ isCircuitTested: () => false }));
+vi.mock('../src/circuit-actions.js', () => ({ handleCircuitVisitedToggle: h.toggleDone }));
 vi.mock('../src/toast.js', () => ({ showToast: h.showToast }));
 vi.mock('../src/geo-permission.js', () => ({
     isGeoBlocked: (err) => err?.code === 1,
@@ -203,7 +257,8 @@ const poi = (id, lat, lng, extra = {}) => ({
 const setHash = (hash) => history.replaceState(null, '', hash || location.pathname);
 const $ = (sel) => document.querySelector(sel);
 const posBtn = () => $('#mmap-pos');
-const cluster = () => h.clusters[h.clusters.length - 1];
+// Les pastilles des lieux ; les drapeaux ont leur propre groupe (clusterPane).
+const cluster = () => h.clusters.filter((c) => !c.opts.clusterPane).at(-1);
 const placeMarker = (id) => cluster().layers.find((m) => m.opts.title === `Lieu ${id}`);
 const toast = () => $('#mmap-toast');
 const toastTitle = () => toast().querySelector('.mmap-toast-txt').firstChild.textContent;
@@ -246,7 +301,9 @@ beforeEach(async () => {
     h.bounds = { minLat: 33.6, maxLat: 34.0, minLng: 10.7, maxLng: 11.1 };
     [h.fitBounds, h.flyTo, h.panTo, h.setView, h.setBaseLayer, h.emit, h.pushMobileLevel,
         h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
-        h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll].forEach((fn) => fn.mockClear());
+        h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
+        h.removeCircuitFilter, h.resetCircuitFilters, h.openFiltersSheet, h.closeFiltersSheet,
+        h.toggleDone, h.setOrdered].forEach((fn) => fn.mockClear());
     navigator.geolocation.clearWatch.mockClear();
     watchSuccess = null;
     watchError = null;
@@ -266,6 +323,11 @@ beforeEach(async () => {
     h.counts = { 'Mosquée': 3 };
     h.places = [];
     h.circuits = [];
+    h.circuitList = [];
+    h.circuitFilters = [];
+    h.size = null;
+    h.state.officialCircuits = [{ id: 'officiel' }]; // la destination a des circuits
+    h.state.myCircuits = [];
     setHash('#actions');
 });
 
@@ -482,6 +544,22 @@ describe('« Fiche », puis retour à la carte', () => {
         setHash('#actions');
         mm.mobileMapBack();
         expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+    });
+
+    it('une deuxième fiche, après le retour : en quittant la carte, la vue d\'où on l\'avait ouverte revient', () => {
+        openFiche();                    // ouverte depuis « actions »
+        h.currentView = 'circuits';     // la fiche fermée rend la liste des circuits sous la carte
+        mm.resumeMobileMap();
+        runRafs();
+        placeMarker('A').click();
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        mm.resumeMobileMap();
+        runRafs();
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+        expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuits');
     });
 
     it('la fiche fermée autrement (sa croix) ne rouvre pas la carte', () => {
@@ -1142,5 +1220,680 @@ describe('mention des sources', () => {
         setHash('#actions');
         mm.mobileMapBack();
         expect(attr.classList.contains('is-open')).toBe(false);
+    });
+});
+
+// ─── PR 3 : LE TIROIR DES CIRCUITS ET LES DRAPEAUX DE DÉPART ─────────────────
+
+const drawer = () => $('.mmap-drawer');
+const drawerHeight = () => drawer().dataset.height;
+const drawerTitle = () => $('.mmap-dr-title').textContent;
+const drawerCards = () => [...document.querySelectorAll('.mmap-dr-list .mc-card')].map((c) => c.dataset.id);
+const handle = () => $('.mmap-dr-handle');
+const startsCluster = () => h.clusters.filter((c) => c.opts.clusterPane).at(-1);
+const flags = () => startsCluster().layers;
+const flagOf = (id) => flags().find((m) => m.opts.title === `Circuit ${id}`);
+
+// Un circuit, tel que getProcessedCircuits le rend : ses étapes, dans l'ordre.
+const circuit = (id, stops, extra = {}) => ({
+    id,
+    name: `Circuit ${id}`,
+    _validPois: stops.map(([lat, lng]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] } })),
+    _poiCount: stops.length,
+    _distDisplay: '3.2 km',
+    ...extra,
+});
+
+// Les mesures d'un téléphone, que jsdom ne prend pas : l'écran de la carte
+// fait 375 × 812 px, le dock 76 px, la rangée de l'icône de position 56 px ;
+// la recherche est à 12 px du haut et son bas à 81 px ; le tiroir mesure la
+// hauteur qu'on lui donne. Ses hauteurs : baissé 64 px, à mi-hauteur 374
+// (46 % de l'écran), remonté 728 (jusqu'à 8 px du haut). La carte factice va
+// de 34,0° (en haut) à 33,6° (en bas) : à mi-hauteur, on en voit de 33,96° à
+// 33,82° ; baissé, jusqu'à 33,67°.
+let unstubScreen = null;
+function phoneScreen() {
+    const undo = [];
+    const stub = (proto, prop, get) => {
+        const own = Object.getOwnPropertyDescriptor(proto, prop);
+        Object.defineProperty(proto, prop, { configurable: true, get() { return get(this); } });
+        undo.push(() => { if (own) Object.defineProperty(proto, prop, own); else delete proto[prop]; });
+    };
+    const is = (el, cls) => el.classList.contains(cls);
+    const drawerPx = (el) => parseFloat(el.querySelector('.mmap-drawer')?.style.height) || 0;
+    stub(HTMLElement.prototype, 'clientHeight', (el) => (is(el, 'mmap-ui') ? 812 : 0));
+    stub(HTMLElement.prototype, 'offsetHeight', (el) => {
+        if (is(el, 'mmap-dock')) return 76;
+        if (is(el, 'mmap-ctl-row')) return 56;
+        if (is(el, 'mmap-bottom')) return 56 + drawerPx(el);
+        return 0;
+    });
+    stub(HTMLElement.prototype, 'offsetTop', (el) => (is(el, 'mmap-top') ? 12 : 0));
+    const rect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+        if (is(this, 'mmap-drawer')) {
+            const height = parseFloat(this.style.height) || 0;
+            return { top: 736 - height, bottom: 736, height, left: 0, right: 375, width: 375 };
+        }
+        if (is(this, 'mmap-head')) return { top: 12, bottom: 81, height: 69, left: 12, right: 363, width: 351 };
+        return rect.call(this);
+    };
+    undo.push(() => { Element.prototype.getBoundingClientRect = rect; });
+    h.size = { x: 375, y: 812 };
+    unstubScreen = () => { undo.reverse().forEach((fn) => fn()); unstubScreen = null; };
+}
+afterEach(() => unstubScreen?.());
+
+// Un doigt sur la poignée du tiroir : posé à y, puis déplacé, à l'instant t (ms).
+function pointer(type, y, t) {
+    const e = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientY: y });
+    Object.defineProperty(e, 'timeStamp', { value: t });
+    $('.mmap-dr-grip').dispatchEvent(e);
+}
+// Le doigt tire la poignée de dy px (vers le bas si positif) en ms
+// millisecondes : lentement par défaut, le tiroir se pose à la hauteur la plus
+// proche de celle où on le lâche.
+function dragDrawer(dy, { ms = 1500, cancel = false } = {}) {
+    pointer('pointerdown', 500, 0);
+    for (let i = 1; i <= 4; i++) pointer('pointermove', 500 + (dy * i) / 4, (ms * i) / 4);
+    pointer(cancel ? 'pointercancel' : 'pointerup', 500 + dy, ms);
+}
+// Le temps passe : le toucher qui suit de près un glissement ne compte pas.
+const later = () => vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
+
+describe('snapDrawerHeight : la hauteur où le tiroir se pose', () => {
+    const px = { low: 64, mid: 374, high: 728 };
+
+    it('lâché doucement : la plus proche', async () => {
+        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        expect(snapDrawerHeight(px, 200, 0)).toBe('low');
+        expect(snapDrawerHeight(px, 428, 0.2)).toBe('mid');
+        expect(snapDrawerHeight(px, 600, -0.2)).toBe('high');
+    });
+
+    it('un geste vif : la suivante, dans son sens', async () => {
+        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        expect(snapDrawerHeight(px, 400, 1)).toBe('high');
+        expect(snapDrawerHeight(px, 334, -1)).toBe('low');
+        expect(snapDrawerHeight(px, 104, 1)).toBe('mid');
+    });
+
+    it('au bout de sa course, il y reste', async () => {
+        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        expect(snapDrawerHeight(px, 728, 1)).toBe('high');
+        expect(snapDrawerHeight(px, 64, -1)).toBe('low');
+    });
+});
+
+describe('hereLabel : la ligne du tiroir', () => {
+    it('« Aucun circuit ici », « 1 circuit ici », « 12 circuits ici »', async () => {
+        const { hereLabel } = await import('../src/circuit-drawer.js');
+        expect(hereLabel(0)).toBe('Aucun circuit ici');
+        expect(hereLabel(1)).toBe('1 circuit ici');
+        expect(hereLabel(12)).toBe('12 circuits ici');
+    });
+});
+
+describe('le tiroir des circuits', () => {
+    it('à mi-hauteur à l\'ouverture, sous l\'icône de position, avec les cartes de « Mes Circuits »', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        openMap();
+        const bottom = $('#mmap-bottom');
+        expect(drawer().parentElement).toBe(bottom);
+        expect(bottom.firstElementChild.classList.contains('mmap-ctl-row')).toBe(true);
+        expect(drawerHeight()).toBe('mid');
+        expect(bottom.dataset.drawer).toBe('mid');
+        expect(drawerTitle()).toBe('2 circuits ici');
+        expect(drawerCards()).toEqual(['c1', 'c2']);
+        expect($('.mmap-dr-map').hidden).toBe(true);
+        expect($('.mmap-dr-tools').hidden).toBe(true);
+        expect(handle().getAttribute('aria-label')).toBe('Agrandir la liste');
+    });
+
+    it('le cadre de la destination se pose entre la recherche et le tiroir à mi-hauteur', () => {
+        phoneScreen();
+        openMap();
+        expect(drawer().style.height).toBe('374px');
+        expect(h.fitBounds.mock.calls[0][1].paddingBottomRight).toEqual([20, 76 + 374 + 20]);
+    });
+
+    it('« ici » : les circuits qui ont un lieu dans la partie qu\'on voit, entre la recherche et le tiroir', () => {
+        phoneScreen();
+        h.circuitList = [
+            circuit('nord', [[33.90, 10.90]]),
+            circuit('traverse', [[33.62, 10.85], [33.88, 10.95]]), // part d'en bas, passe ici
+            circuit('sud', [[33.75, 10.90]]),  // sous le tiroir
+            circuit('haut', [[33.98, 10.90]]), // sous la recherche
+            circuit('est', [[33.90, 11.20]]),  // hors de l'écran
+        ];
+        openMap();
+        expect(drawerCards()).toEqual(['nord', 'traverse']);
+        expect(drawerTitle()).toBe('2 circuits ici');
+    });
+
+    it('la carte bouge : la liste suit', () => {
+        phoneScreen();
+        h.circuitList = [circuit('nord', [[33.90, 10.90]]), circuit('sud', [[33.75, 10.90]])];
+        openMap();
+        expect(drawerCards()).toEqual(['nord']);
+        h.bounds = { minLat: 33.5, maxLat: 33.9, minLng: 10.7, maxLng: 11.1 }; // la carte descend
+        h.mapHandlers.moveend();
+        expect(drawerCards()).toEqual(['sud']);
+    });
+
+    it('baissé : on voit plus de la carte, « ici » en compte plus ; la liste se cache', () => {
+        phoneScreen();
+        h.circuitList = [circuit('nord', [[33.90, 10.90]]), circuit('sud', [[33.75, 10.90]]), circuit('loin', [[33.62, 10.90]])];
+        openMap();
+        expect(drawerTitle()).toBe('1 circuit ici');
+        dragDrawer(250); // 374 → 124 px
+        expect(drawerHeight()).toBe('low');
+        expect(drawer().style.height).toBe('64px');
+        expect(drawerTitle()).toBe('2 circuits ici');
+        expect($('.mmap-dr-list').hidden).toBe(true);
+        expect($('.mmap-dr-chev').hidden).toBe(false);
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('liste');
+    });
+
+    it('remonté : sa propre entrée d\'historique, « Circuits · N ici », « Carte » et les filtres ; la liste reste celle de la carte laissée', () => {
+        phoneScreen();
+        h.circuitList = [circuit('nord', [[33.90, 10.90]]), circuit('sud', [[33.75, 10.90]])];
+        openMap();
+        handle().click();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('liste');
+        expect(drawerHeight()).toBe('high');
+        expect($('#mmap-bottom').dataset.drawer).toBe('high');
+        expect(drawer().style.height).toBe('728px');
+        expect($('.mmap-dr-title small').textContent).toBe('1 ici');
+        expect($('.mmap-dr-map').hidden).toBe(false);
+        expect($('.mmap-dr-tools .mmap-dr-filters')).not.toBeNull();
+        expect(handle().getAttribute('aria-expanded')).toBe('true');
+        expect(handle().getAttribute('aria-label')).toBe('Réduire la liste');
+        expect(drawerCards()).toEqual(['nord']);
+        h.bounds = { minLat: 33.5, maxLat: 33.9, minLng: 10.7, maxLng: 11.1 };
+        h.mapHandlers.moveend(); // dessous, la carte ne se voit plus
+        expect(drawerCards()).toEqual(['nord']);
+    });
+
+    it('le Back, remonté : il revient à mi-hauteur ; la carte reste', () => {
+        openMap();
+        handle().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(drawerHeight()).toBe('mid');
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('« Carte » le ramène à mi-hauteur et retire son entrée ; ce Back ne fait rien d\'autre', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        handle().click();
+        $('.mmap-dr-map').click();
+        expect(drawerHeight()).toBe('mid');
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(drawerHeight()).toBe('mid');
+        expect(mm.isMobileMapActive()).toBe(true);
+        back.mockRestore();
+    });
+
+    it('la poignée, remonté : à mi-hauteur aussi ; le bouton des filtres s\'en va avec les puces', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        h.circuitFilters = [{ id: 'resto', label: 'Avec resto' }];
+        openMap();
+        handle().click();
+        handle().click();
+        expect(drawerHeight()).toBe('mid');
+        expect(back).toHaveBeenCalledTimes(1);
+        expect($('.mmap-dr-tools').hidden).toBe(true);
+        expect($('.mmap-dr-filters')).toBeNull();
+        expect($('.mmap-dr-tools .mmap-chip')).toBeNull();
+        back.mockRestore();
+    });
+
+    it('Menu, tiroir remonté : remonte ses deux entrées d\'un coup', () => {
+        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        openMap();
+        handle().click();
+        $('#mmap-dock-menu').click();
+        expect(go).toHaveBeenCalledWith(-2);
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(drawer()).toBeNull();
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+        go.mockRestore();
+    });
+
+    it('la recherche le cache ; l\'aperçu d\'un lieu prend sa place, puis le rend', () => {
+        openMap();
+        searchBtn().click();
+        expect(isSearching()).toBe(true); // .is-searching cache le bas de l'écran (style/mobile-map.css)
+        setHash('#carte');
+        mm.mobileMapBack();
+        placeMarker('A').click();
+        expect($('#mmap-bottom').classList.contains('has-sheet')).toBe(true); // .has-sheet cache le tiroir
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect($('#mmap-bottom').classList.contains('has-sheet')).toBe(false);
+        expect(drawerHeight()).toBe('mid');
+    });
+});
+
+describe('le doigt sur la poignée du tiroir', () => {
+    beforeEach(() => phoneScreen());
+
+    it('le tiroir suit le doigt, entre baissé et remonté', () => {
+        openMap();
+        pointer('pointerdown', 500, 0);
+        pointer('pointermove', 300, 200);
+        expect(drawer().style.height).toBe('574px');
+        expect(drawer().classList.contains('is-dragging')).toBe(true);
+        pointer('pointermove', -900, 1400);
+        expect(drawer().style.height).toBe('728px');
+        pointer('pointermove', 1400, 2600);
+        expect(drawer().style.height).toBe('64px');
+        pointer('pointercancel', 1400, 2600);
+        expect(drawer().classList.contains('is-dragging')).toBe(false);
+    });
+
+    it('lâché, il se pose à la hauteur la plus proche', () => {
+        openMap();
+        dragDrawer(100); // 374 → 274 px
+        expect(drawerHeight()).toBe('mid');
+        expect(drawer().style.height).toBe('374px');
+    });
+
+    it('il se pose d\'après la hauteur où le doigt l\'a laissé, même si la page n\'a pas encore redessiné', () => {
+        openMap();
+        pointer('pointerdown', 500, 0);
+        // La page mesure encore le tiroir à mi-hauteur (dernière image dessinée).
+        const rect = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+            return this.classList.contains('mmap-drawer')
+                ? { top: 362, bottom: 736, height: 374, left: 0, right: 375, width: 375 }
+                : rect.call(this);
+        };
+        pointer('pointermove', 600, 500);
+        pointer('pointermove', 750, 1000);
+        pointer('pointerup', 750, 1500); // 374 → 124 px
+        Element.prototype.getBoundingClientRect = rect;
+        expect(drawerHeight()).toBe('low');
+    });
+
+    it('tiré vers le haut, il remonte, avec son entrée d\'historique', () => {
+        openMap();
+        dragDrawer(-300); // 374 → 674 px
+        expect(drawerHeight()).toBe('high');
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('liste');
+    });
+
+    it('tiré vers le bas depuis remonté : à mi-hauteur, son entrée retirée', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        handle().click();
+        dragDrawer(300); // 728 → 428 px
+        expect(drawerHeight()).toBe('mid');
+        expect(back).toHaveBeenCalledTimes(1);
+        back.mockRestore();
+    });
+
+    it('jusqu\'en bas depuis remonté : baissé, son entrée retirée', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        handle().click();
+        dragDrawer(650); // 728 → 78 px
+        expect(drawerHeight()).toBe('low');
+        expect(back).toHaveBeenCalledTimes(1);
+        back.mockRestore();
+    });
+
+    it('un geste vif va à la hauteur suivante', () => {
+        openMap();
+        dragDrawer(40, { ms: 30 }); // 374 → 334 px, mais vif
+        expect(drawerHeight()).toBe('low');
+        dragDrawer(-40, { ms: 30 }); // 64 → 104 px, vif
+        expect(drawerHeight()).toBe('mid');
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('liste');
+    });
+
+    it('un toucher sans glisser reste un toucher', () => {
+        openMap();
+        pointer('pointerdown', 500, 0);
+        pointer('pointermove', 503, 50);
+        pointer('pointerup', 503, 60);
+        expect(drawerHeight()).toBe('mid');
+        handle().click();
+        expect(drawerHeight()).toBe('high');
+    });
+
+    it('le toucher qui suit de près un glissement ne compte pas', () => {
+        openMap();
+        dragDrawer(250);
+        handle().click();
+        expect(drawerHeight()).toBe('low');
+        const now = later();
+        handle().click();
+        expect(drawerHeight()).toBe('mid');
+        now.mockRestore();
+    });
+
+    it('baissé, toute la bande se touche', () => {
+        openMap();
+        dragDrawer(250);
+        const now = later();
+        $('.mmap-dr-head').click();
+        expect(drawerHeight()).toBe('mid');
+        now.mockRestore();
+    });
+
+    it('le doigt parti ailleurs (pointercancel) : il reste à sa hauteur', () => {
+        openMap();
+        dragDrawer(-300, { cancel: true });
+        expect(drawerHeight()).toBe('mid');
+        expect(drawer().style.height).toBe('374px');
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('liste');
+    });
+});
+
+describe('les filtres du tiroir remonté', () => {
+    function openFilters() {
+        openMap();
+        handle().click();
+        $('.mmap-dr-filters').click();
+        return h.openFiltersSheet.mock.calls[0][0];
+    }
+
+    it('son bouton ouvre la fenêtre des filtres de « Mes Circuits », sur sa propre entrée', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        const sheet = openFilters();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('filtres');
+        expect(sheet.count()).toBe(2); // « Voir 2 circuits » : ceux d'ici
+    });
+
+    it('sa croix remonte l\'historique ; ce Back la ferme, le tiroir reste remonté', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        const sheet = openFilters();
+        sheet.onRequestClose();
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(h.closeFiltersSheet).not.toHaveBeenCalled();
+        setHash('#liste');
+        mm.mobileMapBack();
+        expect(h.closeFiltersSheet).toHaveBeenCalledTimes(1);
+        expect(drawerHeight()).toBe('high');
+        expect(mm.isMobileMapActive()).toBe(true);
+        setHash('#carte'); // le Back suivant
+        mm.mobileMapBack();
+        expect(drawerHeight()).toBe('mid');
+        back.mockRestore();
+    });
+
+    it('un filtre changé : les drapeaux et la liste suivent', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        const sheet = openFilters();
+        h.circuitList = [h.circuitList[1]];
+        sheet.onChange();
+        expect(drawerCards()).toEqual(['c2']);
+        expect(flags().map((m) => m.opts.title)).toEqual(['Circuit c2']);
+    });
+
+    it('la fenêtre ouverte se ferme avec la carte', () => {
+        openFilters();
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(h.closeFiltersSheet).toHaveBeenCalled();
+    });
+
+    it('une puce par filtre : un toucher le retire ; « Tout réinitialiser » les retire tous', () => {
+        h.circuitFilters = [{ id: 'type-official', label: 'Officiels' }, { id: 'dist', label: '2–8 km' }];
+        openMap();
+        handle().click();
+        const chips = [...document.querySelectorAll('.mmap-dr-tools .mmap-chip')];
+        expect(chips.map((c) => c.textContent.trim())).toEqual(['Officiels', '2–8 km']);
+        chips[0].click();
+        expect(h.removeCircuitFilter).toHaveBeenCalledWith('type-official');
+        $('.mmap-dr-tools [data-clear]').click();
+        expect(h.resetCircuitFilters).toHaveBeenCalledTimes(1);
+    });
+
+    it('sans filtre, ni puce ni « Tout réinitialiser »', () => {
+        openMap();
+        handle().click();
+        expect($('.mmap-dr-tools .mmap-chip')).toBeNull();
+        expect($('.mmap-dr-tools [data-clear]')).toBeNull();
+    });
+});
+
+describe('les listes vides du tiroir', () => {
+    it('une destination sans circuit', () => {
+        h.state.officialCircuits = [];
+        openMap();
+        expect($('.mmap-dr-empty').textContent).toBe('Aucun circuit pour cette destination.');
+        expect(drawerTitle()).toBe('Aucun circuit ici');
+    });
+
+    it('des filtres qui vident tout : la phrase de « Mes Circuits » et « Tout afficher »', () => {
+        openMap();
+        expect($('.mmap-dr-empty p').textContent).toBe('Aucun officiel pour ces critères.');
+        $('[data-reset-all]').click();
+        expect(h.resetCircuitFilters).toHaveBeenCalledTimes(1);
+    });
+
+    it('aucun circuit dans la partie qu\'on voit', () => {
+        phoneScreen();
+        h.circuitList = [circuit('loin', [[33.62, 10.90]])];
+        openMap();
+        expect($('.mmap-dr-empty').textContent).toBe('Aucun circuit dans cette partie de la carte.');
+        expect(drawerTitle()).toBe('Aucun circuit ici');
+    });
+});
+
+describe('un circuit touché dans le tiroir (jusqu\'à la PR 4)', () => {
+    const c1 = circuit('c1', [[33.80, 10.90]]);
+    const c2 = circuit('c2', [[33.70, 10.80]]);
+    const touchCard = (id) => $(`.mmap-dr-list .mc-card[data-id="${id}"]`).click();
+
+    it('sa page d\'aujourd\'hui s\'ouvre par-dessus la carte ; le glissement d\'un circuit à l\'autre suit la liste du tiroir', () => {
+        h.circuitList = [c1, c2];
+        openMap();
+        touchCard('c2');
+        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c2', replaceLevel: false });
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(mm.getResumeMobileMap()).toBe('circuit');
+        expect(h.setOrdered).toHaveBeenCalledWith([c1, c2]);
+    });
+
+    it('le Back rend la carte où on l\'a laissée, le tiroir à mi-hauteur', () => {
+        h.circuitList = [c1, c2];
+        openMap();
+        touchCard('c1');
+        h.pushMobileLevel.mockClear();
+        h.fitBounds.mockClear();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(drawerHeight()).toBe('mid');
+        expect(drawerCards()).toEqual(['c1', 'c2']);
+        expect(h.pushMobileLevel).not.toHaveBeenCalled();
+        expect(h.fitBounds).not.toHaveBeenCalled();
+    });
+
+    it('touché dans le tiroir remonté : le Back le rend remonté, le suivant à mi-hauteur', () => {
+        h.circuitList = [c1, c2];
+        openMap();
+        handle().click();
+        touchCard('c1');
+        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: false });
+        setHash('#liste');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(drawerHeight()).toBe('high');
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(drawerHeight()).toBe('mid');
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('deux circuits ouverts l\'un après l\'autre : en quittant la carte, la vue d\'où on l\'avait ouverte revient', () => {
+        // Trouvé en vérifiant la PR 3 : la page vide d'un circuit refermé revenait.
+        h.circuitList = [c1, c2];
+        openMap();                         // ouverte depuis « actions »
+        touchCard('c1');
+        h.currentView = 'circuit-details'; // la page du circuit, sous la carte au retour
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        touchCard('c2');
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+        expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuit-details');
+    });
+
+    it('baissé quand on l\'a quitté : baissé au retour', () => {
+        phoneScreen();
+        h.circuitList = [c1];
+        openMap();
+        dragDrawer(250);
+        flagOf('c1').click();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(drawerHeight()).toBe('low');
+    });
+
+    it('la coche « fait » marque le circuit ; la liste se redessine, la carte reste', async () => {
+        h.circuitList = [c1];
+        openMap();
+        h.toggleDone.mockImplementationOnce(async () => {
+            h.circuitList = [{ ...c1, _isCompleted: true }];
+            return { success: true };
+        });
+        $('.mmap-dr-list .mobile-toggle-visited').click();
+        expect(h.toggleDone).toHaveBeenCalledWith('c1', false);
+        await vi.waitFor(() => expect($('.mmap-dr-list .mc-card').classList.contains('is-done')).toBe(true));
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.emit).not.toHaveBeenCalledWith('mobile:open-circuit', expect.anything());
+    });
+});
+
+describe('les drapeaux de départ', () => {
+    it('un drapeau au départ de chaque circuit : sa première étape', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90], [33.70, 10.80]]), circuit('c2', [[33.88, 11.02]])];
+        openMap();
+        expect(flags().map((m) => m.latlng)).toEqual([[33.80, 10.90], [33.88, 11.02]]);
+        expect(flagOf('c1').opts).toMatchObject({ pane: 'mmapStarts', title: 'Circuit c1' });
+        expect(flagOf('c1').opts.icon.divIcon.html).not.toContain('<b>');
+    });
+
+    it('sans étape, le début de son tracé ; sans rien, pas de drapeau', () => {
+        h.circuitList = [circuit('trace', [], { realTrack: [[33.71, 10.81], [33.72, 10.82]] }), circuit('vide', [])];
+        openMap();
+        expect(flags().map((m) => m.latlng)).toEqual([[33.71, 10.81]]);
+    });
+
+    it('regroupés comme les pastilles des lieux, avec leur nombre, au-dessus d\'elles', () => {
+        openMap();
+        expect(startsCluster().opts).toMatchObject({
+            clusterPane: 'mmapStarts', spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 50,
+        });
+        const group = startsCluster().opts.iconCreateFunction({ getChildCount: () => 2 }).divIcon;
+        expect(group.className).toBe('mmap-start');
+        expect(group.html).toContain('<b>2</b>');
+    });
+
+    it('ils suivent les filtres des circuits, pas ceux des lieux', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        openMap();
+        h.listeners['data:filtered']([]); // une catégorie de lieux : plus de lieux
+        expect(cluster().layers).toEqual([]);
+        expect(flags()).toHaveLength(2);
+        h.circuitList = [h.circuitList[1]];
+        h.listeners['circuit:list-updated']();
+        expect(flags().map((m) => m.opts.title)).toEqual(['Circuit c2']);
+    });
+
+    it('un drapeau touché ouvre son circuit par-dessus la carte', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        openMap();
+        flagOf('c2').click();
+        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c2', replaceLevel: false });
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(startsCluster().removed).toBe(true);
+        expect(h.setOrdered).toHaveBeenCalledWith(h.circuitList);
+    });
+
+    it('aperçu d\'un lieu ouvert : la page du circuit prend la place de son entrée', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        openMap();
+        placeMarker('A').click();
+        setHash('#sheet');
+        flagOf('c1').click();
+        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: true });
+    });
+
+    it('le drapeau d\'un circuit absent de la liste d\'ici : le glissement suit tous les circuits', () => {
+        phoneScreen();
+        h.circuitList = [circuit('nord', [[33.90, 10.90]]), circuit('trace', [], { realTrack: [[33.90, 10.95]] })];
+        openMap();
+        expect(drawerCards()).toEqual(['nord']);
+        flagOf('trace').click();
+        expect(h.setOrdered).toHaveBeenCalledWith(h.circuitList);
+    });
+
+    it('la carte fermée : plus de drapeaux', () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        openMap();
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(startsCluster().removed).toBe(true);
+    });
+});
+
+describe('la position et la mention des sources suivent le tiroir', () => {
+    beforeEach(() => phoneScreen());
+
+    it('la position se centre dans la partie qu\'on voit, au-dessus du tiroir', () => {
+        openMap();
+        posBtn().click();
+        fix(HOUMT_SOUK);
+        // Au milieu de la partie visible (81 à 362 px), 185 px au-dessus du
+        // centre de l'écran : 0,185° plus haut que le centre, à 1000 px par degré.
+        const [center, zoom] = h.flyTo.mock.calls[0];
+        expect(center.lat).toBeCloseTo(HOUMT_SOUK.latitude - 0.185, 6);
+        expect(center.lng).toBeCloseTo(HOUMT_SOUK.longitude, 6);
+        expect(zoom).toBe(16);
+    });
+
+    it('la carte suit : le point qui passe sous le tiroir la fait bouger', () => {
+        openMap();
+        posBtn().click();
+        fix(HOUMT_SOUK);
+        h.panTo.mockClear();
+        fix({ latitude: 33.90, longitude: 10.90 }); // dans la partie qu'on voit
+        expect(h.panTo).not.toHaveBeenCalled();
+        fix({ latitude: 33.75, longitude: 10.90 }); // sous le tiroir
+        const [center] = h.panTo.mock.calls[0];
+        expect(center.lat).toBeCloseTo(33.75 - 0.185, 6);
+    });
+
+    it('la mention des sources se pose au-dessus du tiroir, et l\'oublie avec la carte', () => {
+        const RO = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = class {
+            constructor(fn) { this.fn = fn; }
+            observe() { this.fn(); }
+            disconnect() {}
+        };
+        openMap();
+        expect(h.container.style.getPropertyValue('--mmap-covered')).toBe('374px');
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(h.container.style.getPropertyValue('--mmap-covered')).toBe('');
+        globalThis.ResizeObserver = RO;
     });
 });

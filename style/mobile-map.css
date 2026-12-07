@@ -5,6 +5,7 @@
    l'icône de position, le message de la carte et le dock à quatre boutons.
    PR 2 : la recherche, son volet et la bande « Filtres actifs » (planches 04a,
    04b et 05).
+   PR 3 : le tiroir des circuits et les drapeaux de départ (planches 01 à 03).
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -44,12 +45,19 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
         display: none !important;
     }
     /* Mention des sources : une ligne à gauche, 8 px au-dessus du dock
-       (planche 10), sans passer sous l'icône de position. Un toucher la
-       montre en entier, un autre la replie (mobile-map.js). */
+       (planche 10), et du tiroir ou de l'aperçu qui couvrent le bas de la
+       carte (--mmap-covered, posé par mobile-map.js), sans passer sous
+       l'icône de position. Un toucher la montre en entier, un autre la
+       replie (mobile-map.js). */
     body.mmap-active .leaflet-bottom.leaflet-left {
         left: 8px;
         right: calc(12px + var(--map-ctl-size) + 8px);
-        bottom: calc(var(--dock-h) + var(--mmap-safe-bottom) + 8px);
+        bottom: calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px);
+    }
+    /* La fenêtre des filtres des circuits, ouverte depuis le tiroir, passe
+       au-dessus de la carte (même hauteur d'empilement sinon). */
+    body.mmap-active .filter-sheet-scrim {
+        z-index: 1300;
     }
     body.mmap-active .leaflet-control-attribution {
         margin: 0;
@@ -106,10 +114,12 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     gap: 12px;
 }
 
-/* En bas : l'icône de position, 12 px au-dessus du dock ou de l'aperçu, qui
-   monte et descend avec lui (planche 09, « Place »). */
+/* En bas : l'icône de position, 12 px au-dessus du tiroir ou de l'aperçu,
+   qui monte et descend avec lui (planche 09, « Place »). Au-dessus de la
+   recherche : le tiroir remonté la couvre (planche 03). */
 .mmap-bottom {
     position: absolute;
+    z-index: 4;
     left: 0;
     right: 0;
     bottom: calc(var(--dock-h) + var(--mmap-safe-bottom));
@@ -526,6 +536,228 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     box-shadow: 0 0 0 5px var(--map-cluster-ring), var(--map-pin-shadow);
     font: 700 13px/1 var(--font-sans);
     font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   3 bis. DRAPEAUX DE DÉPART DES CIRCUITS
+   ============================================================
+   Drapeau terre cuite, liseré blanc, sur sa hampe (planches 01 et 02), avec
+   le nombre de circuits quand ils sont regroupés. Leur volet passe au-dessus
+   des lieux (600). Le repère, sans taille, est posé sur le départ ; le
+   drapeau est planté au-dessus de l'icône du lieu, qui reste visible
+   (circuit-starts.js). */
+.leaflet-pane.leaflet-mmapStarts-pane { /* bat `.leaflet-pane { z-index: 400 }` */
+    z-index: 610;
+}
+.leaflet-marker-icon.mmap-start {
+    overflow: visible;
+    background: none;
+    border: 0;
+}
+.mmap-start-in {
+    position: absolute;
+    left: 0;
+    bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+}
+.mmap-start-flag {
+    box-sizing: border-box;
+    height: 30px;
+    min-width: 30px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 9px;
+    background: var(--map-start-bg);
+    color: var(--map-start-fg);
+    box-shadow: 0 0 0 2px var(--map-pin-ring), var(--map-pin-shadow);
+    font: 700 13px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.mmap-start-flag svg {
+    width: 15px;
+    height: 15px;
+}
+.mmap-start-pole {
+    width: 2px;
+    height: 7px;
+    background: var(--map-pin-ring);
+    box-shadow: var(--map-pin-shadow);
+}
+
+/* ============================================================
+   3 ter. LE TIROIR DES CIRCUITS
+   ============================================================
+   Au-dessus du dock, sous l'icône de position (planches 01 à 03). Sa hauteur
+   est posée par circuit-drawer.js : baissé (--drawer-peek-h), à mi-hauteur
+   (--drawer-mid-h de l'écran), remonté (jusqu'à 8 px du haut). L'aperçu d'un
+   lieu prend sa place ; la recherche ouverte le cache (.is-searching). */
+.mmap-drawer {
+    position: relative;
+    flex-shrink: 0;
+    height: var(--drawer-peek-h);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    box-shadow: var(--sheet-shadow);
+    pointer-events: auto;
+    transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mmap-drawer.is-dragging,
+.mmap-drawer.no-anim {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mmap-drawer {
+        transition: none;
+    }
+}
+.mmap-bottom.has-sheet .mmap-drawer {
+    display: none;
+}
+/* Tiroir remonté : la carte ne se voit plus, l'icône de position attend. */
+.mmap-bottom[data-drawer="high"] .mmap-ctl-row {
+    visibility: hidden;
+}
+
+/* La poignée et la ligne du titre : on les tire. Le doigt n'y fait pas
+   défiler la page. */
+.mmap-dr-grip {
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+}
+.mmap-drawer.is-dragging .mmap-dr-grip {
+    cursor: grabbing;
+}
+.mmap-dr-handle {
+    width: 100%;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-dr-handle > span {
+    display: block;
+    width: 40px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--filet-strong);
+}
+.mmap-dr-head {
+    box-sizing: border-box;
+    min-height: calc(var(--drawer-peek-h) - 22px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 10px;
+}
+.mmap-dr-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.mmap-drawer[data-height="high"] .mmap-dr-title {
+    font-size: 20px;
+}
+.mmap-dr-title small {
+    margin-left: 6px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 400;
+}
+.mmap-dr-chev {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-soft);
+}
+/* « Carte » : le tiroir redescend, en plus du geste (planche 03). */
+.mmap-dr-map {
+    flex-shrink: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--filet-strong);
+    border-radius: var(--radius-pill);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-dr-map svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Tiroir remonté : le bouton des filtres, leurs puces, « Tout réinitialiser »
+   (planche 03), posés sur le tiroir et non sur la carte : sans ombre. */
+.mmap-dr-tools {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 12px;
+}
+.mmap-dr-tools .mmap-dr-filters {
+    background: var(--paper-2);
+    box-shadow: none;
+}
+.mmap-dr-tools .mmap-dr-filters svg {
+    width: 20px;
+    height: 20px;
+}
+.mmap-dr-tools .mmap-chip {
+    background: var(--paper-2);
+    box-shadow: none;
+}
+.mmap-dr-tools .mmap-band-clear {
+    background: none;
+    box-shadow: none;
+}
+
+/* La liste : les cartes de « Mes Circuits » (style/mobile.css), sur le papier
+   relevé de la maquette. */
+.mmap-dr-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px 12px;
+}
+.mmap-dr-list .mc-card:not(.is-active) {
+    background: var(--paper-raised);
+}
+.mmap-dr-empty {
+    margin: 8px 4px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.4;
+}
+.mmap-dr-empty p {
+    margin: 0 0 10px;
 }
 
 /* ============================================================

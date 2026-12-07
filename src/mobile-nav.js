@@ -46,7 +46,8 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 //   circuit-details (POIs)   : #c
 //   poi (fiche)              : #p
 //   search/actions/add-poi   : #<view>
-//   carte d'essai            : #carte, puis #recherche et #sheet (cf. mobile-map.js)
+//   carte d'essai            : #carte, puis #recherche, #sheet, #liste (tiroir
+//                              remonté) et #filtres (cf. mobile-map.js)
 let _backHandled = false;
 export function onHwBack() {
     // Déduplication : popstate + hashchange peuvent firer pour un même Back
@@ -113,9 +114,11 @@ export function onHwBack() {
     }
 
     // Reprise de la carte d'essai : Back depuis la page d'un circuit choisi
-    // dans sa recherche (en attendant son écran sur la carte, PR 4). La page a
-    // remplacé l'entrée #recherche par #c : ce Back repop #carte. Une fiche
-    // ouverte depuis la page s'est fermée d'abord (branche ci-dessus).
+    // sur elle, dans sa recherche, son tiroir ou sur un drapeau (en attendant
+    // son écran sur la carte, PR 4). La page a remplacé l'entrée #recherche
+    // (ou #sheet) par #c, ou s'est posée sur #carte ou #liste : ce Back y
+    // revient, et la carte avec son tiroir. Une fiche ouverte depuis la page
+    // s'est fermée d'abord (branche ci-dessus).
     if (mapResume === 'circuit' && view === 'circuit-details') {
         eventBus.emit('circuit:clear', false);
         resumeMobileMap();
