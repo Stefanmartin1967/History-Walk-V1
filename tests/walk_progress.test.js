@@ -135,3 +135,60 @@ describe('createWalkTracker', () => {
         expect(createWalkTracker([[LAT, LON]], [])).toBeNull();
     });
 });
+
+// Le suivi de la nouvelle carte (PR 5, 07/12/2026) : le départ d'abord.
+describe('createWalkTracker, guideToStart', () => {
+    const linePlaces = [[LAT, LON], [LAT, LON + 0.005], [LAT, LON + 0.01]];
+
+    it('avant le tracé : le départ, à vol d’oiseau, et sa direction', () => {
+        const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        const s = t.update([LAT, LON - 0.003]); // ~213 m à l'ouest du départ
+        expect(s.off).toBe(true);
+        expect(s.toStart.m).toBeGreaterThan(200);
+        expect(s.toStart.m).toBeLessThan(225);
+        expect(s.toStart.direction).toBe("l'est");
+        expect(s.toStart.point).toEqual([LAT, LON]);
+        expect(s.done).toBe(0);
+        expect(s.next).toBeNull();
+    });
+
+    it('au départ : plus de guidage, le tableau compte comme d’habitude', () => {
+        const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        t.update([LAT, LON - 0.003]);
+        expect(t.update([LAT, LON - 0.0003]).toStart).toBeNull(); // ~21 m du départ : rejoint
+        const s = t.update([LAT, LON + 0.002]);
+        expect(s.done).toBeGreaterThan(130);
+        expect(s.done).toBeLessThan(150);
+        expect(s.next.index).toBe(1);
+    });
+
+    it('rejoint au milieu : compte depuis là, les lieux d’avant ne sont pas passés', () => {
+        const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        const joined = t.update([LAT + 0.0002, LON + 0.006]); // ~22 m au nord, après le lieu 2
+        expect(joined.toStart).toBeNull();
+        expect(joined.done).toBeCloseTo(0, 6);
+        expect(joined.share).toBeCloseTo(0, 6);
+        expect(joined.left).toBeGreaterThan(270);
+        expect(joined.left).toBeLessThan(295);
+        expect(joined.next.index).toBe(2);
+        const later = t.update([LAT, LON + 0.008]);
+        expect(later.done).toBeGreaterThan(135);
+        expect(later.done).toBeLessThan(150);
+        expect(later.share).toBeGreaterThan(0.45);
+        expect(later.share).toBeLessThan(0.55);
+    });
+
+    it('sorti du tracé ensuite : « hors du tracé », plus le départ', () => {
+        const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        t.update([LAT, LON + 0.002]);
+        const s = t.update([LAT - 0.0011, LON + 0.002]);
+        expect(s.off).toBe(true);
+        expect(s.toStart).toBeNull();
+    });
+
+    it('sans l’option : pas de départ visé (le suivi d’aujourd’hui)', () => {
+        const t = createWalkTracker(LINE, linePlaces);
+        expect(t.update([LAT, LON - 0.003]).toStart).toBeNull();
+        expect(t.update([LAT + 0.0002, LON + 0.006]).done).toBeGreaterThan(400);
+    });
+});

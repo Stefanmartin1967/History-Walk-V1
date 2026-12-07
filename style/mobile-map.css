@@ -7,6 +7,7 @@
    04b et 05).
    PR 3 : le tiroir des circuits et les drapeaux de départ (planches 01 à 03).
    PR 4 : l'écran d'un circuit (planches 07a à 07c).
+   PR 5 : le suivi sur la même carte (planche 08).
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -1019,6 +1020,84 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     grid-template-columns: 34px 1fr auto;
     font: inherit;
     text-align: left;
+}
+
+/* ============================================================
+   3 quinquies. LE SUIVI
+   ============================================================
+   L'écran du suivi d'aujourd'hui garde sa forme (décidé le 05/12/2026) : la
+   carte du titre et son tableau de marche viennent de mobile-follow.css
+   (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche, le
+   bouton des fonds et le dock s'effacent ; à droite, le zoom, « Nouveau lieu »
+   et l'icône de position (planche 08). */
+.mmap-fw-ctl {
+    display: none;
+}
+.mmap-ui.is-follow .mmap-cs-back,
+.mmap-ui.is-follow .mmap-head,
+.mmap-ui.is-follow .mmap-layer,
+.mmap-ui.is-follow .mmap-dock,
+.mmap-ui.is-follow .mmap-cs {
+    display: none;
+}
+.mmap-ui.is-follow .mmap-bottom {
+    bottom: var(--mmap-safe-bottom);
+}
+.mmap-ui.is-follow .mmap-ctl-row {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+    padding-bottom: 28px;
+}
+.mmap-ui.is-follow .mmap-fw-ctl {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+.mmap-fw-add {
+    margin-top: 12px;
+}
+/* Sous l'aperçu d'un lieu, l'icône de position seule reste ; l'encadré sans
+   position prend le bas de l'écran. */
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
+.mmap-ui.is-follow.has-invite .mmap-ctl-row {
+    display: none;
+}
+/* La carte du titre passe au-dessus de la carte, sous l'aperçu. L'écran
+   laisse passer les gestes vers la carte (pointer-events: none) : la carte du
+   titre et l'encadré les prennent. */
+.mmap-ui .mmap-follow {
+    z-index: 3;
+}
+.mmap-ui .mmap-follow .follow-title-card,
+.mmap-ui .mmap-follow-invite {
+    pointer-events: auto;
+}
+
+/* Avant le tracé : le départ, dans le tableau (planche 08). */
+.wb-start {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--ink);
+}
+.wb-start svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: var(--map-start-bg);
+}
+
+/* Le pointillé de la position au départ (planche 08), posé sur la carte. */
+.leaflet-overlay-pane path.mmap-fw-link {
+    fill: none;
+    stroke: var(--map-link-dash);
+    stroke-width: 3px;
+    stroke-opacity: 1;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
 }
 
 /* ============================================================
