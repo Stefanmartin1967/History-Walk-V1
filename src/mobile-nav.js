@@ -47,7 +47,8 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 //   poi (fiche)              : #p
 //   search/actions/add-poi   : #<view>
 //   carte d'essai            : #carte, puis #recherche, #sheet, #liste (tiroir
-//                              remonté) et #filtres (cf. mobile-map.js)
+//                              remonté), #filtres, #circuit et #circuit-fiche
+//                              (écran d'un circuit ; cf. mobile-map.js)
 let _backHandled = false;
 export function onHwBack() {
     // Déduplication : popstate + hashchange peuvent firer pour un même Back
@@ -101,6 +102,9 @@ export function onHwBack() {
 
     if (isFollowActive()) {
         followBack();
+        // Suivi lancé de l'écran d'un circuit, sur la carte d'essai : à son
+        // arrêt, l'écran du circuit revient (PR 4, décidé le 07/12/2026).
+        if (!isFollowActive() && getResumeMobileMap() === 'follow') resumeMobileMap();
         return;
     }
 
@@ -110,18 +114,6 @@ export function onHwBack() {
     // Niveau 3 : POI ouvert → fermer le panneau (retour liste POIs ou circuits)
     if (hasPoi) {
         closeDetailsPanel(!!state.activeCircuitId);
-        return;
-    }
-
-    // Reprise de la carte d'essai : Back depuis la page d'un circuit choisi
-    // sur elle, dans sa recherche, son tiroir ou sur un drapeau (en attendant
-    // son écran sur la carte, PR 4). La page a remplacé l'entrée #recherche
-    // (ou #sheet) par #c, ou s'est posée sur #carte ou #liste : ce Back y
-    // revient, et la carte avec son tiroir. Une fiche ouverte depuis la page
-    // s'est fermée d'abord (branche ci-dessus).
-    if (mapResume === 'circuit' && view === 'circuit-details') {
-        eventBus.emit('circuit:clear', false);
-        resumeMobileMap();
         return;
     }
 

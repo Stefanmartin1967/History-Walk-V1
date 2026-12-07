@@ -67,10 +67,27 @@ export function startFlagIcon(count) {
 }
 
 /**
+ * Le drapeau du départ d'un seul circuit, sur son écran (circuit-screen.js,
+ * PR 4) : le même repère, qu'on ne touche pas.
+ * @param {L.Map} map
+ * @param {[number, number]} latlng
+ * @returns {L.Marker} à ajouter à un calque
+ */
+export function startFlagMarker(map, latlng) {
+    if (!map.getPane(PANE)) map.createPane(PANE);
+    return L.marker(latlng, {
+        icon: startFlagIcon(1),
+        pane: PANE,
+        interactive: false,
+        keyboard: false,
+    });
+}
+
+/**
  * La couche des drapeaux sur la carte.
  * @param {L.Map} map
  * @param {(id: string) => void} onCircuit un drapeau seul touché
- * @returns {{ show: (circuits: object[]) => void, remove: () => void }}
+ * @returns {{ show: (circuits: object[]) => void, setVisible: (on: boolean) => void, remove: () => void }}
  */
 export function createStartLayer(map, onCircuit) {
     if (!map.getPane(PANE)) map.createPane(PANE);
@@ -98,6 +115,11 @@ export function createStartLayer(map, onCircuit) {
                 markers.push(marker);
             });
             group.addLayers(markers);
+        },
+        /** L'écran d'un circuit cache les drapeaux des autres (PR 4). */
+        setVisible(on) {
+            if (on) group.addTo(map);
+            else group.remove();
         },
         remove() {
             group.remove();

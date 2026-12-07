@@ -9,7 +9,8 @@
 //   - remonté : « Circuits · 12 ici », le bouton « Carte », le bouton des
 //     filtres et leurs puces, puis la liste.
 // On change de hauteur en tirant la poignée (ou la ligne du titre), ou en
-// touchant la poignée. La liste reprend les cartes de « Mes Circuits »
+// touchant la poignée (drawer-gesture.js, partagé avec l'écran d'un circuit
+// depuis la PR 4). La liste reprend les cartes de « Mes Circuits »
 // (circuit-cards.js), avec ses filtres et son tri (circuit-filters.js).
 //
 // Le tiroir ne connaît ni la carte ni l'historique : il dessine ce qu'on lui
@@ -19,26 +20,7 @@
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml } from './utils.js';
 import { circuitCardHtml, bindCircuitCards } from './circuit-cards.js';
-
-const HEIGHTS = ['low', 'mid', 'high'];
-const DRAG_SLOP = 6;      // px : en deçà, c'est un toucher, pas un glissement
-const FLING = 0.5;        // px/ms : un geste vif va à la hauteur suivante
-const CLICK_AFTER_DRAG_MS = 400; // le clic qui suit un glissement à la souris ne compte pas
-const PEEK_FALLBACK = 64; // --drawer-peek-h
-const MID_FALLBACK = 0.46; // --drawer-mid-h
-
-/**
- * Hauteur la plus proche au lâcher ; un geste vif va à la suivante dans son sens.
- * @param {{low: number, mid: number, high: number}} px hauteurs en pixels
- * @param {number} h hauteur au lâcher
- * @param {number} velocity px/ms, positive vers le haut
- * @returns {'low'|'mid'|'high'}
- */
-export function snapDrawerHeight(px, h, velocity) {
-    if (velocity > FLING) return HEIGHTS.find((name) => px[name] > h + 1) || 'high';
-    if (velocity < -FLING) return [...HEIGHTS].reverse().find((name) => px[name] < h - 1) || 'low';
-    return HEIGHTS.reduce((best, name) => (Math.abs(px[name] - h) < Math.abs(px[best] - h) ? name : best), 'low');
-}
+import { createDrawerSheet } from './drawer-gesture.js';
 
 /**
  * « 12 circuits ici ».
@@ -90,55 +72,24 @@ export function mountCircuitDrawer(host, opts) {
     const tools = el.querySelector('.mmap-dr-tools');
     const list = el.querySelector('.mmap-dr-list');
 
-    let height = 'mid';
     let data = { circuits: [], total: 0, hasAny: false, filters: [], emptyHint: '' };
     let listHtml = null;
-    let drag = null;
-    let dragEndedAt = 0;
 
-    function tokens() {
-        const cs = getComputedStyle(el);
-        const peek = parseFloat(cs.getPropertyValue('--drawer-peek-h'));
-        const mid = parseFloat(cs.getPropertyValue('--drawer-mid-h'));
-        return {
-            peek: Number.isFinite(peek) ? peek : PEEK_FALLBACK,
-            mid: Number.isFinite(mid) ? mid / 100 : MID_FALLBACK,
-        };
-    }
-
-    function heights() {
-        const { screen, below, above } = opts.space();
-        const t = tokens();
-        const mid = Math.round(screen * t.mid);
-        return {
-            low: t.peek,
-            mid: Math.max(t.peek, mid),
-            high: Math.max(t.peek, mid, screen - below - above),
-        };
-    }
-
-    function heightPx(name) {
-        return heights()[name];
-    }
-
-    function setHeight(name, { animate = true } = {}) {
-        height = name;
-        el.dataset.height = name;
-        host.dataset.drawer = name; // remonté, l'icône de position attend (CSS)
-        if (!animate) el.classList.add('no-anim');
-        el.style.height = `${heightPx(name)}px`;
-        if (!animate) {
-            void el.offsetHeight; // la hauteur se pose sans glisser
-            el.classList.remove('no-anim');
-        }
-        handle.setAttribute('aria-label', name === 'high' ? 'Réduire la liste' : 'Agrandir la liste');
-        handle.setAttribute('aria-expanded', String(name === 'high'));
-        renderHead();
-        renderTools();
-        list.hidden = name === 'low';
-    }
+    const sheet = createDrawerSheet({
+        el, grip, handle, host,
+        space: opts.space,
+        onRequestHeight: opts.onRequestHeight,
+        labels: { expand: 'Agrandir la liste', collapse: 'Réduire la liste' },
+        onHeight: (name) => {
+            renderHead();
+            renderTools();
+            list.hidden = name === 'low';
+        },
+    });
+    const afterDrag = sheet.afterDrag;
 
     function renderHead() {
+        const height = sheet.height;
         const n = data.circuits.length;
         title.innerHTML = height === 'high'
             ? `Circuits<small>${n} ici</small>`
@@ -150,7 +101,7 @@ export function mountCircuitDrawer(host, opts) {
     // Tiroir remonté : le bouton des filtres, une puce par filtre et « Tout
     // réinitialiser », comme la bande de « Mes Circuits » (planche 03).
     function renderTools() {
-        tools.hidden = height !== 'high';
+        tools.hidden = sheet.height !== 'high';
         if (tools.hidden) {
             tools.innerHTML = ''; // pas de bouton caché qui resterait actif
             return;
@@ -190,15 +141,9 @@ export function mountCircuitDrawer(host, opts) {
 
     // ─── Toucher ──────────────────────────────────────────────────────────────
 
-    const afterDrag = () => Date.now() - dragEndedAt < CLICK_AFTER_DRAG_MS;
-
-    handle.addEventListener('click', () => {
-        if (afterDrag()) return;
-        opts.onRequestHeight(height === 'low' ? 'mid' : height === 'mid' ? 'high' : 'mid');
-    });
     // Baissé, toute la bande se touche (planche 02 : son chevron).
     el.querySelector('.mmap-dr-head').addEventListener('click', (e) => {
-        if (afterDrag() || height !== 'low' || e.target.closest('button')) return;
+        if (afterDrag() || sheet.height !== 'low' || e.target.closest('button')) return;
         opts.onRequestHeight('mid');
     });
     mapBtn.addEventListener('click', () => {
@@ -215,62 +160,12 @@ export function mountCircuitDrawer(host, opts) {
         if (e.target.closest('[data-reset-all]')) opts.onResetFilters();
     });
 
-    // ─── Glissement de la poignée ─────────────────────────────────────────────
-    // Le tiroir suit le doigt, puis se pose à la hauteur la plus proche (ou la
-    // suivante, sur un geste vif). L'écran de la carte garde ses gestes
-    // (mobile-map.js, disableClickPropagation) : la carte ne bouge pas dessous.
-
-    grip.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        const h0 = el.getBoundingClientRect().height;
-        drag = { id: e.pointerId, y0: e.clientY, h0, h: h0, moved: false, samples: [] };
-    });
-    grip.addEventListener('pointermove', (e) => {
-        if (!drag || e.pointerId !== drag.id) return;
-        const dy = drag.y0 - e.clientY; // positif vers le haut
-        if (!drag.moved) {
-            if (Math.abs(dy) < DRAG_SLOP) return;
-            drag.moved = true;
-            try { grip.setPointerCapture(e.pointerId); } catch { /* pointeur déjà parti */ }
-            el.classList.add('is-dragging');
-        }
-        const px = heights();
-        const h = Math.min(px.high, Math.max(px.low, drag.h0 + dy));
-        el.style.height = `${h}px`;
-        drag.h = h;
-        drag.samples.push({ y: e.clientY, t: e.timeStamp });
-        if (drag.samples.length > 5) drag.samples.shift();
-    });
-    const endDrag = (e) => {
-        if (!drag || e.pointerId !== drag.id) return;
-        const d = drag;
-        drag = null;
-        if (!d.moved) return;
-        try { grip.releasePointerCapture(e.pointerId); } catch { /* déjà relâché */ }
-        el.classList.remove('is-dragging');
-        dragEndedAt = Date.now();
-        const first = d.samples[0];
-        const last = d.samples[d.samples.length - 1];
-        const dt = last && first ? last.t - first.t : 0;
-        const velocity = dt > 0 ? (first.y - last.y) / dt : 0;
-        // La hauteur où le doigt l'a laissé, et non celle que mesure la page :
-        // la transition, rendue au tiroir, partirait de la dernière image
-        // dessinée (trouvé en vérifiant la PR 3, le 07/12/2026).
-        const target = e.type === 'pointercancel'
-            ? height
-            : snapDrawerHeight(heights(), d.h, velocity);
-        if (target === height) setHeight(height);
-        else opts.onRequestHeight(target);
-    };
-    grip.addEventListener('pointerup', endDrag);
-    grip.addEventListener('pointercancel', endDrag);
-
-    setHeight('mid', { animate: false });
+    sheet.setHeight('mid', { animate: false });
 
     return {
-        get height() { return height; },
-        heightPx,
-        setHeight,
+        get height() { return sheet.height; },
+        heightPx: sheet.heightPx,
+        setHeight: sheet.setHeight,
         /**
          * @param {object} next
          * @param {object[]} next.circuits les circuits d'ici, triés
@@ -284,6 +179,15 @@ export function mountCircuitDrawer(host, opts) {
             renderHead();
             renderTools();
             renderList();
+        },
+        /**
+         * L'écran d'un circuit prend sa place (PR 4) : caché, il garde sa
+         * liste et où on l'a fait défiler ; rendu, il reprend sa hauteur.
+         * @param {boolean} on
+         */
+        setHidden(on) {
+            el.hidden = on;
+            if (!on) sheet.setHeight(sheet.height, { animate: false });
         },
         remove() {
             el.remove();

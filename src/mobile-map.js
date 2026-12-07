@@ -41,13 +41,30 @@
 //     (circuit-filters.js). L'aperçu d'un lieu prend sa place ; la recherche
 //     ouverte le cache ; l'icône de position et la mention des sources restent
 //     au-dessus de lui ;
-//   - un circuit touché, dans le tiroir ou sur un drapeau, ouvre sa page
-//     d'aujourd'hui jusqu'à la PR 4 ; le Back rend la carte et le tiroir comme
-//     on les avait laissés.
+//   - un circuit touché, dans le tiroir ou sur un drapeau, ouvre son écran
+//     (PR 4).
+// PR 4, l'écran d'un circuit (plan validé par Stefan le 07/12/2026 : « Oui, on
+// part ») :
+//   - un drapeau, une carte du tiroir, un circuit de la recherche ou, pour
+//     l'admin, le lien d'un circuit partagé ouvrent l'écran du circuit sur la
+//     carte, sans la quitter (circuit-screen.js) : son tracé, ses lieux
+//     numérotés et son départ, cadrés au-dessus de son tiroir ; « ‹ Carte » à
+//     la place de la recherche. Les autres lieux et les drapeaux des autres
+//     circuits se cachent ;
+//   - un lieu du circuit touché, sur la carte ou dans les étapes : son aperçu,
+//     avec « ÉTAPE 3 / 9 », à la place du tiroir ;
+//   - « Suivre ce circuit » lance le suivi d'aujourd'hui (jusqu'à la PR 5) ; à
+//     son arrêt, l'écran du circuit revient ;
+//   - le retour (« ‹ Carte », le Back, ou « Carte » du dock) rend la carte et
+//     le tiroir des circuits comme on les avait laissés, ou la liste des
+//     résultats pour un circuit choisi dans la recherche ; le circuit se ferme.
 // Historique : [.., #carte, #recherche?, #sheet?] ou [.., #carte, #sheet?] ou
 // [.., #carte, #liste, #filtres?]. Ouvrir la recherche remplace l'entrée de
 // l'aperçu, pour que la pile garde cette forme ; le tiroir remonté a sa propre
-// entrée (#liste), la fenêtre de ses filtres aussi (#filtres).
+// entrée (#liste), la fenêtre de ses filtres aussi (#filtres). L'écran d'un
+// circuit s'empile sur #carte, #liste ou #recherche, ou remplace #sheet :
+// [.., #circuit, #circuit-fiche?, #sheet?] (#circuit-fiche : son tiroir
+// remonté).
 //
 // Même carte Leaflet que le suivi et « Autour de moi » (map.js, #map), révélée
 // en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
@@ -63,10 +80,8 @@ import { eventBus } from './events.js';
 import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js';
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { escapeHtml, getPoiId } from './utils.js';
-import {
-    pushMobileLevel, replaceMobileLevel, getCurrentView, setAllCircuitsOrdered,
-} from './mobile-state.js';
+import { escapeHtml, getPoiId, calculateDistance } from './utils.js';
+import { pushMobileLevel, replaceMobileLevel, getCurrentView } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { gpsPuckIcon } from './gps-puck.js';
@@ -87,6 +102,13 @@ import {
 } from './circuit-filters.js';
 import { mountCircuitDrawer } from './circuit-drawer.js';
 import { createStartLayer, circuitPassesIn } from './circuit-starts.js';
+import {
+    mountCircuitScreen, createCircuitLayer, formatStartDistance,
+} from './circuit-screen.js';
+import { loadCircuitById } from './circuit.js';
+import { getActiveCircuit } from './circuit-lookup.js';
+import { startFollow, isFollowActive } from './mobile-follow.js';
+import { detectInAppBrowser } from './in-app-browser.js';
 
 // Message « loin » (décision du 06/12/2026, valable pour toutes les
 // destinations) : la position est à plus de 10 km du cadre des lieux.
@@ -115,7 +137,7 @@ let _attrHandler = null;
 let _toastTimer = null;
 let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
 let _restoreView = null;   // vue d'où l'on a ouvert la carte, quand une fiche ou un circuit l'a remplacée
-let _resume = false;       // 'fiche' | 'circuit' : le Back depuis elle rouvre la carte
+let _resume = false;       // 'fiche' | 'follow' : le Back depuis la fiche, ou l'arrêt du suivi, rouvre la carte
 let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
 let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois la recherche fermée
 let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
@@ -134,6 +156,19 @@ let _here = [];            // ceux qui passent dans la partie visible : la liste
 let _hereBounds = null;    // cette partie, quand on l'a mesurée (gardée tiroir remonté)
 let _onCircuitsChanged = null; // abonnement 'circuit:list-updated'
 let _bottomObserver = null;    // la mention des sources suit le tiroir ou l'aperçu
+
+// L'écran d'un circuit (PR 4).
+let _cs = null;            // son tiroir (circuit-screen.js) ; null hors de l'écran
+let _csLayer = null;       // son tracé, ses lieux et son départ
+let _csId = null;          // le circuit ouvert, gardé quand une fiche ou le suivi le quittent
+let _csHeight = 'mid';     // la hauteur de son tiroir
+let _csHigh = false;       // l'entrée #circuit-fiche est là (son tiroir remonté)
+let _csOverSearch = false; // ouvert depuis la recherche : le retour rend ses résultats
+let _csView = null;        // la carte du circuit quitté pour une fiche ou le suivi
+let _exploreView = null;   // la carte d'avant le circuit (null : le cadre de la destination)
+let _openSeq = 0;          // un circuit s'ouvre (son tracé se télécharge)
+let _startSeq = 0;         // « départ à … » se lit
+let _onCircuitUpdated = null; // le tracé arrive au retour du réseau
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
 // option A) ; la recherche de la position s'arrête quand la carte se ferme et
@@ -157,9 +192,9 @@ export function isMobileMapActive() {
 }
 
 /**
- * 'fiche' ou 'circuit' : le Back depuis la fiche ouverte par l'aperçu, ou depuis
- * la page d'un circuit choisi dans la recherche, rouvre la carte (mobile-nav).
- * @returns {false|'fiche'|'circuit'}
+ * 'fiche' ou 'follow' : le Back depuis la fiche ouverte par l'aperçu, ou l'arrêt
+ * du suivi lancé de l'écran d'un circuit, rouvre la carte (mobile-nav).
+ * @returns {false|'fiche'|'follow'}
  */
 export function getResumeMobileMap() {
     return _resume;
@@ -199,6 +234,9 @@ function buildOverlay() {
     const overlay = document.createElement('div');
     overlay.className = 'mmap-ui';
     overlay.innerHTML = `
+        <button type="button" class="mmap-cs-back" id="mmap-cs-back">
+            <i data-lucide="chevron-left"></i><span>Carte</span>
+        </button>
         <div class="mmap-top">
             <div class="mmap-head" id="mmap-head">
                 <div class="mmap-band" id="mmap-band" hidden></div>
@@ -215,7 +253,7 @@ function buildOverlay() {
             </div>
         </div>
         <nav class="mmap-dock" aria-label="Navigation de la carte">
-            <button type="button" class="mmap-dock-btn is-active" aria-current="page">
+            <button type="button" class="mmap-dock-btn is-active" id="mmap-dock-map" aria-current="page">
                 <i data-lucide="map"></i><span>Carte</span>
             </button>
             <button type="button" class="mmap-dock-btn" id="mmap-dock-filter">
@@ -245,7 +283,7 @@ function buildOverlay() {
         onClose: () => history.back(),
         onPlace: choosePlace,
         onCategory: chooseCategory,
-        onCircuit: (id) => exitToCircuit(id, { fromSearch: true }),
+        onCircuit: (id) => openCircuit(id, { fromSearch: true }),
     });
 
     const img = overlay.querySelector('#mmap-layer-img');
@@ -253,6 +291,10 @@ function buildOverlay() {
     img.addEventListener('error', () => { img.hidden = true; });
     overlay.querySelector('#mmap-layer').addEventListener('click', toggleBaseLayer);
     overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
+    // « ‹ Carte », et « Carte » du dock sur l'écran d'un circuit : la carte
+    // comme on l'avait laissée.
+    overlay.querySelector('#mmap-cs-back').addEventListener('click', leaveCircuit);
+    overlay.querySelector('#mmap-dock-map').addEventListener('click', () => { if (_cs) leaveCircuit(); });
     overlay.querySelector('#mmap-toast').addEventListener('click', (e) => {
         if (!e.target.closest('button')) hideMapToast();
     });
@@ -285,7 +327,8 @@ function buildOverlay() {
 // suite se fait.
 function leaveMap(next) {
     _afterClose = next;
-    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel].filter(Boolean).length;
+    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel, !!_cs, _csHigh]
+        .filter(Boolean).length;
     history.go(-(1 + levels));
 }
 
@@ -294,6 +337,8 @@ function leaveMap(next) {
  * @param {object} [opts]
  * @param {boolean} [opts.resume] retour depuis une fiche : pas de nouvelle entrée
  *   d'historique, la carte reste où on l'a laissée
+ * @param {boolean} [opts.circuit] un circuit va s'ouvrir (le lien d'un circuit
+ *   partagé) : il se cadre lui-même
  */
 export function openMobileMap(opts = {}) {
     if (_active) return;
@@ -331,8 +376,7 @@ export function openMobileMap(opts = {}) {
     };
     map.on('moveend', _onMoveEnd);
     _onResize = () => {
-        if (!_drawer) return;
-        _drawer.setHeight(_drawerHeight, { animate: false });
+        resetSheetHeight();
         refreshHere();
     };
     map.on('resize', _onResize);
@@ -343,6 +387,9 @@ export function openMobileMap(opts = {}) {
     bindAttribution();
 
     if (!opts.resume) pushMobileLevel('carte');
+    // Retour d'une fiche, ou du suivi, lancés de l'écran d'un circuit : il
+    // revient comme on l'a laissé.
+    else if (_csId) resumeCircuit();
     // Retour d'une fiche ouverte depuis un lieu choisi dans la recherche : la
     // liste des résultats revient, comme au Back depuis son aperçu.
     else if (location.hash === '#recherche') showSearch();
@@ -351,8 +398,8 @@ export function openMobileMap(opts = {}) {
         if (!_active || !map) return;
         map.invalidateSize();
         // Les hauteurs du tiroir se mesurent sur l'écran, maintenant à sa taille.
-        _drawer.setHeight(_drawerHeight, { animate: false });
-        if (!opts.resume) fitDestination();
+        resetSheetHeight();
+        if (!opts.resume && !opts.circuit) fitDestination();
         refreshLayerThumb();
         refreshHere();
     });
@@ -400,9 +447,26 @@ function fitDestination() {
  *   - #carte : la recherche, ou l'aperçu, se ferme ; le tiroir remonté revient
  *     à mi-hauteur, comme avec son bouton « Carte » ; la carte reste ;
  *   - plus bas : la carte se ferme (Ajout et Menu y remontent d'un coup).
+ * Sur l'écran d'un circuit, [.., #circuit, #circuit-fiche?, #sheet?] :
+ *   - #circuit, #circuit-fiche : l'aperçu d'un lieu se ferme, son tiroir
+ *     revient ; remonté, le tiroir du circuit revient à mi-hauteur ;
+ *   - #carte, #liste ou #recherche : on quitte le circuit ; la carte et le
+ *     tiroir des circuits reviennent comme on les avait laissés, ou la liste
+ *     des résultats de la recherche.
  */
 export function mobileMapBack() {
     const hash = location.hash;
+    if (_cs) {
+        if (hash === '#circuit' || hash === '#circuit-fiche') {
+            if (isPlaceSheetOpen()) { closeSheet(); return; }
+            if (hash === '#circuit' && _csHigh) {
+                _csHigh = false;
+                applyCircuitHeight('mid');
+            }
+            return;
+        }
+        if (hash === '#carte' || hash === '#liste' || hash === '#recherche') returnToExplore();
+    }
     if (hash === '#liste') {
         if (_filtersLevel) {
             _filtersLevel = false;
@@ -436,12 +500,20 @@ export function mobileMapBack() {
  * @param {object} [opts]
  * @param {boolean} [opts.keepSearch] une fiche s'ouvre depuis un lieu choisi :
  *   le mot tapé reste, pour rendre la liste au retour
+ * @param {boolean} [opts.keepCircuit] une fiche, ou le suivi, quittent l'écran
+ *   d'un circuit : il reste ouvert, pour revenir au retour
  */
-function closeMobileMap({ keepSearch = false } = {}) {
+function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     if (!_active) return;
     _active = false;
     closeSheet();
     hideMapToast();
+    _openSeq++;
+    _startSeq++;
+    const keepCs = keepCircuit && !!_cs;
+    if (keepCs) _csView = { center: map.getCenter(), zoom: map.getZoom() };
+    closeCircuitScreen();
+    if (!keepCs) forgetCircuit();
     if (!keepSearch) resetSearch();
     unmountMapSearch();
     _searchLevel = false;
@@ -512,6 +584,8 @@ function buildPlaces() {
     _onFiltered = (visible) => {
         showPlaces(visible);
         refreshFilterUi();
+        // Sur l'écran d'un circuit, un lieu coché « visité » prend sa coche.
+        if (_cs) renderCircuit();
         // Les drapeaux ne suivent pas les filtres des lieux ; mais un lieu
         // coché « visité » peut faire d'un circuit un circuit « fait », et la
         // bande, sous la recherche, change le haut de la partie visible.
@@ -616,7 +690,7 @@ function exitToFiche(poiId) {
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
     const replaceLevel = location.hash === '#sheet';
     const view = getCurrentView();
-    closeMobileMap({ keepSearch: _searchLevel });
+    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
     _resume = 'fiche';
     keepRestoreView(view);
     openDetailsPanel(index, null, false, { replaceLevel });
@@ -691,29 +765,272 @@ function fitVisiblePlaces() {
     });
 }
 
-// Un circuit choisi : son écran sur la carte arrive avec la PR 4. D'ici là, sa
-// page d'aujourd'hui. Choisi dans la recherche, elle remplace l'entrée
-// #recherche. Touché sur un drapeau, aperçu ouvert, elle remplace celle de
-// l'aperçu (la recherche d'où venait le lieu reste, comme pour sa fiche).
-// Sinon, elle s'empile sur #carte, ou sur #liste (tiroir remonté). Le Back
-// depuis elle rouvre la carte où on l'a laissée (mobile-nav.onHwBack), le
-// tiroir à sa hauteur.
-function exitToCircuit(id, { fromSearch = false } = {}) {
-    const view = getCurrentView();
-    const replaceLevel = fromSearch || location.hash === '#sheet';
-    closeMobileMap({ keepSearch: !fromSearch && _searchLevel });
-    _resume = 'circuit';
-    keepRestoreView(view);
-    eventBus.emit('mobile:open-circuit', { id, replaceLevel });
-}
-
-// La vue d'où l'on a ouvert la carte, gardée quand une fiche ou un circuit la
-// remplace : la première. Après un retour sur la carte, la vue dessous est
-// celle qu'on vient de quitter (la liste des circuits, ou la page d'un circuit
-// refermée) : la garder ferait quitter la carte sur elle, sur une page vide
-// pour un circuit (trouvé en vérifiant la PR 3, le 07/12/2026).
+// La vue d'où l'on a ouvert la carte, gardée quand une fiche, un circuit ou le
+// suivi la remplace : la première. Après un retour sur la carte, la vue dessous
+// est celle qu'on vient de quitter (la liste des circuits, ou une fiche
+// refermée) : la garder ferait quitter la carte sur elle (trouvé en vérifiant
+// la PR 3, le 07/12/2026). Ouvrir un circuit rend aussi sa page sous la carte
+// (loadCircuitById) : la vue d'avant revient quand on quitte la carte.
 function keepRestoreView(view) {
     if (!_restoreView) _restoreView = view;
+}
+
+// ─── ÉCRAN D'UN CIRCUIT (PR 4) ────────────────────────────────────────────────
+
+/**
+ * Le lien d'un circuit partagé, ouvert par l'admin pendant l'essai (décidé le
+ * 07/12/2026) : la carte s'ouvre sur l'écran du circuit. Les visiteurs gardent
+ * la page d'aujourd'hui jusqu'à la bascule (PR 8).
+ * @param {string} id
+ */
+export function openMobileMapOnCircuit(id) {
+    if (!_active) openMobileMap({ circuit: true });
+    if (_active) openCircuit(id, { fromLink: true });
+}
+
+// Un circuit touché : un drapeau, une carte du tiroir, un circuit de la
+// recherche, un lien. Son tracé se télécharge d'abord (loadCircuitById) ;
+// l'écran s'ouvre ensuite, sauf si l'on a bougé entre-temps. Son entrée
+// d'historique s'empile sur celle où l'on est (#carte, #liste ou #recherche),
+// ou remplace celle de l'aperçu.
+async function openCircuit(id, { fromSearch = false, fromLink = false } = {}) {
+    if (!_active) return;
+    const seq = ++_openSeq;
+    const hashAtTap = location.hash;
+    await loadCircuitById(id);
+    const loaded = String(state.activeCircuitId) === String(id) && !!getActiveCircuit();
+    if (seq !== _openSeq || !_active || location.hash !== hashAtTap) {
+        // Le circuit chargé n'est plus attendu : il ne reste pas ouvert dessous.
+        if (loaded && !_cs) eventBus.emit('circuit:clear', false);
+        return;
+    }
+    if (!loaded) {
+        if (fromLink && !_cs) fitDestination();
+        return;
+    }
+    hideMapToast();
+    _csId = String(id);
+    if (_cs) { // déjà sur l'écran d'un circuit (un lien) : l'autre le remplace
+        showCircuitContent({ fit: true });
+        return;
+    }
+    if (isPlaceSheetOpen()) {
+        closeSheet();
+        replaceMobileLevel('circuit');
+    } else {
+        pushMobileLevel('circuit');
+    }
+    if (fromSearch) hideSearch();
+    _csOverSearch = _searchLevel;
+    _exploreView = fromLink ? null : { center: map.getCenter(), zoom: map.getZoom() };
+    _csHeight = 'mid';
+    _csHigh = false;
+    keepRestoreView(getCurrentView());
+    showCircuit({ fit: true });
+}
+
+// L'écran : les autres lieux et les drapeaux se cachent, le tiroir des
+// circuits laisse la place à celui du circuit, « ‹ Carte » remplace la
+// recherche.
+function showCircuit({ fit }) {
+    _overlay.classList.add('is-circuit');
+    if (_cluster) map.removeLayer(_cluster);
+    if (_starts) _starts.setVisible(false);
+    if (_drawer) _drawer.setHidden(true);
+    _cs = mountCircuitScreen(_bottom, {
+        space: drawerSpace,
+        onRequestHeight: requestCircuitHeight,
+        onFollow: followCircuit,
+        onStep: openStep,
+        onChanged: () => { renderCircuit(); refreshCircuits(); },
+        onDeleted: () => {
+            eventBus.emit('circuit:list-updated');
+            leaveCircuit();
+        },
+    });
+    _cs.setHeight(_csHeight, { animate: false });
+    _csLayer = createCircuitLayer(map, openStep);
+    _onCircuitUpdated = () => renderCircuit();
+    window.addEventListener('circuit:updated', _onCircuitUpdated);
+    showCircuitContent({ fit });
+}
+
+function showCircuitContent({ fit }) {
+    const points = renderCircuit();
+    if (fit) fitCircuit(points);
+    readStartDistance();
+}
+
+// Le circuit, son tiroir et ses lieux, tels qu'ils sont maintenant (un lieu
+// coché « visité », le circuit fait ou caché, le tracé arrivé).
+function renderCircuit() {
+    const circuit = getActiveCircuit();
+    if (!_cs || !_csLayer || !circuit) return [];
+    const steps = state.currentCircuit || [];
+    _cs.render(circuit, steps);
+    return _csLayer.draw(circuit, steps);
+}
+
+// Le circuit cadré au-dessus de son tiroir, sous « ‹ Carte » (planche 07a).
+function fitCircuit(points) {
+    if (!points.length) return;
+    map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: [20, 72],
+        paddingBottomRight: [20, drawerCover(_csHeight) + 20],
+        maxZoom: 17,
+        animate: false,
+    });
+}
+
+// Retour d'une fiche, ou du suivi, lancés de l'écran du circuit : il revient
+// comme on l'a laissé, la carte où elle était.
+function resumeCircuit() {
+    const hash = location.hash;
+    if ((hash !== '#circuit' && hash !== '#circuit-fiche') || String(state.activeCircuitId) !== _csId) {
+        forgetCircuit();
+        return;
+    }
+    _csHigh = hash === '#circuit-fiche';
+    if (_csHigh) _csHeight = 'high';
+    else if (_csHeight === 'high') _csHeight = 'mid';
+    if (_csOverSearch) _searchLevel = true; // la recherche attend sous le circuit
+    showCircuit({ fit: false });
+    if (_csView) map.setView(_csView.center, _csView.zoom, { animate: false });
+    _csView = null;
+}
+
+// Le doigt, la poignée ou « Carte » demandent une hauteur : comme le tiroir des
+// circuits, remonter pose une entrée (#circuit-fiche), redescendre la retire.
+function requestCircuitHeight(next) {
+    if (!_cs) return;
+    if (next === _csHeight) { _cs.setHeight(next); return; }
+    if (next === 'high') {
+        pushMobileLevel('circuit-fiche');
+        _csHigh = true;
+        applyCircuitHeight('high');
+        return;
+    }
+    const leaving = _csHigh;
+    _csHigh = false;
+    applyCircuitHeight(next);
+    if (leaving) history.back();
+}
+
+function applyCircuitHeight(next) {
+    _csHeight = next;
+    _cs.setHeight(next);
+}
+
+// Le tiroir visible reprend sa hauteur (l'écran a sa taille, ou en change).
+function resetSheetHeight() {
+    if (_cs) _cs.setHeight(_csHeight, { animate: false });
+    else if (_drawer) _drawer.setHeight(_drawerHeight, { animate: false });
+}
+
+// Un lieu du circuit touché, sur la carte ou dans les étapes : son aperçu à la
+// place du tiroir, « ÉTAPE 3 / 9 » comme dans le suivi.
+function openStep(index) {
+    const steps = state.currentCircuit || [];
+    const feature = steps[index];
+    if (!feature || !_bottom) return;
+    openPlaceSheet(_bottom, feature, {
+        lead: `ÉTAPE ${index + 1} / ${steps.length}`,
+        onFiche: exitToFiche,
+        onVisitedChange: () => renderCircuit(),
+    });
+    revealAboveSheet(feature);
+}
+
+// « ‹ Carte », « Carte » du dock, ou le circuit supprimé : retour dans
+// l'historique jusqu'à l'entrée d'avant le circuit ; mobileMapBack rend la
+// carte comme on l'a laissée.
+function leaveCircuit() {
+    if (!_cs) return;
+    history.go(-(1 + (_csHigh ? 1 : 0) + (isPlaceSheetOpen() ? 1 : 0)));
+}
+
+// Le circuit quitté : la carte d'avant, ses lieux, les drapeaux et le tiroir
+// des circuits à sa hauteur ; le circuit se ferme (son tracé s'en va).
+function returnToExplore() {
+    closeSheet();
+    closeCircuitScreen();
+    forgetCircuit();
+    if (_cluster) map.addLayer(_cluster);
+    if (_starts) _starts.setVisible(true);
+    if (_drawer) _drawer.setHidden(false);
+    resetSheetHeight();
+    const view = _exploreView;
+    _exploreView = null;
+    if (view) map.setView(view.center, view.zoom, { animate: false });
+    else fitDestination();
+    refreshCircuits();
+}
+
+// L'écran se démonte ; le circuit reste ouvert (forgetCircuit le ferme).
+function closeCircuitScreen() {
+    if (_onCircuitUpdated) {
+        window.removeEventListener('circuit:updated', _onCircuitUpdated);
+        _onCircuitUpdated = null;
+    }
+    if (_csLayer) { _csLayer.remove(); _csLayer = null; }
+    if (_cs) { _cs.remove(); _cs = null; }
+    if (_overlay) _overlay.classList.remove('is-circuit');
+}
+
+function forgetCircuit() {
+    _openSeq++;
+    _startSeq++;
+    if (_csId && String(state.activeCircuitId) === _csId) eventBus.emit('circuit:clear', false);
+    _csId = null;
+    _csHigh = false;
+    _csOverSearch = false;
+    _csView = null;
+}
+
+// « Suivre ce circuit » : le suivi d'aujourd'hui jusqu'à la PR 5. La carte se
+// ferme en gardant le circuit ; à l'arrêt du suivi, son écran revient
+// (mobile-nav.onHwBack).
+function followCircuit() {
+    const view = getCurrentView();
+    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
+    _resume = 'follow';
+    keepRestoreView(view);
+    startFollow();
+    if (!isFollowActive()) resumeMobileMap(); // suivi impossible : on reste sur le circuit
+}
+
+// « départ à 2,3 km » (règle du 05/12/2026) : la position lue une fois, sans
+// rien demander : la dernière de la carte, ou une lecture si elle est déjà
+// autorisée. Rien loin de la destination, ni dans le navigateur d'une appli.
+// La carte ne bouge pas, et pas de point bleu.
+async function readStartDistance() {
+    const seq = ++_startSeq;
+    const first = state.currentCircuit?.[0]?.geometry?.coordinates;
+    if (!first || detectInAppBrowser()) return;
+    let ll = _lastLatLng;
+    if (!ll && await geoAlreadyGranted()) ll = await readPositionOnce();
+    if (seq !== _startSeq || !_cs || !ll || isFarFromDestination(ll)) return;
+    _cs.setStart(formatStartDistance(calculateDistance(ll[0], ll[1], first[1], first[0])));
+}
+
+async function geoAlreadyGranted() {
+    try {
+        const status = await navigator.permissions?.query({ name: 'geolocation' });
+        return status?.state === 'granted';
+    } catch {
+        return false;
+    }
+}
+
+function readPositionOnce() {
+    return new Promise((resolve) => {
+        if (!navigator.geolocation?.getCurrentPosition) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => resolve([pos.coords.latitude, pos.coords.longitude]),
+            () => resolve(null),
+            { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 },
+        );
+    });
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────
@@ -752,7 +1069,7 @@ function buildDrawer(resume) {
     _drawer = mountCircuitDrawer(_bottom, {
         space: drawerSpace,
         onRequestHeight: requestDrawerHeight,
-        onOpen: openCircuitFromList,
+        onOpen: (id) => openCircuit(id),
         onToggled: refreshCircuits,
         onFilters: openDrawerFilters,
         onRemoveFilter: (id) => { if (removeCircuitFilter(id)) refreshCircuits(); },
@@ -761,6 +1078,7 @@ function buildDrawer(resume) {
     // À mi-hauteur à l'ouverture. Au retour d'un circuit ouvert depuis lui, la
     // hauteur où on l'avait laissé : remonté, le Back a retrouvé l'entrée #liste.
     if (!resume) _drawerHeight = 'mid';
+    else if (_csId) { /* sous l'écran d'un circuit : sa hauteur reste */ }
     else if (location.hash === '#liste') _drawerHeight = 'high';
     else if (_drawerHeight === 'high') _drawerHeight = 'mid';
     _listLevel = _drawerHeight === 'high';
@@ -781,7 +1099,7 @@ function drawerSpace() {
 }
 
 function buildStarts() {
-    _starts = createStartLayer(map, openCircuitFromFlag);
+    _starts = createStartLayer(map, (id) => openCircuit(id));
     _onCircuitsChanged = () => refreshCircuits();
     eventBus.on('circuit:list-updated', _onCircuitsChanged);
     refreshCircuits();
@@ -822,6 +1140,7 @@ function applyDrawerHeight(next) {
 function refreshCircuits() {
     if (!_active || !_drawer) return;
     _circuits = filterCircuits();
+    if (_cs) return; // l'écran d'un circuit cache les drapeaux et le tiroir
     if (_starts) _starts.show(_circuits);
     refreshHere();
 }
@@ -831,7 +1150,7 @@ function refreshCircuits() {
 // Remonté, il garde la partie mesurée avant : la carte, dessous, ne se voit
 // plus. Tant que la carte n'a pas sa taille, tous les circuits.
 function refreshHere() {
-    if (!_active || !_drawer) return;
+    if (!_active || !_drawer || _cs) return;
     if (_drawerHeight !== 'high') _hereBounds = visibleBounds(drawerCover(_drawerHeight)) || _hereBounds;
     _here = _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)) : _circuits;
     _drawer.render({
@@ -843,17 +1162,6 @@ function refreshHere() {
     });
 }
 
-// Un circuit touché dans le tiroir : sur sa page, le glissement d'un circuit à
-// l'autre suit la liste du tiroir, comme celle de « Mes Circuits ».
-function openCircuitFromList(id) {
-    setAllCircuitsOrdered(_here);
-    exitToCircuit(id);
-}
-
-function openCircuitFromFlag(id) {
-    setAllCircuitsOrdered(_here.some((c) => String(c.id) === String(id)) ? _here : _circuits);
-    exitToCircuit(id);
-}
 
 // Le bouton des filtres du tiroir remonté : la fenêtre de « Mes Circuits », sur
 // sa propre entrée d'historique ; le Back la ferme, comme sa croix.
@@ -873,15 +1181,17 @@ function openDrawerFilters() {
 // puis par le tiroir ou l'aperçu.
 
 // Hauteur couverte en bas par le dock et le tiroir à cette hauteur.
+// Sur l'écran d'un circuit, son tiroir.
 function drawerCover(height) {
     const dock = _overlay && _overlay.querySelector('.mmap-dock');
-    return (dock?.offsetHeight || 64) + (_drawer ? _drawer.heightPx(height) : 0);
+    const drawer = _cs || _drawer;
+    return (dock?.offsetHeight || 64) + (drawer ? drawer.heightPx(height) : 0);
 }
 
 // Hauteur couverte maintenant : l'aperçu ouvert, ou le tiroir.
 function currentCover() {
     const sheet = _bottom && _bottom.querySelector('.pv-sheet');
-    if (!sheet) return drawerCover(_drawerHeight);
+    if (!sheet) return drawerCover(_cs ? _csHeight : _drawerHeight);
     const dock = _overlay.querySelector('.mmap-dock');
     return (dock?.offsetHeight || 64) + sheet.offsetHeight;
 }

@@ -357,20 +357,32 @@ export async function openCircuitGallery() {
     const circuit = state.currentCircuit;
     if (!circuit || circuit.length === 0) return;
 
+    const { urls, revoke } = await collectCircuitPhotoUrls(circuit);
+    if (urls.length === 0) { revoke(); return; }
+
+    const { openPhotoViewer } = await import('./ui-photo-viewer.js');
+    openPhotoViewer(urls, 0).finally(revoke);
+}
+
+/**
+ * Les photos de toutes les étapes, dans leur ordre : celles de la galerie du
+ * circuit. Sorti d'openCircuitGallery à la PR 4 de la carte du téléphone, pour
+ * les vignettes de l'écran d'un circuit (circuit-screen.js).
+ * @param {object[]} features les étapes
+ * @returns {Promise<{urls: string[], revoke: () => void}>} revoke libère les
+ *   photos lues sur l'appareil
+ */
+export async function collectCircuitPhotoUrls(features) {
     const allUrls = [];
     const revokers = [];
-    for (const poi of circuit) {
+    for (const poi of features || []) {
         const poiId = getPoiId(poi);
         if (!poiId) continue;
         const { urls, revoke } = await collectPoiPhotoUrls(poiId);
         if (urls.length) allUrls.push(...urls);
         revokers.push(revoke);
     }
-    const revokeAll = () => revokers.forEach(r => r());
-    if (allUrls.length === 0) { revokeAll(); return; }
-
-    const { openPhotoViewer } = await import('./ui-photo-viewer.js');
-    openPhotoViewer(allUrls, 0).finally(revokeAll);
+    return { urls: allUrls, revoke: () => revokers.forEach(r => r()) };
 }
 
 // Active/désactive l'affordance « cliquer le cover → galerie ». Idempotent

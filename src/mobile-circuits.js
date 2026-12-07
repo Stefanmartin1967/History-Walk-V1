@@ -24,31 +24,31 @@ import {
 import { circuitCardHtml, bindCircuitCards } from './circuit-cards.js';
 import {
     setCurrentView, setAllCircuitsOrdered, getAllCircuitsOrdered,
-    pushMobileLevel, replaceMobileLevel,
+    pushMobileLevel,
     setMobileHeaderSlot,
     clearMobileViewFooter,
     setMobileFilterStrip,
 } from './mobile-state.js';
 import { eventBus } from './events.js';
+import { openMobileMapOnCircuit } from './mobile-map.js';
 
 export function initMobileCircuitsListeners() {
     eventBus.on('mobile:render-circuits-list', () => renderMobileCircuitsList());
     // Circuit scanné ou reçu par lien (circuit.js, loadCircuitFromIds) : sa
     // fiche s'ouvre, comme un toucher sur sa carte (test 5, S25, 26/11/2026 :
     // « déjà dans Heripia », mais on restait sur la liste).
-    eventBus.on('mobile:open-circuit', (arg) => {
-        // Circuit choisi sur la carte d'essai (mobile-map.js : sa recherche,
-        // son tiroir, un drapeau) : { id, replaceLevel } — avec replaceLevel,
-        // sa page remplace l'entrée de la recherche ou de l'aperçu.
-        if (arg && typeof arg === 'object') openMobileCircuit(arg.id, { replaceLevel: arg.replaceLevel });
-        else openMobileCircuit(arg);
+    eventBus.on('mobile:open-circuit', (id) => {
+        // Pendant l'essai de la nouvelle carte, l'admin voit l'écran du
+        // circuit sur elle (PR 4, décidé par Stefan le 07/12/2026) ; les
+        // visiteurs gardent sa page d'aujourd'hui jusqu'à la bascule (PR 8).
+        if (state.isAdmin) openMobileMapOnCircuit(id);
+        else openMobileCircuit(id);
     });
 }
 
 // Fiche d'un circuit (niveau 2 au-dessus de la liste, Back → la liste).
-async function openMobileCircuit(id, { replaceLevel = false } = {}) {
-    if (replaceLevel) replaceMobileLevel('c');
-    else pushMobileLevel('c'); // Proactif C7 : pousser entrée avant descente
+async function openMobileCircuit(id) {
+    pushMobileLevel('c'); // Proactif C7 : pousser entrée avant descente
     setCurrentView('circuit-details'); // Autorise renderMobilePoiList
     await loadCircuitById(id);
 }
