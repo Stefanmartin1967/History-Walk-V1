@@ -12,8 +12,7 @@
 //   - les lieux de la carte du PC, avec ses filtres (getFilteredFeatures),
 //     regroupés en pastilles comme sur PC (rayon de 50 px), au dessin de la
 //     maquette ;
-//   - le bouton Plan / Satellite, en haut à droite, à la place qu'il gardera
-//     sous la future recherche (PR 2) ;
+//   - le bouton Plan / Satellite, en haut à droite, sous la recherche ;
 //   - l'icône de position et ses trois états : éteinte, pleine (la carte suit la
 //     position), en contour (carte libre, après un geste). L'état reste tant que
 //     Heripia reste ouvert. Loin des lieux, la carte reste sur la destination ;
@@ -22,6 +21,15 @@
 //     quittent la carte ;
 //   - un lieu touché ouvre l'aperçu d'aujourd'hui (place-sheet.js). « Fiche »
 //     ouvre la fiche ; le Back depuis la fiche rend la carte où on l'a laissée.
+// PR 2, la recherche (plan validé par Stefan le 07/12/2026 : « Oui, on part ») :
+//   - la barre en haut de la carte et son volet (map-search.js). Un lieu choisi
+//     s'affiche sur la carte, centré, avec son aperçu, et le Back rend la liste
+//     des résultats ; une catégorie choisie pose le filtre « catégories » du PC,
+//     que la bande « Filtres actifs » montre sous la recherche, avec un point sur
+//     le bouton Filtre ; un circuit choisi ouvre sa page d'aujourd'hui jusqu'à
+//     la PR 4, et le Back depuis elle rouvre la carte.
+// Historique : [.., #carte, #recherche?, #sheet?]. Ouvrir la recherche remplace
+// l'entrée de l'aperçu, pour que la pile garde cette forme.
 //
 // Même carte Leaflet que le suivi et « Autour de moi » (map.js, #map), révélée
 // en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
@@ -32,16 +40,21 @@ import {
     map, initMap, createHistoryWalkIcon,
     setBaseLayer, getBaseLayerName, baseLayerThumbUrl,
 } from './map.js';
-import { state, getActiveDestinationName } from './state.js';
+import { state, getActiveDestinationName, setActiveFilters } from './state.js';
 import { eventBus } from './events.js';
-import { getFilteredFeatures, getPatrimonialName } from './data.js';
+import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js';
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId } from './utils.js';
-import { pushMobileLevel, getCurrentView } from './mobile-state.js';
+import { pushMobileLevel, replaceMobileLevel, getCurrentView } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { gpsPuckIcon } from './gps-puck.js';
+import { getIconHtml } from './poi-icons.js';
+import { getActiveFilters, removeActiveFilter, resetAll } from './filter-panel.js';
+import {
+    mountMapSearch, unmountMapSearch, showSearchPane, hideSearchPane, resetSearch,
+} from './map-search.js';
 import {
     currentDestinationFrame, currentDestinationPlaces, distanceToFrame, nearestPlaceDistance,
 } from './destination-frame.js';
@@ -75,8 +88,12 @@ let _attrEl = null;        // mention des sources de Leaflet
 let _attrHandler = null;
 let _toastTimer = null;
 let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
-let _ficheVisited = false; // la fiche ouverte depuis la carte a remplacé la vue du dessous
-let _resume = false;       // « Fiche » : le Back depuis la fiche rouvre la carte
+let _restoreView = null;   // vue d'où l'on a ouvert la carte, quand une fiche ou un circuit l'a remplacée
+let _resume = false;       // 'fiche' | 'circuit' : le Back depuis elle rouvre la carte
+let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
+let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois la recherche fermée
+let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
+let _tempMarker = null;    // lieu choisi qu'un filtre cache : son repère, le temps de son aperçu
 let _baseChoice = 'plan';  // fond choisi sur cette carte, gardé tant que Heripia reste ouvert
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
@@ -100,8 +117,18 @@ export function isMobileMapActive() {
     return _active;
 }
 
+/**
+ * 'fiche' ou 'circuit' : le Back depuis la fiche ouverte par l'aperçu, ou depuis
+ * la page d'un circuit choisi dans la recherche, rouvre la carte (mobile-nav).
+ * @returns {false|'fiche'|'circuit'}
+ */
 export function getResumeMobileMap() {
     return _resume;
+}
+
+/** La vue change par un autre chemin (le dock d'aujourd'hui) : plus de reprise. */
+export function cancelMobileMapResume() {
+    _resume = false;
 }
 
 /**
@@ -134,6 +161,9 @@ function buildOverlay() {
     overlay.className = 'mmap-ui';
     overlay.innerHTML = `
         <div class="mmap-top">
+            <div class="mmap-head" id="mmap-head">
+                <div class="mmap-band" id="mmap-band" hidden></div>
+            </div>
             <div class="mmap-toast" id="mmap-toast" role="status" aria-live="polite" hidden></div>
             <button type="button" class="mmap-layer" id="mmap-layer">
                 <span class="mmap-layer-th"><img id="mmap-layer-img" alt="" hidden></span>
@@ -150,7 +180,7 @@ function buildOverlay() {
                 <i data-lucide="map"></i><span>Carte</span>
             </button>
             <button type="button" class="mmap-dock-btn" id="mmap-dock-filter">
-                <i data-lucide="list-filter"></i><span>Filtre</span>
+                <i data-lucide="list-filter"></i><span>Filtre</span><span class="mmap-dock-dot" hidden></span>
             </button>
             <button type="button" class="mmap-dock-btn" id="mmap-dock-add">
                 <i data-lucide="plus-circle"></i><span>Ajout</span>
@@ -162,6 +192,14 @@ function buildOverlay() {
     `;
     map.getContainer().appendChild(overlay);
     createIcons({ icons: appIcons, root: overlay });
+    mountMapSearch(overlay.querySelector('#mmap-head'), overlay, {
+        destName: getActiveDestinationName(),
+        onOpen: openSearchFromBar,
+        onClose: () => history.back(),
+        onPlace: choosePlace,
+        onCategory: chooseCategory,
+        onCircuit: exitToCircuit,
+    });
 
     const img = overlay.querySelector('#mmap-layer-img');
     img.addEventListener('load', () => { img.hidden = false; });
@@ -170,6 +208,14 @@ function buildOverlay() {
     overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
     overlay.querySelector('#mmap-toast').addEventListener('click', (e) => {
         if (!e.target.closest('button')) hideMapToast();
+    });
+    // Bande « Filtres actifs » : une puce retire son filtre, « Tout réinitialiser »
+    // les retire tous, comme la bande du PC (filter-panel.js). La carte reste où
+    // elle est.
+    overlay.querySelector('#mmap-band').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-remove]');
+        if (chip) { removeActiveFilter(chip.dataset.remove); return; }
+        if (e.target.closest('[data-clear]')) resetAll();
     });
     // Filtre : la fenêtre des filtres arrive avec la PR 7.
     overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => {
@@ -187,11 +233,11 @@ function buildOverlay() {
 }
 
 // Ajout et Menu quittent la carte : retour dans l'historique jusqu'à l'entrée
-// d'avant la carte (l'aperçu en a posé une de plus) ; le Back qui en résulte
-// ferme la carte (mobileMapBack), puis la suite se fait.
+// d'avant la carte (la recherche et l'aperçu en ont posé chacun une) ; le Back
+// qui en résulte ferme la carte (mobileMapBack), puis la suite se fait.
 function leaveMap(next) {
     _afterClose = next;
-    history.go(isPlaceSheetOpen() ? -2 : -1);
+    history.go(-(1 + (_searchLevel ? 1 : 0) + (isPlaceSheetOpen() ? 1 : 0)));
 }
 
 /**
@@ -213,7 +259,10 @@ export function openMobileMap(opts = {}) {
         showToast('Carte indisponible.', 'error');
         return;
     }
-    if (!opts.resume) _ficheVisited = false;
+    if (!opts.resume) {
+        _restoreView = null;
+        resetSearch();
+    }
 
     setBaseLayer(_baseChoice);
     _overlay = buildOverlay();
@@ -221,6 +270,7 @@ export function openMobileMap(opts = {}) {
     setPosState(_posState);
     refreshLayerButton();
     buildPlaces();
+    refreshFilterUi();
 
     _onMoveEnd = () => refreshLayerThumb();
     map.on('moveend', _onMoveEnd);
@@ -231,6 +281,9 @@ export function openMobileMap(opts = {}) {
     bindAttribution();
 
     if (!opts.resume) pushMobileLevel('carte');
+    // Retour d'une fiche ouverte depuis un lieu choisi dans la recherche : la
+    // liste des résultats revient, comme au Back depuis son aperçu.
+    else if (location.hash === '#recherche') showSearch();
 
     requestAnimationFrame(() => {
         if (!_active || !map) return;
@@ -259,8 +312,8 @@ export function openMobileMap(opts = {}) {
 }
 
 // Vue de départ : le cadre des lieux de la destination, au-dessus du dock et
-// sous la future recherche ; à défaut, le cadre enregistré d'une destination
-// encore vide.
+// sous la recherche ; à défaut, le cadre enregistré d'une destination encore
+// vide.
 function fitDestination() {
     const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
     const frame = currentDestinationFrame() || config?.bounds;
@@ -275,33 +328,52 @@ function fitDestination() {
 }
 
 /**
- * Back pendant la carte d'essai (mobile-nav.onHwBack) : l'aperçu se ferme
- * d'abord, puis la carte. Décidé d'après l'entrée où l'on revient : Ajout et
- * Menu remontent de deux entrées d'un coup quand l'aperçu est ouvert.
+ * Back pendant la carte d'essai (mobile-nav.onHwBack). Décidé d'après l'entrée
+ * où l'on revient, la pile étant [.., #carte, #recherche?, #sheet?] :
+ *   - #recherche : on quitte l'aperçu d'un lieu choisi, la liste revient ;
+ *   - #carte : la recherche, ou l'aperçu, se ferme ; la carte reste ;
+ *   - plus bas : la carte se ferme (Ajout et Menu y remontent d'un coup).
  */
 export function mobileMapBack() {
-    if (location.hash === '#carte' && isPlaceSheetOpen()) {
-        closePlaceSheet();
+    const hash = location.hash;
+    if (hash === '#recherche' && _searchLevel) {
+        closeSheet();
+        showSearch();
+        return;
+    }
+    if (hash === '#carte') {
+        if (_searchLevel) closeSearch();
+        else closeSheet();
         return;
     }
     closeMobileMap();
     const next = _afterClose;
     _afterClose = null;
-    const ficheVisited = _ficheVisited;
-    _ficheVisited = false;
+    const view = _restoreView;
+    _restoreView = null;
     if (next) { next(); return; }
-    // La fermeture de la fiche a rendu la liste des circuits sous la carte :
-    // on remet la vue d'où l'on avait ouvert la carte.
-    if (ficheVisited) eventBus.emit('mobile:switch-view', getCurrentView());
+    // Une fiche, ou la page d'un circuit, a rendu une autre vue sous la carte :
+    // on remet celle d'où l'on avait ouvert la carte.
+    if (view) eventBus.emit('mobile:switch-view', view);
 }
 
-function closeMobileMap() {
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.keepSearch] une fiche s'ouvre depuis un lieu choisi :
+ *   le mot tapé reste, pour rendre la liste au retour
+ */
+function closeMobileMap({ keepSearch = false } = {}) {
     if (!_active) return;
     _active = false;
-    closePlaceSheet();
+    closeSheet();
     hideMapToast();
+    if (!keepSearch) resetSearch();
+    unmountMapSearch();
+    _searchLevel = false;
+    _afterSearchClose = null;
     if (_onFiltered) { eventBus.off('data:filtered', _onFiltered); _onFiltered = null; }
     if (_cluster) { _cluster.remove(); _cluster = null; }
+    _markersById = new Map();
 
     // L'état de la position reste ; sa recherche s'arrête avec la carte.
     stopWatch();
@@ -350,13 +422,17 @@ function buildPlaces() {
         iconCreateFunction: pastilleIcon,
     }).addTo(map);
     showPlaces(getFilteredFeatures());
-    _onFiltered = (visible) => showPlaces(visible);
+    _onFiltered = (visible) => {
+        showPlaces(visible);
+        refreshFilterUi();
+    };
     eventBus.on('data:filtered', _onFiltered);
 }
 
 function showPlaces(features) {
     if (!_cluster) return;
     _cluster.clearLayers();
+    _markersById = new Map();
     const markers = [];
     (features || []).forEach((feature) => {
         const c = feature?.geometry?.coordinates;
@@ -367,9 +443,12 @@ function showPlaces(features) {
         });
         marker.on('click', () => openSheet(feature));
         markers.push(marker);
+        _markersById.set(String(getPoiId(feature)), marker);
     });
     // En une fois : addLayers active le chargement par morceaux (chunkedLoading).
     _cluster.addLayers(markers);
+    // Le lieu choisi que cachait un filtre est revenu parmi les autres.
+    if (_tempMarker && _markersById.has(_tempMarker.poiId)) removeTempMarker();
 }
 
 function pastilleIcon(cluster) {
@@ -382,6 +461,7 @@ function pastilleIcon(cluster) {
 
 function openSheet(feature) {
     if (!_active || !_bottom) return;
+    if (_tempMarker && _tempMarker.poiId !== String(getPoiId(feature))) removeTempMarker();
     // Monté sous l'icône de position, qui reste juste au-dessus de lui.
     openPlaceSheet(_bottom, feature, {
         lead: distanceLead(_lastLatLng, feature),
@@ -402,16 +482,164 @@ function revealAboveSheet(feature) {
     map.panTo(center, { animate: true, duration: 0.4 });
 }
 
+function closeSheet() {
+    closePlaceSheet();
+    removeTempMarker();
+}
+
+function removeTempMarker() {
+    if (_tempMarker) { _tempMarker.remove(); _tempMarker = null; }
+}
+
+// Un lieu choisi dans une liste s'affiche sur la carte, centré, avec son aperçu
+// (règle du 06/12/2026). Au moins au zoom de la recherche du PC (16) ; encore
+// dans une pastille, la carte zoome jusqu'à lui. Caché par un filtre (la
+// recherche, comme sur PC, n'en tient pas compte), il a un repère le temps de
+// son aperçu.
+function showPlaceOnMap(feature) {
+    const c = feature.geometry.coordinates;
+    const ll = L.latLng(c[1], c[0]);
+    const id = String(getPoiId(feature));
+    removeTempMarker();
+    map.setView(ll, Math.max(map.getZoom(), 16), { animate: false });
+    const marker = _markersById.get(id);
+    if (marker) {
+        _cluster.zoomToShowLayer(marker, () => openSheet(feature));
+        return;
+    }
+    _tempMarker = L.marker(ll, {
+        icon: createHistoryWalkIcon(feature),
+        title: getPatrimonialName(feature),
+        zIndexOffset: 500,
+    }).addTo(map);
+    _tempMarker.poiId = id;
+    _tempMarker.on('click', () => openSheet(feature));
+    openSheet(feature);
+}
+
 // « Fiche » : la fiche se rend sous la carte, qu'on ferme. Elle remplace
-// l'entrée de l'aperçu : un seul Back la ferme et rouvre la carte (onHwBack).
+// l'entrée de l'aperçu : un seul Back la ferme et rouvre la carte (onHwBack),
+// avec la liste des résultats si le lieu venait de la recherche.
 function exitToFiche(poiId) {
     const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
     const replaceLevel = location.hash === '#sheet';
-    closeMobileMap();
-    _resume = true;
-    _ficheVisited = true;
+    const view = getCurrentView();
+    closeMobileMap({ keepSearch: _searchLevel });
+    _resume = 'fiche';
+    _restoreView = view;
     openDetailsPanel(index, null, false, { replaceLevel });
+}
+
+// ─── RECHERCHE ────────────────────────────────────────────────────────────────
+
+// La barre touchée. Recherche cachée sous l'aperçu d'un lieu choisi : le Back
+// la rend (mobileMapBack). Sinon elle s'ouvre, champ vide, sur sa propre entrée
+// d'historique, qui remplace celle de l'aperçu s'il est ouvert.
+function openSearchFromBar() {
+    if (_searchLevel) { history.back(); return; }
+    hideMapToast();
+    if (isPlaceSheetOpen()) {
+        closeSheet();
+        replaceMobileLevel('recherche');
+    } else {
+        pushMobileLevel('recherche');
+    }
+    resetSearch();
+    showSearch();
+}
+
+function showSearch() {
+    _searchLevel = true;
+    _overlay.classList.add('is-searching');
+    showSearchPane();
+}
+
+// Le volet se cache ; l'entrée #recherche reste (un lieu choisi : le Back la rend).
+function hideSearch() {
+    if (_overlay) _overlay.classList.remove('is-searching');
+    hideSearchPane();
+}
+
+// Recherche refermée (sa flèche, ou le Back) : la carte telle qu'on l'a laissée.
+function closeSearch() {
+    _searchLevel = false;
+    hideSearch();
+    resetSearch();
+    const next = _afterSearchClose;
+    _afterSearchClose = null;
+    if (next) next();
+}
+
+function choosePlace(feature) {
+    hideSearch();
+    showPlaceOnMap(feature);
+}
+
+// Une catégorie choisie : c'est le filtre « catégories » du PC, une catégorie à
+// la fois depuis la grille (plusieurs : la fenêtre Filtre, PR 7). La recherche
+// se ferme, puis la carte cadre ses lieux, sous la bande.
+function chooseCategory(cat) {
+    setActiveFilters({ ...state.activeFilters, categories: [cat] });
+    applyFilters();
+    _afterSearchClose = fitVisiblePlaces;
+    history.back();
+}
+
+function fitVisiblePlaces() {
+    const points = getFilteredFeatures()
+        .filter((f) => f?.geometry?.type === 'Point' && f.geometry.coordinates)
+        .map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
+    if (!_overlay || points.length === 0) return;
+    const head = _overlay.querySelector('.mmap-head');
+    const dock = _overlay.querySelector('.mmap-dock');
+    const top = head ? head.getBoundingClientRect().bottom : 60;
+    map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: [20, Math.round(top) + 12],
+        paddingBottomRight: [20, (dock?.offsetHeight || 64) + 20],
+        maxZoom: 16,
+    });
+}
+
+// Un circuit choisi : son écran sur la carte arrive avec la PR 4. D'ici là, sa
+// page d'aujourd'hui, qui remplace l'entrée #recherche : le Back depuis elle
+// rouvre la carte où on l'a laissée (mobile-nav.onHwBack).
+function exitToCircuit(id) {
+    const view = getCurrentView();
+    closeMobileMap();
+    _resume = 'circuit';
+    _restoreView = view;
+    eventBus.emit('mobile:open-circuit', { id, replaceLevel: true });
+}
+
+// ─── FILTRES ──────────────────────────────────────────────────────────────────
+
+// Bande « Filtres actifs » sous la recherche (planche 05) : une puce par
+// filtre, de la même source que la bande du PC (getActiveFilters), sans le mot
+// « Filtres actifs » devant ; un point sur le bouton Filtre du dock.
+function refreshFilterUi() {
+    if (!_overlay) return;
+    const filters = getActiveFilters();
+    const band = _overlay.querySelector('#mmap-band');
+    band.hidden = filters.length === 0;
+    band.innerHTML = filters.length === 0 ? '' : filters.map(chipHtml).join('')
+        + '<button type="button" class="mmap-band-clear" data-clear>Tout réinitialiser</button>';
+    createIcons({ icons: appIcons, root: band });
+    const btn = _overlay.querySelector('#mmap-dock-filter');
+    btn.querySelector('.mmap-dock-dot').hidden = filters.length === 0;
+    if (filters.length > 0) {
+        btn.setAttribute('aria-label', `Filtre, ${filters.length} actif${filters.length > 1 ? 's' : ''}`);
+    } else {
+        btn.removeAttribute('aria-label');
+    }
+}
+
+// La puce entière retire son filtre, d'un toucher.
+function chipHtml({ id, section, label }) {
+    const ico = section === 'categories' ? `<span class="mmap-chip-ico">${getIconHtml(label)}</span>` : '';
+    return `<button type="button" class="mmap-chip" data-remove="${escapeHtml(id)}"`
+        + ` aria-label="Retirer le filtre ${escapeHtml(label)}">`
+        + `${ico}<span>${escapeHtml(label)}</span><i data-lucide="x"></i></button>`;
 }
 
 // ─── FONDS DE CARTE ───────────────────────────────────────────────────────────
@@ -663,4 +891,6 @@ function onGpsError(err) {
 
 // Toute fermeture normale de la fiche (sa croix, ou un Back qui ne la reprend
 // pas) annule la reprise de la carte. La reprise elle-même ne passe pas par là.
-eventBus.on('details-panel:closed', () => { _resume = false; });
+// Une fiche ouverte depuis la page d'un circuit ne touche pas à la reprise du
+// circuit : le Back depuis la page rouvre toujours la carte.
+eventBus.on('details-panel:closed', () => { if (_resume === 'fiche') _resume = false; });

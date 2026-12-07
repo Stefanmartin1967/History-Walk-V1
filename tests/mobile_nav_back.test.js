@@ -60,12 +60,14 @@ vi.mock('../src/ui.js', () => ({ DOM: {} }));
 
 // Carte d'essai (mobile-map.js, PR 1 de la nouvelle carte du téléphone,
 // 06/12/2026) : le Back passe par elle quand elle est ouverte, et la rouvre
-// depuis une fiche ouverte par son aperçu.
+// depuis une fiche ouverte par son aperçu ; PR 2 (07/12/2026) : ou depuis la
+// page d'un circuit choisi dans sa recherche.
 vi.mock('../src/mobile-map.js', () => ({
     isMobileMapActive: vi.fn(() => false),
     mobileMapBack: vi.fn(),
     getResumeMobileMap: vi.fn(() => false),
     resumeMobileMap: vi.fn(),
+    cancelMobileMapResume: vi.fn(),
 }));
 
 vi.mock('../src/data.js', () => ({
@@ -97,8 +99,10 @@ import { isMobileView, getCurrentView, setCurrentView } from '../src/mobile-stat
 import { closeDetailsPanel } from '../src/ui-details.js';
 import { eventBus } from '../src/events.js';
 import { renderMobileCircuitsList } from '../src/mobile-circuits.js';
-import { onHwBack } from '../src/mobile-nav.js';
-import { isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap } from '../src/mobile-map.js';
+import { onHwBack, switchMobileView } from '../src/mobile-nav.js';
+import {
+    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, cancelMobileMapResume,
+} from '../src/mobile-map.js';
 
 describe('onHwBack (bouton Back Android)', () => {
     beforeEach(() => {
@@ -221,7 +225,7 @@ describe('onHwBack (bouton Back Android)', () => {
         });
 
         it("fiche ouverte par l'aperçu de la carte → la fiche se ferme, la carte revient", () => {
-            getResumeMobileMap.mockReturnValue(true);
+            getResumeMobileMap.mockReturnValue('fiche');
             state.currentFeatureId = 'poi1';
 
             onHwBack();
@@ -232,12 +236,41 @@ describe('onHwBack (bouton Back Android)', () => {
         });
 
         it('reprise notée mais plus de fiche ouverte → pas de reprise', () => {
-            getResumeMobileMap.mockReturnValue(true);
+            getResumeMobileMap.mockReturnValue('fiche');
             state.currentFeatureId = null;
 
             onHwBack();
 
             expect(resumeMobileMap).not.toHaveBeenCalled();
+        });
+
+        it("page d'un circuit choisi dans la recherche → le circuit se vide, la carte revient", () => {
+            getResumeMobileMap.mockReturnValue('circuit');
+            getCurrentView.mockReturnValue('circuit-details');
+
+            onHwBack();
+
+            expect(eventBus.emit).toHaveBeenCalledWith('circuit:clear', false);
+            expect(resumeMobileMap).toHaveBeenCalledTimes(1);
+            expect(setCurrentView).not.toHaveBeenCalled(); // pas de retour à la liste des circuits
+        });
+
+        it("fiche ouverte depuis cette page → la fiche se ferme d'abord, la carte attend", () => {
+            getResumeMobileMap.mockReturnValue('circuit');
+            getCurrentView.mockReturnValue('circuit-details');
+            state.currentFeatureId = 'poi1';
+            state.activeCircuitId = 'c1';
+
+            onHwBack();
+
+            expect(closeDetailsPanel).toHaveBeenCalledWith(true);
+            expect(resumeMobileMap).not.toHaveBeenCalled();
+        });
+
+        it('une vue choisie autrement (switchMobileView) annule la reprise', () => {
+            switchMobileView('circuits');
+
+            expect(cancelMobileMapResume).toHaveBeenCalledTimes(1);
         });
     });
 });

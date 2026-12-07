@@ -13,7 +13,8 @@ import {
     getAllCircuitsOrdered, setAllCircuitsOrdered,
     isMobileView,
     animateContainer,
-    pushMobileLevel
+    pushMobileLevel,
+    replaceMobileLevel
 } from '../src/mobile-state.js';
 
 function setInnerWidth(w) {
@@ -134,6 +135,46 @@ describe('mobile-state', () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
             expect(() => pushMobileLevel('c')).not.toThrow();
+            expect(warnSpy).toHaveBeenCalled();
+
+            warnSpy.mockRestore();
+        });
+    });
+
+    // La page d'un circuit choisi dans la recherche de la carte d'essai prend
+    // la place de l'entrée #recherche (PR 2, 07/12/2026).
+    describe('replaceMobileLevel', () => {
+        let replaceSpy;
+
+        beforeEach(() => {
+            setInnerWidth(500);
+            window.history.replaceState(null, '', '#recherche');
+            replaceSpy = vi.spyOn(window.history, 'replaceState');
+        });
+
+        afterEach(() => {
+            replaceSpy.mockRestore();
+        });
+
+        it("remplace l'entrée courante, sans en empiler une", () => {
+            const before = window.history.length;
+            replaceMobileLevel('c');
+            expect(replaceSpy).toHaveBeenCalledWith({ hwLevel: 'c' }, '', '#c');
+            expect(window.location.hash).toBe('#c');
+            expect(window.history.length).toBe(before);
+        });
+
+        it('ne fait rien si non-mobile', () => {
+            setInnerWidth(1024);
+            replaceMobileLevel('c');
+            expect(replaceSpy).not.toHaveBeenCalled();
+        });
+
+        it('catch et warn si replaceState throw (aucun crash)', () => {
+            replaceSpy.mockImplementation(() => { throw new Error('quota'); });
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            expect(() => replaceMobileLevel('c')).not.toThrow();
             expect(warnSpy).toHaveBeenCalled();
 
             warnSpy.mockRestore();
