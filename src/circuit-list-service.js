@@ -165,7 +165,9 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
             ...c,
             _validPois: validPois,
             _dist: distance,
-            _distDisplay: (distance / 1000).toFixed(1) + ' km',
+            // Virgule, comme le PC et la maquette de la carte du téléphone
+            // (PR 4, 07/12/2026).
+            _distDisplay: (distance / 1000).toFixed(1).replace('.', ',') + ' km',
             _hasRestaurant: hasRestaurant,
             _isCompleted: isCompleted,
             _zoneName: zoneName,

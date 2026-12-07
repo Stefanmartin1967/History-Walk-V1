@@ -12,6 +12,9 @@
 // l'écran de la carte restent à l'écran (la liste des résultats défile).
 // PR 3, plan validé le 07/12/2026 : le tiroir des circuits (ses trois
 // hauteurs, « ici », ses filtres, le Back) et les drapeaux de départ.
+// PR 4, plan validé le 07/12/2026 : l'écran d'un circuit (son tiroir lui-même :
+// circuit_screen.test.js), son ouverture, son historique, le retour, le suivi,
+// le lien d'un circuit partagé et « départ à … ».
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -69,8 +72,19 @@ const h = vi.hoisted(() => {
         openFiltersSheet: vi.fn(),
         closeFiltersSheet: vi.fn(),
         toggleDone: vi.fn(async () => ({ success: true })),
-        setOrdered: vi.fn(),
         size: null,          // taille de la carte : null tant qu'elle n'est pas mesurée
+        // L'écran d'un circuit (PR 4)
+        allCircuits: [],     // les circuits que loadCircuitById trouve
+        loadCircuit: vi.fn(async (id) => {
+            const c = h.allCircuits.find((x) => String(x.id) === String(id));
+            if (!c) return;
+            h.state.activeCircuitId = String(id);
+            h.state.currentCircuit = (c.poiIds || []).map((pid) => h.state.loadedFeatures.find((f) => f.properties.HW_ID === pid)).filter(Boolean);
+        }),
+        startFollow: vi.fn(() => { h.following = true; }),
+        following: false,
+        deleteCircuit: vi.fn(async () => ({ success: true })),
+        confirm: vi.fn(async () => true),
     };
 });
 
@@ -103,7 +117,7 @@ function fakeBounds(a, b) {
 function fakeCluster(opts) {
     const c = {
         opts, layers: [], removed: false,
-        addTo: () => { h.clusters.push(c); return c; },
+        addTo: () => { c.removed = false; if (!h.clusters.includes(c)) h.clusters.push(c); return c; },
         clearLayers: () => { c.layers = []; return c; },
         addLayers: (list) => { c.layers.push(...list); return c; },
         remove: () => { c.removed = true; return c; },
@@ -172,6 +186,7 @@ function mapModule() {
             },
         }),
         initMap: vi.fn(),
+        trackRenderer: () => h.chain,
         createHistoryWalkIcon: vi.fn(() => h.chain),
         setBaseLayer: h.setBaseLayer,
         getBaseLayerName: () => h.base,
@@ -188,6 +203,7 @@ vi.mock('../src/events.js', () => ({
 vi.mock('../src/data.js', () => ({
     getFilteredFeatures: () => h.filtered,
     getPatrimonialName: (f) => f.properties.name,
+    isCategoryInName: () => false,
     updatePoiData: vi.fn(),
     applyFilters: h.applyFilters,
 }));
@@ -205,13 +221,14 @@ vi.mock('../src/utils.js', async () => {
         getPoiProp: (f, k) => f?.properties?.[k],
         calculateDistance: real.calculateDistance,
         getZoneFromCoords: () => 'Midoun',
+        getRealDistance: real.getRealDistance,
+        getOrthodromicDistance: real.getOrthodromicDistance,
     };
 });
 vi.mock('../src/mobile-state.js', () => ({
     pushMobileLevel: h.pushMobileLevel,
     replaceMobileLevel: h.replaceMobileLevel,
     getCurrentView: () => h.currentView,
-    setAllCircuitsOrdered: h.setOrdered,
 }));
 // La bande « Filtres actifs » lit la même source que celle du PC.
 vi.mock('../src/filter-panel.js', () => ({
@@ -235,8 +252,28 @@ vi.mock('../src/circuit-filters.js', () => ({
     openCircuitFiltersSheet: h.openFiltersSheet,
     closeCircuitFiltersSheet: h.closeFiltersSheet,
 }));
-vi.mock('../src/circuit.js', () => ({ isCircuitTested: () => false }));
-vi.mock('../src/circuit-actions.js', () => ({ handleCircuitVisitedToggle: h.toggleDone }));
+vi.mock('../src/circuit.js', () => ({
+    isCircuitTested: () => false,
+    isCircuitCompleted: (c) => !!c?._isCompleted,
+    loadCircuitById: h.loadCircuit,
+    collectCircuitPhotoUrls: async () => ({ urls: [], revoke: () => {} }),
+}));
+vi.mock('../src/circuit-lookup.js', () => ({
+    getActiveCircuit: () => h.allCircuits.find((c) => String(c.id) === String(h.state.activeCircuitId)) || null,
+}));
+vi.mock('../src/circuit-actions.js', () => ({
+    handleCircuitVisitedToggle: h.toggleDone,
+    setCircuitHidden: vi.fn(async () => {}),
+    performCircuitDeletion: h.deleteCircuit,
+    isOfficialCircuitId: (id) => String(id).startsWith('HW-'),
+}));
+vi.mock('../src/mobile-follow.js', () => ({
+    startFollow: h.startFollow,
+    isFollowActive: () => h.following,
+    circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
+}));
+vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: vi.fn() }));
+vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
 vi.mock('../src/toast.js', () => ({ showToast: h.showToast }));
 vi.mock('../src/geo-permission.js', () => ({
     isGeoBlocked: (err) => err?.code === 1,
@@ -249,6 +286,19 @@ vi.mock('../src/geo-permission.js', () => ({
 }));
 
 const runRafs = () => { const q = h.rafs.splice(0); q.forEach((fn) => fn()); };
+// Le tracé d'un circuit se télécharge (loadCircuitById) : l'écran s'ouvre après.
+const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+// Un circuit que loadCircuitById trouve : officiel, avec son tracé.
+const screenCircuit = (id, poiIds = ['A', 'B'], extra = {}) => ({
+    id,
+    name: `Circuit ${id}`,
+    poiIds,
+    isOfficial: true,
+    file: `djerba/${id}.gpx`,
+    realTrack: [[33.80, 10.90], [33.75, 10.85], [33.70, 10.80]],
+    ...extra,
+});
+const csName = () => document.querySelector('.mmap-cs-name')?.textContent;
 const poi = (id, lat, lng, extra = {}) => ({
     type: 'Feature',
     geometry: { type: 'Point', coordinates: [lng, lat] },
@@ -303,7 +353,11 @@ beforeEach(async () => {
         h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
         h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
         h.removeCircuitFilter, h.resetCircuitFilters, h.openFiltersSheet, h.closeFiltersSheet,
-        h.toggleDone, h.setOrdered].forEach((fn) => fn.mockClear());
+        h.toggleDone, h.loadCircuit, h.startFollow, h.deleteCircuit, h.confirm].forEach((fn) => fn.mockClear());
+    h.following = false;
+    h.allCircuits = [];
+    h.state.activeCircuitId = null;
+    h.state.currentCircuit = [];
     navigator.geolocation.clearWatch.mockClear();
     watchSuccess = null;
     watchError = null;
@@ -837,58 +891,37 @@ describe('la bande « Filtres actifs » et le point sur Filtre', () => {
     });
 });
 
-describe('un circuit choisi dans la recherche (jusqu\'à la PR 4)', () => {
-    function chooseCircuit() {
-        h.circuits = [{ id: 'c1', name: 'Circuit de Midoun', _zoneName: 'Midoun', _poiCount: 3, _distDisplay: '2.0 km' }];
+describe('un circuit choisi dans la recherche', () => {
+    async function chooseCircuit() {
+        h.circuits = [{ id: 'c1', name: 'Circuit de Midoun', _zoneName: 'Midoun', _poiCount: 2, _distDisplay: '2,0 km' }];
+        h.allCircuits = [screenCircuit('c1')];
         openMap();
         searchBtn().click();
+        setHash('#recherche');
         typeSearch('midoun');
         $('[data-circuit="c1"]').click();
+        await settle();
     }
 
-    it('sa page d\'aujourd\'hui s\'ouvre à la place de la recherche ; la carte se ferme', () => {
-        chooseCircuit();
-        expect(mm.isMobileMapActive()).toBe(false);
-        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: true });
-        expect(mm.getResumeMobileMap()).toBe('circuit');
-    });
-
-    it('le Back depuis elle rouvre la carte où on l\'a laissée, recherche fermée', () => {
-        chooseCircuit();
-        h.pushMobileLevel.mockClear();
-        h.fitBounds.mockClear();
-        setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
+    it('son écran s\'ouvre sur la carte, par-dessus la recherche, qui se cache', async () => {
+        await chooseCircuit();
         expect(mm.isMobileMapActive()).toBe(true);
-        expect(h.pushMobileLevel).not.toHaveBeenCalled();
-        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(h.loadCircuit).toHaveBeenCalledWith('c1');
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('circuit');
+        expect(h.replaceMobileLevel).not.toHaveBeenCalledWith('circuit');
         expect(pane().hidden).toBe(true);
-        expect(mm.getResumeMobileMap()).toBe(false);
-        searchBtn().click(); // la recherche repart de zéro
-        expect(searchInput().value).toBe('');
+        expect(csName()).toBe('Circuit c1');
+        expect(h.emit).not.toHaveBeenCalledWith('mobile:open-circuit', expect.anything());
     });
 
-    it('en quittant la carte ensuite, la vue d\'où on l\'avait ouverte revient', () => {
-        chooseCircuit();
-        setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
-        setHash('#actions');
+    it('le Back rend la liste des résultats, comme pour un lieu ; le circuit se ferme', async () => {
+        await chooseCircuit();
+        setHash('#recherche');
         mm.mobileMapBack();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-    });
-
-    it('une autre vue choisie entre-temps : plus de reprise', () => {
-        chooseCircuit();
-        mm.cancelMobileMapResume();
-        expect(mm.getResumeMobileMap()).toBe(false);
-    });
-
-    it('une fiche ouverte depuis sa page et refermée ne touche pas à la reprise', () => {
-        chooseCircuit();
-        h.listeners['details-panel:closed']();
-        expect(mm.getResumeMobileMap()).toBe('circuit');
+        expect($('.mmap-cs')).toBeNull();
+        expect(pane().hidden).toBe(false);
+        expect(searchInput().value).toBe('midoun');
+        expect(h.emit).toHaveBeenCalledWith('circuit:clear', false);
     });
 });
 
@@ -1305,21 +1338,21 @@ describe('snapDrawerHeight : la hauteur où le tiroir se pose', () => {
     const px = { low: 64, mid: 374, high: 728 };
 
     it('lâché doucement : la plus proche', async () => {
-        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        const { snapDrawerHeight } = await import('../src/drawer-gesture.js');
         expect(snapDrawerHeight(px, 200, 0)).toBe('low');
         expect(snapDrawerHeight(px, 428, 0.2)).toBe('mid');
         expect(snapDrawerHeight(px, 600, -0.2)).toBe('high');
     });
 
     it('un geste vif : la suivante, dans son sens', async () => {
-        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        const { snapDrawerHeight } = await import('../src/drawer-gesture.js');
         expect(snapDrawerHeight(px, 400, 1)).toBe('high');
         expect(snapDrawerHeight(px, 334, -1)).toBe('low');
         expect(snapDrawerHeight(px, 104, 1)).toBe('mid');
     });
 
     it('au bout de sa course, il y reste', async () => {
-        const { snapDrawerHeight } = await import('../src/circuit-drawer.js');
+        const { snapDrawerHeight } = await import('../src/drawer-gesture.js');
         expect(snapDrawerHeight(px, 728, 1)).toBe('high');
         expect(snapDrawerHeight(px, 64, -1)).toBe('low');
     });
@@ -1689,81 +1722,82 @@ describe('les listes vides du tiroir', () => {
     });
 });
 
-describe('un circuit touché dans le tiroir (jusqu\'à la PR 4)', () => {
+describe('un circuit touché dans le tiroir', () => {
     const c1 = circuit('c1', [[33.80, 10.90]]);
     const c2 = circuit('c2', [[33.70, 10.80]]);
     const touchCard = (id) => $(`.mmap-dr-list .mc-card[data-id="${id}"]`).click();
+    beforeEach(() => { h.allCircuits = [screenCircuit('c1'), screenCircuit('c2', ['B', 'C'])]; });
 
-    it('sa page d\'aujourd\'hui s\'ouvre par-dessus la carte ; le glissement d\'un circuit à l\'autre suit la liste du tiroir', () => {
+    it('son écran s\'ouvre sur la carte, à la place du tiroir des circuits', async () => {
         h.circuitList = [c1, c2];
         openMap();
         touchCard('c2');
-        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c2', replaceLevel: false });
-        expect(mm.isMobileMapActive()).toBe(false);
-        expect(mm.getResumeMobileMap()).toBe('circuit');
-        expect(h.setOrdered).toHaveBeenCalledWith([c1, c2]);
+        await settle();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('circuit');
+        expect(drawer().hidden).toBe(true);
+        expect(csName()).toBe('Circuit c2');
     });
 
-    it('le Back rend la carte où on l\'a laissée, le tiroir à mi-hauteur', () => {
+    it('le Back rend la carte où on l\'a laissée, le tiroir à mi-hauteur', async () => {
         h.circuitList = [c1, c2];
         openMap();
         touchCard('c1');
-        h.pushMobileLevel.mockClear();
-        h.fitBounds.mockClear();
+        await settle();
+        h.setView.mockClear();
         setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
+        mm.mobileMapBack();
         expect(mm.isMobileMapActive()).toBe(true);
+        expect($('.mmap-cs')).toBeNull();
+        expect(drawer().hidden).toBe(false);
         expect(drawerHeight()).toBe('mid');
         expect(drawerCards()).toEqual(['c1', 'c2']);
-        expect(h.pushMobileLevel).not.toHaveBeenCalled();
-        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.8, lng: 10.9 }, 11, { animate: false });
     });
 
-    it('touché dans le tiroir remonté : le Back le rend remonté, le suivant à mi-hauteur', () => {
+    it('touché dans le tiroir remonté : le Back le rend remonté', async () => {
         h.circuitList = [c1, c2];
         openMap();
         handle().click();
-        touchCard('c1');
-        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: false });
         setHash('#liste');
-        mm.resumeMobileMap();
-        runRafs();
+        touchCard('c1');
+        await settle();
+        setHash('#liste');
+        mm.mobileMapBack();
+        expect(drawer().hidden).toBe(false);
         expect(drawerHeight()).toBe('high');
         setHash('#carte');
         mm.mobileMapBack();
         expect(drawerHeight()).toBe('mid');
-        expect(mm.isMobileMapActive()).toBe(true);
     });
 
-    it('deux circuits ouverts l\'un après l\'autre : en quittant la carte, la vue d\'où on l\'avait ouverte revient', () => {
-        // Trouvé en vérifiant la PR 3 : la page vide d'un circuit refermé revenait.
+    it('deux circuits ouverts l\'un après l\'autre : en quittant la carte, la vue d\'où on l\'avait ouverte revient', async () => {
         h.circuitList = [c1, c2];
         openMap();                         // ouverte depuis « actions »
         touchCard('c1');
-        h.currentView = 'circuit-details'; // la page du circuit, sous la carte au retour
+        await settle();
+        h.currentView = 'circuit-details'; // loadCircuitById a rendu la page du circuit dessous
         setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
+        mm.mobileMapBack();
         touchCard('c2');
+        await settle();
         setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
+        mm.mobileMapBack();
         setHash('#actions');
         mm.mobileMapBack();
         expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
         expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuit-details');
     });
 
-    it('baissé quand on l\'a quitté : baissé au retour', () => {
+    it('baissé quand on l\'a quitté : baissé au retour', async () => {
         phoneScreen();
         h.circuitList = [c1];
         openMap();
         dragDrawer(250);
         flagOf('c1').click();
+        await settle();
         setHash('#carte');
-        mm.resumeMobileMap();
-        runRafs();
+        mm.mobileMapBack();
         expect(drawerHeight()).toBe('low');
     });
 
@@ -1778,7 +1812,7 @@ describe('un circuit touché dans le tiroir (jusqu\'à la PR 4)', () => {
         expect(h.toggleDone).toHaveBeenCalledWith('c1', false);
         await vi.waitFor(() => expect($('.mmap-dr-list .mc-card').classList.contains('is-done')).toBe(true));
         expect(mm.isMobileMapActive()).toBe(true);
-        expect(h.emit).not.toHaveBeenCalledWith('mobile:open-circuit', expect.anything());
+        expect(h.loadCircuit).not.toHaveBeenCalled();
     });
 });
 
@@ -1818,32 +1852,32 @@ describe('les drapeaux de départ', () => {
         expect(flags().map((m) => m.opts.title)).toEqual(['Circuit c2']);
     });
 
-    it('un drapeau touché ouvre son circuit par-dessus la carte', () => {
+    it('un drapeau touché ouvre l\'écran de son circuit ; les drapeaux se cachent, et reviennent au retour', async () => {
         h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        h.allCircuits = [screenCircuit('c2', ['B', 'C'])];
         openMap();
         flagOf('c2').click();
-        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c2', replaceLevel: false });
-        expect(mm.isMobileMapActive()).toBe(false);
+        await settle();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(csName()).toBe('Circuit c2');
         expect(startsCluster().removed).toBe(true);
-        expect(h.setOrdered).toHaveBeenCalledWith(h.circuitList);
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(startsCluster().removed).toBe(false);
+        expect(flags()).toHaveLength(2);
     });
 
-    it('aperçu d\'un lieu ouvert : la page du circuit prend la place de son entrée', () => {
+    it('aperçu d\'un lieu ouvert : l\'écran du circuit prend la place de son entrée', async () => {
         h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        h.allCircuits = [screenCircuit('c1')];
         openMap();
         placeMarker('A').click();
         setHash('#sheet');
         flagOf('c1').click();
-        expect(h.emit).toHaveBeenCalledWith('mobile:open-circuit', { id: 'c1', replaceLevel: true });
-    });
-
-    it('le drapeau d\'un circuit absent de la liste d\'ici : le glissement suit tous les circuits', () => {
-        phoneScreen();
-        h.circuitList = [circuit('nord', [[33.90, 10.90]]), circuit('trace', [], { realTrack: [[33.90, 10.95]] })];
-        openMap();
-        expect(drawerCards()).toEqual(['nord']);
-        flagOf('trace').click();
-        expect(h.setOrdered).toHaveBeenCalledWith(h.circuitList);
+        await settle();
+        expect(h.replaceMobileLevel).toHaveBeenCalledWith('circuit');
+        expect($('.pv-sheet')).toBeNull();
+        expect(csName()).toBe('Circuit c1');
     });
 
     it('la carte fermée : plus de drapeaux', () => {
@@ -1895,5 +1929,266 @@ describe('la position et la mention des sources suivent le tiroir', () => {
         mm.mobileMapBack();
         expect(h.container.style.getPropertyValue('--mmap-covered')).toBe('');
         globalThis.ResizeObserver = RO;
+    });
+});
+
+// ─── PR 4 : L'ÉCRAN D'UN CIRCUIT ─────────────────────────────────────────────
+
+describe('l\'écran d\'un circuit', () => {
+    const csMarkers = () => h.markers.filter((m) => !m.removed && String(m.opts?.icon?.divIcon?.className).includes('mmap-cs-mk'));
+    const csHandle = () => $('.mmap-cs .mmap-dr-handle');
+    const csHeight = () => $('.mmap-cs').dataset.height;
+    const stepBtn = (i) => $(`.mmap-cs [data-step="${i}"]`);
+    let go;
+    let back;
+
+    beforeEach(() => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        h.allCircuits = [screenCircuit('c1')];
+        go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        back = vi.spyOn(history, 'back').mockImplementation(() => {});
+    });
+    afterEach(() => { go.mockRestore(); back.mockRestore(); });
+
+    async function openCircuitScreen() {
+        openMap();
+        setHash('#carte');
+        flagOf('c1').click();
+        await settle();
+        setHash('#circuit');
+    }
+
+    it('le tracé, les lieux numérotés et le départ, cadrés au-dessus de son tiroir à mi-hauteur', async () => {
+        phoneScreen();
+        openMap();
+        h.fitBounds.mockClear();
+        flagOf('c1').click();
+        await settle();
+        expect(csMarkers().map((m) => m.opts.icon.divIcon.html)).toEqual(['<span>1</span>', '<span>2</span>']);
+        expect(csMarkers().map((m) => m.opts.title)).toEqual(['Lieu A', 'Lieu B']);
+        const start = h.markers.find((m) => m.opts?.pane === 'mmapStarts' && m.opts.interactive === false);
+        expect(start.latlng).toEqual([33.80, 10.90]);
+        expect(csHeight()).toBe('mid');
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds.mock.calls[0][1]).toMatchObject({
+            paddingTopLeft: [20, 72], paddingBottomRight: [20, 76 + 374 + 20], maxZoom: 17,
+        });
+        expect($('.mmap-ui').classList.contains('is-circuit')).toBe(true);
+    });
+
+    it('un lieu visité a sa coche, sur la carte et dans les étapes ; elle suit un changement', async () => {
+        await openCircuitScreen();
+        expect(stepBtn(0).classList.contains('is-done')).toBe(false);
+        h.state.loadedFeatures[0].properties.vu = true;
+        h.listeners['data:filtered'](h.filtered);
+        // Les repères sont redessinés (le calque factice garde les anciens).
+        expect(csMarkers().at(-2).opts.icon.divIcon.className).toContain('is-done');
+        expect(stepBtn(0).classList.contains('is-done')).toBe(true);
+        delete h.state.loadedFeatures[0].properties.vu;
+    });
+
+    it('une étape touchée : son aperçu à la place du tiroir, « ÉTAPE 2 / 2 » ; le Back rend le tiroir', async () => {
+        await openCircuitScreen();
+        stepBtn(1).click();
+        expect($('.pv-eyebrow').textContent).toContain('ÉTAPE 2 / 2');
+        expect($('#mmap-bottom').classList.contains('has-sheet')).toBe(true);
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect(csName()).toBe('Circuit c1');
+    });
+
+    it('un lieu touché sur la carte : son aperçu, « ÉTAPE 1 / 2 »', async () => {
+        await openCircuitScreen();
+        csMarkers()[0].click();
+        expect($('.pv-eyebrow').textContent).toContain('ÉTAPE 1 / 2');
+    });
+
+    it('remonté, il a son entrée d\'historique ; le Back le ramène à mi-hauteur, comme « Carte »', async () => {
+        await openCircuitScreen();
+        csHandle().click();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('circuit-fiche');
+        expect(csHeight()).toBe('high');
+        expect($('.mmap-cs .mmap-dr-map').hidden).toBe(false);
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect(csHeight()).toBe('mid');
+        csHandle().click();
+        later();
+        $('.mmap-cs .mmap-dr-map').click();
+        expect(csHeight()).toBe('mid');
+        expect(back).toHaveBeenCalledTimes(1);
+        vi.restoreAllMocks();
+    });
+
+    it('« ‹ Carte » et « Carte » du dock reviennent avant le circuit, aperçu et tiroir remonté compris', async () => {
+        await openCircuitScreen();
+        $('#mmap-cs-back').click();
+        expect(go).toHaveBeenLastCalledWith(-1);
+        csHandle().click();
+        stepBtn(0).click();
+        $('#mmap-dock-map').click();
+        expect(go).toHaveBeenLastCalledWith(-3);
+    });
+
+    it('le retour rend la carte d\'avant ; le circuit se ferme et son tracé s\'en va', async () => {
+        await openCircuitScreen();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect($('.mmap-cs')).toBeNull();
+        expect($('.mmap-ui').classList.contains('is-circuit')).toBe(false);
+        expect(h.emit).toHaveBeenCalledWith('circuit:clear', false);
+    });
+
+    it('« Suivre ce circuit » lance le suivi d\'aujourd\'hui ; à son arrêt, l\'écran revient comme on l\'a laissé', async () => {
+        await openCircuitScreen();
+        $('.mmap-cs-head [data-follow]').click();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(h.startFollow).toHaveBeenCalledTimes(1);
+        expect(mm.getResumeMobileMap()).toBe('follow');
+        expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
+        h.following = false;
+        h.loadCircuit.mockClear();
+        h.setView.mockClear();
+        setHash('#circuit');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(csName()).toBe('Circuit c1');
+        expect(h.loadCircuit).not.toHaveBeenCalled();
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.8, lng: 10.9 }, 11, { animate: false });
+        expect(mm.getResumeMobileMap()).toBe(false);
+    });
+
+    it('« Fiche » depuis l\'aperçu d\'une étape : le Back rend l\'écran du circuit', async () => {
+        await openCircuitScreen();
+        stepBtn(1).click();
+        setHash('#sheet');
+        $('#pv-fiche').click();
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { replaceLevel: true });
+        expect(mm.isMobileMapActive()).toBe(false);
+        setHash('#circuit');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(csName()).toBe('Circuit c1');
+        expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
+    });
+
+    it('quitter la carte (Menu) depuis le circuit remonte toutes ses entrées et ferme le circuit', async () => {
+        await openCircuitScreen();
+        $('#mmap-dock-menu').click();
+        expect(go).toHaveBeenLastCalledWith(-2);
+        setHash('#actions');
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(h.emit).toHaveBeenCalledWith('circuit:clear', false);
+        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+    });
+
+    it('sans tracé (copie d\'un QR) : pas de « Suivre », le message d\'aujourd\'hui', async () => {
+        h.allCircuits = [screenCircuit('c1', ['A', 'B'], { isOfficial: false, file: undefined, realTrack: null })];
+        await openCircuitScreen();
+        expect([...document.querySelectorAll('.mmap-cs [data-follow]')].every((b) => b.hidden)).toBe(true);
+        expect($('.mmap-cs-notrace').hidden).toBe(false);
+    });
+
+    it('un circuit à soi supprimé : la carte d\'avant revient', async () => {
+        h.allCircuits = [screenCircuit('c1', ['A', 'B'], { isOfficial: false })];
+        await openCircuitScreen();
+        $('.mmap-cs [data-act="delete"]').click();
+        await settle();
+        expect(h.confirm).toHaveBeenCalled();
+        expect(h.deleteCircuit).toHaveBeenCalledWith('c1');
+        expect(h.emit).toHaveBeenCalledWith('circuit:list-updated');
+        expect(go).toHaveBeenLastCalledWith(-1);
+    });
+
+    it('un autre circuit touché pendant le téléchargement : seul le dernier s\'ouvre', async () => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]]), circuit('c2', [[33.70, 10.80]])];
+        h.allCircuits = [screenCircuit('c1'), screenCircuit('c2', ['B', 'C'])];
+        openMap();
+        flagOf('c1').click();
+        flagOf('c2').click();
+        await settle();
+        expect(csName()).toBe('Circuit c2');
+        expect(document.querySelectorAll('.mmap-cs')).toHaveLength(1);
+    });
+});
+
+describe('le lien d\'un circuit partagé, pour l\'admin (PR 4)', () => {
+    beforeEach(() => { h.allCircuits = [screenCircuit('c1')]; });
+
+    it('la carte s\'ouvre sur l\'écran du circuit, sans cadrer la destination d\'abord', async () => {
+        phoneScreen();
+        h.currentView = 'circuits';
+        mm.openMobileMapOnCircuit('c1');
+        runRafs();
+        await settle();
+        expect(h.pushMobileLevel.mock.calls.map((c) => c[0])).toEqual(['carte', 'circuit']);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds.mock.calls[0][1].maxZoom).toBe(17);
+        expect(csName()).toBe('Circuit c1');
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(h.fitBounds).toHaveBeenCalledTimes(2); // le cadre de la destination, au retour
+        expect(h.fitBounds.mock.calls[1][1].maxZoom).toBe(16);
+    });
+
+    it('un circuit introuvable : la carte cadre la destination', async () => {
+        phoneScreen();
+        mm.openMobileMapOnCircuit('absent');
+        runRafs();
+        await settle();
+        expect($('.mmap-cs')).toBeNull();
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(h.fitBounds.mock.calls[0][1].maxZoom).toBe(16);
+    });
+});
+
+describe('« départ à … » sur l\'écran d\'un circuit (règle du 05/12/2026)', () => {
+    const startText = () => $('.mmap-cs-start').textContent;
+    beforeEach(() => {
+        h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+        h.allCircuits = [screenCircuit('c1')];
+    });
+    afterEach(() => { delete navigator.permissions; delete navigator.geolocation.getCurrentPosition; });
+
+    async function openWithFlag() {
+        flagOf('c1').click();
+        await settle();
+        await settle();
+    }
+
+    it('la position de la carte, connue : la distance au départ, à vol d\'oiseau', async () => {
+        openMap();
+        posBtn().click();
+        fix(HOUMT_SOUK);
+        await openWithFlag();
+        expect(startText()).toMatch(/^ · départ à \d+,\d km$/);
+    });
+
+    it('loin de la destination : rien', async () => {
+        openMap();
+        posBtn().click();
+        fix(BRUXELLES);
+        await openWithFlag();
+        expect(startText()).toBe('');
+    });
+
+    it('position déjà autorisée : lue une fois, sans point bleu ; non autorisée : rien, sans rien demander', async () => {
+        const read = vi.fn((ok) => ok({ coords: { latitude: 33.81, longitude: 10.90 } }));
+        navigator.geolocation.getCurrentPosition = read;
+        navigator.permissions = { query: async () => ({ state: 'prompt' }) };
+        openMap();
+        await openWithFlag();
+        expect(read).not.toHaveBeenCalled();
+        expect(startText()).toBe('');
+        setHash('#carte');
+        mm.mobileMapBack();
+        navigator.permissions = { query: async () => ({ state: 'granted' }) };
+        await openWithFlag();
+        expect(read).toHaveBeenCalledTimes(1);
+        expect(startText()).toBe(' · départ à 1,1 km');
+        expect(puck()).toEqual([]);
+        expect(watchCount).toBe(0);
     });
 });

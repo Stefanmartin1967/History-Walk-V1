@@ -6,6 +6,7 @@
    PR 2 : la recherche, son volet et la bande « Filtres actifs » (planches 04a,
    04b et 05).
    PR 3 : le tiroir des circuits et les drapeaux de départ (planches 01 à 03).
+   PR 4 : l'écran d'un circuit (planches 07a à 07c).
    Dessin de la maquette de Claude Design (artefact « Heripia — la carte du
    téléphone, écran d'accueil », planches 01, 09 et 10), posé sur les tokens de
    style/tokens.css ajoutés le 06/12/2026. Règle de la maquette : ce qui est posé
@@ -76,7 +77,9 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     body.mmap-active .leaflet-control-attribution.is-open {
         white-space: normal;
     }
-    /* Le tracé d'un circuit a son propre écran (PR 4) : pas sur la carte. */
+    /* Le trait du circuit ouvert que dessine map.js (pour le suivi et le PC)
+       ne se montre pas : l'écran d'un circuit dessine le sien
+       (circuit-screen.js, § 3 quater). */
     body.mmap-active .circuit-polyline,
     body.mmap-active .real-track-polyline,
     body.mmap-active .real-track-polyline-done {
@@ -758,6 +761,264 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 .mmap-dr-empty p {
     margin: 0 0 10px;
+}
+
+/* ============================================================
+   3 quater. L'ÉCRAN D'UN CIRCUIT
+   ============================================================
+   Planches 07a à 07c. « ‹ Carte » remplace la recherche et la bande ; le
+   bouton des fonds remonte à sa place. Le tiroir du circuit a le dessin et
+   le geste de celui des circuits (.mmap-drawer). */
+.mmap-cs-back {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: 12px;
+    height: var(--map-ctl-size);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 10px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--map-ctl-bg);
+    color: var(--ink);
+    box-shadow: var(--map-ctl-shadow);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-cs-back svg {
+    width: 18px;
+    height: 18px;
+}
+.mmap-ui.is-circuit .mmap-cs-back {
+    display: flex;
+}
+.mmap-ui.is-circuit .mmap-head {
+    display: none;
+}
+
+/* Sur la carte : le tracé et son liseré blanc, ou les lieux reliés en
+   pointillé sans tracé ; posés sur la carte, fixes comme le fond. Les
+   attributs que pose Leaflet (couleur, épaisseur) cèdent au CSS. */
+.leaflet-overlay-pane path.mmap-cs-halo {
+    fill: none;
+    stroke: var(--map-pin-ring);
+    stroke-width: 9px;
+    stroke-opacity: 0.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.leaflet-overlay-pane path.mmap-cs-trace {
+    fill: none;
+    stroke: var(--trace-color);
+    stroke-width: var(--trace-width);
+    stroke-opacity: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.leaflet-overlay-pane path.mmap-cs-link {
+    fill: none;
+    stroke: var(--map-link-dash);
+    stroke-width: 3px;
+    stroke-opacity: 1;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+}
+/* Les lieux numérotés ; coche olive pour un lieu visité (planche 07a). */
+.leaflet-marker-icon.mmap-cs-mk {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--trace-color);
+    border-radius: 50%;
+    background: var(--map-pin-bg);
+    color: var(--warm-ink-900);
+    box-shadow: var(--map-pin-shadow);
+    font: 700 12px/1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+}
+.leaflet-marker-icon.mmap-cs-mk.is-done {
+    border-color: var(--olive-500);
+    background: var(--olive-500);
+    color: var(--map-start-fg);
+}
+.leaflet-marker-icon.mmap-cs-mk svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Baissé : le nom et un « Suivre » compact (planche 07c). */
+.mmap-cs-peek {
+    box-sizing: border-box;
+    min-height: calc(var(--drawer-peek-h) - 22px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 10px;
+    margin-top: -6px;
+}
+.mmap-cs-peek-name {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* À mi-hauteur et remonté : la tête, qu'on tire aussi (planches 07a, 07b). */
+.mmap-cs-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 16px 4px;
+}
+.mmap-cs-line-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.mmap-cs-line {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.35;
+}
+.mmap-cs-line b {
+    color: var(--ink);
+    font-weight: 600;
+}
+.mmap-cs-name {
+    margin: 0;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.22;
+}
+.mmap-cs .cc-flag {
+    align-self: flex-start;
+    margin-top: 0;
+}
+.mmap-cs-cta {
+    height: var(--control-h-lg);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--cta-bg) 70%, transparent);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-cs-cta svg {
+    width: 22px;
+    height: 22px;
+}
+.mmap-cs-cta.is-sm {
+    flex-shrink: 0;
+    height: 40px;
+    margin-top: 0;
+    padding: 0 14px;
+    gap: 8px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+}
+.mmap-cs-cta.is-sm svg {
+    width: 18px;
+    height: 18px;
+}
+.mmap-cs .no-trace {
+    margin: 6px 0 0;
+}
+/* Le reste défile : les icônes, les photos, la description, les étapes. */
+.mmap-cs-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.mmap-cs-acts {
+    padding: 4px 12px;
+    border-bottom: 0;
+    background: none;
+}
+.mmap-cs-photos {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 12px;
+}
+.mmap-cs-ph {
+    position: relative;
+    flex: 1;
+    height: 96px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--paper-2);
+    cursor: pointer;
+}
+.mmap-cs-ph:first-child {
+    flex: 2;
+}
+.mmap-cs-ph img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.mmap-cs-ph-count {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-panel);
+    font-size: 13px;
+    font-weight: 600;
+}
+.mmap-cs-ph-count svg {
+    width: 14px;
+    height: 14px;
+}
+.mmap-cs-desc {
+    margin: 0;
+    padding: 0 16px 12px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.mmap-cs-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 12px 12px;
+}
+.mmap-cs-steps .cartel-step {
+    width: 100%;
+    grid-template-columns: 34px 1fr auto;
+    font: inherit;
+    text-align: left;
 }
 
 /* ============================================================

@@ -245,7 +245,7 @@ describe('circuit-list-service', () => {
 
             expect(getRealDistance).toHaveBeenCalledWith(state.myCircuits[0]);
             expect(r[0]._dist).toBe(7700);
-            expect(r[0]._distDisplay).toBe('7.7 km');
+            expect(r[0]._distDisplay).toBe('7,7 km');
         });
 
         it("priorité 2 : un realTrack VIDE ne court-circuite pas la chaîne de l'index", () => {
@@ -263,7 +263,7 @@ describe('circuit-list-service', () => {
             const r = getProcessedCircuits();
 
             expect(r[0]._dist).toBe(3800);
-            expect(r[0]._distDisplay).toBe('3.8 km');
+            expect(r[0]._distDisplay).toBe('3,8 km');
         });
 
         it('priorité 2 : parse "1,5 km" avec virgule française', () => {

@@ -89,7 +89,7 @@ export function circuitDisplayName(name) {
 }
 
 /**
- * Ligne sous le nom d'un circuit : « Bou Melel · 9 lieux · 6.9 km », avec les
+ * Ligne sous le nom d'un circuit : « Bou Melel · 9 lieux · 6,9 km », avec les
  * valeurs de sa carte dans la liste (circuit-list-service.js).
  * @param {object} circuit circuit enrichi (getProcessedCircuits)
  * @returns {string}
