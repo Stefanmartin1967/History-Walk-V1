@@ -25,6 +25,7 @@ import {
 import { renderMobileCircuitsList } from './mobile-circuits.js';
 import { renderMobileMenu } from './mobile-menu.js';
 import { isFollowActive, followBack, getResumeFollow, resumeFollow, startAroundMe } from './mobile-follow.js';
+import { isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap } from './mobile-map.js';
 import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 
@@ -42,6 +43,7 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 //   circuit-details (POIs)   : #c
 //   poi (fiche)              : #p
 //   search/actions/add-poi   : #<view>
+//   carte d'essai            : #carte (son aperçu : #sheet, cf. mobile-map.js)
 let _backHandled = false;
 export function onHwBack() {
     // Déduplication : popstate + hashchange peuvent firer pour un même Back
@@ -50,6 +52,18 @@ export function onHwBack() {
     setTimeout(() => { _backHandled = false; }, 100);
 
     if (!isMobileView()) return;
+
+    // Reprise de la carte d'essai (mobile-map.js) : Back depuis une fiche
+    // ouverte par « Fiche » de son aperçu. La fiche a remplacé l'entrée #sheet
+    // par #p : ce Back repop #carte, et la carte revient où on l'a laissée.
+    // Même règle que la reprise du suivi, ci-dessous. La fiche fermée rend la
+    // liste des circuits sous la carte ; la vue d'où l'on avait ouvert la carte
+    // revient quand on la quitte (mobileMapBack).
+    if (getResumeMobileMap() && state.currentFeatureId !== null) {
+        closeDetailsPanel(false);
+        resumeMobileMap();
+        return;
+    }
 
     // Reprise de la carte : Back depuis une fiche ouverte via « Fiche → » (ou
     // « Nouveau lieu ») PENDANT un suivi ou « Autour de moi ». exitToFiche a
@@ -73,6 +87,12 @@ export function onHwBack() {
     // Niveau « suivi immersif » : le Back (et la croix, qui fait history.back())
     // ferme d'abord le bottom sheet POI s'il est ouvert, sinon quitte le suivi —
     // sans toucher à la vue circuit sous-jacente.
+    // Carte d'essai : le Back ferme d'abord l'aperçu, puis la carte.
+    if (isMobileMapActive()) {
+        mobileMapBack();
+        return;
+    }
+
     if (isFollowActive()) {
         followBack();
         return;

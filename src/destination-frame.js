@@ -6,9 +6,12 @@
 // s'étendent déjà sur 55 km d'ouest en est ; celui de Hammamet laissait 37 lieux
 // sur 155 dehors. Calculé, il suit de lui-même quand une destination grandit.
 //
-// Il sert à la vue de départ du PC et à « Recentrer la vue » (map.js), puis à la
-// future carte du téléphone. Le cadre enregistré (`bounds`) reste pour Scout, qui
-// cherche au-delà des lieux qu'on a, et pour une destination encore vide.
+// Il sert à la vue de départ du PC et à « Recentrer la vue » (map.js), et à la
+// nouvelle carte du téléphone (mobile-map.js) : sa vue de départ, et le message
+// « loin » quand la position est à plus de 10 km du cadre (décision du
+// 06/12/2026), qui donne la distance au lieu le plus proche. Le cadre enregistré
+// (`bounds`) reste pour Scout, qui cherche au-delà des lieux qu'on a, et pour une
+// destination encore vide.
 //
 // Lieux comptés : ceux qu'un visiteur voit, c'est-à-dire ceux du fichier de la
 // destination, sauf :
@@ -24,7 +27,16 @@
 //
 // Module feuille (state + utils).
 import { state } from './state.js';
-import { getPoiId } from './utils.js';
+import { getPoiId, calculateDistance } from './utils.js';
+
+// Un lieu du cadre : un point aux coordonnées valides, ni « Existence à
+// confirmer » ni lieu du Scout à valider (valeurs du fichier).
+function isFramePlace(feature) {
+    if (feature?.geometry?.type !== 'Point') return false;
+    if (feature.properties?.introuvableCarte || feature.properties?.candidate) return false;
+    const [lng, lat] = feature.geometry.coordinates || [];
+    return Number.isFinite(lat) && Number.isFinite(lng);
+}
 
 /**
  * Cadre [[sud, ouest], [nord, est]] des lieux donnés, ou null s'il n'y en a
@@ -39,10 +51,8 @@ export function computeDestinationFrame(features) {
     let north = -Infinity;
     let east = -Infinity;
     for (const feature of features || []) {
-        if (feature?.geometry?.type !== 'Point') continue;
-        if (feature.properties?.introuvableCarte || feature.properties?.candidate) continue;
-        const [lng, lat] = feature.geometry.coordinates || [];
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        if (!isFramePlace(feature)) continue;
+        const [lng, lat] = feature.geometry.coordinates;
         south = Math.min(south, lat);
         north = Math.max(north, lat);
         west = Math.min(west, lng);
@@ -52,11 +62,51 @@ export function computeDestinationFrame(features) {
 }
 
 /**
+ * Les lieux qui font le cadre de la destination active : ses lieux chargés,
+ * sans ceux créés sur cet appareil.
+ * @returns {Array<object>}
+ */
+export function currentDestinationPlaces() {
+    const localIds = new Set((state.customFeatures || []).map(getPoiId));
+    return (state.loadedFeatures || []).filter(f => !localIds.has(getPoiId(f)) && isFramePlace(f));
+}
+
+/**
  * Cadre de la destination active : ses lieux chargés, sans ceux créés sur cet
  * appareil.
  * @returns {[[number, number], [number, number]] | null}
  */
 export function currentDestinationFrame() {
-    const localIds = new Set((state.customFeatures || []).map(getPoiId));
-    return computeDestinationFrame((state.loadedFeatures || []).filter(f => !localIds.has(getPoiId(f))));
+    return computeDestinationFrame(currentDestinationPlaces());
+}
+
+/**
+ * Distance en mètres d'un point au cadre : jusqu'à son bord le plus proche, 0
+ * dedans.
+ * @param {[number, number]} latLng [lat, lng]
+ * @param {[[number, number], [number, number]] | null} frame
+ * @returns {number}
+ */
+export function distanceToFrame([lat, lng], frame) {
+    if (!frame) return 0;
+    const [[south, west], [north, east]] = frame;
+    const edgeLat = Math.min(north, Math.max(south, lat));
+    const edgeLng = Math.min(east, Math.max(west, lng));
+    return calculateDistance(lat, lng, edgeLat, edgeLng);
+}
+
+/**
+ * Distance en mètres d'un point au lieu le plus proche parmi `places`
+ * (Infinity sans lieu).
+ * @param {[number, number]} latLng [lat, lng]
+ * @param {Array<object>} places
+ * @returns {number}
+ */
+export function nearestPlaceDistance([lat, lng], places) {
+    let best = Infinity;
+    for (const place of places || []) {
+        const [placeLng, placeLat] = place.geometry.coordinates;
+        best = Math.min(best, calculateDistance(lat, lng, placeLat, placeLng));
+    }
+    return best;
 }

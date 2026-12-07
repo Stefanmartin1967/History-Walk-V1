@@ -237,6 +237,28 @@
   --gps-ring: #FFFFFF;
   --marker-stroke: 2px;
 
+  /* Carte du téléphone (maquette de Claude Design du 06/12/2026, PR 1 de la
+     nouvelle carte). Ce qui est POSÉ sur la carte (repères, pastilles, tracé,
+     position) est fixe, comme le fond ; ce qui FLOTTE au-dessus (boutons,
+     message, tiroirs) suit le moment : ses alias sont au § 4. */
+  --map-pin-bg:       var(--sand-0);         /* fond d'un repère de lieu / pastille */
+  --map-pin-fg:       var(--sepia-600);      /* pictogramme du repère */
+  --map-pin-ring:     #FFFFFF;               /* liseré blanc : tient sur Satellite */
+  --map-pin-shadow:   0 0 0 1px rgba(26, 22, 17, 0.30), 0 2px 6px rgba(26, 22, 17, 0.35);
+  --map-start-bg:     var(--terracotta-500); /* repère de départ d'un circuit */
+  --map-start-fg:     #FFFFFF;
+  --map-cluster-edge: var(--terracotta-500);
+  --map-cluster-ring: color-mix(in srgb, var(--terracotta-500) 30%, transparent);
+  --map-gps-halo:     color-mix(in srgb, var(--azur-500) 20%, transparent);
+  --map-link-dash:    var(--azur-500);       /* pointillé position → départ (suivi) */
+  --map-label-halo:   rgba(255, 253, 248, 0.92); /* fond des textes posés sur la carte */
+  --sheet-radius:     20px;                  /* tiroirs et aperçu (= .pv-sheet) */
+  --sheet-shadow:     0 -12px 34px rgba(26, 22, 17, 0.22);
+  --dock-h:           64px;
+  --drawer-peek-h:    64px;                  /* tiroir baissé : poignée + une ligne */
+  --drawer-mid-h:     46%;                   /* tiroir à mi-hauteur, au-dessus du dock */
+  --map-ctl-size:     44px;                  /* boutons carrés arrondis sur la carte */
+
   /* Z-index ladder */
   --z-base:     0;
   --z-dropdown: 1000;
@@ -288,6 +310,19 @@
   --delta-mieux-bg: var(--ok-soft);
   --delta-moins-fg: var(--danger-fg);
   --delta-moins-bg: var(--danger-soft);
+
+  /* Carte du téléphone : ce qui flotte sur la carte suit le moment (maquette
+     du 06/12/2026). L'icône de position se lit à sa forme autant qu'à sa
+     couleur : éteinte grise, pleine quand la carte la suit, en contour quand
+     la carte est libre. */
+  --map-ctl-bg:     var(--paper-raised);
+  --map-ctl-fg:     var(--ink);
+  --map-ctl-shadow: var(--shadow-pop);
+  --pos-off-fg:     var(--ink-faint);
+  --pos-on-bg:      var(--link-fill);
+  --pos-on-fg:      var(--on-brand-fg);
+  --pos-free-ring:  var(--link-fill);
+  --pos-free-fg:    var(--link-fill);
 }
 
 /* ============================================================

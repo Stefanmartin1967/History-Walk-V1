@@ -19,7 +19,7 @@ import {
     Plus, PlusCircle, Minus, Move, MoveVertical, Maximize, Maximize2, Minimize, Minimize2, ZoomIn, ZoomOut, Link,
     Eye, EyeOff, Lock, LogIn, LogOut,
     Settings, LayoutDashboard, LayoutGrid, List, ListChecks, ListTodo,
-    Search, Filter,
+    Search, Filter, ListFilter,
 
     // Fichiers & données
     File, FilePlus, FileDown, FileText, FileEdit, FolderDown, FolderOpen,
@@ -96,7 +96,7 @@ export const appIcons = {
     Plus, PlusCircle, Minus, Move, MoveVertical, Maximize, Maximize2, Minimize, Minimize2, ZoomIn, ZoomOut, Link,
     Eye, EyeOff, Lock, LogIn, LogOut,
     Settings, LayoutDashboard, LayoutGrid, List, ListChecks, ListTodo,
-    Search, Filter,
+    Search, Filter, ListFilter,
 
     File, FilePlus, FileDown, FileText, FileEdit, FolderDown, FolderOpen,
     Download, DownloadCloud, Upload, UploadCloud, CloudUpload,

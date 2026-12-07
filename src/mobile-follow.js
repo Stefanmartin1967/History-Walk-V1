@@ -16,6 +16,9 @@
 //       (photo + nom + extrait + toggle « visité » + lien « fiche complète »).
 //       Le toggle « visité » écrit userData.vu (vuManual) ; le lieu ne disparaît
 //       PAS de la carte (le masquage des visités = Lot 2). PAS de turn-by-turn.
+//       Depuis le 06/12/2026, l'aperçu vit dans place-sheet.js et le point bleu
+//       dans gps-puck.js : la nouvelle carte du téléphone (mobile-map.js) s'en
+//       sert aussi.
 //
 // Le tracé est dessiné par le listener `circuit:updated` de map.js (enregistré
 // par initMap) : après init, on (ré)émet notifyCircuitChanged pour le tracer.
@@ -41,11 +44,12 @@ import { map, initMap, createHistoryWalkIcon, trackRenderer } from './map.js';
 import { state, setActiveCircuitId } from './state.js';
 import { eventBus } from './events.js';
 import { notifyCircuitChanged } from './circuit.js';
-import { updatePoiData, getPatrimonialName } from './data.js';
-import { publishedPhotos, unpublishedPhoto } from './place-photo.js';
+import { getPatrimonialName } from './data.js';
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { escapeHtml, getZoneFromCoords, getPoiId, getPoiProp, calculateDistance, getAccessPoint } from './utils.js';
+import { escapeHtml, getZoneFromCoords, getPoiId, getPoiProp, getAccessPoint } from './utils.js';
+import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, placeSheetPoiId, distanceLead } from './place-sheet.js';
+import { gpsPuckIcon } from './gps-puck.js';
 import { isShownToUser } from './poi-visibility.js';
 import { pushMobileLevel } from './mobile-state.js';
 import { showToast } from './toast.js';
@@ -75,12 +79,9 @@ let _visHandler = null;  // handler visibilitychange (ré-acquisition Wake Lock)
 let _followMode = true;  // mode-follow : la carte garde le point bleu en vue (désengagé au pan manuel, ré-engagé par « Recentrer »)
 let _dragHandler = null; // handler dragstart (désengage le mode-follow quand l'utilisateur pane à la main)
 
-// --- État POI / bottom sheet (PR3) ---
+// --- Marqueurs POI (PR3 ; leur aperçu : place-sheet.js) ---
 let _poiLayer = null;        // L.layerGroup des marqueurs POI cliquables
 let _poiMarkers = new Map(); // poiId -> { marker, feature, idx }
-let _sheetEl = null;         // élément DOM du bottom sheet (null = fermé)
-let _sheetPoiId = null;      // poiId affiché dans le sheet
-let _sheetObjUrl = null;     // objectURL d'une photo locale (à révoquer)
 
 // --- « Autour de moi » : marqueurs limités à la zone visible ---
 let _moveHandler = null;     // rafraîchit les marqueurs à chaque déplacement de la carte
@@ -303,7 +304,7 @@ function refreshAroundMarkers() {
     const keep = new Set(tooMany ? [] : inView.map(f => getPoiId(f)));
     _poiMarkers.forEach((entry, poiId) => {
         // Le lieu dont l'aperçu est ouvert reste sur la carte.
-        if (!keep.has(poiId) && poiId !== _sheetPoiId) {
+        if (!keep.has(poiId) && poiId !== placeSheetPoiId()) {
             entry.marker.remove();
             _poiMarkers.delete(poiId);
         }
@@ -377,140 +378,29 @@ function removeArrows() {
     _arrowTrack = null;
 }
 
-// ─── BOTTOM SHEET D'APERÇU POI (PR3, variante A : compact, photo à gauche) ────
+// ─── APERÇU D'UN LIEU (PR3 ; dans place-sheet.js depuis le 06/12/2026) ────────
 
-function revokeSheetObjUrl() {
-    if (_sheetObjUrl) { URL.revokeObjectURL(_sheetObjUrl); _sheetObjUrl = null; }
-}
-
-// « À 350 M » / « À 1,2 KM » : distance à vol d'oiseau depuis la dernière position.
-function formatDistance(meters) {
-    if (meters < 1000) return `À ${Math.round(meters / 10) * 10} M`;
-    return `À ${(meters / 1000).toFixed(1).replace('.', ',')} KM`;
-}
-
+// Ligne du haut : la distance au lieu (Autour de moi), l'étape (suivi).
 function sheetLead(feature, idx) {
-    if (_mode === 'around') {
-        if (!_lastLatLng) return '';
-        const c = feature.geometry.coordinates;
-        return formatDistance(calculateDistance(_lastLatLng[0], _lastLatLng[1], c[1], c[0]));
-    }
+    if (_mode === 'around') return distanceLead(_lastLatLng, feature);
     const total = (state.currentCircuit || []).length;
     return `ÉTAPE ${idx + 1}${total ? ` / ${total}` : ''}`;
-}
-
-function sheetMarkup(feature, idx) {
-    const lead = sheetLead(feature, idx);
-    const cat = (getPoiProp(feature, 'Catégorie') || 'Lieu').toString();
-    const excerpt = (getPoiProp(feature, 'info_gpx')
-        || getPoiProp(feature, 'description') || '').toString().trim();
-    const isVu = !!getPoiProp(feature, 'vu');
-    // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
-    // publiée tout de suite ; à défaut, celle de l'appareil (hydrateSheetPhoto).
-    // Sans photo, pas de cadre vide : le texte prend la largeur (maquette,
-    // planche 06b ; Stefan, 06/12/2026). Le cadre attend caché une photo de
-    // l'appareil.
-    const photoUrl = publishedPhotos(feature)[0] || null;
-
-    return `
-        <button type="button" class="pv-handle-row" id="pv-close" aria-label="Fermer l'aperçu">
-            <span class="pv-handle"></span>
-        </button>
-        <div class="pv-row">
-            <div class="pv-photo" id="pv-photo"${photoUrl ? '' : ' hidden'}>
-                ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="" loading="lazy">` : ''}
-            </div>
-            <div class="pv-body">
-                <span class="pv-eyebrow">${lead ? `${lead} · ` : ''}${escapeHtml(cat.toUpperCase())}</span>
-                <div class="pv-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</div>
-                ${excerpt ? `<p class="pv-excerpt">${escapeHtml(excerpt)}</p>` : ''}
-            </div>
-        </div>
-        <div class="pv-actions">
-            <button type="button" class="pv-visited ${isVu ? 'is-done' : ''}" id="pv-visited">
-                <i data-lucide="${isVu ? 'check-circle' : 'circle'}"></i>
-                <span>${isVu ? 'Visité' : 'Marquer visité'}</span>
-            </button>
-            <button type="button" class="pv-fiche" id="pv-fiche">
-                Fiche <i data-lucide="arrow-right"></i>
-            </button>
-        </div>
-    `;
 }
 
 function openPoiSheet(poiId) {
     const entry = _poiMarkers.get(poiId);
     if (!entry || !_overlay) return;
     const { feature, idx } = entry;
-    _sheetPoiId = poiId;
-    revokeSheetObjUrl();
-
-    const firstOpen = !_sheetEl;
-    if (!_sheetEl) {
-        _sheetEl = document.createElement('div');
-        _sheetEl.className = 'pv-sheet';
-        _overlay.appendChild(_sheetEl);
-        _overlay.classList.add('has-sheet'); // masque les rafts de contrôles
-    }
-    _sheetEl.innerHTML = sheetMarkup(feature, idx);
-    createIcons({ icons: appIcons, root: _sheetEl });
-
-    _sheetEl.querySelector('#pv-close').addEventListener('click', () => history.back());
-    _sheetEl.querySelector('#pv-visited').addEventListener('click', () => toggleVisited(poiId));
-    _sheetEl.querySelector('#pv-fiche').addEventListener('click', () => exitToFiche(poiId));
-
-    // Sans photo publiée : la suite de la règle de la fiche, photo pas encore
-    // publiée puis, pour l'admin seul, photo de travail (hydratation async).
-    if (!publishedPhotos(feature).length) hydrateSheetPhoto(poiId);
-
+    // L'aperçu se monte dans l'overlay, dont la classe .has-sheet masque les
+    // rafts de contrôles (CSS).
+    openPlaceSheet(_overlay, feature, {
+        lead: sheetLead(feature, idx),
+        onFiche: exitToFiche,
+        onVisitedChange: applyMarkerVisited,
+    });
     // Le marqueur tapé se place dans la moitié haute (visible au-dessus du sheet).
     const c = feature.geometry.coordinates;
     map.panTo([c[1], c[0]], { animate: true, duration: 0.4 });
-
-    // Une seule entrée d'historique pour le sheet (réouverture = swap de contenu).
-    if (firstOpen) pushMobileLevel('sheet');
-}
-
-async function hydrateSheetPhoto(poiId) {
-    let photo = null;
-    try { photo = await unpublishedPhoto(poiId); } catch (_) { return; }
-    // Le sheet a pu être fermé ou avoir changé de POI pendant l'await.
-    if (!photo || !_sheetEl || _sheetPoiId !== poiId) return;
-    const box = _sheetEl.querySelector('#pv-photo');
-    if (!box) return;
-    revokeSheetObjUrl();
-    _sheetObjUrl = URL.createObjectURL(photo.blob);
-    box.hidden = false; // le cadre, caché faute de photo publiée, apparaît avec elle
-    if (photo.kind !== 'work') {
-        box.innerHTML = `<img src="${_sheetObjUrl}" alt="">`;
-        return;
-    }
-    // Photo de travail (admin) : marquée comme dans la fiche, cadre en tirets et
-    // puce loupe, à l'échelle de la vignette. « Photo de travail » ne tient pas
-    // dans 84 px : la puce dit « Travail » (Stefan, 06/12/2026). Le texte
-    // complet passe par l'alt, la puce n'est qu'une marque visuelle.
-    box.classList.add('is-work');
-    box.innerHTML = `<img src="${_sheetObjUrl}" alt="Photo de travail">`
-        + '<span class="pv-photo-work" aria-hidden="true"><span class="cartel-chip cartel-chip--warn"><i data-lucide="search"></i>Travail</span></span>';
-    createIcons({ icons: appIcons, root: box });
-}
-
-async function toggleVisited(poiId) {
-    const entry = _poiMarkers.get(poiId);
-    if (!entry) return;
-    const next = !getPoiProp(entry.feature, 'vu');
-    await updatePoiData(poiId, 'vu', next); // écrit vuManual + recompute vu
-    // Feedback immédiat in-place (pas d'auto-fermeture ni d'auto-avance ;
-    // le lieu reste sur la carte — masquage = Lot 2).
-    if (_sheetEl && _sheetPoiId === poiId) {
-        const btn = _sheetEl.querySelector('#pv-visited');
-        if (btn) {
-            btn.classList.toggle('is-done', next);
-            btn.innerHTML = `<i data-lucide="${next ? 'check-circle' : 'circle'}"></i><span>${next ? 'Visité' : 'Marquer visité'}</span>`;
-            createIcons({ icons: appIcons, root: btn });
-        }
-    }
-    applyMarkerVisited(poiId);
 }
 
 // « Voir la fiche complète » : on QUITTE le suivi (la fiche détaillée se rend
@@ -521,7 +411,7 @@ function exitToFiche(poiId) {
     const globalIndex = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
     if (globalIndex < 0) { showToast('Fiche introuvable.', 'error'); return; }
     const resume = currentResumeTarget();
-    closeSheetInternal();
+    closePlaceSheet();
     stopFollow();
     // Mémorise APRÈS stopFollow (qui ne touche pas au flag) : le Back relancera
     // la marche. La fiche REMPLACE l'entrée #sheet (replaceLevel) au lieu d'en
@@ -570,26 +460,7 @@ export function resumeFollow(explicit) {
     startFollow({ skipHistory: true });
 }
 
-function closeSheetInternal() {
-    revokeSheetObjUrl();
-    if (_sheetEl && _sheetEl.parentNode) _sheetEl.parentNode.removeChild(_sheetEl);
-    _sheetEl = null;
-    _sheetPoiId = null;
-    if (_overlay) _overlay.classList.remove('has-sheet');
-}
-
 // ─── POINT BLEU GPS (PR2) ─────────────────────────────────────────────────────
-
-function gpsPuckIcon() {
-    // divIcon centré (iconAnchor = centre de la boîte 84×84 = le halo). Le point
-    // cobalt + anneau blanc se détache du tracé bleu --brand (anti bleu-sur-bleu).
-    return L.divIcon({
-        className: 'gps-marker',
-        html: '<div class="gps-puck"><div class="gps-halo"></div><div class="gps-pulse"></div><div class="gps-dot"></div></div>',
-        iconSize: [84, 84],
-        iconAnchor: [42, 42],
-    });
-}
 
 function updatePuck(latlng) {
     if (!map) return;
@@ -757,9 +628,9 @@ function onPosition(pos) {
     // recentre QUE lorsque le point quitte la zone centrale (~50 % du milieu de
     // l'écran), par un panTo doux. Le pan manuel désengage `_followMode` (handler
     // dragstart, posé dans startFollow) ; le bouton « Recentrer » le ré-engage.
-    // Suspendu tant qu'un sheet POI est ouvert (`!_sheetEl`) : sinon un fix GPS
+    // Suspendu tant qu'un aperçu est ouvert (isPlaceSheetOpen) : sinon un fix GPS
     // bougerait la carte sous le panneau (annulerait son recadrage en moitié haute).
-    if (_followMode && !_sheetEl && map.getBounds && !map.getBounds().pad(-0.25).contains(ll)) {
+    if (_followMode && !isPlaceSheetOpen() && map.getBounds && !map.getBounds().pad(-0.25).contains(ll)) {
         map.panTo(ll, { animate: true, duration: 0.5 });
     }
 }
@@ -958,7 +829,7 @@ function openMap(mode, circuit, opts) {
 // ouvert, on le ferme d'abord ; sinon on quitte le suivi. (Appelé par
 // mobile-nav.onHwBack, déclenché par le pop de l'entrée d'historique.)
 export function followBack() {
-    if (_sheetEl) { closeSheetInternal(); return; }
+    if (isPlaceSheetOpen()) { closePlaceSheet(); return; }
     stopFollow();
 }
 
@@ -966,8 +837,8 @@ export function stopFollow() {
     if (!_active) return;
     _active = false;
 
-    // Sheet + marqueurs POI (PR3)
-    closeSheetInternal();
+    // Aperçu + marqueurs POI (PR3)
+    closePlaceSheet();
     removePoiMarkers();
     removeArrows();
     clearOffLine();

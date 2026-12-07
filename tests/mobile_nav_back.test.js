@@ -58,6 +58,16 @@ vi.mock('../src/mobile-menu.js', () => ({
 
 vi.mock('../src/ui.js', () => ({ DOM: {} }));
 
+// Carte d'essai (mobile-map.js, PR 1 de la nouvelle carte du téléphone,
+// 06/12/2026) : le Back passe par elle quand elle est ouverte, et la rouvre
+// depuis une fiche ouverte par son aperçu.
+vi.mock('../src/mobile-map.js', () => ({
+    isMobileMapActive: vi.fn(() => false),
+    mobileMapBack: vi.fn(),
+    getResumeMobileMap: vi.fn(() => false),
+    resumeMobileMap: vi.fn(),
+}));
+
 vi.mock('../src/data.js', () => ({
     getPoiId: vi.fn(),
     getPoiName: vi.fn(),
@@ -88,6 +98,7 @@ import { closeDetailsPanel } from '../src/ui-details.js';
 import { eventBus } from '../src/events.js';
 import { renderMobileCircuitsList } from '../src/mobile-circuits.js';
 import { onHwBack } from '../src/mobile-nav.js';
+import { isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap } from '../src/mobile-map.js';
 
 describe('onHwBack (bouton Back Android)', () => {
     beforeEach(() => {
@@ -99,6 +110,8 @@ describe('onHwBack (bouton Back Android)', () => {
         getCurrentView.mockReturnValue('circuits');
         state.currentFeatureId = null;
         state.activeCircuitId = null;
+        isMobileMapActive.mockReturnValue(false);
+        getResumeMobileMap.mockReturnValue(false);
     });
 
     afterEach(() => {
@@ -192,6 +205,39 @@ describe('onHwBack (bouton Back Android)', () => {
 
             expect(setCurrentView).toHaveBeenCalledTimes(2);
             expect(renderMobileCircuitsList).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    describe("Carte d'essai (mobile-map.js)", () => {
+        it("carte ouverte → mobileMapBack, rien d'autre", () => {
+            isMobileMapActive.mockReturnValue(true);
+            getCurrentView.mockReturnValue('actions');
+
+            onHwBack();
+
+            expect(mobileMapBack).toHaveBeenCalledTimes(1);
+            expect(setCurrentView).not.toHaveBeenCalled();
+            expect(closeDetailsPanel).not.toHaveBeenCalled();
+        });
+
+        it("fiche ouverte par l'aperçu de la carte → la fiche se ferme, la carte revient", () => {
+            getResumeMobileMap.mockReturnValue(true);
+            state.currentFeatureId = 'poi1';
+
+            onHwBack();
+
+            expect(closeDetailsPanel).toHaveBeenCalledWith(false);
+            expect(resumeMobileMap).toHaveBeenCalledTimes(1);
+            expect(mobileMapBack).not.toHaveBeenCalled();
+        });
+
+        it('reprise notée mais plus de fiche ouverte → pas de reprise', () => {
+            getResumeMobileMap.mockReturnValue(true);
+            state.currentFeatureId = null;
+
+            onHwBack();
+
+            expect(resumeMobileMap).not.toHaveBeenCalled();
         });
     });
 });
