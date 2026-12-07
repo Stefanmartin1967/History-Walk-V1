@@ -28,8 +28,26 @@
 //     que la bande « Filtres actifs » montre sous la recherche, avec un point sur
 //     le bouton Filtre ; un circuit choisi ouvre sa page d'aujourd'hui jusqu'à
 //     la PR 4, et le Back depuis elle rouvre la carte.
-// Historique : [.., #carte, #recherche?, #sheet?]. Ouvrir la recherche remplace
-// l'entrée de l'aperçu, pour que la pile garde cette forme.
+// PR 3, le tiroir de circuits et les drapeaux de départ (plan validé par
+// Stefan le 07/12/2026 : « Oui, on part ») :
+//   - un drapeau au départ de chaque circuit (circuit-starts.js), regroupés
+//     comme les pastilles ; ils suivent les filtres des circuits, pas ceux des
+//     lieux ; un drapeau touché ouvre son circuit ;
+//   - le tiroir (circuit-drawer.js), à mi-hauteur à l'ouverture, la carte
+//     cadrant les lieux au-dessus de lui. Il liste les circuits qui ont au
+//     moins un lieu dans la partie de la carte qu'on voit, entre la recherche
+//     et lui, et suit la carte quand elle bouge ; remonté, il garde ceux de la
+//     carte telle qu'on l'a laissée. Ses filtres sont ceux de « Mes Circuits »
+//     (circuit-filters.js). L'aperçu d'un lieu prend sa place ; la recherche
+//     ouverte le cache ; l'icône de position et la mention des sources restent
+//     au-dessus de lui ;
+//   - un circuit touché, dans le tiroir ou sur un drapeau, ouvre sa page
+//     d'aujourd'hui jusqu'à la PR 4 ; le Back rend la carte et le tiroir comme
+//     on les avait laissés.
+// Historique : [.., #carte, #recherche?, #sheet?] ou [.., #carte, #sheet?] ou
+// [.., #carte, #liste, #filtres?]. Ouvrir la recherche remplace l'entrée de
+// l'aperçu, pour que la pile garde cette forme ; le tiroir remonté a sa propre
+// entrée (#liste), la fenêtre de ses filtres aussi (#filtres).
 //
 // Même carte Leaflet que le suivi et « Autour de moi » (map.js, #map), révélée
 // en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
@@ -46,7 +64,9 @@ import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId } from './utils.js';
-import { pushMobileLevel, replaceMobileLevel, getCurrentView } from './mobile-state.js';
+import {
+    pushMobileLevel, replaceMobileLevel, getCurrentView, setAllCircuitsOrdered,
+} from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { gpsPuckIcon } from './gps-puck.js';
@@ -61,6 +81,12 @@ import {
 import {
     isGeoBlocked, geoErrorTexts, openGeoPermissionHelp, onGeoPermissionGranted, inAppGeoSentence,
 } from './geo-permission.js';
+import {
+    filterCircuits, getActiveCircuitFilters, removeCircuitFilter, resetCircuitFilters,
+    circuitsEmptyHint, openCircuitFiltersSheet, closeCircuitFiltersSheet,
+} from './circuit-filters.js';
+import { mountCircuitDrawer } from './circuit-drawer.js';
+import { createStartLayer, circuitPassesIn } from './circuit-starts.js';
 
 // Message « loin » (décision du 06/12/2026, valable pour toutes les
 // destinations) : la position est à plus de 10 km du cadre des lieux.
@@ -95,6 +121,19 @@ let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois l
 let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
 let _tempMarker = null;    // lieu choisi qu'un filtre cache : son repère, le temps de son aperçu
 let _baseChoice = 'plan';  // fond choisi sur cette carte, gardé tant que Heripia reste ouvert
+let _onResize = null;      // l'écran change de taille : les hauteurs du tiroir suivent
+
+// Tiroir des circuits et drapeaux de départ (PR 3).
+let _drawer = null;        // le tiroir (circuit-drawer.js)
+let _drawerHeight = 'mid'; // sa hauteur, gardée pour le retour d'un circuit ouvert depuis lui
+let _listLevel = false;    // l'entrée #liste est là (tiroir remonté)
+let _filtersLevel = false; // l'entrée #filtres est là (fenêtre des filtres du tiroir)
+let _starts = null;        // les drapeaux (circuit-starts.js)
+let _circuits = [];        // les circuits qui passent les filtres : les drapeaux
+let _here = [];            // ceux qui passent dans la partie visible : la liste
+let _hereBounds = null;    // cette partie, quand on l'a mesurée (gardée tiroir remonté)
+let _onCircuitsChanged = null; // abonnement 'circuit:list-updated'
+let _bottomObserver = null;    // la mention des sources suit le tiroir ou l'aperçu
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
 // option A) ; la recherche de la position s'arrête quand la carte se ferme et
@@ -206,7 +245,7 @@ function buildOverlay() {
         onClose: () => history.back(),
         onPlace: choosePlace,
         onCategory: chooseCategory,
-        onCircuit: exitToCircuit,
+        onCircuit: (id) => exitToCircuit(id, { fromSearch: true }),
     });
 
     const img = overlay.querySelector('#mmap-layer-img');
@@ -241,11 +280,13 @@ function buildOverlay() {
 }
 
 // Ajout et Menu quittent la carte : retour dans l'historique jusqu'à l'entrée
-// d'avant la carte (la recherche et l'aperçu en ont posé chacun une) ; le Back
-// qui en résulte ferme la carte (mobileMapBack), puis la suite se fait.
+// d'avant la carte (la recherche, l'aperçu et le tiroir remonté en ont posé
+// chacun une) ; le Back qui en résulte ferme la carte (mobileMapBack), puis la
+// suite se fait.
 function leaveMap(next) {
     _afterClose = next;
-    history.go(-(1 + (_searchLevel ? 1 : 0) + (isPlaceSheetOpen() ? 1 : 0)));
+    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel].filter(Boolean).length;
+    history.go(-(1 + levels));
 }
 
 /**
@@ -270,6 +311,7 @@ export function openMobileMap(opts = {}) {
     if (!opts.resume) {
         _restoreView = null;
         resetSearch();
+        _hereBounds = null;
     }
 
     setBaseLayer(_baseChoice);
@@ -277,11 +319,23 @@ export function openMobileMap(opts = {}) {
     _bottom = _overlay.querySelector('#mmap-bottom');
     setPosState(_posState);
     refreshLayerButton();
+    buildDrawer(!!opts.resume);
     buildPlaces();
+    buildStarts();
     refreshFilterUi();
+    watchBottom();
 
-    _onMoveEnd = () => refreshLayerThumb();
+    _onMoveEnd = () => {
+        refreshLayerThumb();
+        refreshHere();
+    };
     map.on('moveend', _onMoveEnd);
+    _onResize = () => {
+        if (!_drawer) return;
+        _drawer.setHeight(_drawerHeight, { animate: false });
+        refreshHere();
+    };
+    map.on('resize', _onResize);
     // Un geste sur la carte la libère de la position (planche 09). Les
     // déplacements faits par le code ne déclenchent pas 'dragstart'.
     _dragHandler = () => { if (_posState === 'on') setPosState('free'); };
@@ -296,8 +350,11 @@ export function openMobileMap(opts = {}) {
     requestAnimationFrame(() => {
         if (!_active || !map) return;
         map.invalidateSize();
+        // Les hauteurs du tiroir se mesurent sur l'écran, maintenant à sa taille.
+        _drawer.setHeight(_drawerHeight, { animate: false });
         if (!opts.resume) fitDestination();
         refreshLayerThumb();
+        refreshHere();
     });
 
     // Position autorisée de nouveau (réglages changés, retour dans l'app) après
@@ -319,17 +376,16 @@ export function openMobileMap(opts = {}) {
     }
 }
 
-// Vue de départ : le cadre des lieux de la destination, au-dessus du dock et
-// sous la recherche ; à défaut, le cadre enregistré d'une destination encore
-// vide.
+// Vue de départ : le cadre des lieux de la destination, au-dessus du tiroir à
+// mi-hauteur et sous la recherche (planche 01) ; à défaut, le cadre enregistré
+// d'une destination encore vide.
 function fitDestination() {
     const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
     const frame = currentDestinationFrame() || config?.bounds;
     if (!frame) return;
-    const dock = _overlay && _overlay.querySelector('.mmap-dock');
     map.fitBounds(frame, {
         paddingTopLeft: [20, 72],
-        paddingBottomRight: [20, (dock?.offsetHeight || 64) + 20],
+        paddingBottomRight: [20, drawerCover(_drawerHeight) + 20],
         maxZoom: 16,
         animate: false,
     });
@@ -337,13 +393,23 @@ function fitDestination() {
 
 /**
  * Back pendant la carte d'essai (mobile-nav.onHwBack). Décidé d'après l'entrée
- * où l'on revient, la pile étant [.., #carte, #recherche?, #sheet?] :
+ * où l'on revient, la pile étant [.., #carte, #recherche?, #sheet?],
+ * [.., #carte, #sheet?] ou [.., #carte, #liste, #filtres?] :
+ *   - #liste : la fenêtre des filtres du tiroir se ferme ; il reste remonté ;
  *   - #recherche : on quitte l'aperçu d'un lieu choisi, la liste revient ;
- *   - #carte : la recherche, ou l'aperçu, se ferme ; la carte reste ;
+ *   - #carte : la recherche, ou l'aperçu, se ferme ; le tiroir remonté revient
+ *     à mi-hauteur, comme avec son bouton « Carte » ; la carte reste ;
  *   - plus bas : la carte se ferme (Ajout et Menu y remontent d'un coup).
  */
 export function mobileMapBack() {
     const hash = location.hash;
+    if (hash === '#liste') {
+        if (_filtersLevel) {
+            _filtersLevel = false;
+            closeCircuitFiltersSheet();
+        }
+        return;
+    }
     if (hash === '#recherche' && _searchLevel) {
         closeSheet();
         showSearch();
@@ -351,6 +417,7 @@ export function mobileMapBack() {
     }
     if (hash === '#carte') {
         if (_searchLevel) closeSearch();
+        else if (_listLevel) lowerList();
         else closeSheet();
         return;
     }
@@ -382,6 +449,15 @@ function closeMobileMap({ keepSearch = false } = {}) {
     if (_onFiltered) { eventBus.off('data:filtered', _onFiltered); _onFiltered = null; }
     if (_cluster) { _cluster.remove(); _cluster = null; }
     _markersById = new Map();
+    // Le tiroir et les drapeaux. Sa hauteur et la partie mesurée restent, pour
+    // le retour d'un circuit ouvert depuis lui (resumeMobileMap).
+    if (_filtersLevel) closeCircuitFiltersSheet();
+    _filtersLevel = false;
+    _listLevel = false;
+    if (_onCircuitsChanged) { eventBus.off('circuit:list-updated', _onCircuitsChanged); _onCircuitsChanged = null; }
+    if (_starts) { _starts.remove(); _starts = null; }
+    if (_drawer) { _drawer.remove(); _drawer = null; }
+    if (_bottomObserver) { _bottomObserver.disconnect(); _bottomObserver = null; }
 
     // L'état de la position reste ; sa recherche s'arrête avec la carte.
     stopWatch();
@@ -396,9 +472,12 @@ function closeMobileMap({ keepSearch = false } = {}) {
     if (map) {
         if (_dragHandler) map.off('dragstart', _dragHandler);
         if (_onMoveEnd) map.off('moveend', _onMoveEnd);
+        if (_onResize) map.off('resize', _onResize);
+        map.getContainer().style.removeProperty('--mmap-covered');
     }
     _dragHandler = null;
     _onMoveEnd = null;
+    _onResize = null;
     unbindAttribution();
     // Le suivi et « Autour de moi » n'ont que le Plan.
     setBaseLayer('plan');
@@ -433,6 +512,10 @@ function buildPlaces() {
     _onFiltered = (visible) => {
         showPlaces(visible);
         refreshFilterUi();
+        // Les drapeaux ne suivent pas les filtres des lieux ; mais un lieu
+        // coché « visité » peut faire d'un circuit un circuit « fait », et la
+        // bande, sous la recherche, change le haut de la partie visible.
+        refreshCircuits();
     };
     eventBus.on('data:filtered', _onFiltered);
 }
@@ -535,7 +618,7 @@ function exitToFiche(poiId) {
     const view = getCurrentView();
     closeMobileMap({ keepSearch: _searchLevel });
     _resume = 'fiche';
-    _restoreView = view;
+    keepRestoreView(view);
     openDetailsPanel(index, null, false, { replaceLevel });
 }
 
@@ -600,24 +683,37 @@ function fitVisiblePlaces() {
         .map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
     if (!_overlay || points.length === 0) return;
     const head = _overlay.querySelector('.mmap-head');
-    const dock = _overlay.querySelector('.mmap-dock');
     const top = head ? head.getBoundingClientRect().bottom : 60;
     map.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: [20, Math.round(top) + 12],
-        paddingBottomRight: [20, (dock?.offsetHeight || 64) + 20],
+        paddingBottomRight: [20, drawerCover(_drawerHeight) + 20],
         maxZoom: 16,
     });
 }
 
 // Un circuit choisi : son écran sur la carte arrive avec la PR 4. D'ici là, sa
-// page d'aujourd'hui, qui remplace l'entrée #recherche : le Back depuis elle
-// rouvre la carte où on l'a laissée (mobile-nav.onHwBack).
-function exitToCircuit(id) {
+// page d'aujourd'hui. Choisi dans la recherche, elle remplace l'entrée
+// #recherche. Touché sur un drapeau, aperçu ouvert, elle remplace celle de
+// l'aperçu (la recherche d'où venait le lieu reste, comme pour sa fiche).
+// Sinon, elle s'empile sur #carte, ou sur #liste (tiroir remonté). Le Back
+// depuis elle rouvre la carte où on l'a laissée (mobile-nav.onHwBack), le
+// tiroir à sa hauteur.
+function exitToCircuit(id, { fromSearch = false } = {}) {
     const view = getCurrentView();
-    closeMobileMap();
+    const replaceLevel = fromSearch || location.hash === '#sheet';
+    closeMobileMap({ keepSearch: !fromSearch && _searchLevel });
     _resume = 'circuit';
-    _restoreView = view;
-    eventBus.emit('mobile:open-circuit', { id, replaceLevel: true });
+    keepRestoreView(view);
+    eventBus.emit('mobile:open-circuit', { id, replaceLevel });
+}
+
+// La vue d'où l'on a ouvert la carte, gardée quand une fiche ou un circuit la
+// remplace : la première. Après un retour sur la carte, la vue dessous est
+// celle qu'on vient de quitter (la liste des circuits, ou la page d'un circuit
+// refermée) : la garder ferait quitter la carte sur elle, sur une page vide
+// pour un circuit (trouvé en vérifiant la PR 3, le 07/12/2026).
+function keepRestoreView(view) {
+    if (!_restoreView) _restoreView = view;
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────
@@ -648,6 +744,197 @@ function chipHtml({ id, section, label }) {
     return `<button type="button" class="mmap-chip" data-remove="${escapeHtml(id)}"`
         + ` aria-label="Retirer le filtre ${escapeHtml(label)}">`
         + `${ico}<span>${escapeHtml(label)}</span><i data-lucide="x"></i></button>`;
+}
+
+// ─── TIROIR DES CIRCUITS ET DRAPEAUX DE DÉPART ────────────────────────────────
+
+function buildDrawer(resume) {
+    _drawer = mountCircuitDrawer(_bottom, {
+        space: drawerSpace,
+        onRequestHeight: requestDrawerHeight,
+        onOpen: openCircuitFromList,
+        onToggled: refreshCircuits,
+        onFilters: openDrawerFilters,
+        onRemoveFilter: (id) => { if (removeCircuitFilter(id)) refreshCircuits(); },
+        onResetFilters: () => { resetCircuitFilters(); refreshCircuits(); },
+    });
+    // À mi-hauteur à l'ouverture. Au retour d'un circuit ouvert depuis lui, la
+    // hauteur où on l'avait laissé : remonté, le Back a retrouvé l'entrée #liste.
+    if (!resume) _drawerHeight = 'mid';
+    else if (location.hash === '#liste') _drawerHeight = 'high';
+    else if (_drawerHeight === 'high') _drawerHeight = 'mid';
+    _listLevel = _drawerHeight === 'high';
+    _drawer.setHeight(_drawerHeight, { animate: false });
+}
+
+// La place du tiroir : la hauteur de l'écran, le dock dessous ; remonté, il
+// s'arrête 8 px sous le haut de l'écran (planche 03), marge du téléphone
+// comprise (la recherche est à 12 px de cette marge).
+function drawerSpace() {
+    const top = _overlay.querySelector('.mmap-top');
+    const dock = _overlay.querySelector('.mmap-dock');
+    return {
+        screen: _overlay.clientHeight,
+        below: dock ? dock.offsetHeight : 0,
+        above: top ? Math.max(8, top.offsetTop - 4) : 8,
+    };
+}
+
+function buildStarts() {
+    _starts = createStartLayer(map, openCircuitFromFlag);
+    _onCircuitsChanged = () => refreshCircuits();
+    eventBus.on('circuit:list-updated', _onCircuitsChanged);
+    refreshCircuits();
+}
+
+// Le doigt, la poignée ou « Carte » demandent une hauteur. Remonter pose
+// l'entrée #liste ; quitter le tiroir remonté la retire : le Back qui suit
+// trouve #carte sans tiroir remonté, et ne fait rien d'autre (mobileMapBack).
+function requestDrawerHeight(next) {
+    if (!_drawer) return;
+    if (next === _drawerHeight) { _drawer.setHeight(next); return; }
+    if (next === 'high') {
+        pushMobileLevel('liste');
+        _listLevel = true;
+        applyDrawerHeight('high');
+        return;
+    }
+    const leaving = _listLevel;
+    _listLevel = false;
+    applyDrawerHeight(next);
+    if (leaving) history.back();
+}
+
+// Le Back, tiroir remonté : il revient à mi-hauteur, comme avec « Carte ».
+function lowerList() {
+    _listLevel = false;
+    applyDrawerHeight('mid');
+}
+
+function applyDrawerHeight(next) {
+    _drawerHeight = next;
+    _drawer.setHeight(next);
+    refreshHere();
+}
+
+// Les filtres des circuits, ou les circuits eux-mêmes, ont changé : les
+// drapeaux et la liste suivent.
+function refreshCircuits() {
+    if (!_active || !_drawer) return;
+    _circuits = filterCircuits();
+    if (_starts) _starts.show(_circuits);
+    refreshHere();
+}
+
+// « Ici » : les circuits qui ont au moins un lieu dans la partie de la carte
+// qu'on voit, entre la recherche et le tiroir. Tiroir baissé, on en voit plus.
+// Remonté, il garde la partie mesurée avant : la carte, dessous, ne se voit
+// plus. Tant que la carte n'a pas sa taille, tous les circuits.
+function refreshHere() {
+    if (!_active || !_drawer) return;
+    if (_drawerHeight !== 'high') _hereBounds = visibleBounds(drawerCover(_drawerHeight)) || _hereBounds;
+    _here = _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)) : _circuits;
+    _drawer.render({
+        circuits: _here,
+        total: _circuits.length,
+        hasAny: (state.officialCircuits?.length || 0) + (state.myCircuits?.length || 0) > 0,
+        filters: getActiveCircuitFilters(),
+        emptyHint: circuitsEmptyHint(),
+    });
+}
+
+// Un circuit touché dans le tiroir : sur sa page, le glissement d'un circuit à
+// l'autre suit la liste du tiroir, comme celle de « Mes Circuits ».
+function openCircuitFromList(id) {
+    setAllCircuitsOrdered(_here);
+    exitToCircuit(id);
+}
+
+function openCircuitFromFlag(id) {
+    setAllCircuitsOrdered(_here.some((c) => String(c.id) === String(id)) ? _here : _circuits);
+    exitToCircuit(id);
+}
+
+// Le bouton des filtres du tiroir remonté : la fenêtre de « Mes Circuits », sur
+// sa propre entrée d'historique ; le Back la ferme, comme sa croix.
+function openDrawerFilters() {
+    if (_filtersLevel || _drawerHeight !== 'high') return;
+    pushMobileLevel('filtres');
+    _filtersLevel = true;
+    openCircuitFiltersSheet({
+        onChange: refreshCircuits,
+        count: () => _here.length,
+        onRequestClose: () => history.back(),
+    });
+}
+
+// ─── LA PARTIE VISIBLE DE LA CARTE ────────────────────────────────────────────
+// Le haut est sous la recherche (et la bande) ; le bas est couvert par le dock,
+// puis par le tiroir ou l'aperçu.
+
+// Hauteur couverte en bas par le dock et le tiroir à cette hauteur.
+function drawerCover(height) {
+    const dock = _overlay && _overlay.querySelector('.mmap-dock');
+    return (dock?.offsetHeight || 64) + (_drawer ? _drawer.heightPx(height) : 0);
+}
+
+// Hauteur couverte maintenant : l'aperçu ouvert, ou le tiroir.
+function currentCover() {
+    const sheet = _bottom && _bottom.querySelector('.pv-sheet');
+    if (!sheet) return drawerCover(_drawerHeight);
+    const dock = _overlay.querySelector('.mmap-dock');
+    return (dock?.offsetHeight || 64) + sheet.offsetHeight;
+}
+
+function headBottom() {
+    const head = _overlay && _overlay.querySelector('.mmap-head');
+    if (!head) return 0;
+    const top = map.getContainer().getBoundingClientRect().top;
+    return Math.max(0, Math.round(head.getBoundingClientRect().bottom - top));
+}
+
+// La partie visible, le bas couvert sur cette hauteur ; null tant que la carte
+// n'a pas sa taille.
+function visibleBounds(cover) {
+    const size = map.getSize();
+    if (!size || !(size.x > 0) || !(size.y > 0)) return null;
+    const top = headBottom();
+    const bottom = size.y - cover;
+    if (!(bottom > top)) return null;
+    return L.latLngBounds(map.containerPointToLatLng([0, top]), map.containerPointToLatLng([size.x, bottom]));
+}
+
+// Le centre à donner à la carte, à ce zoom, pour que ce point tombe au milieu
+// de la partie visible, et non sous le tiroir.
+function centerFor(ll, zoom) {
+    const size = map.getSize();
+    if (!size || !(size.y > 0)) return ll;
+    const top = headBottom();
+    const bottom = size.y - currentCover();
+    const shift = Math.round(size.y / 2 - (top + bottom) / 2);
+    if (!shift || !(bottom > top)) return ll;
+    return map.unproject(map.project(L.latLng(ll[0], ll[1]), zoom).add([0, shift]), zoom);
+}
+
+// La carte suit la position quand le point quitte le milieu de la partie visible.
+function followBounds() {
+    return (visibleBounds(currentCover()) || map.getBounds()).pad(-0.25);
+}
+
+// La mention des sources reste lisible, 8 px au-dessus du tiroir ou de
+// l'aperçu, à côté de l'icône de position (style/mobile-map.css,
+// --mmap-covered). Elle suit le tiroir qu'on tire.
+function watchBottom() {
+    if (typeof ResizeObserver === 'undefined') return;
+    _bottomObserver = new ResizeObserver(placeAttribution);
+    _bottomObserver.observe(_bottom);
+}
+
+function placeAttribution() {
+    if (!_bottom || !map) return;
+    const row = _bottom.querySelector('.mmap-ctl-row');
+    const covered = Math.max(0, _bottom.offsetHeight - (row ? row.offsetHeight : 0));
+    map.getContainer().style.setProperty('--mmap-covered', `${covered}px`);
 }
 
 // ─── FONDS DE CARTE ───────────────────────────────────────────────────────────
@@ -776,7 +1063,8 @@ function turnOff() {
 }
 
 function flyToPosition(ll) {
-    map.flyTo(ll, Math.max(map.getZoom(), 16), { animate: true, duration: 0.6 });
+    const zoom = Math.max(map.getZoom(), 16);
+    map.flyTo(centerFor(ll, zoom), zoom, { animate: true, duration: 0.6 });
 }
 
 function startWatch() {
@@ -851,10 +1139,10 @@ function onPosition(pos) {
         return;
     }
     if (next === 'go') { flyToPosition(ll); return; }
-    // La carte suit : elle ne bouge que quand le point quitte le milieu de
-    // l'écran, et jamais sous un aperçu ouvert (comme le suivi).
-    if (_posState === 'on' && !isPlaceSheetOpen() && !map.getBounds().pad(-0.25).contains(ll)) {
-        map.panTo(ll, { animate: true, duration: 0.5 });
+    // La carte suit : elle ne bouge que quand le point quitte le milieu de la
+    // partie qu'on voit, et jamais sous un aperçu ouvert (comme le suivi).
+    if (_posState === 'on' && !isPlaceSheetOpen() && !followBounds().contains(ll)) {
+        map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
     }
 }
 
