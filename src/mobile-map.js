@@ -191,6 +191,14 @@ function buildOverlay() {
         </nav>
     `;
     map.getContainer().appendChild(overlay);
+    // L'écran vit DANS le conteneur Leaflet : sans ça, un doigt ou la molette
+    // posés sur la recherche, sa liste, la bande, le dock ou l'aperçu agiraient
+    // aussi sur la carte. La liste des résultats ne défilait pas, et la carte
+    // bougeait derrière (trouvé par Stefan le 07/12/2026). Même parade que la
+    // bande « Filtres actifs » du PC (active-filters-band.js). Sur les parties
+    // vides de l'écran (pointer-events: none), les gestes vont droit à la carte.
+    L.DomEvent.disableClickPropagation(overlay);
+    L.DomEvent.disableScrollPropagation(overlay);
     createIcons({ icons: appIcons, root: overlay });
     mountMapSearch(overlay.querySelector('#mmap-head'), overlay, {
         destName: getActiveDestinationName(),
