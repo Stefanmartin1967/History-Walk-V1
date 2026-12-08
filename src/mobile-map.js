@@ -118,7 +118,7 @@ import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, calculateDistance, getAccessPoint, getZoneFromCoords } from './utils.js';
-import { pushMobileLevel, replaceMobileLevel, setCurrentView } from './mobile-state.js';
+import { pushMobileLevel, replaceMobileLevel, setCurrentView, setFollowActive } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { gpsPuckIcon } from './gps-puck.js';
@@ -1233,6 +1233,7 @@ function followCircuit() {
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
         hadFix: false,  // une position est arrivée depuis le début du suivi
     };
+    setFollowActive(true);
     pushMobileLevel('suivi');
     showFollow();
     setPosState('on');
@@ -1299,6 +1300,7 @@ function endFollowRun() {
     if (!_fwRun) return;
     const prev = _fwRun.prevPos;
     _fwRun = null;
+    setFollowActive(false);
     _onFix = null;
     if (prev === 'off') turnOff();
     else if (_posState !== 'off') setPosState(prev);

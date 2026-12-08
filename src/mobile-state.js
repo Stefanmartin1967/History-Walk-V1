@@ -13,6 +13,11 @@ let currentView = 'carte';
 // (getEffectiveSort, circuit-filters.js).
 export const DEFAULT_MOBILE_SORT = 'proximity_asc';
 let mobileSort = DEFAULT_MOBILE_SORT;
+// Un suivi en cours sur la carte du téléphone (mobile-map.js), gardé quand une
+// fiche est posée dessus. Lu par circuit.js (refreshActiveCircuitAfterSync) :
+// une synchro ne recharge pas le circuit en pleine marche. Ici plutôt que dans
+// mobile-map.js, qui importe circuit.js.
+let followActive = false;
 
 // ─── Getters / Setters ────────────────────────────────────────────────────────
 
@@ -21,6 +26,9 @@ export function setCurrentView(v) { currentView = v; }
 
 export function getMobileSort() { return mobileSort; }
 export function setMobileSort(s) { mobileSort = s; }
+
+export function isFollowActive() { return followActive; }
+export function setFollowActive(on) { followActive = on === true; }
 
 // ─── Utilitaires purs (aucune dépendance externe) ────────────────────────────
 

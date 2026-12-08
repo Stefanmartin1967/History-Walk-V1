@@ -8,7 +8,7 @@ import { switchSidebarTab } from './ui-sidebar.js';
 import { getPoiId, getPoiName, applyFilters, recomputeVu } from './data.js';
 import { getRealDistance, getOrthodromicDistance, getZoneFromCoords, getPoiProp } from './utils.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData, getPoiPhotos, getPendingAdminPhotos } from './database.js';
-import { isMobileView } from './mobile-state.js';
+import { isMobileView, isFollowActive } from './mobile-state.js';
 import * as View from './circuit-view.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
@@ -760,14 +760,16 @@ export function navigatePoiDetails(direction) {
  * Après une synchro qui a modifié le circuit OUVERT (22/11/2026, essai de Stefan :
  * Edge gardait l'ancien tracé à l'écran jusqu'à rouvrir le circuit) : il est
  * rechargé. Pas pendant le panneau Itinéraire (l'auteur est en train de tracer).
- * Pendant le suivi sur téléphone : on prévient, sans couper la marche.
+ * Pendant le suivi sur téléphone : on prévient, sans couper la marche (la
+ * marque du suivi de la carte, mobile-state.js ; avant le 08/12/2026, la classe
+ * body.follow-active de l'ancien suivi, que le suivi de la carte ne posait pas).
  * @param {Array<string>} ids circuits modifiés par la synchro
  */
 export async function refreshActiveCircuitAfterSync(ids = []) {
     const id = state.activeCircuitId;
     if (!id || !ids.map(String).includes(String(id))) return;
     if (state.routePanelOpen) return;
-    if (document.body.classList.contains('follow-active')) {
+    if (isFollowActive()) {
         showToast("Ce circuit a été modifié sur un autre appareil. Il sera à jour la prochaine fois que vous l'ouvrirez.", 'info', 8000);
         return;
     }

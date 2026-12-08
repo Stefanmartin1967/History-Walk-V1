@@ -89,6 +89,7 @@ vi.mock('../src/database.js', () => ({
 }));
 
 vi.mock('../src/mobile-state.js', () => ({
+    isFollowActive: vi.fn(() => false),
     isMobileView: vi.fn(() => false)
 }));
 
@@ -133,7 +134,7 @@ import { DOM } from '../src/ui-dom.js';
 import { showToast } from '../src/toast.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData } from '../src/database.js';
 import { recomputeVu, applyFilters } from '../src/data.js';
-import { isMobileView } from '../src/mobile-state.js';
+import { isMobileView, isFollowActive } from '../src/mobile-state.js';
 import { eventBus } from '../src/events.js';
 import { pushToGist } from '../src/gist-sync.js';
 import {
@@ -148,6 +149,7 @@ import {
     loadCircuitFromIds,
     loadCircuitById,
     reloadMissingTraceOnReconnect,
+    refreshActiveCircuitAfterSync,
     saveCircuitDraft,
     loadCircuitDraft,
     updateCircuitMetadata
@@ -1027,6 +1029,45 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
 
         expect(updateCircuitHeader).toHaveBeenCalled();
         expect(redrawn).toEqual(['HW-off']);
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Une synchro a modifié le circuit ouvert (08/12/2026) : rechargé, sauf pendant
+// le suivi de la carte du téléphone, où l'on prévient sans couper la marche.
+// Avant, la garde lisait body.follow-active, que le suivi de la carte ne posait pas.
+describe('refreshActiveCircuitAfterSync — synchro et suivi', () => {
+    const GPX = '<gpx><trk><trkseg>'
+        + '<trkpt lat="33.1" lon="10.1"/><trkpt lat="33.2" lon="10.2"/>'
+        + '</trkseg></trk></gpx>';
+
+    beforeEach(() => {
+        resetState();
+        vi.clearAllMocks();
+        fetchWithTimeout.mockResolvedValue({ ok: true, text: async () => GPX });
+        isFollowActive.mockReturnValue(false);
+        state.officialCircuits = [{ id: 'HW-off', name: 'O', poiIds: [], file: 'djerba/O.gpx', isOfficial: true }];
+        state.activeCircuitId = 'HW-off';
+    });
+
+    it('sans suivi : le circuit ouvert est rechargé', async () => {
+        await refreshActiveCircuitAfterSync(['HW-off']);
+        expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
+        expect(showToast).not.toHaveBeenCalled();
+    });
+
+    it('pendant le suivi : un message, et rien n\'est rechargé', async () => {
+        isFollowActive.mockReturnValue(true);
+        await refreshActiveCircuitAfterSync(['HW-off']);
+        expect(fetchWithTimeout).not.toHaveBeenCalled();
+        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('modifié sur un autre appareil'), 'info', 8000);
+        expect(state.activeCircuitId).toBe('HW-off');
+    });
+
+    it('un autre circuit modifié : rien', async () => {
+        await refreshActiveCircuitAfterSync(['autre']);
+        expect(fetchWithTimeout).not.toHaveBeenCalled();
+        expect(showToast).not.toHaveBeenCalled();
     });
 });
 
