@@ -7,12 +7,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // cet appareil » et boutons « Plus tard » / « Relier à mon compte Google » ; en
 // admin, le bouton « J'ai compris » d'avant (pas de proposition Google).
 
-const h = vi.hoisted(() => ({ resolve: null, opened: [], state: { isAdmin: false } }));
+const h = vi.hoisted(() => ({ resolve: null, opened: [], state: { isAdmin: false }, mobile: false }));
 vi.mock('../src/modal.js', () => ({
     openHwModal: vi.fn((opts) => { h.opened.push(opts); return new Promise(r => { h.resolve = r; }); }),
     closeHwModal: vi.fn((v) => h.resolve?.(v)),
 }));
 vi.mock('../src/state.js', () => ({ state: h.state }));
+vi.mock('../src/mobile-state.js', () => ({ isMobileView: () => h.mobile }));
 const linkNow = vi.fn();
 vi.mock('../src/sync-reminders.js', () => ({ linkNow: () => linkNow() }));
 
@@ -21,7 +22,7 @@ let showVersionNoteIfNeeded;
 
 beforeEach(async () => {
     localStorage.clear();
-    h.opened = []; h.resolve = null; h.state.isAdmin = false;
+    h.opened = []; h.resolve = null; h.state.isAdmin = false; h.mobile = false;
     linkNow.mockClear();
     document.body.innerHTML = '';
     ({ showVersionNoteIfNeeded } = await import('../src/version-note.js'));
@@ -107,6 +108,14 @@ describe('showVersionNoteIfNeeded — contenu', () => {
     });
     it('« Pour commencer » (texte validé le 11/10/2026)', () => {
         expect(body()).toMatch(/<strong>Pour commencer :<\/strong> ouvrez un circuit, ou cherchez un lieu\s+par son nom\./);
+    });
+    it('sur le téléphone, « Pour commencer » montre la liste du bas (texte validé le 08/12/2026)', () => {
+        h.mobile = true;
+        const b = body();
+        expect(b).toMatch(/<strong>Pour commencer :<\/strong> touchez un circuit dans la liste\s+du bas, ou cherchez un lieu par son nom\./);
+        expect(b).not.toContain('ouvrez un circuit');
+        expect(b.match(/Pour commencer/g)).toHaveLength(1);
+        expect(b.indexOf('Vos données restent')).toBeLessThan(b.indexOf('Pour commencer'));
     });
     it('ne cite pas la boussole, ni « ces services »', () => {
         const b = body();

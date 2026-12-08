@@ -12,6 +12,7 @@
 
 import { openHwModal, closeHwModal } from './modal.js';
 import { state } from './state.js';
+import { isMobileView } from './mobile-state.js';
 import { detectInAppBrowser, inAppBrowserLabel, openInBrowserHint } from './in-app-browser.js';
 
 const NOTE_KEY = 'hw_version_note_seen';
@@ -37,6 +38,12 @@ const NOTE_BODY = `
     <p><strong>Pour commencer :</strong> ouvrez un circuit, ou cherchez un lieu
     par son nom.</p>
 `;
+
+// Sur le téléphone, qui s'ouvre sur la carte (PR 8 de la carte du téléphone),
+// « Pour commencer » montre où toucher (texte validé par Stefan le 08/12/2026).
+// NOTE_VERSION ne bouge pas : la note ne repasse pas devant ceux qui l'ont fermée.
+const PHONE_START = `<p><strong>Pour commencer :</strong> touchez un circuit dans la liste
+    du bas, ou cherchez un lieu par son nom.</p>`;
 
 // Écrans 11-12 (textes validés par Stefan le 19/11/2026), avant « Pour commencer ».
 // « sauvegarde complète » est devenu « Sauvegarder mes photos » (PR 3, Données / Photos).
@@ -82,9 +89,12 @@ export function showVersionNoteIfNeeded() {
     // Admin : pas de proposition Google (ses données suivent par GitHub).
     const offerGoogle = !state.isAdmin && !inApp;
     const extra = inApp ? inAppParagraph(inApp) : (offerGoogle ? SYNC_PARAGRAPH : '');
-    const body = extra
-        ? NOTE_BODY.replace('<p><strong>Pour commencer', () => `${extra}<p><strong>Pour commencer`)
+    const base = isMobileView()
+        ? NOTE_BODY.replace(/<p><strong>Pour commencer[\s\S]*?<\/p>/, () => PHONE_START)
         : NOTE_BODY;
+    const body = extra
+        ? base.replace('<p><strong>Pour commencer', () => `${extra}<p><strong>Pour commencer`)
+        : base;
     const footer = offerGoogle
         ? `<button class="btn btn-secondary" type="button" data-note-later>Plus tard</button>
            <button class="btn btn-primary" type="button" data-note-link>Relier à mon compte Google</button>`

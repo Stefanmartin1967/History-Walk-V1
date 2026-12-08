@@ -33,3 +33,24 @@ describe('aides — vocabulaire', () => {
         expect(text).not.toMatch(/Importer photos GPS/);
     });
 });
+
+// La carte du téléphone (PR 8c, textes validés par Stefan le 08/12/2026) :
+// l'aide décrit la carte d'ouverture, le bouton « Suivre ce circuit » et le
+// guidage vers le départ ; plus la carte à part du bouton « Carte ».
+describe('aide « Utiliser Mes circuits » — le téléphone', () => {
+    const phone = () => textOf(help.GUIDE_MES_CIRCUITS.sections[5]).replace(/\s+/g, ' ');
+
+    it('la carte d\'ouverture, « Suivre ce circuit », le départ, l\'icône de position', () => {
+        const t = phone();
+        expect(t).toContain('Sur téléphone, Heripia s\'ouvre sur la carte');
+        expect(t).toContain('« Suivre ce circuit »');
+        expect(t).toContain('« Départ à 2,1 km, vers l\'est »');
+        expect(t).toContain('icône de position');
+    });
+
+    it('plus de bouton « Carte » ni de « carte plein écran »', () => {
+        const t = phone();
+        expect(t).not.toContain('« Carte »');
+        expect(t).not.toContain('plein écran');
+    });
+});
