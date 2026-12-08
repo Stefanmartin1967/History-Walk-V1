@@ -112,6 +112,15 @@ vi.mock('../src/mobile-menu.js', () => ({
     renderMobileMenu: vi.fn()
 }));
 
+// La carte, écran d'ouverture (PR 8) : « Mes Circuits » y ramène.
+vi.mock('../src/mobile-map.js', () => ({
+    isMobileMapActive: vi.fn(() => false),
+    mobileMapBack: vi.fn(),
+    getResumeMobileMap: vi.fn(() => false),
+    resumeMobileMap: vi.fn(),
+    goHomeMap: vi.fn(),
+}));
+
 import { state } from '../src/state.js';
 import { eventBus } from '../src/events.js';
 import {
@@ -125,6 +134,7 @@ import { renderMobileCircuitsList } from '../src/mobile-circuits.js';
 import { renderMobileMenu } from '../src/mobile-menu.js';
 import { getSearchResults } from '../src/search.js';
 import { openDetailsPanel } from '../src/ui-details.js';
+import { goHomeMap } from '../src/mobile-map.js';
 import {
     initMobileNavListeners,
     switchMobileView,
@@ -174,11 +184,12 @@ describe('initMobileNavListeners', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 describe('switchMobileView — routing', () => {
-    it('view="circuits" : setMobileCurrentPage(1) + renderMobileCircuitsList', () => {
-        getCurrentView.mockReturnValue('search'); // pour pas que ça bloque le push (mais 'circuits' ne pousse jamais)
+    it('view="circuits" : la carte, écran d\'ouverture, sans rien rendre dessous (PR 8)', () => {
+        getCurrentView.mockReturnValue('search');
         switchMobileView('circuits');
-        expect(setMobileCurrentPage).toHaveBeenCalledWith(1);
-        expect(renderMobileCircuitsList).toHaveBeenCalled();
+        expect(goHomeMap).toHaveBeenCalledWith();
+        expect(setMobileCurrentPage).not.toHaveBeenCalled();
+        expect(renderMobileCircuitsList).not.toHaveBeenCalled();
     });
 
     it('view="search" : DOM rendu (mobile-search-input présent)', () => {

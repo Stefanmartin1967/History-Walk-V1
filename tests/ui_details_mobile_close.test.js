@@ -146,4 +146,15 @@ describe('la fiche venue de l\'aperçu de la nouvelle carte', () => {
         expect(eventBus.emit).toHaveBeenCalledWith('details-panel:closed');
         expect(eventBus.emit).toHaveBeenCalledWith('mobile:render-circuits-list');
     });
+
+    it('sans fermeture donnée, sur son entrée (#p) : la croix fait le Back, comme le téléphone (PR 8)', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        history.replaceState(null, '', '#p');
+        openDetailsPanel(1);
+        closeBtn().click();
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(eventBus.emit).not.toHaveBeenCalledWith('details-panel:closed'); // onHwBack la fermera
+        history.replaceState(null, '', location.pathname);
+        back.mockRestore();
+    });
 });

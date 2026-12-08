@@ -52,7 +52,7 @@
          Georgia → Spectral au premier affichage d'une fiche. Le sous-ensemble
          latin-ext ne se charge que si une page en a besoin. -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/spectral/spectral-latin-700-normal.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=8.86">
+    <link rel="stylesheet" href="style.css?v=8.87">
     <!-- Mon Espace user (refonte V3 23/05/2026 : 2 onglets Sauvegarde+Corbeille).
          Lien direct car les @imports CSS dans style.css sont cachés par Vite en
          dev — voir note historique sur le boot splash en bas de style.css. -->
@@ -493,25 +493,18 @@
                  Quand rempli, masque automatiquement le #mobile-dock via CSS. -->
             <div id="mobile-view-footer" class="mobile-view-footer"></div>
 
+            <!-- Le dock du Menu, posé sur la carte : les quatre boutons du dock
+                 de la carte (mobile-map.js), « Carte » et « Filtre » y ramènent
+                 (PR 8, 08/12/2026). -->
             <div id="mobile-dock">
                 <nav id="mobile-nav" class="mobile-nav" aria-label="Navigation principale">
-                    <button class="mobile-nav-btn" data-view="circuits" aria-label="Circuits">
-                        <i data-lucide="route"></i>
-                        <span>Circuits</span>
-                    </button>
-
-                    <button class="mobile-nav-btn" data-view="search" aria-label="Rechercher">
-                        <i data-lucide="search"></i>
-                        <span>Rech.</span>
-                    </button>
-
-                    <button class="mobile-nav-btn" id="btn-mobile-around" aria-label="Carte autour de moi">
+                    <button class="mobile-nav-btn" id="btn-mobile-map" aria-label="Carte">
                         <i data-lucide="map"></i>
                         <span>Carte</span>
                     </button>
 
                     <button class="mobile-nav-btn" id="btn-mobile-filter" aria-label="Filtres">
-                        <i data-lucide="list"></i>
+                        <i data-lucide="list-filter"></i>
                         <span>Filtre</span>
                     </button>
 

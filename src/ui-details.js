@@ -738,8 +738,12 @@ function setupDetailsEventListeners(poiId) {
     // Nav prev/next : eyebrow chevrons (PC + mobile, cf. setupEyebrowNav)
     // + swipe horizontal sur mobile (cf. mobile-nav.js).
     if (isMobileView()) {
+        // Sans fermeture donnée : la fiche a son entrée (#p), le Back la
+        // retire (mobile-nav.onHwBack), comme le Back du téléphone ; la carte
+        // revient si la fiche était posée sur elle (PR 8).
         document.getElementById('details-close-btn')?.addEventListener('click', () => {
             if (mobileClose) mobileClose();
+            else if (location.hash === '#p') history.back();
             else closeDetailsPanel(true);
         });
     } else {

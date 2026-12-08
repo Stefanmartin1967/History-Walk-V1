@@ -1297,18 +1297,22 @@ html[data-theme="nuit"] .cc-hero {
 .official-list-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .official-list-name { font-size: 15px; }
 .official-list-meta { font-size: 12px; color: var(--ink-soft); }
-/* Point bleu « il reste une fiche à revoir » sur la roue dentée (écrans 23 et 25). */
+/* Point bleu « il reste une fiche à revoir » sur la roue dentée (écrans 23 et 25),
+   et sur « Menu » du dock de la carte du téléphone (PR 8). */
 #btn-tools-menu, .mobile-nav-btn[data-view="actions"] { position: relative; }
 #btn-tools-menu.has-attention::after,
-.mobile-nav-btn[data-view="actions"].has-attention::after {
+.mobile-nav-btn[data-view="actions"].has-attention::after,
+#mmap-dock-menu.has-attention::after {
     content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%;
     background: var(--info-fg); border: 2px solid var(--surface);
 }
 #btn-tools-menu.has-attention::after { top: -3px; right: -3px; }
 .mobile-nav-btn[data-view="actions"].has-attention::after { top: 2px; left: calc(50% + 6px); }
+#mmap-dock-menu.has-attention::after { top: 7px; left: calc(50% + 6px); }
 /* Ambre : un texte modifié sur deux appareils attend un choix (synchro, écran 39). */
 #btn-tools-menu.has-attention--choose::after,
-.mobile-nav-btn[data-view="actions"].has-attention--choose::after { background: var(--warn-fg); }
+.mobile-nav-btn[data-view="actions"].has-attention--choose::after,
+#mmap-dock-menu.has-attention--choose::after { background: var(--warn-fg); }
 .tools-menu-item--choose { background: var(--warn-soft); }
 .tools-menu-item--choose .tools-menu-badge { background: var(--warn-fg); color: var(--ink); }
 .tools-menu-item--attention { background: var(--info-soft); }

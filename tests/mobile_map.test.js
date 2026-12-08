@@ -17,6 +17,10 @@
 // le lien d'un circuit partagé et « départ à … ».
 // PR 5, plan validé le 07/12/2026 : le suivi sur la même carte (son écran :
 // follow-screen.js ; son tableau : walk_progress.test.js).
+// PR 8a, plan validé le 08/12/2026 : la bascule. La carte est l'écran
+// d'ouverture : le Back ne la ferme plus ; le Menu et les fiches se posent sur
+// elle (elle se ferme dessous, le Back la rend) ; Ajout reste sur la carte ;
+// goHomeMap, le lien d'un circuit et celui d'un lieu.
 
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -235,6 +239,7 @@ vi.mock('../src/mobile-state.js', () => ({
     pushMobileLevel: h.pushMobileLevel,
     replaceMobileLevel: h.replaceMobileLevel,
     getCurrentView: () => h.currentView,
+    setCurrentView: (v) => { h.currentView = v; },
 }));
 // La bande « Filtres actifs » lit la même source que celle du PC.
 vi.mock('../src/filter-panel.js', () => ({
@@ -398,17 +403,18 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-    // La fenêtre « Filtres » posée sur #actions (son entrée est factice ici) :
-    // un premier Back la ferme, le suivant ferme la carte.
-    for (let i = 0; i < 3 && mm.isMobileMapActive(); i++) {
-        setHash('#actions');
-        mm.mobileMapBack();
-    }
+    // Le Back ne ferme plus la carte (PR 8) : le Menu, posé sur elle, la ferme.
+    if (mm.isMobileMapActive()) closeMap();
 });
 
 function openMap() {
     mm.openMobileMap();
     runRafs();
+}
+
+// Le Menu du dock se pose sur la carte, qui se ferme dessous (PR 8).
+function closeMap() {
+    $('#mmap-dock-menu').click();
 }
 
 describe('pastilleDiameter : la taille d\'une pastille selon son nombre de lieux', () => {
@@ -529,8 +535,7 @@ describe('fonds de carte', () => {
     it('la carte fermée rend le Plan aux autres écrans ; rouverte, elle reprend le Satellite', () => {
         openMap();
         $('#mmap-layer').click();
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         expect(h.setBaseLayer).toHaveBeenLastCalledWith('plan');
         openMap();
         expect(h.setBaseLayer).toHaveBeenLastCalledWith('satellite');
@@ -566,14 +571,14 @@ describe('aperçu d\'un lieu', () => {
         expect(mm.isMobileMapActive()).toBe(true);
     });
 
-    it('le Back suivant ferme la carte', () => {
+    it('sans rien d\'ouvert, le Back laisse la carte : sous son entrée, il quitte Heripia (PR 8)', () => {
         openMap();
-        setHash('#actions');
+        setHash('#actions'); // une entrée laissée par un rechargement
         mm.mobileMapBack();
-        expect(mm.isMobileMapActive()).toBe(false);
-        expect(document.body.classList.contains('mmap-active')).toBe(false);
-        expect($('.mmap-ui')).toBeNull();
-        expect(cluster().removed).toBe(true);
+        expect(mm.isMobileMapActive()).toBe(true);
+        setHash(''); // le démarrage sans adresse vaut #carte
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(true);
         expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', expect.anything());
     });
 });
@@ -610,35 +615,30 @@ describe('« Fiche », puis retour à la carte', () => {
         expect(mm.getResumeMobileMap()).toBe(false);
     });
 
-    it('en quittant la carte ensuite, la vue d\'où on l\'avait ouverte revient', () => {
+    it('la fiche fermée sans le Back (sa corbeille) : le Back qui retire son entrée, une fois (PR 8)', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
         openFiche();
-        mm.resumeMobileMap();
-        runRafs();
-        setHash('#actions');
-        mm.mobileMapBack();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-    });
-
-    it('une deuxième fiche, après le retour : en quittant la carte, la vue d\'où on l\'avait ouverte revient', () => {
-        openFiche();                    // ouverte depuis « actions »
-        h.currentView = 'circuits';     // la fiche fermée rend la liste des circuits sous la carte
-        mm.resumeMobileMap();
-        runRafs();
-        placeMarker('A').click();
-        setHash('#sheet');
-        $('#pv-fiche').click();
-        mm.resumeMobileMap();
-        runRafs();
-        setHash('#actions');
-        mm.mobileMapBack();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-        expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuits');
-    });
-
-    it('la fiche fermée sans le Back (le dock change de vue) ne rouvre pas la carte', () => {
-        openFiche();
+        setHash('#p');
         h.listeners['details-panel:closed']();
-        expect(mm.getResumeMobileMap()).toBe(false);
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(mm.getResumeMobileMap()).toBe('fiche'); // onHwBack la rouvre
+        mm.goHomeMap(); // « Mes Circuits » demandé ensuite : déjà en route
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#sheet');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect($('.pv-sheet')).not.toBeNull(); // l'aperçu revient
+        back.mockRestore();
+    });
+
+    it('fermée par le Back : son entrée est déjà partie, rien de plus', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openFiche();
+        setHash('#sheet');
+        h.listeners['details-panel:closed']();
+        expect(back).not.toHaveBeenCalled();
+        back.mockRestore();
     });
 });
 
@@ -804,17 +804,20 @@ describe('un lieu choisi dans la recherche', () => {
         expect(mm.isMobileMapActive()).toBe(true);
     });
 
-    it('Menu, aperçu ouvert sous la recherche : remonte les trois entrées d\'un coup', () => {
-        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    it('Menu, aperçu ouvert sous la recherche : au retour, l\'aperçu, puis la liste des résultats (PR 8)', () => {
         openMap();
         choosePlace('A');
         $('#mmap-dock-menu').click();
-        expect(go).toHaveBeenCalledWith(-3);
-        setHash('#actions');
-        mm.mobileMapBack();
         expect(mm.isMobileMapActive()).toBe(false);
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-        go.mockRestore();
+        expect(mm.getResumeMobileMap()).toBe('view');
+        setHash('#sheet'); // le Back depuis le Menu
+        mm.resumeMobileMap();
+        runRafs();
+        expect($('.pv-sheet')).not.toBeNull();
+        setHash('#recherche');
+        mm.mobileMapBack();
+        expect(pane().hidden).toBe(false);
+        expect(searchInput().value).toBe('lieu');
     });
 });
 
@@ -1012,51 +1015,69 @@ describe('le dock pendant l\'essai', () => {
         expect(h.openMapFilters).toHaveBeenCalledTimes(1);
     });
 
-    it('Menu quitte la carte et rend le Menu d\'aujourd\'hui', () => {
-        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    it('Menu : il se pose sur la carte, qui se ferme dessous ; le Back la rend comme on l\'a laissée (PR 8)', () => {
         openMap();
+        setHash('#carte');
         $('#mmap-dock-menu').click();
-        expect(go).toHaveBeenCalledWith(-1);
-        setHash('#actions'); // le Back qui en résulte
-        mm.mobileMapBack();
         expect(mm.isMobileMapActive()).toBe(false);
+        expect(document.body.classList.contains('mmap-active')).toBe(false);
+        expect($('.mmap-ui')).toBeNull();
+        expect(cluster().removed).toBe(true);
         expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-        go.mockRestore();
+        expect(mm.getResumeMobileMap()).toBe('view');
+        h.pushMobileLevel.mockClear();
+        h.fitBounds.mockClear();
+        mm.resumeMobileMap(); // le Back depuis le Menu : #carte
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.pushMobileLevel).not.toHaveBeenCalled(); // l'entrée #carte est déjà là
+        expect(h.fitBounds).not.toHaveBeenCalled();       // la carte reste où on l'a laissée
+        expect(mm.getResumeMobileMap()).toBe(false);
+        expect(h.currentView).toBe('carte');              // le Menu, touché ensuite, repose son entrée
     });
 
-    it('Ajout, aperçu ouvert : remonte les deux entrées d\'un coup', () => {
-        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    it('Ajout : « Nouveau lieu » sur la carte ; annulé, on reste sur la carte (PR 8)', async () => {
         openMap();
-        placeMarker('A').click();
         $('#mmap-dock-add').click();
-        expect(go).toHaveBeenCalledWith(-2);
-        setHash('#actions');
-        mm.mobileMapBack();
-        expect(mm.isMobileMapActive()).toBe(false);
-        expect($('.pv-sheet')).toBeNull();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'add-poi');
-        go.mockRestore();
+        await settle();
+        expect(h.newPlace).toHaveBeenCalledTimes(1);
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.openDetailsPanel).not.toHaveBeenCalled();
+        expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', expect.anything());
     });
 
-    it('Ajout, recherche ouverte : remonte ses deux entrées d\'un coup', () => {
-        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    it('Ajout : le lieu créé ouvre sa fiche, posée sur la carte ; le Back la rend', async () => {
         openMap();
-        searchBtn().click();
+        setHash('#carte');
+        h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-dock-add').click();
-        expect(go).toHaveBeenCalledWith(-2);
-        setHash('#actions');
-        mm.mobileMapBack();
+        await settle();
+        expect(h.nearby).toHaveBeenCalledWith(33.78, 10.87);
+        expect(h.createPlace).toHaveBeenCalledTimes(1);
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'add-poi');
-        go.mockRestore();
+        expect(mm.getResumeMobileMap()).toBe('fiche');
+        mm.resumeMobileMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
     });
 
-    it('la carte fermée oublie la recherche', () => {
+    it('Ajout, un lieu déjà tout près : « Ouvrir ce lieu » ; sa fiche se pose sur la carte, rien n\'est créé', async () => {
+        openMap();
+        h.newPlace.mockResolvedValueOnce({ latitude: 33.80, longitude: 10.90 });
+        h.nearby.mockResolvedValueOnce('opened');
+        $('#mmap-dock-add').click();
+        await settle();
+        expect(h.createPlace).not.toHaveBeenCalled();
+        expect(mm.isMobileMapActive()).toBe(false);
+        expect(mm.getResumeMobileMap()).toBe('fiche');
+    });
+
+    it('rouverte à neuf, elle oublie la recherche', () => {
         openMap();
         searchBtn().click();
         typeSearch('lieu');
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         openMap();
         searchBtn().click();
         expect(searchInput().value).toBe('');
@@ -1128,8 +1149,7 @@ describe('icône de position : trois états', () => {
         openMap();
         posBtn().click();
         fix(HOUMT_SOUK);
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         expect(puck()).toHaveLength(0); // la recherche s'arrête avec la carte
         openMap();
         expect(posBtn().classList.contains('is-on')).toBe(true);
@@ -1187,8 +1207,7 @@ describe('le message « loin » (Stefan, 06/12/2026)', () => {
         posBtn().click();
         fix(BRUXELLES);
         posBtn().click(); // contour → pleine
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         openMap();
         fix(BRUXELLES);
         expect(posBtn().classList.contains('is-free')).toBe(true);
@@ -1282,8 +1301,7 @@ describe('mention des sources', () => {
         openMap();
         const attr = $('.leaflet-control-attribution');
         attr.click();
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         expect(attr.classList.contains('is-open')).toBe(false);
     });
 });
@@ -1517,18 +1535,16 @@ describe('le tiroir des circuits', () => {
         back.mockRestore();
     });
 
-    it('Menu, tiroir remonté : remonte ses deux entrées d\'un coup', () => {
-        const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    it('Menu, tiroir remonté : au retour, le tiroir est remonté (PR 8)', () => {
         openMap();
         handle().click();
         $('#mmap-dock-menu').click();
-        expect(go).toHaveBeenCalledWith(-2);
-        setHash('#actions');
-        mm.mobileMapBack();
         expect(mm.isMobileMapActive()).toBe(false);
         expect(drawer()).toBeNull();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-        go.mockRestore();
+        setHash('#liste'); // le Back depuis le Menu
+        mm.resumeMobileMap();
+        runRafs();
+        expect(drawerHeight()).toBe('high');
     });
 
     it('la recherche le cache ; l\'aperçu d\'un lieu prend sa place, puis le rend', () => {
@@ -1707,8 +1723,7 @@ describe('les filtres du tiroir remonté', () => {
     it('la fenêtre ouverte se ferme avec la carte', () => {
         setHash('#liste'); // l'entrée où la fenêtre se pose
         openFilters();
-        setHash('#actions'); // Ajout ou Menu : plusieurs entrées d'un coup
-        mm.mobileMapBack();
+        closeMap();
         expect(h.closeMapFilters).toHaveBeenCalledTimes(1);
         expect(mm.isMobileMapActive()).toBe(false);
     });
@@ -1869,24 +1884,6 @@ describe('un circuit touché dans le tiroir', () => {
         expect(drawerHeight()).toBe('mid');
     });
 
-    it('deux circuits ouverts l\'un après l\'autre : en quittant la carte, la vue d\'où on l\'avait ouverte revient', async () => {
-        h.circuitList = [c1, c2];
-        openMap();                         // ouverte depuis « actions »
-        touchCard('c1');
-        await settle();
-        h.currentView = 'circuit-details'; // loadCircuitById a rendu la page du circuit dessous
-        setHash('#carte');
-        mm.mobileMapBack();
-        touchCard('c2');
-        await settle();
-        setHash('#carte');
-        mm.mobileMapBack();
-        setHash('#actions');
-        mm.mobileMapBack();
-        expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
-        expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', 'circuit-details');
-    });
-
     it('baissé quand on l\'a quitté : baissé au retour', async () => {
         phoneScreen();
         h.circuitList = [c1];
@@ -1981,8 +1978,7 @@ describe('les drapeaux de départ', () => {
     it('la carte fermée : plus de drapeaux', () => {
         h.circuitList = [circuit('c1', [[33.80, 10.90]])];
         openMap();
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         expect(startsCluster().removed).toBe(true);
     });
 });
@@ -2023,8 +2019,7 @@ describe('la position et la mention des sources suivent le tiroir', () => {
         };
         openMap();
         expect(h.container.style.getPropertyValue('--mmap-covered')).toBe('374px');
-        setHash('#actions');
-        mm.mobileMapBack();
+        closeMap();
         expect(h.container.style.getPropertyValue('--mmap-covered')).toBe('');
         globalThis.ResizeObserver = RO;
     });
@@ -2165,15 +2160,15 @@ describe('l\'écran d\'un circuit', () => {
         expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
     });
 
-    it('quitter la carte (Menu) depuis le circuit remonte toutes ses entrées et ferme le circuit', async () => {
+    it('Menu depuis l\'écran du circuit : il se pose dessus ; au retour, l\'écran du circuit revient (PR 8)', async () => {
         await openCircuitScreen();
         $('#mmap-dock-menu').click();
-        expect(go).toHaveBeenLastCalledWith(-2);
-        setHash('#actions');
-        mm.mobileMapBack();
         expect(mm.isMobileMapActive()).toBe(false);
-        expect(h.emit).toHaveBeenCalledWith('circuit:clear', false);
+        expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
         expect(h.emit).toHaveBeenCalledWith('mobile:switch-view', 'actions');
+        mm.resumeMobileMap(); // le Back depuis le Menu : #circuit
+        runRafs();
+        expect(csName()).toBe('Circuit c1');
     });
 
     it('sans tracé (copie d\'un QR) : pas de « Suivre », le message d\'aujourd\'hui', async () => {
@@ -2455,7 +2450,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
         await startFollowing();
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-add-place').click();
-        await vi.waitFor(() => expect(h.openDetailsPanel).toHaveBeenCalledWith(7));
+        await vi.waitFor(() => expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) }));
         expect(h.createPlace).toHaveBeenCalledTimes(1);
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
@@ -2482,16 +2477,16 @@ describe('le suivi sur la même carte (PR 5)', () => {
     });
 });
 
-describe('le lien d\'un circuit partagé, pour l\'admin (PR 4)', () => {
+describe('le lien d\'un circuit partagé, ou son QR, pour tous (PR 4, PR 8)', () => {
     beforeEach(() => { h.allCircuits = [screenCircuit('c1')]; });
 
     it('la carte s\'ouvre sur l\'écran du circuit, sans cadrer la destination d\'abord', async () => {
         phoneScreen();
-        h.currentView = 'circuits';
         mm.openMobileMapOnCircuit('c1');
         runRafs();
         await settle();
-        expect(h.pushMobileLevel.mock.calls.map((c) => c[0])).toEqual(['carte', 'circuit']);
+        expect(h.replaceMobileLevel).toHaveBeenCalledWith('carte'); // l'écran d'ouverture
+        expect(h.pushMobileLevel.mock.calls.map((c) => c[0])).toEqual(['circuit']);
         expect(h.fitBounds).toHaveBeenCalledTimes(1);
         expect(h.fitBounds.mock.calls[0][1].maxZoom).toBe(17);
         expect(csName()).toBe('Circuit c1');
@@ -2653,5 +2648,99 @@ describe('l\'aperçu, début de la fiche, et son bouton selon le moment (PR 6)',
         runRafs();
         expect($('.pv-name').textContent).toBe('Lieu A');
         expect(h.setView).toHaveBeenCalled();
+    });
+});
+
+// ─── PR 8a : LA CARTE, ÉCRAN D'OUVERTURE ─────────────────────────────────────
+
+describe('goHomeMap : la carte, écran d\'ouverture (PR 8)', () => {
+    let back;
+    beforeEach(() => { back = vi.spyOn(history, 'back').mockImplementation(() => {}); });
+    afterEach(() => back.mockRestore());
+
+    it('au démarrage : elle s\'ouvre, cadrée sur la destination ; son entrée remplace celle du démarrage', () => {
+        mm.goHomeMap();
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.replaceMobileLevel).toHaveBeenCalledWith('carte');
+        expect(h.pushMobileLevel).not.toHaveBeenCalledWith('carte');
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(back).not.toHaveBeenCalled();
+    });
+
+    it('ouverte : la suite tout de suite, sans Back', () => {
+        openMap();
+        mm.goHomeMap('filters');
+        expect(h.openMapFilters).toHaveBeenCalledTimes(1);
+        expect(back).not.toHaveBeenCalled();
+    });
+
+    it('depuis le Menu : « Carte » fait le Back qui la rend', () => {
+        openMap();
+        closeMap();
+        mm.goHomeMap();
+        expect(back).toHaveBeenCalledTimes(1);
+        mm.goHomeMap(); // touché deux fois : un seul Back
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#carte');
+        mm.resumeMobileMap();
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('« Filtre » du dock du Menu : la fenêtre « Filtres », sur Lieux, une fois la carte revenue', () => {
+        openMap();
+        closeMap();
+        mm.goHomeMap('filters');
+        expect(h.openMapFilters).not.toHaveBeenCalled();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        expect(h.openMapFilters).toHaveBeenCalledTimes(1);
+        expect(h.openMapFilters.mock.calls[0][0].tab).toBe('places');
+    });
+
+    it('« Ajout » du dock du Menu : « Nouveau lieu », une fois la carte revenue', async () => {
+        openMap();
+        closeMap();
+        mm.goHomeMap('add');
+        expect(h.newPlace).not.toHaveBeenCalled();
+        setHash('#carte');
+        mm.resumeMobileMap();
+        await settle();
+        expect(h.newPlace).toHaveBeenCalledTimes(1);
+    });
+
+    it('un QR scanné depuis le Menu : la carte revient, puis l\'écran du circuit', async () => {
+        h.allCircuits = [screenCircuit('c1')];
+        openMap();
+        closeMap();
+        mm.goHomeMap();                // circuit.js : « Mes Circuits » d'abord
+        mm.openMobileMapOnCircuit('c1'); // puis le circuit
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#carte');
+        mm.resumeMobileMap();
+        await settle();
+        expect(csName()).toBe('Circuit c1');
+    });
+});
+
+describe('le lien d\'un lieu (?poi=), sur téléphone (PR 8)', () => {
+    const feature = (id) => h.state.loadedFeatures.find((f) => f.properties.HW_ID === id);
+
+    it('la carte ouverte : centrée sur le lieu, avec son aperçu', () => {
+        openMap();
+        mm.openMobileMapOnPlace(feature('C'));
+        expect(h.setView).toHaveBeenCalledWith({ lat: 33.88, lng: 11.02 }, 16, { animate: false });
+        expect($('.pv-sheet')).not.toBeNull();
+        expect($('.pv-sheet').textContent).toContain('Lieu C');
+        expect(h.pushMobileLevel).toHaveBeenCalledWith('sheet');
+    });
+
+    it('pas encore ouverte : elle s\'ouvre sur le lieu, sans cadrer la destination', () => {
+        mm.openMobileMapOnPlace(feature('A'));
+        runRafs();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.replaceMobileLevel).toHaveBeenCalledWith('carte');
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        expect($('.pv-sheet').textContent).toContain('Lieu A');
     });
 });

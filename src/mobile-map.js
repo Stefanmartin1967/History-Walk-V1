@@ -1,4 +1,4 @@
-// mobile-map.js — la nouvelle carte du téléphone, en essai.
+// mobile-map.js — la carte du téléphone, l'écran d'ouverture de Heripia.
 //
 // Chantier « carte du téléphone » : note de conception
 // (C:\Heripia\Documentation\Carte mobile - note de conception.md), § 3 pour les
@@ -81,8 +81,21 @@
 //   - la zone est commune aux lieux et aux circuits : la changer, d'un côté ou
 //     de l'autre, passe par applyFilters ;
 //   - le point sur « Filtre » : un filtre actif, des lieux ou des circuits.
-// Historique : [.., #carte, #recherche?, #sheet?] ou [.., #carte, #sheet?] ou
-// [.., #carte, #liste?]. Ouvrir la recherche remplace l'entrée de l'aperçu,
+// PR 8a, la bascule (plan validé par Stefan le 08/12/2026 : « Oui, on part ») :
+//   - la carte s'ouvre pour tous au démarrage, à la place de « Mes Circuits » ;
+//     son entrée (#carte) remplace celle du démarrage : sur la carte, sans rien
+//     d'ouvert, le Back quitte Heripia ;
+//   - le lien d'un circuit et le QR ouvrent l'écran du circuit, pour tous ; le
+//     lien d'un lieu (les pages faites pour Google) ouvre la carte centrée sur
+//     lui, avec son aperçu ;
+//   - « Ajout » ouvre « Nouveau lieu » sans quitter la carte ; le lieu créé
+//     ouvre sa fiche, que le Back referme sur la carte ;
+//   - le Menu se pose sur la carte, comme la fiche : la carte se ferme dessous
+//     et le Back, ou « Carte » de son dock, la rendent comme on l'a laissée
+//     (goHomeMap).
+// Historique : [#carte, #recherche?, #sheet?] ou [#carte, #sheet?] ou
+// [#carte, #liste?]. La fiche (#p) et le Menu (#actions) s'empilent sur le
+// niveau où l'on est. Ouvrir la recherche remplace l'entrée de l'aperçu,
 // pour que la pile garde cette forme ; le tiroir remonté a sa propre entrée
 // (#liste). La fenêtre « Filtres » pose la sienne (#filtres) sur le niveau
 // où on l'ouvre. L'écran d'un
@@ -106,7 +119,7 @@ import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js
 import { openDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, calculateDistance, getAccessPoint, getZoneFromCoords } from './utils.js';
-import { pushMobileLevel, replaceMobileLevel, getCurrentView } from './mobile-state.js';
+import { pushMobileLevel, replaceMobileLevel, setCurrentView } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { gpsPuckIcon } from './gps-puck.js';
@@ -141,6 +154,7 @@ import {
 } from './follow-screen.js';
 import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
+import { markAttention } from './attention.js';
 
 // Message « loin » (décision du 06/12/2026, valable pour toutes les
 // destinations) : la position est à plus de 10 km du cadre des lieux.
@@ -167,9 +181,9 @@ let _dragHandler = null;   // un geste sur la carte : carte libre
 let _attrEl = null;        // mention des sources de Leaflet
 let _attrHandler = null;
 let _toastTimer = null;
-let _afterClose = null;    // Ajout / Menu du dock : la suite, une fois la carte fermée
-let _restoreView = null;   // vue d'où l'on a ouvert la carte, quand une fiche ou un circuit l'a remplacée
-let _resume = false;       // 'fiche' : le Back depuis la fiche rouvre la carte
+let _resume = false;       // 'fiche' | 'view' : une fiche, ou le Menu, posés sur la carte ; le Back la rouvre
+let _rewinding = false;    // ce Back est demandé (goHomeMap), la carte revient
+let _afterResume = null;   // la suite, une fois la carte revenue : 'filters', 'add', { circuit }, { place }
 let _sheetCtx = null;      // l'aperçu ouvert : { kind: 'place'|'step', feature, index }
 let _sheetBack = null;     // la fiche ouverte depuis l'aperçu : { base, poiId, ctx } (PR 6)
 let _readLatLng = null;    // la position lue une fois, sans rien demander (déjà autorisée)
@@ -237,18 +251,13 @@ export function isMobileMapActive() {
 }
 
 /**
- * 'fiche' : le Back depuis la fiche ouverte par l'aperçu, ou par « Nouveau
- * lieu » pendant le suivi, rouvre la carte (mobile-nav).
- * @returns {false|'fiche'}
+ * 'fiche' : une fiche est posée sur la carte (l'aperçu, « Ajout », « Nouveau
+ * lieu » du suivi) ; 'view' : le Menu. Le Back qui revient sur l'entrée de la
+ * carte la rouvre (mobile-nav).
+ * @returns {false|'fiche'|'view'}
  */
 export function getResumeMobileMap() {
     return _resume;
-}
-
-/** La vue change par un autre chemin (le dock d'aujourd'hui) : plus de reprise. */
-export function cancelMobileMapResume() {
-    _resume = false;
-    _sheetBack = null;
 }
 
 /**
@@ -328,6 +337,7 @@ function buildOverlay() {
     L.DomEvent.disableClickPropagation(overlay);
     L.DomEvent.disableScrollPropagation(overlay);
     createIcons({ icons: appIcons, root: overlay });
+    markAttention(overlay.querySelector('#mmap-dock-menu')); // le point du Menu (attention.js)
     mountMapSearch(overlay.querySelector('#mmap-head'), overlay, {
         destName: getActiveDestinationName(),
         onOpen: openSearchFromBar,
@@ -346,7 +356,7 @@ function buildOverlay() {
     // comme le suivi d'aujourd'hui, et « Nouveau lieu ».
     overlay.querySelector('#mmap-zoom-in').addEventListener('click', () => map.zoomIn(1));
     overlay.querySelector('#mmap-zoom-out').addEventListener('click', () => map.zoomOut(1));
-    overlay.querySelector('#mmap-add-place').addEventListener('click', addPlaceDuringFollow);
+    overlay.querySelector('#mmap-add-place').addEventListener('click', addPlace);
     // « ‹ Carte », et « Carte » du dock sur l'écran d'un circuit : la carte
     // comme on l'avait laissée.
     overlay.querySelector('#mmap-cs-back').addEventListener('click', leaveCircuit);
@@ -364,35 +374,22 @@ function buildOverlay() {
     });
     // Filtre : la fenêtre « Filtres », sur l'onglet Lieux (PR 7).
     overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => openFilters('places'));
-    // Ajout et Menu : ceux d'aujourd'hui, qui quittent la carte. Le Menu remet sa
-    // vue, sous la carte, d'où l'on a ouvert la carte.
-    overlay.querySelector('#mmap-dock-add').addEventListener('click', () => {
-        leaveMap(() => eventBus.emit('mobile:switch-view', 'add-poi'));
-    });
-    overlay.querySelector('#mmap-dock-menu').addEventListener('click', () => {
-        leaveMap(() => eventBus.emit('mobile:switch-view', 'actions'));
-    });
+    // Ajout : « Nouveau lieu », sans quitter la carte. Menu : il se pose sur la
+    // carte, comme une fiche (PR 8).
+    overlay.querySelector('#mmap-dock-add').addEventListener('click', addPlace);
+    overlay.querySelector('#mmap-dock-menu').addEventListener('click', () => leaveMapFor('view'));
     return overlay;
 }
 
-// Ajout et Menu quittent la carte : retour dans l'historique jusqu'à l'entrée
-// d'avant la carte (la recherche, l'aperçu et le tiroir remonté en ont posé
-// chacun une) ; le Back qui en résulte ferme la carte (mobileMapBack), puis la
-// suite se fait.
-function leaveMap(next) {
-    _afterClose = next;
-    const levels = [_searchLevel, isPlaceSheetOpen(), _listLevel, _filtersLevel, !!_cs, _csHigh, !!_fw]
-        .filter(Boolean).length;
-    history.go(-(1 + levels));
-}
-
 /**
- * Ouvre la carte d'essai.
+ * Ouvre la carte.
  * @param {object} [opts]
- * @param {boolean} [opts.resume] retour depuis une fiche : pas de nouvelle entrée
- *   d'historique, la carte reste où on l'a laissée
- * @param {boolean} [opts.circuit] un circuit va s'ouvrir (le lien d'un circuit
- *   partagé) : il se cadre lui-même
+ * @param {boolean} [opts.resume] retour depuis une fiche ou le Menu : pas de
+ *   nouvelle entrée d'historique, la carte reste où on l'a laissée
+ * @param {boolean} [opts.home] l'écran d'ouverture (goHomeMap) : son entrée
+ *   remplace celle où l'on est, au lieu de s'empiler
+ * @param {boolean} [opts.framed] un circuit ou un lieu vont s'ouvrir (un lien) :
+ *   ils se cadrent eux-mêmes
  */
 export function openMobileMap(opts = {}) {
     if (_active) return;
@@ -407,8 +404,10 @@ export function openMobileMap(opts = {}) {
         showToast('Carte indisponible.', 'error');
         return;
     }
+    setCurrentView('carte');
     if (!opts.resume) {
-        _restoreView = null;
+        // Un circuit gardé pour un retour qui n'a pas eu lieu : il se ferme.
+        if (_csId || _fwRun) forgetCircuit();
         resetSearch();
         _hereBounds = null;
         _sheetBack = null;
@@ -446,7 +445,8 @@ export function openMobileMap(opts = {}) {
     map.on('dragstart', _dragHandler);
     bindAttribution();
 
-    if (!opts.resume) pushMobileLevel('carte');
+    if (opts.home) replaceMobileLevel('carte');
+    else if (!opts.resume) pushMobileLevel('carte');
     // Retour d'une fiche, ou du suivi, lancés de l'écran d'un circuit : il
     // revient comme on l'a laissé.
     else if (_csId) resumeCircuit(level);
@@ -464,7 +464,7 @@ export function openMobileMap(opts = {}) {
         map.invalidateSize();
         // Les hauteurs du tiroir se mesurent sur l'écran, maintenant à sa taille.
         resetSheetHeight();
-        if (!opts.resume && !opts.circuit) fitDestination();
+        if (!opts.resume && !opts.framed) fitDestination();
         refreshLayerThumb();
         refreshHere();
     });
@@ -504,16 +504,17 @@ function fitDestination() {
 }
 
 /**
- * Back pendant la carte d'essai (mobile-nav.onHwBack). Décidé d'après l'entrée
- * où l'on revient, la pile étant [.., #carte, #recherche?, #sheet?],
- * [.., #carte, #sheet?] ou [.., #carte, #liste?] :
+ * Back pendant la carte (mobile-nav.onHwBack). Décidé d'après l'entrée où l'on
+ * revient, la pile étant [#carte, #recherche?, #sheet?], [#carte, #sheet?] ou
+ * [#carte, #liste?] (le démarrage sans adresse vaut #carte) :
  *   - la fenêtre « Filtres » ouverte (son entrée #filtres, posée sur n'importe
  *     quel niveau où le dock se voit) : elle se ferme, rien d'autre ne bouge ;
  *   - #liste : rien (un circuit ouvert depuis le tiroir remonté est fermé) ;
  *   - #recherche : on quitte l'aperçu d'un lieu choisi, la liste revient ;
  *   - #carte : la recherche, ou l'aperçu, se ferme ; le tiroir remonté revient
  *     à mi-hauteur, comme avec son bouton « Carte » ; la carte reste ;
- *   - plus bas : la carte se ferme (Ajout et Menu y remontent d'un coup).
+ *   - une autre entrée (laissée par un rechargement) : la carte reste ; sous
+ *     #carte, le Back quitte Heripia.
  * Sur l'écran d'un circuit, [.., #circuit, #circuit-fiche?, #sheet?] :
  *   - #circuit, #circuit-fiche : l'aperçu d'un lieu se ferme, son tiroir
  *     revient ; remonté, le tiroir du circuit revient à mi-hauteur ;
@@ -525,7 +526,7 @@ function fitDestination() {
  *   - #circuit, #circuit-fiche : le suivi s'arrête, l'écran du circuit revient.
  */
 export function mobileMapBack() {
-    const hash = location.hash;
+    const hash = location.hash || '#carte';
     // La fenêtre « Filtres » se ferme ; revenu sur l'entrée où elle s'est
     // posée, rien d'autre ne bouge. Plus bas (Ajout, Menu), la suite aussi.
     if (_filtersLevel) {
@@ -564,17 +565,7 @@ export function mobileMapBack() {
         if (_searchLevel) closeSearch();
         else if (_listLevel) lowerList();
         else closeSheet();
-        return;
     }
-    closeMobileMap();
-    const next = _afterClose;
-    _afterClose = null;
-    const view = _restoreView;
-    _restoreView = null;
-    if (next) { next(); return; }
-    // Une fiche, ou la page d'un circuit, a rendu une autre vue sous la carte :
-    // on remet celle d'où l'on avait ouvert la carte.
-    if (view) eventBus.emit('mobile:switch-view', view);
 }
 
 /**
@@ -647,10 +638,74 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     requestAnimationFrame(() => { if (map) map.invalidateSize(); });
 }
 
-/** Back depuis une fiche ouverte par l'aperçu : la carte revient où on l'a laissée. */
+/** Back depuis une fiche, ou le Menu, posés sur elle : la carte revient où on l'a laissée. */
 export function resumeMobileMap() {
     _resume = false;
+    _rewinding = false;
     openMobileMap({ resume: true });
+    const action = _afterResume;
+    _afterResume = null;
+    runHomeAction(action);
+}
+
+/**
+ * Retour à la carte, l'écran d'ouverture (PR 8) : « Carte » du dock du Menu,
+ * et tout chemin qui menait à « Mes Circuits ». Une fiche ou le Menu posés sur
+ * elle : le Back qui les défait, puis la suite. Ouverte : la suite tout de
+ * suite. Sinon (le démarrage) : elle s'ouvre, son entrée remplaçant celle où
+ * l'on est.
+ * @param {'filters'|'add'|{circuit: string}|{place: object}} [action] la suite :
+ *   la fenêtre « Filtres », « Nouveau lieu », l'écran d'un circuit, un lieu et
+ *   son aperçu
+ */
+export function goHomeMap(action) {
+    if (_active) { runHomeAction(action); return; }
+    if (_resume) {
+        if (action) _afterResume = action;
+        rewindToMap();
+        return;
+    }
+    openMobileMap({ home: true, framed: !!(action?.circuit || action?.place) });
+    runHomeAction(action);
+}
+
+function runHomeAction(action) {
+    if (!action || !_active) return;
+    if (action === 'filters') openFilters('places');
+    else if (action === 'add') addPlace();
+    else if (action.circuit) openCircuit(action.circuit, { fromLink: true });
+    else if (action.place) showPlaceOnMap(action.place);
+}
+
+// Le Back qui revient sur l'entrée de la carte (onHwBack la rouvre), une fois.
+function rewindToMap() {
+    if (_rewinding) return;
+    _rewinding = true;
+    history.back();
+}
+
+/**
+ * Le lien d'un lieu (?poi=, le bouton « Voir sur la carte Heripia » des pages
+ * faites pour Google) : la carte centrée sur lui, avec son aperçu (décidé le
+ * 06/12/2026).
+ * @param {object} feature
+ */
+export function openMobileMapOnPlace(feature) {
+    goHomeMap({ place: feature });
+}
+
+// Une fiche (kind 'fiche') ou le Menu ('view') se posent sur la carte : elle
+// se ferme dessous, en gardant l'écran d'un circuit, la recherche et l'aperçu
+// ouverts ; le Back qui revient sur son entrée la rouvre comme on l'a laissée
+// (onHwBack). poiId : la fiche ouverte depuis l'aperçu.
+function leaveMapFor(kind, poiId = null) {
+    const back = isPlaceSheetOpen() && _sheetCtx
+        ? { base: sheetBase(), poiId: poiId ?? getPoiId(_sheetCtx.feature), ctx: _sheetCtx }
+        : null;
+    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
+    if (kind === 'view') eventBus.emit('mobile:switch-view', 'actions');
+    _sheetBack = back;
+    _resume = kind;
 }
 
 // ─── LIEUX ET PASTILLES ───────────────────────────────────────────────────────
@@ -818,13 +873,7 @@ function showPlaceOnMap(feature, { pushLevel = true, move = true } = {}) {
 function exitToFiche(poiId) {
     const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
-    const view = getCurrentView();
-    _sheetBack = isPlaceSheetOpen() && _sheetCtx
-        ? { base: sheetBase(), poiId, ctx: _sheetCtx }
-        : null;
-    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
-    _resume = 'fiche';
-    keepRestoreView(view);
+    leaveMapFor('fiche', poiId);
     openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
 }
 
@@ -919,27 +968,15 @@ function fitVisiblePlaces() {
     });
 }
 
-// La vue d'où l'on a ouvert la carte, gardée quand une fiche, un circuit ou le
-// suivi la remplace : la première. Après un retour sur la carte, la vue dessous
-// est celle qu'on vient de quitter (la liste des circuits, ou une fiche
-// refermée) : la garder ferait quitter la carte sur elle (trouvé en vérifiant
-// la PR 3, le 07/12/2026). Ouvrir un circuit rend aussi sa page sous la carte
-// (loadCircuitById) : la vue d'avant revient quand on quitte la carte.
-function keepRestoreView(view) {
-    if (!_restoreView) _restoreView = view;
-}
-
 // ─── ÉCRAN D'UN CIRCUIT (PR 4) ────────────────────────────────────────────────
 
 /**
- * Le lien d'un circuit partagé, ouvert par l'admin pendant l'essai (décidé le
- * 07/12/2026) : la carte s'ouvre sur l'écran du circuit. Les visiteurs gardent
- * la page d'aujourd'hui jusqu'à la bascule (PR 8).
+ * Le lien d'un circuit partagé, ou son QR : l'écran du circuit sur la carte,
+ * pour tous depuis la bascule (PR 8).
  * @param {string} id
  */
 export function openMobileMapOnCircuit(id) {
-    if (!_active) openMobileMap({ circuit: true });
-    if (_active) openCircuit(id, { fromLink: true });
+    goHomeMap({ circuit: id });
 }
 
 // Un circuit touché : un drapeau, une carte du tiroir, un circuit de la
@@ -979,7 +1016,6 @@ async function openCircuit(id, { fromSearch = false, fromLink = false } = {}) {
     _exploreView = fromLink ? null : { center: map.getCenter(), zoom: map.getZoom() };
     _csHeight = 'mid';
     _csHigh = false;
-    keepRestoreView(getCurrentView());
     showCircuit({ fit: true });
 }
 
@@ -1388,28 +1424,24 @@ function retryPosition() {
 // « Nouveau lieu » pendant le suivi (le dock est caché), comme le suivi
 // d'aujourd'hui : la fenêtre de l'Ajout, puis la fiche du nouveau lieu pour le
 // nommer. La fiche quitte la carte sans arrêter le suivi ; le Back y revient.
-async function addPlaceDuringFollow() {
-    if (!_fw) return;
+// « Ajout » du dock, et « Nouveau lieu » pendant le suivi : la fenêtre
+// « Nouveau lieu » sur la carte, sans la quitter. Annulée, on reste sur la
+// carte ; le lieu créé ouvre sa fiche, posée sur la carte comme celle de
+// l'aperçu (le suivi continue dessous).
+async function addPlace() {
+    if (!_active) return;
     const position = await showNewPlaceModal();
-    if (!position) return;
+    if (!position || !_active) return;
     // Un lieu existe déjà tout près ? « Ouvrir ce lieu » ouvre sa fiche.
     const answer = await askNearbyBeforeCreate(position.latitude, position.longitude);
-    if (answer === 'cancel') return;
+    if (answer === 'cancel' || !_active) return;
     if (answer === 'opened') {
-        if (_fw) leaveForFiche();
+        leaveMapFor('fiche');
         return;
     }
     const index = createPlaceAt(position);
-    if (!_fw) { openDetailsPanel(index); return; }
-    leaveForFiche();
-    openDetailsPanel(index);
-}
-
-function leaveForFiche() {
-    const view = getCurrentView();
-    closeMobileMap({ keepCircuit: true });
-    _resume = 'fiche';
-    keepRestoreView(view);
+    leaveMapFor('fiche');
+    openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────
@@ -1914,11 +1946,12 @@ function onGpsError(err) {
     if (_gpsErrStreak >= GPS_LOSS_STREAK) removePuck();
 }
 
-// Toute fermeture normale de la fiche (sa croix, ou un Back qui ne la reprend
-// pas) annule la reprise de la carte. La reprise elle-même ne passe pas par là.
-// Une fiche ouverte depuis la page d'un circuit ne touche pas à la reprise du
-// circuit : le Back depuis la page rouvre toujours la carte.
-eventBus.on('details-panel:closed', () => { if (_resume === 'fiche') _resume = false; });
+// La fiche posée sur la carte fermée sans le Back (sa corbeille) : son entrée
+// (#p) est encore là ; le Back qui la retire rouvre la carte (onHwBack). Fermée
+// par le Back, l'entrée est déjà partie.
+eventBus.on('details-panel:closed', () => {
+    if (_resume === 'fiche' && !_active && location.hash === '#p') rewindToMap();
+});
 // Dans la fiche, on passe au lieu voisin (‹ 3/12 ›, ou d'un geste) : au retour,
 // l'aperçu montre ce lieu-là.
 eventBus.on('details-panel:opened', ({ poiId } = {}) => { if (_sheetBack && poiId) _sheetBack.poiId = poiId; });

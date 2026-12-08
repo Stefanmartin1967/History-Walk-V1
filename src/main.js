@@ -26,6 +26,7 @@ import { initNetworkStatus } from './network-status.js';
 import { setupCircuitEventListeners } from './ui-circuit-editor.js';
 import { getPoiId } from './data.js';
 import { isMobileView, lockLayoutMode } from './mobile-state.js';
+import { openMobileMapOnPlace } from './mobile-map.js';
 import { startLayoutReloadPrompt } from './layout-reload-prompt.js';
 import { initMobileMode, initMobileNavListeners } from './mobile-nav.js';
 import { initMobilePoiListeners } from './mobile-poi.js';
@@ -248,13 +249,16 @@ async function initializeApp() {
     } else if (poiParam) {
         // Deep-link ?poi=HW_ID — bouton « Voir sur la carte Heripia » des pages
         // SEO statiques (scripts/generate-poi-pages.mjs). Ouvre la fiche du
-        // lieu et centre la carte dessus. Même patron que ?import= ci-dessus
-        // (lien retiré de l'adresse, sauf dans le navigateur d'une appli ; délai
-        // pour laisser la carte finir son rendu).
+        // lieu et centre la carte dessus ; sur téléphone, la carte centrée sur
+        // lui, avec son aperçu (PR 8, décidé le 06/12/2026). Même patron que
+        // ?import= ci-dessus (lien retiré de l'adresse, sauf dans le navigateur
+        // d'une appli ; délai pour laisser la carte finir son rendu).
         clearArrivalLink();
         setTimeout(() => {
             const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiParam);
-            if (index > -1) {
+            if (index > -1 && isMobileView()) {
+                openMobileMapOnPlace(state.loadedFeatures[index]);
+            } else if (index > -1) {
                 openDetailsPanel(index);
                 eventBus.emit('map:focus-poi', { poiId: poiParam });
             } else {

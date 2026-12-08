@@ -1,7 +1,7 @@
 // mobile-nav.js
 // Orchestrateur de navigation mobile : initialisation, routeur de vues et recherche
 
-import { state, setFilterCompleted } from './state.js';
+import { state } from './state.js';
 import { DOM } from './ui-dom.js';
 import { openDetailsPanel, closeDetailsPanel } from './ui-details.js';
 import { getPoiId, getPatrimonialName } from './data.js';
@@ -25,12 +25,10 @@ import {
 } from './mobile-state.js';
 import { renderMobileCircuitsList } from './mobile-circuits.js';
 import { renderMobileMenu } from './mobile-menu.js';
-import { isFollowActive, followBack, getResumeFollow, resumeFollow, startAroundMe } from './mobile-follow.js';
+import { isFollowActive, followBack, getResumeFollow, resumeFollow } from './mobile-follow.js';
 import {
-    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, cancelMobileMapResume,
+    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, goHomeMap,
 } from './mobile-map.js';
-import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
-import { askNearbyBeforeCreate } from './place-twins-ui.js';
 
 // ─── Bouton Retour Android (pattern proactif) ────────────────────────────────
 // Chaque navigation descendante (clic sur circuit, ouverture POI, bouton
@@ -42,14 +40,12 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 // tentatives précédentes du pattern réactif).
 //
 // Niveaux :
-//   racine (circuits)        : pas de hash
-//   circuit-details (POIs)   : #c
-//   poi (fiche)              : #p
-//   search/actions/add-poi   : #<view>
-//   carte d'essai            : #carte, puis #recherche, #sheet, #liste (tiroir
-//                              remonté), #filtres, #circuit et #circuit-fiche
-//                              (écran d'un circuit), #suivi (son suivi ; cf.
-//                              mobile-map.js)
+//   racine, la carte (PR 8)  : #carte, qui remplace l'entrée du démarrage, puis
+//                              #recherche, #sheet, #liste (tiroir remonté),
+//                              #filtres, #circuit et #circuit-fiche (écran d'un
+//                              circuit), #suivi (son suivi ; cf. mobile-map.js)
+//   poi (fiche)              : #p, posée sur la carte
+//   actions (le Menu)        : #actions, posé sur la carte
 let _backHandled = false;
 export function onHwBack() {
     // Déduplication : popstate + hashchange peuvent firer pour un même Back
@@ -59,16 +55,11 @@ export function onHwBack() {
 
     if (!isMobileView()) return;
 
-    // Reprise de la carte d'essai (mobile-map.js) : Back depuis une fiche
-    // ouverte par « Fiche » de son aperçu. La fiche a remplacé l'entrée #sheet
-    // par #p : ce Back repop #carte (ou #recherche, si le lieu venait de la
-    // recherche), et la carte revient où on l'a laissée. Même règle que la
-    // reprise du suivi, ci-dessous. La fiche fermée rend la liste des circuits
-    // sous la carte ; la vue d'où l'on avait ouvert la carte revient quand on
-    // la quitte (mobileMapBack).
-    const mapResume = getResumeMobileMap();
-    if (mapResume === 'fiche' && state.currentFeatureId !== null) {
-        closeDetailsPanel(false);
+    // Reprise de la carte (mobile-map.js) : Back depuis une fiche, ou le Menu,
+    // posés sur elle. Ce Back retrouve l'entrée où l'on était sur la carte
+    // (#carte, #sheet, #circuit…), et la carte revient où on l'a laissée.
+    if (getResumeMobileMap()) {
+        if (state.currentFeatureId !== null) closeDetailsPanel(false);
         resumeMobileMap();
         return;
     }
@@ -204,60 +195,29 @@ export function initMobileMode() {
         }
     });
 
-    // ─── Bouton « Carte » : Autour de moi ──────────────────────────────────────
-    // Pas une vue du dock : la carte plein écran s'ouvre PAR-DESSUS la vue
-    // courante (comme le suivi) ; la croix ou le Back la referment et l'on
-    // retrouve la vue d'où l'on venait.
-    const aroundBtn = document.getElementById('btn-mobile-around');
-    if (aroundBtn) {
-        aroundBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            startAroundMe();
-        });
-    }
+    // ─── « Carte » et « Filtre » : le dock de la carte, sur le Menu ───────────
+    // La carte revient comme on l'a laissée ; « Filtre » y ouvre la fenêtre
+    // « Filtres » (PR 8). Ajout (data-view="add-poi") ramène aussi à la carte.
+    document.getElementById('btn-mobile-map')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        goHomeMap();
+    });
+    document.getElementById('btn-mobile-filter')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        goHomeMap('filters');
+    });
 
-    // ─── Bouton filtre (Œil / liste) ──────────────────────────────────────────
-
-    const filterBtn = document.getElementById('btn-mobile-filter');
-    if (filterBtn) {
-        // Clone pour supprimer les anciens écouteurs
-        const newFilterBtn = filterBtn.cloneNode(true);
-        filterBtn.parentNode.replaceChild(newFilterBtn, filterBtn);
-
-        newFilterBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            setFilterCompleted(!state.filterCompleted);
-
-            const iconName = state.filterCompleted ? 'list-checks' : 'list'; // list-checks : seule variante dans appIcons (list-check donnait un bouton vide)
-            const labelText = state.filterCompleted ? 'A faire' : 'Tout';
-
-            newFilterBtn.classList.toggle('is-filter-active', state.filterCompleted);
-            newFilterBtn.innerHTML = `
-                <i data-lucide="${iconName}"></i>
-                <span>${labelText}</span>
-            `;
-
-            if (getCurrentView() === 'circuits') {
-                renderMobileCircuitsList();
-            } else {
-                switchMobileView('circuits');
-            }
-
-            createIcons({ icons: appIcons, root: newFilterBtn });
-        });
-    }
-
-    switchMobileView('circuits');
+    // La carte s'ouvre une fois les lieux chargés (app-startup.js).
+    setCurrentView('carte');
 }
 
 // ─── Routeur de vues ──────────────────────────────────────────────────────────
 
 export function switchMobileView(viewName) {
-    // Une vue choisie autrement (le dock d'aujourd'hui, la croix d'une page)
-    // annule la reprise de la carte d'essai : le Back ne la rouvrira plus.
-    cancelMobileMapResume();
+    // La carte est l'écran d'ouverture (PR 8) : ce qui menait à « Mes
+    // Circuits » y ramène, et « Ajout » y ouvre « Nouveau lieu ».
+    if (viewName === 'circuits') { goHomeMap(); return; }
+    if (viewName === 'add-poi') { goHomeMap('add'); return; }
 
     // Proactif C7 : pousser une entrée d'historique pour toute navigation
     // depuis la racine vers un niveau 2 (search/actions/add-poi). Le Back
@@ -294,30 +254,12 @@ export function switchMobileView(viewName) {
         case 'search':
             renderMobileSearch();
             break;
-        case 'add-poi':
-            handleAddPoiClick();
-            break;
         case 'actions':
             renderMobileMenu();
             break;
     }
 
     createIcons({ icons: appIcons, root: container });
-}
-
-// ─── Ajout d'un POI par GPS ─────────────────────────────────────────────────
-// Fenêtre et création : mobile-new-place.js (partagés avec le suivi).
-async function handleAddPoiClick() {
-    const position = await showNewPlaceModal();
-    if (!position) {
-        switchMobileView('circuits');
-        return;
-    }
-    // Un lieu existe déjà tout près ? On demande avant de créer (écran 47).
-    const answer = await askNearbyBeforeCreate(position.latitude, position.longitude);
-    if (answer === 'opened') return;
-    if (answer !== 'create') { switchMobileView('circuits'); return; }
-    openDetailsPanel(createPlaceAt(position));
 }
 
 // ─── Vue Recherche (refonte PR 5 chantier design) ────────────────────────────

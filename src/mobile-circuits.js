@@ -37,13 +37,8 @@ export function initMobileCircuitsListeners() {
     // Circuit scanné ou reçu par lien (circuit.js, loadCircuitFromIds) : sa
     // fiche s'ouvre, comme un toucher sur sa carte (test 5, S25, 26/11/2026 :
     // « déjà dans Heripia », mais on restait sur la liste).
-    eventBus.on('mobile:open-circuit', (id) => {
-        // Pendant l'essai de la nouvelle carte, l'admin voit l'écran du
-        // circuit sur elle (PR 4, décidé par Stefan le 07/12/2026) ; les
-        // visiteurs gardent sa page d'aujourd'hui jusqu'à la bascule (PR 8).
-        if (state.isAdmin) openMobileMapOnCircuit(id);
-        else openMobileCircuit(id);
-    });
+    // L'écran du circuit sur la carte, pour tous depuis la bascule (PR 8).
+    eventBus.on('mobile:open-circuit', (id) => openMobileMapOnCircuit(id));
 }
 
 // Fiche d'un circuit (niveau 2 au-dessus de la liste, Back → la liste).
