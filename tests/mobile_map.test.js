@@ -55,6 +55,7 @@ const h = vi.hoisted(() => {
         emit: vi.fn(),
         pushMobileLevel: vi.fn(),
         replaceMobileLevel: vi.fn(),
+        setFollowActive: vi.fn(),
         currentView: 'actions',
         openDetailsPanel: vi.fn(),
         showToast: vi.fn(),
@@ -238,6 +239,7 @@ vi.mock('../src/utils.js', async () => {
 vi.mock('../src/mobile-state.js', () => ({
     pushMobileLevel: h.pushMobileLevel,
     replaceMobileLevel: h.replaceMobileLevel,
+    setFollowActive: h.setFollowActive,
     getCurrentView: () => h.currentView,
     setCurrentView: (v) => { h.currentView = v; },
 }));
@@ -365,7 +367,7 @@ beforeEach(async () => {
     h.base = 'plan';
     h.bounds = { minLat: 33.6, maxLat: 34.0, minLng: 10.7, maxLng: 11.1 };
     [h.fitBounds, h.flyTo, h.panTo, h.setView, h.setBaseLayer, h.emit, h.pushMobileLevel,
-        h.replaceMobileLevel, h.openDetailsPanel, h.showToast, h.openGeoHelp,
+        h.replaceMobileLevel, h.setFollowActive, h.openDetailsPanel, h.showToast, h.openGeoHelp,
         h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
         h.removeCircuitFilter, h.resetCircuitFilters, h.openMapFilters, h.closeMapFilters,
         h.toggleDone, h.loadCircuit, h.deleteCircuit, h.confirm,
@@ -2382,6 +2384,25 @@ describe('le suivi sur la même carte (PR 5)', () => {
         mm.mobileMapBack();
         expect(posBtn().classList.contains('is-on')).toBe(true);
         expect(navigator.geolocation.clearWatch).not.toHaveBeenCalled();
+    });
+
+    it('la marque du suivi (lue par la synchro) : allumée au départ, gardée sous une fiche, éteinte à l\'arrêt', async () => {
+        await startFollowing();
+        expect(h.setFollowActive).toHaveBeenLastCalledWith(true);
+        fix(ON_TRACE);
+        stepMarker('Lieu B').click();
+        setHash('#sheet');
+        $('#pv-fiche').click(); // une fiche posée sur le suivi : il continue
+        expect(h.setFollowActive).not.toHaveBeenCalledWith(false);
+        setHash('#sheet');
+        mm.resumeMobileMap();
+        runRafs();
+        setHash('#suivi');
+        mm.mobileMapBack(); // l'aperçu se ferme
+        expect(h.setFollowActive).not.toHaveBeenCalledWith(false);
+        setHash('#circuit');
+        mm.mobileMapBack(); // le suivi s'arrête
+        expect(h.setFollowActive).toHaveBeenLastCalledWith(false);
     });
 
     it('« Fiche » ne coupe pas le suivi : au retour, il reprend, la carte où on l\'a laissée, le tableau où il en était', async () => {
