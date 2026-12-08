@@ -686,7 +686,8 @@ export const GUIDE_LIEU = {
 // distinct du « ? Créer un circuit » (action) déjà câblé à côté de « Nouveau ».
 // Sources libellés : ui-circuit-list.js (toolbar/filtres/tri/visibilité),
 // circuit-actions.js (Tout cocher), circuit.js (verified = badge éditorial),
-// circuit-trash-ui.js (Corbeille), mobile-map.js (Suivre, sur la carte du téléphone).
+// circuit-trash-ui.js (Corbeille), mobile-map.js, circuit-screen.js et follow-screen.js
+// (§6, la carte du téléphone ; textes validés par Stefan le 08/12/2026, PR 8c).
 // Conventions Stefan respectées : « Heripia », verbes neutres en sections
 // communes (« activez »), « cliquez » en PC-only (§5), « touchez » en mobile (§6).
 // ============================================================================
@@ -798,12 +799,15 @@ export const GUIDE_MES_CIRCUITS = {
                 encore disponible sur mobile.</p>`,
         },
         {
-            heading: `6 · Sur mobile — suivre votre circuit en marchant`,
-            html: `<p>Ouvrez un circuit qui a un <strong>itinéraire tracé</strong> et touchez
-                <strong>« Suivre »</strong> : Heripia passe en <strong>carte plein écran</strong>
-                avec le tracé et votre position GPS.</p>
-                <p>Sous le titre, le <strong>tableau de marche</strong> dit où vous en êtes :
-                les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
+            heading: `6 · Sur téléphone — la carte, et le suivi en marchant`,
+            html: `<p>Sur téléphone, Heripia s'ouvre sur la <strong>carte</strong>. En bas, la
+                liste des circuits de la partie affichée ; en haut, la recherche d'un lieu par
+                son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
+                <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
+                si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
+                votre position. Tant que vous n'avez pas rejoint le tracé, le <strong>tableau de
+                marche</strong> vous guide vers le départ : <strong>« Départ à 2,1 km, vers
+                l'est »</strong>. Ensuite, il dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
                 distance pour y arriver, le long du tracé)</span>. À plus de 50 m du tracé, il
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, et un
@@ -814,10 +818,9 @@ export const GUIDE_MES_CIRCUITS = {
                 pas terminé toutes les vérifications terrain. <strong>Gardez votre application
                 de marche habituelle ouverte en parallèle</strong> — Heripia n'est pas (encore)
                 un substitut.</p>
-                <p><strong>Sans circuit</strong> : le bouton <strong>« Carte »</strong> de la barre
-                du bas ouvre la même carte, centrée sur votre position, avec les lieux Heripia
-                des environs — pratique pour repérer un lieu proche et décider d'un détour.
-                Touchez un lieu pour voir à quelle distance il se trouve.</p>
+                <p><strong>Sans circuit</strong> : touchez l'<strong>icône de position</strong>
+                sur la carte. Elle se centre sur vous, avec les lieux Heripia des environs.
+                Touchez un lieu : son aperçu dit à quelle distance il se trouve.</p>
                 <p><strong>À activer côté téléphone</strong> : la <strong>localisation</strong>.
                 Sans elle, pas de point bleu pendant le suivi — et vos photos prises pendant la
                 marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>
