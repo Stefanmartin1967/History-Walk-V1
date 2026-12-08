@@ -1,40 +1,33 @@
 // mobile-nav.js
-// Orchestrateur de navigation mobile : initialisation, routeur de vues et recherche
+// Orchestrateur de navigation mobile : initialisation, bouton Back et Menu.
+//
+// La carte (mobile-map.js) est l'écran d'ouverture depuis la PR 8 (08/12/2026).
+// Les anciennes pages du téléphone (« Mes Circuits », la page d'un circuit, la
+// Recherche, l'ancien suivi et « Autour de moi ») sont parties à la PR 8b : il
+// ne reste ici que le Menu, posé sur la carte, et le routage du Back.
 
 import { state } from './state.js';
 import { DOM } from './ui-dom.js';
-import { openDetailsPanel, closeDetailsPanel } from './ui-details.js';
-import { getPoiId, getPatrimonialName } from './data.js';
-import { isShownToUser } from './poi-visibility.js';
+import { closeDetailsPanel } from './ui-details.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { getIconForFeature, getIconHtml } from './poi-icons.js';
-import { escapeHtml, sanitizeHTML, getZoneFromCoords, getPoiProp } from './utils.js';
-import { getSearchResults } from './search.js';
-import { highlightSearchTerm } from './map-search.js';
 import { eventBus } from './events.js';
 import { showAdminLoginModal } from './admin.js';
 import {
     isMobileView,
     getCurrentView, setCurrentView,
-    getMobileCurrentPage, setMobileCurrentPage,
-    getAllCircuitsOrdered,
     animateContainer,
     pushMobileLevel,
     resetMobileSlots,
-    setMobileHeaderSlot,
 } from './mobile-state.js';
-import { renderMobileCircuitsList } from './mobile-circuits.js';
 import { renderMobileMenu } from './mobile-menu.js';
-import { isFollowActive, followBack, getResumeFollow, resumeFollow } from './mobile-follow.js';
 import {
     isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, goHomeMap,
 } from './mobile-map.js';
 
 // ─── Bouton Retour Android (pattern proactif) ────────────────────────────────
-// Chaque navigation descendante (clic sur circuit, ouverture POI, bouton
-// dock non-circuits) pousse une entrée d'historique avec un hash distinct
-// via pushMobileLevel() dans mobile-state.js. Le Back matériel pop alors
-// cette entrée, popstate fire, et onHwBack() ci-dessous lit l'état de
+// Chaque navigation descendante pousse une entrée d'historique avec un hash
+// distinct via pushMobileLevel() dans mobile-state.js. Le Back matériel pop
+// alors cette entrée, popstate fire, et onHwBack() ci-dessous lit l'état de
 // l'app et rend le niveau correspondant — sans rien re-pousser dans le
 // handler (évite le lock Chrome Android mid-popstate observé lors des
 // tentatives précédentes du pattern réactif).
@@ -59,73 +52,33 @@ export function onHwBack() {
     // posés sur elle. Ce Back retrouve l'entrée où l'on était sur la carte
     // (#carte, #sheet, #circuit…), et la carte revient où on l'a laissée.
     if (getResumeMobileMap()) {
-        if (state.currentFeatureId !== null) closeDetailsPanel(false);
+        if (state.currentFeatureId !== null) closeDetailsPanel();
         resumeMobileMap();
         return;
     }
 
-    // Reprise de la carte : Back depuis une fiche ouverte via « Fiche → » (ou
-    // « Nouveau lieu ») PENDANT un suivi ou « Autour de moi ». exitToFiche a
-    // mémorisé la carte quittée et remplacé l'entrée #sheet par #p → ce Back
-    // repop l'entrée #follow : on rouvre la carte là où on l'a laissée (une
-    // fiche = une parenthèse), au lieu de retomber sur la liste. À traiter AVANT
-    // la branche « POI ouvert » (la fiche est encore ouverte : currentFeatureId
-    // non nul).
-    const resume = getResumeFollow();
-    if (resume && state.currentFeatureId !== null) {
-        // Ferme proprement la fiche : re-render la liste des POI du circuit dans
-        // #mobile-container (masqué sous la carte) → à la sortie ULTÉRIEURE, on
-        // y retrouve le circuit et non une fiche périmée. Capturer la cible
-        // AVANT (closeDetailsPanel émet 'details-panel:closed' qui efface le flag
-        // interne) et la passer explicitement à resumeFollow.
-        closeDetailsPanel(true);
-        resumeFollow(resume);
-        return;
-    }
-
-    // Niveau « suivi immersif » : le Back (et la croix, qui fait history.back())
-    // ferme d'abord le bottom sheet POI s'il est ouvert, sinon quitte le suivi —
-    // sans toucher à la vue circuit sous-jacente.
-    // Carte d'essai : le Back ferme d'abord l'aperçu, puis la carte.
+    // La carte ouverte : son Back ferme d'abord ce qui est posé sur elle
+    // (l'aperçu, la recherche, l'écran d'un circuit, le suivi…).
     if (isMobileMapActive()) {
         mobileMapBack();
         return;
     }
 
-    if (isFollowActive()) {
-        followBack();
-        return;
-    }
-
-    const hasPoi = state.currentFeatureId !== null;
-    const view = getCurrentView();
-
-    // Niveau 3 : POI ouvert → fermer le panneau (retour liste POIs ou circuits)
-    if (hasPoi) {
-        closeDetailsPanel(!!state.activeCircuitId);
-        return;
-    }
-
-    // Niveau 2 : circuit-details → retour Mes Circuits
-    if (view === 'circuit-details') {
-        eventBus.emit('circuit:clear', false);
-        switchMobileView('circuits');
-        return;
-    }
-
-    // Niveau 2 bis : search/actions/add-poi → retour Mes Circuits
-    if (view !== 'circuits') {
-        switchMobileView('circuits');
-        return;
-    }
-
-    // Racine : plus rien à pop → prochain Back minimise (comportement natif)
+    // Secours : une fiche ou le Menu ouverts sans reprise notée. On les ferme,
+    // et la carte revient. Sinon rien (la carte pas encore ouverte, au
+    // démarrage : les lieux ne sont pas encore chargés).
+    const onFiche = state.currentFeatureId !== null;
+    if (onFiche) closeDetailsPanel();
+    if (onFiche || getCurrentView() === 'actions') goHomeMap();
 }
 
 // ─── Initialisation ───────────────────────────────────────────────────────────
 
 export function initMobileNavListeners() {
     eventBus.on('mobile:switch-view', (view) => switchMobileView(view));
+    // Circuit scanné ou reçu par lien (circuit.js, loadCircuitFromIds) :
+    // l'écran du circuit sur la carte, pour tous depuis la bascule (PR 8).
+    eventBus.on('mobile:open-circuit', (id) => goHomeMap({ circuit: id }));
 }
 
 export function initMobileMode() {
@@ -137,8 +90,8 @@ export function initMobileMode() {
     window.addEventListener('popstate', onHwBack);
     window.addEventListener('hashchange', onHwBack);
 
-    // ─── Swipe horizontal sur le container mobile ─────────────────────────────
-
+    // ─── Glissement horizontal dans une fiche ─────────────────────────────────
+    // La fiche d'une étape d'un circuit : on passe à l'étape voisine.
     let _swipeStartX = 0, _swipeStartY = 0;
     DOM.mobileMainContainer.addEventListener('touchstart', e => {
         _swipeStartX = e.touches[0].clientX;
@@ -151,24 +104,11 @@ export function initMobileMode() {
         if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
 
         if (state.currentFeatureId !== null && state.currentCircuit?.length > 1) {
-            // Vue détail POI → naviguer entre POIs
             eventBus.emit('circuit:navigate-poi', dx > 0 ? 1 : -1);
-        } else if (
-            getCurrentView() === 'circuit-details' &&
-            state.activeCircuitId &&
-            getAllCircuitsOrdered().length > 1
-        ) {
-            // Vue liste POI d'un circuit → naviguer entre circuits
-            const ordered = getAllCircuitsOrdered();
-            const idx = ordered.findIndex(c => c.id === state.activeCircuitId);
-            const nextIdx = idx + (dx > 0 ? 1 : -1);
-            if (nextIdx >= 0 && nextIdx < ordered.length) {
-                eventBus.emit('circuit:request-load', ordered[nextIdx].id);
-            }
         }
     });
 
-    // ─── Boutons de navigation du dock ────────────────────────────────────────
+    // ─── Boutons de navigation du dock du Menu ────────────────────────────────
 
     const navButtons = document.querySelectorAll('.mobile-nav-btn[data-view]');
     navButtons.forEach(btn => {
@@ -212,26 +152,17 @@ export function initMobileMode() {
 }
 
 // ─── Routeur de vues ──────────────────────────────────────────────────────────
+// Deux vues seulement depuis la PR 8b : le Menu ('actions'), posé sur la carte,
+// et « Ajout » ('add-poi'), qui ramène à la carte et y ouvre « Nouveau lieu ».
 
 export function switchMobileView(viewName) {
-    // La carte est l'écran d'ouverture (PR 8) : ce qui menait à « Mes
-    // Circuits » y ramène, et « Ajout » y ouvre « Nouveau lieu ».
-    if (viewName === 'circuits') { goHomeMap(); return; }
     if (viewName === 'add-poi') { goHomeMap('add'); return; }
+    if (viewName !== 'actions') return;
 
-    // Proactif C7 : pousser une entrée d'historique pour toute navigation
-    // depuis la racine vers un niveau 2 (search/actions/add-poi). Le Back
-    // Android pop alors l'entrée et popstate handler rend la racine.
-    // Ne rien pousser si on est déjà sur cette vue (anti-doublon) ou si on
-    // redescend à 'circuits' (qui EST la racine).
-    if (viewName !== 'circuits' && viewName !== getCurrentView()) {
-        pushMobileLevel(viewName);
-    }
-
+    // Proactif C7 : le Menu a sa propre entrée d'historique ; le Back la pop
+    // et onHwBack rend la carte. Rien de poussé s'il est déjà affiché.
+    if (viewName !== getCurrentView()) pushMobileLevel(viewName);
     setCurrentView(viewName);
-    if (viewName === 'circuits') {
-        setMobileCurrentPage(1);
-    }
 
     // Mise à jour des boutons du dock
     document.querySelectorAll('.mobile-nav-btn[data-view]').forEach(btn => {
@@ -242,232 +173,11 @@ export function switchMobileView(viewName) {
     container.innerHTML = '';
     animateContainer(container);
 
-    // Reset des slots dynamiques (header + view-footer) avant chaque switch.
+    // Reset des slots dynamiques (header + view-footer) avant le rendu.
     // Vider le view-footer restaure automatiquement le dock via CSS
     // (sélecteur `.mobile-view-footer:not(:empty) ~ #mobile-dock`).
     resetMobileSlots();
 
-    switch (viewName) {
-        case 'circuits':
-            renderMobileCircuitsList();
-            break;
-        case 'search':
-            renderMobileSearch();
-            break;
-        case 'actions':
-            renderMobileMenu();
-            break;
-    }
-
+    renderMobileMenu();
     createIcons({ icons: appIcons, root: container });
-}
-
-// ─── Vue Recherche (refonte PR 5 chantier design) ────────────────────────────
-// Header dans le slot (.m-top + .search-bar). Body alterne entre 2 états :
-//   - vide  : .search-empty-body avec catégories en grid 2 colonnes
-//   - actif : .search-results avec highlight <mark> du terme tapé
-// Sur input vide → empty state. Sur input non vide → results state (avec
-// matches de getSearchResults). Clic sur une catégorie → résultats de la
-// catégorie cliquée. Pas de section « Récents » (décision Stefan).
-
-// Renvoie la liste de TOUTES les catégories présentes dans state.loadedFeatures
-// (count > 0), triées par count décroissant. Pas de regroupement artificiel —
-// chaque catégorie du iconMap reste séparée (Stefan : « idée du rassemblement
-// pas totalement mauvaise mais à faire par l'admin, pas hardcoded »).
-// Les lieux supprimés et les « Existence à confirmer » que la carte masque
-// (visiteur) ne sont ni comptés ni listés — même règle que la barre de recherche
-// (isShownToUser). Avant le 18/10/2026, un lieu supprimé y restait compté, et
-// listé au clic sur sa catégorie.
-function getAllCategoriesWithCount() {
-    const counts = new Map();
-    for (const f of state.loadedFeatures || []) {
-        if (!isShownToUser(f)) continue;
-        const cat = f?.properties?.userData?.['Catégorie']
-                 || f?.properties?.['Catégorie']
-                 || null;
-        if (!cat) continue;
-        counts.set(cat, (counts.get(cat) || 0) + 1);
-    }
-    return Array.from(counts.entries())
-        .map(([cat, count]) => ({ cat, count }))
-        .sort((a, b) => b.count - a.count);
-}
-
-function getCategoryMatches(category) {
-    return (state.loadedFeatures || []).filter(f => {
-        if (!isShownToUser(f)) return false;
-        const cat = f?.properties?.userData?.['Catégorie']
-                 || f?.properties?.['Catégorie']
-                 || null;
-        return cat === category;
-    });
-}
-
-function renderMobileSearchEmpty(container) {
-    // Toutes les catégories présentes (count > 0), triées par count décroissant.
-    // Pas de regroupement artificiel — chaque catégorie du iconMap (poi-icons.js)
-    // reste séparée. Le regroupement éventuel sera fait par l'admin (Stefan)
-    // via un futur système de groupes (cf. follow-ups post-chantier).
-    const categories = getAllCategoriesWithCount();
-
-    let html = '<div class="search-empty-body"><div>';
-    html += '<div class="search-section-title">Parcourir par catégorie</div>';
-    html += '<div class="search-cat-grid">';
-    categories.forEach(({ cat, count }) => {
-        // Icône MDI du iconMap (cohérence carte PC ↔ menu Recherche mobile).
-        const iconHtml = getIconHtml(cat);
-        html += `
-            <button type="button" class="search-cat" data-cat="${escapeHtml(cat)}">
-                <div class="search-cat-ico">${iconHtml}</div>
-                <div>
-                    <div class="search-cat-label">${escapeHtml(cat)}</div>
-                    <div class="search-cat-count">${count} lieu${count > 1 ? 'x' : ''}</div>
-                </div>
-            </button>
-        `;
-    });
-    html += '</div></div></div>';
-    container.innerHTML = html;
-    createIcons({ icons: appIcons, root: container });
-
-    container.querySelectorAll('.search-cat').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const cat = btn.dataset.cat;
-            const matches = getCategoryMatches(cat);
-            // Reflète la sélection dans le champ pour cohérence visuelle + clear.
-            const input = document.getElementById('mobile-search-input');
-            const clearBtn = document.getElementById('mobile-search-clear');
-            if (input) input.value = cat;
-            if (clearBtn) clearBtn.hidden = false;
-            // Pas de highlight pour les recherches par catégorie (le terme n'est
-            // pas une sous-chaîne du nom du POI dans le cas général).
-            renderMobileSearchResults(container, matches, null);
-        });
-    });
-}
-
-function renderMobileSearchResults(container, matches, term) {
-    if (!matches || matches.length === 0) {
-        container.innerHTML = `
-            <div class="search-empty-body">
-                <div class="search-no-result">
-                    <i data-lucide="search-x"></i>
-                    <p>Aucun résultat${term ? ` pour « ${escapeHtml(term)} »` : ''}</p>
-                </div>
-            </div>
-        `;
-        // search-x peut ne pas être dans appIcons — fallback en text si manquant
-        createIcons({ icons: appIcons, root: container });
-        return;
-    }
-
-    let html = `<div class="ms-results">`;
-    html += `<div class="search-results-count">${matches.length} résultat${matches.length > 1 ? 's' : ''}</div>`;
-    matches.forEach(f => {
-        const poiId = getPoiId(f);
-        const name = getPatrimonialName(f);
-        // getPoiProp (overlay-aware) : un POI recatégorisé via l'overlay doit afficher
-        // sa nouvelle catégorie dans la méta du résultat (cohérent avec la grille
-        // « Parcourir par catégorie » du même écran).
-        const cat = getPoiProp(f, 'Catégorie') || '';
-        let zone = '';
-        const coords = f?.geometry?.coordinates;
-        if (coords && coords.length >= 2) {
-            zone = getZoneFromCoords(coords[1], coords[0]) || '';
-        }
-        const meta = [zone, cat].filter(Boolean).join(' · ');
-        // Lookup sous-type-aware (cohérent avec le marqueur carte PC).
-        const iconHtml = getIconForFeature(f);
-        const highlightedName = term ? highlightSearchTerm(name, term) : escapeHtml(name);
-        html += `
-            <button type="button" class="search-result" data-id="${poiId}">
-                <div class="search-result-ico">${iconHtml}</div>
-                <div class="search-result-main">
-                    <div class="search-result-name">${highlightedName}</div>
-                    ${meta ? `<div class="search-result-meta">${escapeHtml(meta)}</div>` : ''}
-                </div>
-                <span class="search-result-chev"><i data-lucide="chevron-right"></i></span>
-            </button>
-        `;
-    });
-    html += `</div>`;
-    container.innerHTML = sanitizeHTML(html);
-    createIcons({ icons: appIcons, root: container });
-
-    container.querySelectorAll('.search-result').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const feature = state.loadedFeatures.find(f => getPoiId(f) === btn.dataset.id);
-            const index = state.loadedFeatures.indexOf(feature);
-            if (index > -1) openDetailsPanel(index);
-        });
-    });
-}
-
-export function renderMobileSearch() {
-    const container = document.getElementById('mobile-main-container');
-    if (!container) return;
-    container.style.display = '';
-    container.style.flexDirection = '';
-    container.style.overflow = '';
-
-    // Vue Recherche : pas de footer custom → clear pour restaurer le dock.
-    const viewFooter = document.getElementById('mobile-view-footer');
-    if (viewFooter) viewFooter.innerHTML = '';
-
-    const headerHtml = `
-        <div class="m-top">
-            <div class="m-top-trail"></div>
-            <div class="m-top-title">Rechercher</div>
-            <div class="m-top-trail"></div>
-        </div>
-        <div class="search-bar">
-            <div class="search-input">
-                <i data-lucide="search"></i>
-                <input type="text" id="mobile-search-input" placeholder="Nom du lieu, circuit, zone…" autocomplete="off">
-                <button type="button" class="search-clear" id="mobile-search-clear" aria-label="Effacer la recherche" hidden>
-                    <i data-lucide="x"></i>
-                </button>
-            </div>
-        </div>
-    `;
-    setMobileHeaderSlot(headerHtml);
-    const headerSlot = document.getElementById('mobile-header-slot');
-    if (headerSlot) createIcons({ icons: appIcons, root: headerSlot });
-
-    // Empty state initial (catégories)
-    renderMobileSearchEmpty(container);
-
-    const input = document.getElementById('mobile-search-input');
-    const clearBtn = document.getElementById('mobile-search-clear');
-
-    input.addEventListener('input', (e) => {
-        const term = e.target.value;
-        const hasTerm = term.length > 0;
-        clearBtn.hidden = !hasTerm;
-        if (!hasTerm) {
-            renderMobileSearchEmpty(container);
-            return;
-        }
-        // Sous 2 caractères : on n'invoque pas la recherche (bruit) mais on
-        // affiche un état neutre (les catégories disparaissent pour signaler
-        // que l'utilisateur est en train de taper).
-        if (term.length < 2) {
-            container.innerHTML = '';
-            return;
-        }
-        const matches = getSearchResults(term);
-        renderMobileSearchResults(container, matches, term);
-    });
-
-    clearBtn.addEventListener('click', () => {
-        input.value = '';
-        clearBtn.hidden = true;
-        renderMobileSearchEmpty(container);
-        input.focus();
-    });
-
-    // PAS de focus auto sur l'input au mount : sur mobile, focus = ouverture
-    // du clavier, qui cache la moitié des catégories. L'utilisateur clique
-    // dans le champ s'il veut taper (focus + clavier alors). Décision UX
-    // Stefan 14/05/2026.
 }

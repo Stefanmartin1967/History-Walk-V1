@@ -100,3 +100,13 @@ export function mergeOfficialWithLocal(off, loc) {
 export function publishedAscend(v) {
     return (Number.isFinite(v) && v > 0) ? v : undefined;
 }
+
+// Un circuit est « suivable » s'il a une VRAIE trace : soit un fichier GPX
+// (officiels — chargé à la volée par loadCircuitById), soit un realTrack déjà
+// peuplé (perso ayant importé un GPX). Le « vol d'oiseau » (lignes droites
+// POI→POI, échafaudage temporaire avant routage) n'est jamais suivi.
+// (Venue de l'ancien suivi du téléphone, mobile-follow.js, retiré à la PR 8b.)
+export function circuitHasTrace(circuit) {
+    return !!(circuit && (circuit.file ||
+        (Array.isArray(circuit.realTrack) && circuit.realTrack.length > 0)));
+}

@@ -29,8 +29,7 @@ import { isMobileView, lockLayoutMode } from './mobile-state.js';
 import { openMobileMapOnPlace } from './mobile-map.js';
 import { startLayoutReloadPrompt } from './layout-reload-prompt.js';
 import { initMobileMode, initMobileNavListeners } from './mobile-nav.js';
-import { initMobilePoiListeners } from './mobile-poi.js';
-import { initMobileCircuitsListeners } from './mobile-circuits.js';
+import { initPoiGpsListeners } from './poi-gps.js';
 // Import statique (pas dynamique) pour que le listener `beforeinstallprompt`
 // attaché au top-level du module soit en place avant que Chrome/Edge émette
 // l'event (sinon event perdu, banner jamais affiché).
@@ -112,8 +111,7 @@ async function initializeApp() {
 
     initAdminMode();
     initializeDomReferences();
-    initMobilePoiListeners();
-    initMobileCircuitsListeners();
+    initPoiGpsListeners();
     initMobileNavListeners();
     initUiModalsListeners();
     initCircuitListeners();

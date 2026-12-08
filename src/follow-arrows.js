@@ -2,7 +2,7 @@
 // Flèches de sens sur le tracé, carte du suivi mobile SEULEMENT (demande de
 // Stefan, 06/11/2026 : utile quand un circuit repasse au même endroit ou forme
 // une boucle). Calcul pur ici (testable) ; la pose des marqueurs vit dans
-// mobile-follow.js.
+// follow-screen.js (createFollowArrows).
 
 const EARTH_RADIUS_M = 6371000;
 const toRad = (d) => d * Math.PI / 180;

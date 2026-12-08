@@ -39,7 +39,7 @@ export function initUiDetailsListeners() {
     // autre zone, ou un filtre catégorie/vu/etc. l'exclut) : laisser la fiche ouverte
     // au-dessus d'une carte/liste qui ne contient plus ce POI est incohérent. Test
     // générique (couvre TOUS les filtres) : le POI consulté est-il encore dans les
-    // features émises ? closeDetailsPanel(false) couvre desktop ET mobile (il branche
+    // features émises ? closeDetailsPanel() couvre desktop ET mobile (il branche
     // en interne). Garde-fous : rien si aucun POI consulté ; on NE ferme PAS un POI en
     // cours de création (pending) — un changement de filtre ne doit pas annuler la
     // création. Un POI de circuit actif reste visible (court-circuit passesUserFilters)
@@ -52,7 +52,7 @@ export function initUiDetailsListeners() {
         if (!current) return;
         const poiId = getPoiId(current);
         if (isPendingPoi(poiId)) return;
-        if (!visibleFeatures.some(f => getPoiId(f) === poiId)) closeDetailsPanel(false);
+        if (!visibleFeatures.some(f => getPoiId(f) === poiId)) closeDetailsPanel();
     });
 }
 
@@ -744,7 +744,7 @@ function setupDetailsEventListeners(poiId) {
         document.getElementById('details-close-btn')?.addEventListener('click', () => {
             if (mobileClose) mobileClose();
             else if (location.hash === '#p') history.back();
-            else closeDetailsPanel(true);
+            else closeDetailsPanel();
         });
     } else {
         document.getElementById('close-details-button')?.addEventListener('click', () => closeDetailsPanel());
@@ -770,18 +770,7 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
     // Proactif Back Android (C7)
     const isFreshOpen = state.currentFeatureId === null;
     if (isFreshOpen) mobileClose = isMobileView() && opts.onMobileClose ? opts.onMobileClose : null;
-    if (isFreshOpen && isMobileView()) {
-        if (opts.replaceLevel) {
-            // Ouverture « fiche complète » depuis le suivi : on REMPLACE l'entrée
-            // #sheet courante par #p au lieu d'empiler (cf. mobile-follow.exitToFiche).
-            // La pile reste [.., #follow, #p] → un seul Back repop #follow et
-            // reprend le suivi, sans entrées orphelines qui videraient le circuit.
-            try { history.replaceState({ hwLevel: 'p' }, '', '#p'); }
-            catch (_) { pushMobileLevel('p'); }
-        } else {
-            pushMobileLevel('p');
-        }
-    }
+    if (isFreshOpen && isMobileView()) pushMobileLevel('p');
 
     // Filtre POI sur la liste « Mes Circuits » : actif UNIQUEMENT quand
     // l'ouverture vient de la searchbar (fromSearch=true). Un clic carte /
@@ -843,7 +832,7 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
     }
 }
 
-export function closeDetailsPanel(goBackToList = false) {
+export function closeDetailsPanel() {
     eventBus.emit('map:clear-highlights');
     if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
 
@@ -869,13 +858,9 @@ export function closeDetailsPanel(goBackToList = false) {
     // ferme sa barre de pose dès que la fiche du POI cible n'est plus active.
     eventBus.emit('details-panel:closed');
 
-    if (isMobileView()) {
-        if (goBackToList && state.activeCircuitId) {
-            eventBus.emit('mobile:render-poi-list', state.currentCircuit);
-        } else {
-             eventBus.emit('mobile:render-circuits-list');
-        }
-    } else {
+    // Sur le téléphone, la fiche est posée sur la carte : c'est la carte qui
+    // revient (mobile-map.js, le Back), rien n'est redessiné dessous.
+    if (!isMobileView()) {
         if (state.isCircuitCreationMode) {
             switchSidebarTab('circuit');
         } else {

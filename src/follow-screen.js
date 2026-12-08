@@ -7,8 +7,7 @@
 // carte du titre (SUIVI · zone, le nom du circuit, la croix, « Écran maintenu
 // allumé ») et son tableau de marche ; l'encadré sans position (« Comment
 // faire ? », « Réessayer ») ; « Recherche du signal GPS… ». Mêmes classes, même
-// dessin que mobile-follow.js (style/mobile-follow.css), qui reste celui des
-// visiteurs jusqu'à la bascule (PR 8).
+// dessin que l'ancien suivi (style/mobile-follow.css), retiré à la PR 8b.
 //
 // Ce qui change : avant d'avoir rejoint le tracé, le tableau vise le départ
 // (« Départ à 2,1 km, vers l'est », décidé le 06/12), et un pointillé relie la

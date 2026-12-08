@@ -40,13 +40,8 @@ export async function requestSoftDelete(idOrIndex) {
     if (await showConfirm("Suppression", msg, "Supprimer", "Garder", true)) {
         await deletePoi(poiId);
 
-        // On ferme le panneau
-        closeDetailsPanel(true);
-
-        // Refresh selon mode
-        if (isMobileView()) {
-            eventBus.emit('mobile:switch-view', 'circuits'); // Refresh liste
-        }
+        // On ferme le panneau (sur le téléphone, la carte revient : mobile-map.js)
+        closeDetailsPanel();
         return true;
     }
     return false;

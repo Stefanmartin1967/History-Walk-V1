@@ -1,10 +1,8 @@
 // circuit-filters.js — les filtres et le tri des circuits sur le téléphone.
 //
-// Les mêmes à deux endroits : la liste « Mes Circuits » (mobile-circuits.js) et
-// le tiroir de la carte d'essai (circuit-drawer.js, mobile-map.js), qui liste
-// les circuits avec les filtres de la page. Sortis de mobile-circuits.js à la
-// PR 3 du chantier « carte du téléphone » (07/12/2026), sans rien changer à la
-// page.
+// Ceux du tiroir de la carte du téléphone (circuit-drawer.js, mobile-map.js).
+// Sortis de la page « Mes Circuits » à la PR 3 du chantier « carte du
+// téléphone » (07/12/2026) ; la page est partie à la PR 8b (08/12/2026).
 //
 // Réplique du PC (ui-circuit-list.js) :
 //   filterTypeOfficial / filterTypeVerified / filterTypeResto
@@ -13,18 +11,16 @@
 //   filterVisibility ('visible' | 'hidden' | 'all')
 //   la zone (state.activeFilters.zone) et le tri (getMobileSort).
 // Le tri 'verified_first' est géré comme sur PC (base proximity_asc + reorder).
-// Pont vers state.filterCompleted pour garder le raccourci « Filtre » du dock
-// d'aujourd'hui (mobile-nav.js).
 //
-// La fenêtre des filtres (bottom sheet aligné PC) : Type de circuit / Distance /
-// Tri / Zone / Mon parcours / Visibilité. Mode instant : chaque toucher
-// applique tout de suite ; celui qui l'a ouverte redessine sa liste (onChange).
-// Son contenu se monte aussi seul (mountCircuitFilters) : la partie « Circuits »
-// de la fenêtre « Filtres » de la nouvelle carte (map-filters.js, PR 7).
+// Le contenu des filtres (aligné PC) : Type de circuit / Distance / Tri / Zone /
+// Mon parcours / Visibilité. Il se monte dans la partie « Circuits » de la
+// fenêtre « Filtres » de la carte (mountCircuitFilters, map-filters.js, PR 7).
+// Mode instant : chaque toucher applique tout de suite ; la carte redessine sa
+// liste (onChange). La fenêtre à elle, celle de « Mes Circuits », est partie
+// avec la page (PR 8b).
 
-import { state, setActiveFilter, setFilterCompleted } from './state.js';
-import { getPoiId, getSearchableNames } from './data.js';
-import { foldForSearch } from './text-search.js';
+import { state, setActiveFilter } from './state.js';
+import { getPoiId } from './data.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getZoneFromCoords } from './utils.js';
 import { isCircuitTested } from './circuit.js';
@@ -43,22 +39,8 @@ let filterMaxKm        = DIST_MAX_KM;
 let filterCompletion   = 'all'; // 'all' | 'todo' | 'done'
 let filterVisibility   = 'visible'; // 'visible' | 'hidden' | 'all' (Phase 1c — réplique PC)
 
-// Détection d'un changement de state.filterCompleted venu d'ailleurs (bouton
-// « Filtre » du dock) : on le reflète dans filterCompletion (binaire seulement,
-// pas de 'done').
-let lastSeenStateFilterCompleted = false;
-
-// La fenêtre ouverte : { el, body, onChange, count, onRequestClose } ; ou le
-// contenu monté seul ailleurs : { el, body, onChange, embedded: true }.
+// Le contenu monté : { el, body, onChange }.
 let sheet = null;
-let sheetOpen = false; // reste vrai pendant l'animation de fermeture
-
-function syncFromState() {
-    if (state.filterCompleted !== lastSeenStateFilterCompleted) {
-        filterCompletion = state.filterCompleted ? 'todo' : 'all';
-        lastSeenStateFilterCompleted = state.filterCompleted;
-    }
-}
 
 // Tri réellement appliqué (règle partagée avec le PC, cf. circuit-sort.js).
 function getEffectiveSort(sort = getMobileSort()) {
@@ -66,17 +48,10 @@ function getEffectiveSort(sort = getMobileSort()) {
 }
 
 /**
- * Les circuits de la destination, filtrés et triés comme dans « Mes Circuits ».
- * @param {object} [opts]
- * @param {string|null} [opts.poiId] seulement ceux qui passent par ce lieu
- *   (le « Filtré par » de la page, au retour d'une fiche)
- * @param {string} [opts.query] la recherche de la page : le nom du circuit, sa
- *   zone ou le nom d'un de ses lieux
+ * Les circuits de la destination, filtrés et triés (le tiroir de la carte).
  * @returns {object[]} circuits enrichis (getProcessedCircuits)
  */
-export function filterCircuits({ poiId = null, query = '' } = {}) {
-    syncFromState();
-
+export function filterCircuits() {
     // Tri : 'verified_first' → délégué au service en 'proximity_asc' puis reorder.
     const sortMode = getEffectiveSort();
     const baseSortMode = getBaseCircuitSort(sortMode);
@@ -86,33 +61,13 @@ export function filterCircuits({ poiId = null, query = '' } = {}) {
         baseSortMode,
         legacyFilterTodo,
         state.activeFilters.zone || null,
-        poiId,
+        null,
         filterVisibility
     );
 
     // Filtre completion 'done' : circuits déjà marqués fait (post-service)
     if (filterCompletion === 'done') {
         circuits = circuits.filter(c => c._isCompleted);
-    }
-
-    // Recherche : matche dans le circuit (nom, zone, POIs). Placeholder
-    // « Rechercher dans les circuits… » couvre les 3 cas de façon implicite.
-    // PC a un bug pré-existant (ne matche pas par zone) qu'on n'introduit pas
-    // côté mobile. Cf. PR ultérieure pour fix côté PC (ui-circuit-list.js).
-    const q = foldForSearch(query);
-    if (q) {
-        circuits = circuits.filter(c => {
-            if (foldForSearch(c.name).includes(q)) return true;
-            if (foldForSearch(c._zoneName).includes(q)) return true;
-            if (Array.isArray(c.poiIds)) {
-                return c.poiIds.some(id => {
-                    const f = state.loadedFeatures.find(g => getPoiId(g) === id);
-                    if (!f) return false;
-                    return getSearchableNames(f).some(n => foldForSearch(n).includes(q));
-                });
-            }
-            return false;
-        });
     }
 
     // Filtres type (post-service, comme PC)
@@ -141,14 +96,13 @@ export function filterCircuits({ poiId = null, query = '' } = {}) {
 }
 
 // ─── Filtres actifs : une entrée par filtre ──────────────────────────────────
-// Source unique du badge n (bouton réglages), de la bande de puces au-dessus du
-// dock (handoff Claude Design « écran bas », lot 2, 12/11/2026) et des puces du
-// tiroir remonté. Libellés repris du panneau de filtres.
+// Source unique des puces du tiroir remonté et du compte des filtres de la
+// carte (son bouton Filtre, la fenêtre « Filtres »). Libellés repris du panneau
+// de filtres.
 const SORT_LABELS = { proximity_asc: 'Proximité', dist_asc: 'Court', dist_desc: 'Long', verified_first: 'Vérifiés d\'abord' };
 
 /** @returns {{id: string, label: string}[]} */
 export function getActiveCircuitFilters() {
-    syncFromState();
     const out = [];
     if (filterTypeOfficial) out.push({ id: 'official', label: 'Officiels' });
     if (filterTypeVerified) out.push({ id: 'verified', label: 'Vérifiés' });
@@ -186,8 +140,6 @@ export function removeCircuitFilter(id) {
     else if (id === 'zone') setActiveFilter('zone', null);
     else if (id === 'completion') {
         filterCompletion = 'all';
-        setFilterCompleted(false);
-        lastSeenStateFilterCompleted = false;
     }
     else if (id === 'visibility') filterVisibility = 'visible';
     else if (id === 'sort') setMobileSort(DEFAULT_MOBILE_SORT);
@@ -204,8 +156,6 @@ export function resetCircuitFilters() {
     filterMaxKm        = DIST_MAX_KM;
     filterCompletion   = 'all';
     filterVisibility   = 'visible';
-    setFilterCompleted(false);
-    lastSeenStateFilterCompleted = false;
     setMobileSort(DEFAULT_MOBILE_SORT);
     setActiveFilter('zone', null);
 }
@@ -224,160 +174,35 @@ export function circuitsEmptyHint() {
     return 'Aucun circuit avec ces filtres. Réinitialise pour tout voir.';
 }
 
-// ─── La fenêtre des filtres — overlay aligné PC ──────────────────────────────
+// ─── Le contenu des filtres ─────────────────────────────────────────────────
 
 /**
- * Ouvre la fenêtre des filtres.
- * @param {object} opts
- * @param {() => void} opts.onChange un filtre a changé : la liste se redessine
- * @param {() => number} opts.count nombre de circuits de « Voir N circuits »
- * @param {() => void} [opts.onRequestClose] la croix, le fond, « Voir N
- *   circuits » ou Échap : sans lui, la fenêtre se ferme ; avec lui, celui qui
- *   l'a ouverte la ferme (closeCircuitFiltersSheet), après un Back par exemple
- */
-export function openCircuitFiltersSheet({ onChange, count, onRequestClose = null }) {
-    if (sheetOpen) return;
-    sheetOpen = true;
-
-    const n = count();
-    const overlay = document.createElement('div');
-    overlay.className = 'filter-sheet-scrim';
-    overlay.id = 'filter-sheet-scrim';
-    overlay.innerHTML = `
-        <div class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title">
-            <div class="filter-sheet-handle"></div>
-            <div class="filter-sheet-head">
-                <div class="ttl" id="filter-sheet-title">
-                    <i data-lucide="sliders-horizontal"></i>
-                    Filtres
-                    <span class="badge-n filter-sheet-badge" id="filter-sheet-badge" hidden></span>
-                </div>
-                <button class="x" id="filter-sheet-close" aria-label="Fermer">
-                    <i data-lucide="x"></i>
-                </button>
-            </div>
-            <div class="filter-sheet-body" id="filter-sheet-body"></div>
-            <div class="filter-sheet-foot">
-                <button class="filter-reset" id="filter-sheet-reset" type="button">
-                    <i data-lucide="rotate-ccw"></i>Tout réinitialiser
-                </button>
-                <button class="filter-sheet-apply" id="filter-sheet-apply" type="button">
-                    Voir <span id="filter-sheet-apply-count">${n}</span> circuit<span id="filter-sheet-apply-plural">${n > 1 ? 's' : ''}</span>
-                </button>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(overlay);
-    // Les icônes du titre, de la croix et de « Tout réinitialiser » : sans
-    // elles, la croix était un bouton vide (trouvé le 07/12/2026). Celles du
-    // contenu se dessinent avec lui (renderFilterSheetBody).
-    createIcons({ icons: appIcons, root: overlay });
-    sheet = { el: overlay, body: overlay.querySelector('#filter-sheet-body'), onChange, count, onRequestClose };
-
-    renderFilterSheetBody();
-
-    // Listeners globaux
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) requestClose();
-    });
-    overlay.querySelector('#filter-sheet-close')?.addEventListener('click', requestClose);
-    overlay.querySelector('#filter-sheet-reset')?.addEventListener('click', () => {
-        resetCircuitFilters();
-        changed();
-        renderFilterSheetBody();
-    });
-    // Bouton « Voir X circuits » → ferme la sheet (filtres déjà appliqués en
-    // temps réel pendant la sélection, donc rien d'autre à faire ici).
-    overlay.querySelector('#filter-sheet-apply')?.addEventListener('click', requestClose);
-
-    // Esc ferme aussi
-    document.addEventListener('keydown', onEscClose);
-
-    // Animation d'entrée (next frame)
-    requestAnimationFrame(() => overlay.classList.add('is-open'));
-}
-
-/**
- * Monte le contenu de la fenêtre seul, dans un autre cadre (la partie
- * « Circuits » de la fenêtre « Filtres » de la nouvelle carte). Mêmes filtres,
- * même mode instant ; refreshCircuitFiltersSheet le redessine.
+ * Monte le contenu des filtres dans un cadre (la partie « Circuits » de la
+ * fenêtre « Filtres » de la carte). Mode instant ; refreshCircuitFiltersSheet le
+ * redessine.
  * @param {HTMLElement} container
  * @param {object} opts
  * @param {() => void} opts.onChange un filtre a changé
  */
 export function mountCircuitFilters(container, { onChange }) {
-    if (sheetOpen) return;
-    sheet = { el: container, body: container, onChange, count: () => 0, onRequestClose: null, embedded: true };
+    sheet = { el: container, body: container, onChange };
     renderFilterSheetBody();
 }
 
-/** Démonte le contenu monté seul. */
+/** Démonte le contenu. */
 export function unmountCircuitFilters() {
-    if (sheet?.embedded) sheet = null;
-}
-
-/** Ferme la fenêtre des filtres, si elle est ouverte. */
-export function closeCircuitFiltersSheet() {
-    if (!sheetOpen || !sheet) return;
-    const el = sheet.el;
-    el.classList.remove('is-open');
-    document.removeEventListener('keydown', onEscClose);
     sheet = null;
-    setTimeout(() => {
-        el.remove();
-        sheetOpen = false;
-    }, 240);
 }
 
-/** Les filtres ont changé ailleurs (une puce retirée) : la fenêtre ouverte suit. */
+/** Les filtres ont changé ailleurs (une puce retirée) : le contenu monté suit. */
 export function refreshCircuitFiltersSheet() {
-    if (!sheet) return;
     renderFilterSheetBody();
-    updateCircuitFiltersSheetCount();
 }
 
-// Met à jour le compteur live du bouton « Voir X circuits » dans le footer
-// de la sheet. À appeler après chaque modif de filtre (le nombre vient de
-// celui qui a ouvert la fenêtre, une fois sa liste redessinée).
-export function updateCircuitFiltersSheetCount() {
-    if (!sheet) return;
-    const countEl = sheet.el.querySelector('#filter-sheet-apply-count');
-    const pluralEl = sheet.el.querySelector('#filter-sheet-apply-plural');
-    if (!countEl) return;
-    const count = sheet.count();
-    countEl.textContent = String(count);
-    if (pluralEl) pluralEl.textContent = count > 1 ? 's' : '';
-}
-
-function requestClose() {
-    if (!sheet) return;
-    if (sheet.onRequestClose) sheet.onRequestClose();
-    else closeCircuitFiltersSheet();
-}
-
-function onEscClose(e) {
-    if (e.key === 'Escape' && sheet) requestClose();
-}
-
-// Un filtre a changé dans la fenêtre : la liste de celui qui l'a ouverte se
-// redessine, puis « Voir N circuits » suit.
+// Un filtre a changé : la carte redessine sa liste.
 function changed() {
     if (!sheet) return;
     sheet.onChange();
-    updateCircuitFiltersSheetCount();
-}
-
-function updateSheetBadge() {
-    if (!sheet) return;
-    const badge = sheet.el.querySelector('#filter-sheet-badge');
-    if (!badge) return;
-    const n = getActiveCircuitFilters().length;
-    if (n > 0) {
-        badge.textContent = String(n);
-        badge.hidden = false;
-    } else {
-        badge.hidden = true;
-    }
 }
 
 function renderFilterSheetBody() {
@@ -530,7 +355,6 @@ function renderFilterSheetBody() {
     `;
 
     createIcons({ icons: appIcons, root: body });
-    updateSheetBadge();
 
     // ─── Listeners ───────────────────────────────────────────────────────────
 
@@ -581,8 +405,6 @@ function renderFilterSheetBody() {
     body.querySelectorAll('#ms-fseg-completion button[data-completion]').forEach(btn => {
         btn.addEventListener('click', () => {
             filterCompletion = btn.dataset.completion;
-            setFilterCompleted(filterCompletion === 'todo');
-            lastSeenStateFilterCompleted = (filterCompletion === 'todo');
             renderFilterSheetBody();
             changed();
         });
@@ -615,7 +437,6 @@ function handleFchkToggle(key) {
     // Toggle in-place les classes is-on (pas de rerender HTML — préserve les
     // listeners et l'identité DOM, plus stable pour clicks rapides successifs).
     syncFchkClasses();
-    updateSheetBadge();
     changed();
 }
 
@@ -664,8 +485,7 @@ function setupMobileSlider(track) {
         }
         applyVisualSlider();
         changed();
-        updateSheetBadge();
-    }
+        }
 
     function applyVisualSlider() {
         const minPct = (filterMinKm / DIST_MAX_KM) * 100;

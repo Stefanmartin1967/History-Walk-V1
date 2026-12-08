@@ -7,7 +7,6 @@
 
 import { eventBus } from './events.js';
 import { isMobileView } from './mobile-state.js';
-import { refreshMobileCircuitDetails } from './mobile-poi.js';
 import { refreshMapMarkers } from './map.js';
 import { populateCircuitsMenu } from './ui-filters.js';
 import { refreshVisitedFromCircuits } from './visited-state.js';
@@ -18,13 +17,9 @@ import { applyFilters } from './data.js';
 
 export function setupEventBusListeners() {
     eventBus.on('data:filtered', (visibleFeatures) => {
-        if (isMobileView()) {
-            // Mobile : aucun écran n'affiche la liste filtrée de la destination.
-            // Seul le détail du circuit se rafraîchit (étapes cochées), avec ses
-            // propres étapes. Lui passer visibleFeatures affichait toute la
-            // destination sous le titre du circuit (05/11/2026, Charleroi).
-            refreshMobileCircuitDetails();
-        } else {
+        // Mobile : la carte du téléphone écoute elle-même data:filtered
+        // (mobile-map.js : ses pastilles, l'écran d'un circuit, ses drapeaux).
+        if (!isMobileView()) {
             refreshMapMarkers(visibleFeatures);
             // Anciens menus dropdown #zonesMenu / #categoriesMenu retirés en
             // PR 3 (refonte topbar). Le panneau de filtres unifié se rafraîchit
@@ -35,17 +30,12 @@ export function setupEventBusListeners() {
     // i18n : la langue des noms patrimoniaux a changé → re-peindre les surfaces
     // visiteur qui affichent des noms de POI. La fiche ouverte se re-rend via
     // ui-details ; le segmenté topbar via topbar-v2. applyFilters() couvre les
-    // marqueurs (PC) + les listes qui écoutent data:filtered (explorer PC, liste
-    // Lieux mobile). Reste le panneau circuit (timeline), qui n'écoute PAS
-    // data:filtered → on le re-rend explicitement.
+    // marqueurs (PC) + les listes qui écoutent data:filtered (explorer PC, la
+    // carte du téléphone). Reste le panneau circuit du PC (timeline), qui
+    // n'écoute PAS data:filtered → on le re-rend explicitement.
     eventBus.on('patrimony:lang-changed', () => {
         applyFilters();
-        if (isMobileView()) {
-            eventBus.emit('mobile:render-circuits-list');
-            if (state.currentCircuit && state.currentCircuit.length) {
-                eventBus.emit('mobile:render-poi-list', state.currentCircuit);
-            }
-        } else if (state.currentCircuit && state.currentCircuit.length) {
+        if (!isMobileView() && state.currentCircuit && state.currentCircuit.length) {
             renderCircuitPanel();
         }
     });

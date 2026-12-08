@@ -937,8 +937,6 @@ body {
 }
 
 
-
-
 .editable-field .edit-controls {
     grid-column: 2;
     display: flex;
@@ -1749,14 +1747,6 @@ textarea.editable-input {
     color: var(--brand);
 }
 
-.mobile-nav-btn.is-filter-active {
-    color: var(--brand);
-}
-
-
-
-
-
 
 .mobile-list {
     padding: 0;
@@ -1811,7 +1801,6 @@ textarea.editable-input {
 }
 
 
-
 .description-section .description-content,
 .notes-section .description-content {
     min-height: 4.8em;
@@ -1824,20 +1813,6 @@ textarea.editable-input {
 
 .mobile-search {
     width: 100%;
-}
-
-.mobile-search #mobile-search-input {
-    width: 100%;
-    height: 44px;
-    border-radius: 12px;
-    padding-left: 48px;
-    background-color: var(--surface-muted);
-    border: 1px solid var(--line);
-    color: var(--ink);
-}
-
-.mobile-search #mobile-search-input::placeholder {
-    color: var(--ink-soft);
 }
 
 .mobile-search .search-icon {
@@ -2523,7 +2498,6 @@ input[type=range] {
 /* SAFETY NET FOR MOBILE */
 
 
-
 /* --- CONSOLIDATED MOBILE STYLES (16px Harmonization) ---
    Requête = MOBILE_LAYOUT_QUERY (mobile-state.js) : fenêtre étroite, ou
    téléphone tourné en paysage (tactile, faible hauteur). */
@@ -2752,42 +2726,9 @@ input[type=range] {
     top: 12px;
 }
 
-/* Cible 15 : Input Recherche (width, padding, border) */
-.mobile-search-input {
-    width: 100%;
-    padding: 10px 10px 10px 40px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-}
-
 /* Cible 16 : Résultats Recherche (margin-top:20px) */
 .mobile-search-results {
     margin-top: 20px;
-}
-
-/* Cible 17 : État "Liste Vide" (remplace text-align:center, etc.) */
-.mobile-empty-state {
-    text-align: center;
-    color: var(--ink-soft);
-    margin-top: 20px;
-}
-
-/* Cible 18 : État "Tout Terminé" (remplace flex-direction:column, etc.) */
-.mobile-finished-state {
-    text-align: center;
-    color: var(--ink-soft);
-    margin-top: 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* Cible 19 : Grande Icône Check (remplace width:48px, etc.) */
-.mobile-check-icon-large {
-    width: 48px;
-    height: 48px;
-    color: var(--ok);
-    margin-bottom: 10px;
 }
 
 /* Cible 20 : Bouton Reset Filtre (remplace padding:8px 16px, background:var(--surface-muted), etc.) */
@@ -2824,9 +2765,6 @@ input[type=range] {
         padding: 12px;
         border-radius: 12px;
     }
-    .mobile-search-input {
-        border-radius: 12px;
-    }
 
     /* Header mobile (notch safe area top + fusion visuelle avec toolbar) */
     .mobile-view-header {
@@ -2858,17 +2796,12 @@ input[type=range] {
         border-radius: 8px;
     }
 
-    /* Listes : padding-top harmonisé (8px Mes Circuits, 10px les autres),
-       padding-bottom 16px (respiration esthétique) */
-    .mobile-list-container {
-        padding-top: 8px;
-    }
+    /* Listes : padding-top 10px, padding-bottom 16px (respiration esthétique) */
     .mobile-poi-list-container,
     .mobile-actions-container,
     .mobile-search-container {
         padding-top: 10px;
     }
-    .mobile-list-container,
     .mobile-poi-list-container,
     .mobile-actions-container {
         padding-bottom: 16px;

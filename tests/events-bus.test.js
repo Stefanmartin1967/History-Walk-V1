@@ -4,7 +4,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // (events.js) pour vérifier le routing réel event → handler.
 const h = vi.hoisted(() => ({
     isMobileView: vi.fn(() => false),
-    refreshMobileCircuitDetails: vi.fn(),
     refreshMapMarkers: vi.fn(),
     populateCircuitsMenu: vi.fn(),
     loadCircuitById: vi.fn(() => Promise.resolve()),
@@ -17,7 +16,6 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/mobile-state.js', () => ({ isMobileView: (...a) => h.isMobileView(...a) }));
-vi.mock('../src/mobile-poi.js', () => ({ refreshMobileCircuitDetails: (...a) => h.refreshMobileCircuitDetails(...a) }));
 vi.mock('../src/map.js', () => ({ refreshMapMarkers: (...a) => h.refreshMapMarkers(...a) }));
 vi.mock('../src/ui-filters.js', () => ({ populateCircuitsMenu: (...a) => h.populateCircuitsMenu(...a) }));
 vi.mock('../src/circuit.js', () => ({
@@ -40,23 +38,19 @@ beforeEach(() => {
 });
 
 describe('events-bus — data:filtered', () => {
-    // Bug 05/11/2026 (Charleroi) : la liste filtrée de la destination était
-    // passée au détail du circuit → « 2468 LIEUX » sous le titre du circuit.
-    it('mobile → rafraîchit le détail du circuit SANS lui passer la liste filtrée', () => {
+    // Mobile : la carte du téléphone écoute elle-même data:filtered
+    // (mobile-map.js) ; l'ancien détail du circuit est parti à la PR 8b.
+    it('mobile → rien ici (les marqueurs du PC ne sont pas peints)', () => {
         h.isMobileView.mockReturnValue(true);
-        const features = [{ id: 1 }];
-        eventBus.emit('data:filtered', features);
-        expect(h.refreshMobileCircuitDetails).toHaveBeenCalledTimes(1);
-        expect(h.refreshMobileCircuitDetails).toHaveBeenCalledWith();
+        eventBus.emit('data:filtered', [{ id: 1 }]);
         expect(h.refreshMapMarkers).not.toHaveBeenCalled();
     });
 
-    it('desktop → rafraîchit les markers carte, pas la liste mobile', () => {
+    it('desktop → rafraîchit les markers carte', () => {
         h.isMobileView.mockReturnValue(false);
         const features = [{ id: 1 }, { id: 2 }];
         eventBus.emit('data:filtered', features);
         expect(h.refreshMapMarkers).toHaveBeenCalledWith(features);
-        expect(h.refreshMobileCircuitDetails).not.toHaveBeenCalled();
     });
 });
 

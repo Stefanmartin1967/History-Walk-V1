@@ -1,7 +1,7 @@
-// circuit-cards.js — la carte d'un circuit dans une liste du téléphone : la
-// page « Mes Circuits » (mobile-circuits.js) et le tiroir de la carte d'essai
-// (circuit-drawer.js). Sortie de mobile-circuits.js à la PR 3 du chantier
-// « carte du téléphone » (07/12/2026), sans rien changer à la page.
+// circuit-cards.js — la carte d'un circuit dans le tiroir de la carte du
+// téléphone (circuit-drawer.js). Sortie de la page « Mes Circuits » à la PR 3
+// du chantier « carte du téléphone » (07/12/2026) ; la page est partie à la
+// PR 8b (08/12/2026).
 
 import { state } from './state.js';
 import { escapeHtml } from './utils.js';

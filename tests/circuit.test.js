@@ -89,8 +89,7 @@ vi.mock('../src/database.js', () => ({
 }));
 
 vi.mock('../src/mobile-state.js', () => ({
-    isMobileView: vi.fn(() => false),
-    getCurrentView: vi.fn(() => 'circuit-details')
+    isMobileView: vi.fn(() => false)
 }));
 
 vi.mock('../src/circuit-view.js', () => ({
@@ -134,7 +133,7 @@ import { DOM } from '../src/ui-dom.js';
 import { showToast } from '../src/toast.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData } from '../src/database.js';
 import { recomputeVu, applyFilters } from '../src/data.js';
-import { isMobileView, getCurrentView } from '../src/mobile-state.js';
+import { isMobileView } from '../src/mobile-state.js';
 import { eventBus } from '../src/events.js';
 import { pushToGist } from '../src/gist-sync.js';
 import {
@@ -777,9 +776,9 @@ describe('loadCircuitFromIds', () => {
         await loadCircuitFromIds('?import=p1,p2&name=Fatou');
 
         expect(saveCircuit).not.toHaveBeenCalled();
-        // Téléphone : la liste, puis la fiche de l'officiel par-dessus.
-        expect(eventBus.emit).toHaveBeenCalledWith('mobile:switch-view', 'circuits');
+        // Téléphone : l'écran de l'officiel, sur la carte (PR 8).
         expect(eventBus.emit).toHaveBeenCalledWith('mobile:open-circuit', 'off-1');
+        expect(eventBus.emit).not.toHaveBeenCalledWith('mobile:switch-view', expect.anything());
         expect(showToast).toHaveBeenCalledWith('Ce circuit est déjà dans Heripia : il est ouvert.', 'info');
         isMobileView.mockReset();
     });
@@ -946,7 +945,6 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
         vi.clearAllMocks();
         fetchWithTimeout.mockResolvedValue({ ok: true, text: async () => GPX });
         isMobileView.mockReturnValue(true);
-        getCurrentView.mockReturnValue('circuit-details');
         redrawn.length = 0;
         window.addEventListener('circuit:updated', onUpdate);
     });
@@ -968,7 +966,6 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
         expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
         expect(off.realTrack).toEqual([[33.1, 10.1], [33.2, 10.2]]);
         expect(redrawn).toEqual(['HW-off']); // carte, suivi compris
-        expect(eventBus.emit).toHaveBeenCalledWith('mobile:render-poi-list', state.currentCircuit);
         expect(showToast).not.toHaveBeenCalled();
         expect(saveCircuit).not.toHaveBeenCalled(); // mémoire seule, comme à l'ouverture
     });
@@ -1009,17 +1006,6 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
         expect(showToast).not.toHaveBeenCalled();
     });
 
-    // Sur mobile, la fiche occupe le même conteneur que le détail du circuit.
-    it('ne remplace pas une fiche ouverte par le détail du circuit (mobile)', async () => {
-        showOfficial();
-        state.currentFeatureId = 3;
-
-        await reloadMissingTraceOnReconnect();
-
-        expect(redrawn).toEqual(['HW-off']);
-        expect(eventBus.emit).not.toHaveBeenCalledWith('mobile:render-poi-list', expect.anything());
-    });
-
     it('autre circuit ouvert pendant le téléchargement : tracé posé sur le sien, rien redessiné', async () => {
         const off = showOfficial();
         fetchWithTimeout.mockImplementation(async () => {
@@ -1031,7 +1017,6 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
 
         expect(off.realTrack).toHaveLength(2);
         expect(redrawn).toEqual([]);
-        expect(eventBus.emit).not.toHaveBeenCalledWith('mobile:render-poi-list', expect.anything());
     });
 
     it('PC : panneau du circuit (distance réelle) et carte rafraîchis', async () => {
@@ -1042,7 +1027,6 @@ describe('reloadMissingTraceOnReconnect — tracé rechargé au retour du résea
 
         expect(updateCircuitHeader).toHaveBeenCalled();
         expect(redrawn).toEqual(['HW-off']);
-        expect(eventBus.emit).not.toHaveBeenCalledWith('mobile:render-poi-list', expect.anything());
     });
 });
 

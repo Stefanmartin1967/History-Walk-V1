@@ -9,9 +9,6 @@ import { clearCircuit, navigatePoiDetails, loadCircuitById } from './circuit.js'
 import { toggleCircuitCreationMode } from './ui-circuit-editor.js';
 import { map, clearMarkerHighlights, startMarkerDrag } from './map.js';
 import { isMobileView } from './mobile-state.js';
-import { updatePoiPosition, renderMobilePoiList } from './mobile-poi.js';
-import { renderMobileCircuitsList } from './mobile-circuits.js';
-import { switchMobileView } from './mobile-nav.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
 import { buildDetailsPanelHtml as buildHTML, ICONS } from './templates.js';

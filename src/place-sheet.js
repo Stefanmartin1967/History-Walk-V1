@@ -1,8 +1,7 @@
 // place-sheet.js — l'aperçu d'un lieu, sur une carte du téléphone.
 //
-// Sorti de mobile-follow.js le 06/12/2026 (PR 1 de la nouvelle carte du
-// téléphone) pour servir aux deux cartes : celle du suivi et d'« Autour de moi »
-// (mobile-follow.js), et la nouvelle carte, en essai (mobile-map.js). L'aperçu
+// Sorti de l'ancien suivi (mobile-follow.js, retiré à la PR 8b) le 06/12/2026
+// (PR 1 de la nouvelle carte du téléphone, mobile-map.js). L'aperçu
 // est celui d'aujourd'hui (variante A : compact, photo à gauche) : photo du lieu
 // (règle de la fiche, place-photo.js), nom, début de la description, « Marquer
 // visité », « Fiche ».
