@@ -131,6 +131,13 @@ describe("clearArrivalLink — le lien d'arrivée dans l'adresse", () => {
         expect(window.location.href).toBe(`${window.location.origin}/`);
     });
 
+    it("l'entrée du téléphone (#carte) reste : seul le lien part (PR 8)", () => {
+        window.history.replaceState({ hwLevel: 'carte' }, '', `${LINK}#carte`);
+        expect(clearArrivalLink(detectInAppBrowser(ORDINARY.chromeAndroid))).toBe(true);
+        expect(window.location.href).toBe(`${window.location.origin}/#carte`);
+        expect(window.history.state).toEqual({ hwLevel: 'carte' });
+    });
+
     it("lit l'identifiant du navigateur quand on ne lui en donne pas", () => {
         window.history.replaceState({}, '', LINK);
         expect(clearArrivalLink()).toBe(true); // identifiant de l'environnement de test

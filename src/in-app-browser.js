@@ -90,7 +90,9 @@ export function openInBrowserSteps(browser, chip = (s) => s) {
  */
 export function clearArrivalLink(browser = detectInAppBrowser()) {
     if (browser) return false;
-    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+    // L'entrée du téléphone (#carte, mobile-state.js) reste : seul le lien part.
+    window.history.replaceState(window.history.state, document.title,
+        window.location.origin + window.location.pathname + window.location.hash);
     return true;
 }
 

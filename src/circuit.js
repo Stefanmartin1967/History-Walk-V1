@@ -1128,7 +1128,7 @@ export async function loadCircuitFromIds(inputString, importedName = null) {
         || (state.myCircuits || []).find(sameSteps);
     if (existing) {
         if (isMobileView()) {
-            // La liste (racine), puis la fiche du circuit par-dessus.
+            // La carte (racine), puis l'écran du circuit sur elle (PR 8).
             eventBus.emit('mobile:switch-view', 'circuits');
             eventBus.emit('mobile:open-circuit', existing.id);
         } else {
@@ -1168,8 +1168,8 @@ export async function loadCircuitFromIds(inputString, importedName = null) {
 
     // 5. Mise à jour de l'affichage
     if (isMobileView()) {
-        // La liste (racine), puis la fiche du nouveau circuit par-dessus (test
-        // 5, S25, 26/11/2026 : on restait sur la liste).
+        // La carte (racine), puis l'écran du nouveau circuit sur elle (test
+        // 5, S25, 26/11/2026 : on restait sur la liste ; PR 8 : la carte).
         eventBus.emit('mobile:switch-view', 'circuits');
         eventBus.emit('mobile:open-circuit', newCircuitId);
     } else {

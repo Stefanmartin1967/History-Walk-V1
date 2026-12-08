@@ -99,8 +99,6 @@ vi.mock('../src/mobile-state.js', () => ({
     clearMobileViewFooter: vi.fn()
 }));
 
-// « Nouvelle carte (essai) » (PR 1 de la nouvelle carte du téléphone, 06/12/2026).
-vi.mock('../src/mobile-map.js', () => ({ openMobileMap: vi.fn() }));
 
 import { state, getActiveDestinationFacebook } from '../src/state.js';
 import { DOM } from '../src/ui-dom.js';
@@ -114,7 +112,6 @@ import { openSaveModal } from '../src/save-modal-ui.js';
 import { eventBus } from '../src/events.js';
 import { getCurrentView, isMobileView } from '../src/mobile-state.js';
 import { renderMobileMenu } from '../src/mobile-menu.js';
-import { openMobileMap } from '../src/mobile-map.js';
 
 beforeEach(() => {
     document.body.innerHTML = '<div id="mobile-main-container"></div>';
@@ -198,17 +195,11 @@ describe('renderMobileMenu — render structure', () => {
         expect(document.getElementById('mob-action-admin-config-token')).toBeNull();
     });
 
-    it("« Nouvelle carte (essai) » : pour l'admin seul, elle ouvre la carte d'essai", () => {
-        state.isAdmin = false;
-        renderMobileMenu();
-        expect(document.getElementById('mob-action-new-map')).toBeNull();
-
+    it("« Nouvelle carte (essai) » est partie : la carte est l'écran d'ouverture (PR 8)", () => {
         state.isAdmin = true;
         renderMobileMenu();
-        const entry = document.getElementById('mob-action-new-map');
-        expect(entry.textContent).toContain('Nouvelle carte (essai)');
-        entry.click();
-        expect(openMobileMap).toHaveBeenCalledTimes(1);
+        expect(document.getElementById('mob-action-new-map')).toBeNull();
+        expect(document.getElementById('mobile-main-container').textContent).not.toContain('Nouvelle carte');
     });
 
     it('inclut APP_VERSION dans le footer', () => {

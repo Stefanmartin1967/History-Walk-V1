@@ -62,13 +62,14 @@ vi.mock('../src/ui.js', () => ({ DOM: {} }));
 // 06/12/2026) : le Back passe par elle quand elle est ouverte, et la rouvre
 // depuis une fiche ouverte par son aperçu. Depuis la PR 5 (07/12/2026), le
 // suivi lancé de l'écran d'un circuit vit sur la carte : son Back passe par
-// elle (mobileMapBack).
+// elle (mobileMapBack). Depuis la PR 8 (08/12/2026), la carte est l'écran
+// d'ouverture : ce qui menait à « Mes Circuits » y ramène (goHomeMap).
 vi.mock('../src/mobile-map.js', () => ({
     isMobileMapActive: vi.fn(() => false),
     mobileMapBack: vi.fn(),
     getResumeMobileMap: vi.fn(() => false),
     resumeMobileMap: vi.fn(),
-    cancelMobileMapResume: vi.fn(),
+    goHomeMap: vi.fn(),
 }));
 
 // Le suivi : son Back l'arrête (followBack).
@@ -78,7 +79,6 @@ vi.mock('../src/mobile-follow.js', () => ({
     followBack: vi.fn(() => { follow.active = false; }),
     getResumeFollow: vi.fn(() => null),
     resumeFollow: vi.fn(),
-    startAroundMe: vi.fn(),
 }));
 
 vi.mock('../src/data.js', () => ({
@@ -106,13 +106,14 @@ vi.mock('../src/utils.js', () => ({
 }));
 
 import { state } from '../src/state.js';
-import { isMobileView, getCurrentView, setCurrentView } from '../src/mobile-state.js';
+import { isMobileView, getCurrentView, setCurrentView, pushMobileLevel } from '../src/mobile-state.js';
 import { closeDetailsPanel } from '../src/ui-details.js';
 import { eventBus } from '../src/events.js';
 import { renderMobileCircuitsList } from '../src/mobile-circuits.js';
+import { renderMobileMenu } from '../src/mobile-menu.js';
 import { onHwBack, switchMobileView } from '../src/mobile-nav.js';
 import {
-    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, cancelMobileMapResume,
+    isMobileMapActive, mobileMapBack, getResumeMobileMap, resumeMobileMap, goHomeMap,
 } from '../src/mobile-map.js';
 
 describe('onHwBack (bouton Back Android)', () => {
@@ -157,25 +158,24 @@ describe('onHwBack (bouton Back Android)', () => {
             expect(closeDetailsPanel).toHaveBeenCalledWith(false);
         });
 
-        it('view="circuit-details" → emit("circuit:clear", false) + switchMobileView("circuits")', () => {
+        it('view="circuit-details" → emit("circuit:clear", false), puis la carte (PR 8)', () => {
             getCurrentView.mockReturnValue('circuit-details');
 
             onHwBack();
 
             expect(eventBus.emit).toHaveBeenCalledWith('circuit:clear', false);
-            // switchMobileView('circuits') appelle setCurrentView + renderMobileCircuitsList
-            expect(setCurrentView).toHaveBeenCalledWith('circuits');
-            expect(renderMobileCircuitsList).toHaveBeenCalled();
+            expect(goHomeMap).toHaveBeenCalledWith();
+            expect(renderMobileCircuitsList).not.toHaveBeenCalled();
         });
 
-        it('view="search" (≠ circuits) → switchMobileView("circuits") sans circuit:clear', () => {
+        it('view="search" (≠ circuits) → la carte, sans circuit:clear (PR 8)', () => {
             getCurrentView.mockReturnValue('search');
 
             onHwBack();
 
             expect(eventBus.emit).not.toHaveBeenCalledWith('circuit:clear', expect.anything());
-            expect(setCurrentView).toHaveBeenCalledWith('circuits');
-            expect(renderMobileCircuitsList).toHaveBeenCalled();
+            expect(goHomeMap).toHaveBeenCalledWith();
+            expect(renderMobileCircuitsList).not.toHaveBeenCalled();
         });
     });
 
@@ -212,19 +212,17 @@ describe('onHwBack (bouton Back Android)', () => {
             onHwBack();
             onHwBack(); // ignoré : _backHandled actif
 
-            expect(setCurrentView).toHaveBeenCalledTimes(1);
-            expect(renderMobileCircuitsList).toHaveBeenCalledTimes(1);
+            expect(goHomeMap).toHaveBeenCalledTimes(1);
 
             // Après 100 ms, le flag se reset → nouvel appel agit à nouveau
             vi.advanceTimersByTime(100);
             onHwBack();
 
-            expect(setCurrentView).toHaveBeenCalledTimes(2);
-            expect(renderMobileCircuitsList).toHaveBeenCalledTimes(2);
+            expect(goHomeMap).toHaveBeenCalledTimes(2);
         });
     });
 
-    describe("Carte d'essai (mobile-map.js)", () => {
+    describe('La carte (mobile-map.js)', () => {
         it("carte ouverte → mobileMapBack, rien d'autre", () => {
             isMobileMapActive.mockReturnValue(true);
             getCurrentView.mockReturnValue('actions');
@@ -247,13 +245,25 @@ describe('onHwBack (bouton Back Android)', () => {
             expect(mobileMapBack).not.toHaveBeenCalled();
         });
 
-        it('reprise notée mais plus de fiche ouverte → pas de reprise', () => {
+        it('fiche déjà fermée sans le Back (sa corbeille) : le Back qui suit rend la carte (PR 8)', () => {
             getResumeMobileMap.mockReturnValue('fiche');
             state.currentFeatureId = null;
 
             onHwBack();
 
-            expect(resumeMobileMap).not.toHaveBeenCalled();
+            expect(closeDetailsPanel).not.toHaveBeenCalled();
+            expect(resumeMobileMap).toHaveBeenCalledTimes(1);
+        });
+
+        it('le Menu posé sur la carte → la carte revient (PR 8)', () => {
+            getResumeMobileMap.mockReturnValue('view');
+            getCurrentView.mockReturnValue('actions');
+
+            onHwBack();
+
+            expect(resumeMobileMap).toHaveBeenCalledTimes(1);
+            expect(closeDetailsPanel).not.toHaveBeenCalled();
+            expect(renderMobileCircuitsList).not.toHaveBeenCalled();
         });
 
         it("suivi d'aujourd'hui (la page d'un circuit) → il s'arrête, la carte ne s'ouvre pas", () => {
@@ -264,10 +274,29 @@ describe('onHwBack (bouton Back Android)', () => {
             expect(resumeMobileMap).not.toHaveBeenCalled();
         });
 
-        it('une vue choisie autrement (switchMobileView) annule la reprise', () => {
+        it('« Mes Circuits » demandé : la carte, sans rien rendre dessous (PR 8)', () => {
             switchMobileView('circuits');
 
-            expect(cancelMobileMapResume).toHaveBeenCalledTimes(1);
+            expect(goHomeMap).toHaveBeenCalledWith();
+            expect(renderMobileCircuitsList).not.toHaveBeenCalled();
+            expect(setCurrentView).not.toHaveBeenCalled();
+        });
+
+        it('« Ajout » : la carte, puis « Nouveau lieu » sur elle (PR 8)', () => {
+            switchMobileView('add-poi');
+
+            expect(goHomeMap).toHaveBeenCalledWith('add');
+            expect(pushMobileLevel).not.toHaveBeenCalled();
+        });
+
+        it('le Menu : sa vue, sur sa propre entrée', () => {
+            getCurrentView.mockReturnValue('carte');
+            switchMobileView('actions');
+
+            expect(pushMobileLevel).toHaveBeenCalledWith('actions');
+            expect(setCurrentView).toHaveBeenCalledWith('actions');
+            expect(renderMobileMenu).toHaveBeenCalledTimes(1);
+            expect(goHomeMap).not.toHaveBeenCalled();
         });
     });
 });

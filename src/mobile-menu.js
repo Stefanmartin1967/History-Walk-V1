@@ -29,7 +29,6 @@ import { syncConflictCount, openSyncConflictsList } from './google-sync-ui.js';
 import { backupMenuHint } from './sync-reminders.js';
 import { installEntryVisible, installEntrySub, startInstallFromMenu } from './install-pwa-banner.js';
 import { peekBackupState } from './backup-auto-local.js';
-import { openMobileMap } from './mobile-map.js';
 
 // ─── Sous-titres dynamiques ──────────────────────────────────────────────────
 // Compteurs réels lus de state pour donner du contexte à chaque action.
@@ -117,14 +116,10 @@ function buildSections(subs) {
         // Publier modifs / Data Manager / Scout / Token étaient redondants car
         // déjà accessibles via le Centre de Contrôle (CC) ou outils PC-only.
         // Le CC reste le point d'entrée brand-emph vers tout.
-        // « Nouvelle carte (essai) » : la nouvelle carte du téléphone, en essai
-        // pour l'admin seul (PR 1, 06/12/2026) jusqu'à ce qu'elle devienne
-        // l'écran d'ouverture de Heripia (PR 8).
         sections.push({
             label: 'Outils admin',
             items: [
                 { id: 'mob-action-switch-dest', ico: 'map', label: 'Changer de destination', sub: subs.destSwitch },
-                { id: 'mob-action-new-map', ico: 'compass', label: 'Nouvelle carte (essai)' },
                 { id: 'mob-action-admin-login', ico: 'log-out', label: 'Déconnexion Admin', variant: 'danger' },
                 { id: 'mob-action-admin-control-center', ico: 'layout-dashboard', label: 'Centre de Contrôle', sub: subs.cc, variant: 'brand-emph' },
             ],
@@ -243,7 +238,6 @@ export function renderMobileMenu() {
 
     if (state.isAdmin) {
         document.getElementById('mob-action-switch-dest')?.addEventListener('click', () => openDestinationSheet());
-        document.getElementById('mob-action-new-map')?.addEventListener('click', () => openMobileMap());
         document.getElementById('mob-action-admin-control-center')?.addEventListener('click', openControlCenter);
     }
 }

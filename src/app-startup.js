@@ -10,7 +10,7 @@ import { initMap } from './map.js';
 import { currentDestinationFrame } from './destination-frame.js';
 import { displayGeoJSON, applyFilters, getPoiId, checkAndApplyMigrations } from './data.js';
 import { isMobileView } from './mobile-state.js';
-import { switchMobileView } from './mobile-nav.js';
+import { goHomeMap } from './mobile-map.js';
 import { DOM } from './ui-dom.js';
 import { showToast } from './toast.js';
 import { loadCircuitDraft } from './circuit.js';
@@ -651,7 +651,7 @@ export async function loadAndInitializeMap() {
 
         // Compteur planifié calculé à la volée par computePlanifieCounter (data.js) — plus de recalc à faire ici
         if (!geojsonFromCache && hasFeatures) await saveGeoJSONBackup(activeMapId, geojsonData, geojsonEtag); // Mobile : cache par-destination (brouillons inclus, cf. plus haut)
-        switchMobileView('circuits');
+        goHomeMap(); // la carte, l'écran d'ouverture du téléphone (PR 8)
     } else {
         // CORRECTION: On doit aussi peupler loadedFeatures sur Desktop
         setLoadedFeatures(geojsonData.features || []);

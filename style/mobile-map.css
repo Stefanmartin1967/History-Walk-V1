@@ -526,6 +526,32 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     box-shadow: 0 0 0 2px var(--surface);
 }
 
+/* Le dock du Menu, posé sur la carte (PR 8, 08/12/2026) : le même que celui
+   de la carte, ses quatre boutons avec leurs mots, à sa hauteur. Il remplace
+   l'ancien dock à six icônes (base.css). */
+body.mobile-mode #mobile-dock {
+    background: var(--surface);
+    box-shadow: none;
+    padding-bottom: var(--mmap-safe-bottom) !important;
+}
+body.mobile-mode #mobile-nav {
+    height: calc(var(--dock-h) - 1px); /* + son trait du haut : la hauteur du dock de la carte */
+    padding: 0 8px;
+    align-items: stretch;
+}
+body.mobile-mode #mobile-nav .mobile-nav-btn {
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+}
+body.mobile-mode #mobile-nav .mobile-nav-btn span {
+    display: block;
+}
+
 /* ============================================================
    3. PASTILLES DES LIEUX REGROUPÉS
    ============================================================
