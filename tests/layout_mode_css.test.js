@@ -8,7 +8,7 @@ import { MOBILE_LAYOUT_QUERY, DESKTOP_LAYOUT_QUERY } from '../src/mobile-state.j
 // qui dérive (ex. un bloc resté à « max-width: 768px » seul) ferait de nouveau
 // afficher, sur un téléphone en paysage, l'interface que le JS n'a pas construite.
 
-const LAYOUT_FILES = ['style/base.css', 'style/mobile-follow.css'];
+const LAYOUT_FILES = ['style/base.css'];
 // Commentaires retirés : ils citent parfois « @media » en toutes lettres.
 const read = (rel) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '');
@@ -25,8 +25,9 @@ describe('CSS de choix de l\'affichage', () => {
         for (const { file, query } of found) {
             expect([MOBILE_LAYOUT_QUERY, DESKTOP_LAYOUT_QUERY], `${file} : ${query}`).toContain(query);
         }
-        // base.css : 2 blocs mobiles + 3 blocs bureau ; mobile-follow.css : 1 bloc mobile.
-        expect(found.filter(f => f.query === MOBILE_LAYOUT_QUERY)).toHaveLength(3);
+        // base.css : 2 blocs mobiles + 3 blocs bureau (le bloc mobile de
+        // mobile-follow.css est parti avec l'ancien suivi, PR 8b).
+        expect(found.filter(f => f.query === MOBILE_LAYOUT_QUERY)).toHaveLength(2);
         expect(found.filter(f => f.query === DESKTOP_LAYOUT_QUERY)).toHaveLength(3);
     });
 });

@@ -274,15 +274,13 @@ vi.mock('../src/circuit.js', () => ({
 }));
 vi.mock('../src/circuit-lookup.js', () => ({
     getActiveCircuit: () => h.allCircuits.find((c) => String(c.id) === String(h.state.activeCircuitId)) || null,
+    circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/circuit-actions.js', () => ({
     handleCircuitVisitedToggle: h.toggleDone,
     setCircuitHidden: vi.fn(async () => {}),
     performCircuitDeletion: h.deleteCircuit,
     isOfficialCircuitId: (id) => String(id).startsWith('HW-'),
-}));
-vi.mock('../src/mobile-follow.js', () => ({
-    circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/mobile-new-place.js', () => ({
     showNewPlaceModal: h.newPlace,
@@ -2482,7 +2480,7 @@ describe('le lien d\'un circuit partagé, ou son QR, pour tous (PR 4, PR 8)', ()
 
     it('la carte s\'ouvre sur l\'écran du circuit, sans cadrer la destination d\'abord', async () => {
         phoneScreen();
-        mm.openMobileMapOnCircuit('c1');
+        mm.goHomeMap({ circuit: 'c1' });
         runRafs();
         await settle();
         expect(h.replaceMobileLevel).toHaveBeenCalledWith('carte'); // l'écran d'ouverture
@@ -2498,7 +2496,7 @@ describe('le lien d\'un circuit partagé, ou son QR, pour tous (PR 4, PR 8)', ()
 
     it('un circuit introuvable : la carte cadre la destination', async () => {
         phoneScreen();
-        mm.openMobileMapOnCircuit('absent');
+        mm.goHomeMap({ circuit: 'absent' });
         runRafs();
         await settle();
         expect($('.mmap-cs')).toBeNull();
@@ -2713,8 +2711,7 @@ describe('goHomeMap : la carte, écran d\'ouverture (PR 8)', () => {
         h.allCircuits = [screenCircuit('c1')];
         openMap();
         closeMap();
-        mm.goHomeMap();                // circuit.js : « Mes Circuits » d'abord
-        mm.openMobileMapOnCircuit('c1'); // puis le circuit
+        mm.goHomeMap({ circuit: 'c1' }); // circuit.js : « mobile:open-circuit »
         expect(back).toHaveBeenCalledTimes(1);
         setHash('#carte');
         mm.resumeMobileMap();

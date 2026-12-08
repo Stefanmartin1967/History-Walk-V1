@@ -686,7 +686,7 @@ export const GUIDE_LIEU = {
 // distinct du « ? Créer un circuit » (action) déjà câblé à côté de « Nouveau ».
 // Sources libellés : ui-circuit-list.js (toolbar/filtres/tri/visibilité),
 // circuit-actions.js (Tout cocher), circuit.js (verified = badge éditorial),
-// circuit-trash-ui.js (Corbeille), mobile-follow.js (Suivre — encore en test).
+// circuit-trash-ui.js (Corbeille), mobile-map.js (Suivre, sur la carte du téléphone).
 // Conventions Stefan respectées : « Heripia », verbes neutres en sections
 // communes (« activez »), « cliquez » en PC-only (§5), « touchez » en mobile (§6).
 // ============================================================================

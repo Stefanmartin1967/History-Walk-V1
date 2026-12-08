@@ -4,39 +4,30 @@
 
 // ─── État partagé ─────────────────────────────────────────────────────────────
 
-let currentView = 'circuits';
-// Tri choisi : proximity_asc | dist_asc | dist_desc | verified_first (legacy :
-// date_desc | date_asc). Par défaut « Proximité », qui s'applique comme « Court »
-// tant qu'il n'y a pas de point de départ (getEffectiveSort, mobile-circuits.js).
+// La vue du téléphone : 'carte' (l'écran d'ouverture, PR 8) ou 'actions' (le
+// Menu, posé sur elle).
+let currentView = 'carte';
+// Tri choisi des circuits : proximity_asc | dist_asc | dist_desc |
+// verified_first (legacy : date_desc | date_asc). Par défaut « Proximité », qui
+// s'applique comme « Court » tant qu'il n'y a pas de point de départ
+// (getEffectiveSort, circuit-filters.js).
 export const DEFAULT_MOBILE_SORT = 'proximity_asc';
 let mobileSort = DEFAULT_MOBILE_SORT;
-let mobileCurrentPage = 1;
-let _allCircuitsOrdered = []; // Liste ordonnée pour le swipe entre circuits
 
 // ─── Getters / Setters ────────────────────────────────────────────────────────
 
 export function getCurrentView() { return currentView; }
-export function setCurrentView(v) {
-    currentView = v;
-    // La bande de filtres n'appartient qu'à la liste « Mes Circuits ».
-    if (v !== 'circuits') setMobileFilterStrip('');
-}
+export function setCurrentView(v) { currentView = v; }
 
 export function getMobileSort() { return mobileSort; }
 export function setMobileSort(s) { mobileSort = s; }
-
-export function getMobileCurrentPage() { return mobileCurrentPage; }
-export function setMobileCurrentPage(p) { mobileCurrentPage = p; }
-
-export function getAllCircuitsOrdered() { return _allCircuitsOrdered; }
-export function setAllCircuitsOrdered(arr) { _allCircuitsOrdered = arr; }
 
 // ─── Utilitaires purs (aucune dépendance externe) ────────────────────────────
 
 // ─── Affichage mobile ou bureau ──────────────────────────────────────────────
 // Deux interfaces distinctes, construites UNE fois au démarrage (main.js) : la
 // carte n'existe pas en mobile, la liste mobile n'existe pas en bureau. Le CSS
-// qui choisit l'une ou l'autre (base.css, mobile-follow.css) emploie EXACTEMENT
+// qui choisit l'une ou l'autre (base.css) emploie EXACTEMENT
 // ces deux requêtes — garde : tests/layout_mode_css.test.js.
 // Mobile = fenêtre étroite, OU écran tactile de faible hauteur : un téléphone
 // tourné en paysage (390 à 430 px de haut pour 844 à 932 de large) garde
@@ -125,21 +116,11 @@ export function clearMobileViewFooter() {
     setMobileViewFooter('');
 }
 
-/** Bande « Filtres actifs » au-dessus du dock (vue Mes Circuits). Vide =
- *  cachée. */
-export function setMobileFilterStrip(html) {
-    const strip = document.getElementById('mobile-filter-strip');
-    if (!strip) return;
-    strip.innerHTML = html || '';
-    strip.hidden = !html;
-}
-
-/** Reset des slots dynamiques (header + view-footer + bande de filtres). À
- *  appeler avant de switcher de vue pour partir d'un état propre. */
+/** Reset des slots dynamiques (header + view-footer). À appeler avant de
+ *  switcher de vue pour partir d'un état propre. */
 export function resetMobileSlots() {
     clearMobileHeaderSlot();
     clearMobileViewFooter();
-    setMobileFilterStrip('');
 }
 
 // ─── Navigation historique mobile (pattern proactif C7) ──────────────────────
@@ -148,11 +129,8 @@ export function resetMobileSlots() {
 // mobile-nav.js — le handler lit l'état de l'app et rend le niveau ad hoc
 // sans rien re-pousser (évite le lock Chrome Android mid-popstate).
 //
-// Niveaux :
-//   racine (circuits)          : pas de hash
-//   circuit-details (POIs)     : #c
-//   poi (fiche)                : #p
-//   search/actions/add-poi     : #<view>
+// Niveaux : la carte et les siens (#carte, #sheet, #circuit…, cf.
+// mobile-map.js), la fiche (#p), le Menu (#actions). Le détail : mobile-nav.js.
 export function pushMobileLevel(levelHash) {
     if (!isMobileView()) return;
     const current = location.hash || '';
@@ -171,8 +149,9 @@ export function pushMobileLevel(levelHash) {
 }
 
 // Remplace l'entrée courante au lieu d'empiler : la page d'un circuit choisi
-// dans la recherche de la carte d'essai prend la place de l'entrée #recherche
-// (mobile-map.js), comme la fiche prend celle de l'aperçu.
+// dans la recherche de la carte prend la place de l'entrée #recherche
+// (mobile-map.js), comme la fiche prend celle de l'aperçu ; au démarrage,
+// l'entrée de la carte (#carte) remplace celle d'arrivée.
 export function replaceMobileLevel(levelHash) {
     if (!isMobileView()) return;
     const target = levelHash ? `#${levelHash}` : (location.pathname + location.search);

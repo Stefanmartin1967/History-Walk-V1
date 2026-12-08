@@ -9,7 +9,7 @@
 // intégrés aux applis), et ce que le visiteur y marque reste à part de son
 // navigateur. Heripia le dit deux fois, pas plus (décision du 05/12/2026) :
 // dans la fenêtre « Avant de continuer » (version-note.js) et quand la
-// position manque (geo-permission.js, mobile-follow.js).
+// position manque (geo-permission.js, mobile-map.js).
 //
 // L'essai du 05/12/2026 dans le navigateur de Facebook (Android) a amené deux
 // retouches :

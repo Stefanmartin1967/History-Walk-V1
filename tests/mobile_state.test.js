@@ -9,8 +9,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     getCurrentView, setCurrentView,
     getMobileSort, setMobileSort,
-    getMobileCurrentPage, setMobileCurrentPage,
-    getAllCircuitsOrdered, setAllCircuitsOrdered,
     isMobileView,
     animateContainer,
     pushMobileLevel,
@@ -25,10 +23,10 @@ function setInnerWidth(w) {
 describe('mobile-state', () => {
     describe('Getters/Setters', () => {
         it('currentView : roundtrip set/get', () => {
-            setCurrentView('circuits');
-            expect(getCurrentView()).toBe('circuits');
-            setCurrentView('poi');
-            expect(getCurrentView()).toBe('poi');
+            setCurrentView('actions');
+            expect(getCurrentView()).toBe('actions');
+            setCurrentView('carte');
+            expect(getCurrentView()).toBe('carte');
         });
 
         it('mobileSort : roundtrip', () => {
@@ -38,20 +36,6 @@ describe('mobile-state', () => {
             expect(getMobileSort()).toBe('dist_desc');
         });
 
-        it('mobileCurrentPage : roundtrip', () => {
-            setMobileCurrentPage(1);
-            expect(getMobileCurrentPage()).toBe(1);
-            setMobileCurrentPage(5);
-            expect(getMobileCurrentPage()).toBe(5);
-        });
-
-        it('allCircuitsOrdered : set/get retourne la même référence', () => {
-            const arr = [{ id: 'c1' }, { id: 'c2' }];
-            setAllCircuitsOrdered(arr);
-            expect(getAllCircuitsOrdered()).toBe(arr);
-            setAllCircuitsOrdered([]);
-            expect(getAllCircuitsOrdered()).toEqual([]);
-        });
     });
 
     describe('isMobileView', () => {

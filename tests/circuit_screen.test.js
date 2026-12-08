@@ -55,7 +55,7 @@ vi.mock('../src/circuit.js', () => ({
     isCircuitTested: () => h.tested,
     collectCircuitPhotoUrls: async () => h.photos,
 }));
-vi.mock('../src/mobile-follow.js', () => ({
+vi.mock('../src/circuit-lookup.js', () => ({
     circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/circuit-description.js', () => ({

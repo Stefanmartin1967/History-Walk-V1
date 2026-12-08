@@ -104,9 +104,8 @@
 // remonté). Le suivi s'empile sur l'écran du circuit :
 // [.., #circuit, #circuit-fiche?, #suivi, #sheet?].
 //
-// Même carte Leaflet que le suivi d'aujourd'hui et « Autour de moi » (map.js, #map), révélée
-// en plein écran par la classe body.mmap-active (style/mobile-map.css). Les deux
-// écrans ne sont jamais ouverts ensemble.
+// La carte Leaflet de map.js (#map), révélée en plein écran par la classe
+// body.mmap-active (style/mobile-map.css).
 
 import L from 'leaflet';
 import {
@@ -145,8 +144,7 @@ import {
     mountCircuitScreen, createCircuitLayer, formatStartDistance,
 } from './circuit-screen.js';
 import { loadCircuitById } from './circuit.js';
-import { getActiveCircuit } from './circuit-lookup.js';
-import { circuitHasTrace } from './mobile-follow.js';
+import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
 import {
@@ -627,7 +625,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     _onMoveEnd = null;
     _onResize = null;
     unbindAttribution();
-    // Le suivi et « Autour de moi » n'ont que le Plan.
+    // Fermée, elle repart du Plan ; son choix (_baseChoice) revient à l'ouverture.
     setBaseLayer('plan');
 
     document.body.classList.remove('mmap-active');
@@ -969,15 +967,6 @@ function fitVisiblePlaces() {
 }
 
 // ─── ÉCRAN D'UN CIRCUIT (PR 4) ────────────────────────────────────────────────
-
-/**
- * Le lien d'un circuit partagé, ou son QR : l'écran du circuit sur la carte,
- * pour tous depuis la bascule (PR 8).
- * @param {string} id
- */
-export function openMobileMapOnCircuit(id) {
-    goHomeMap({ circuit: id });
-}
 
 // Un circuit touché : un drapeau, une carte du tiroir, un circuit de la
 // recherche, un lien. Son tracé se télécharge d'abord (loadCircuitById) ;

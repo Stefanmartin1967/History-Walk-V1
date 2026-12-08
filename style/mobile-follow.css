@@ -1,68 +1,16 @@
 /* style/mobile-follow.css
-   Chantier « Suivi de circuit sur mobile » — PR1 (mode immersif).
-   Révèle #map en plein écran sur mobile et pose le header minimal (titre +
-   croix) + les contrôles de zoom. Le point bleu GPS (PR2) et le bottom sheet
-   POI (PR3) viendront s'ajouter. Posé sur les tokens existants (style/tokens.css)
-   pour une intégration native — issu du handoff Claude Design (Lot 1). */
-
-/* ============================================================
-   1. RÉVÉLATION DE LA CARTE PLEIN ÉCRAN (mobile uniquement)
-   ============================================================
-   Sur mobile, base.css force #map { display:none !important } et affiche
-   #mobile-container. Quand le suivi est actif, on inverse : #map en fixed
-   plein écran, #mobile-container masqué. La spécificité (1,1,1) + !important
-   bat la règle (#map) de base.css.
-   Requête = MOBILE_LAYOUT_QUERY (mobile-state.js). */
-@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
-    body.follow-active #map {
-        display: block !important;
-        position: fixed !important;
-        inset: 0 !important;
-        top: 0 !important;
-        z-index: 1100 !important;
-    }
-    body.follow-active #mobile-container {
-        display: none !important;
-    }
-    /* Les contrôles Leaflet par défaut (zoom/calques en haut-gauche) sont
-       remplacés par notre UI de suivi pendant le mode immersif… */
-    body.follow-active .leaflet-top {
-        display: none !important;
-    }
-    /* …SAUF la mention de la carte (« © OpenStreetMap contributors © CARTO ») :
-       condition de gratuité du fond Voyager (cf. map.js). Sur le téléphone la
-       carte ne s'affiche QUE pendant le suivi : masquée ici, elle n'apparaissait
-       nulle part (constat du 06/11/2026). Ligne fine centrée tout en bas, sous
-       les boutons « Nouveau lieu » et « recentrer » (bottom 28px). */
-    body.follow-active .leaflet-bottom.leaflet-left {
-        left: 0; right: 0;
-        bottom: env(safe-area-inset-bottom, 0);
-        display: flex; justify-content: center;
-    }
-    body.follow-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution) {
-        display: none !important;
-    }
-    body.follow-active .leaflet-control-attribution {
-        margin: 0;
-        padding: 1px 8px;
-        font-size: 10px;
-        line-height: 1.4;
-        border-radius: 6px 6px 0 0;
-        white-space: nowrap;
-    }
-}
+   Chantier « Suivi de circuit sur mobile » (handoff Claude Design, Lot 1),
+   posé sur les tokens existants (style/tokens.css). L'ancien suivi est parti à
+   la PR 8b de la carte du téléphone (08/12/2026) ; restent les pièces que la
+   carte (mobile-map.js) a reprises : l'écran du suivi (follow-screen.js), le
+   point bleu (gps-puck.js), l'aperçu d'un lieu (place-sheet.js), les flèches
+   de sens et le tableau de marche. Sa révélation de la carte (§ 1) et ses
+   contrôles (§ 3) sont partis avec lui ; ceux de la carte sont dans
+   mobile-map.css. */
 
 /* ============================================================
    2. HEADER IMMERSIF (titre + croix)
    ============================================================ */
-.follow-ui { position: absolute; inset: 0; z-index: 1200; pointer-events: none; }
-.follow-ui > * { pointer-events: auto; }
-/* L'attribut [hidden] doit l'emporter : les éléments à bascule (toast
-   d'acquisition, invite GPS, puce wake-lock) portent une classe qui fixe
-   `display:flex/inline-flex` — ce qui, sans ça, écraserait le `display:none`
-   par défaut de [hidden] et les laisserait visibles en permanence. */
-.follow-ui [hidden] { display: none !important; }
-
 .follow-top {
     position: absolute;
     top: env(safe-area-inset-top, 0);
@@ -107,57 +55,10 @@
 .follow-close svg { width: 20px; height: 20px; }
 
 /* ============================================================
-   3. CONTRÔLES CARTE (zoom) — raft clair, cf. leaflet-controls.css
+   4. « Suivre ce circuit » (écran d'un circuit) : sans trace, une note
+   discrète à la place. (Les contrôles de l'ancienne carte du suivi, § 3, et
+   son bouton « Suivre » sont partis à la PR 8b.)
    ============================================================ */
-.follow-ctl {
-    position: absolute; right: 12px; z-index: 1200;
-    display: flex; flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg, 14px);
-    box-shadow: var(--shadow, 0 8px 24px rgba(2, 12, 27, .12));
-    overflow: hidden;
-}
-.follow-ctl button {
-    width: 48px; height: 48px; border: 0; background: var(--surface);
-    color: var(--ink-soft); display: grid; place-items: center; cursor: pointer;
-    font-family: inherit;
-}
-.follow-ctl button + button { border-top: 1px solid var(--line); }
-.follow-ctl button:active { background: var(--surface-muted); color: var(--ink); }
-.follow-ctl button svg { width: 22px; height: 22px; }
-/* Rafts bas-droite : « recentrer sur moi » (bas, sous le pouce) + zoom au-dessus. */
-.follow-ctl-locate { bottom: calc(28px + env(safe-area-inset-bottom, 0)); }
-.follow-ctl-zoom { bottom: calc(92px + env(safe-area-inset-bottom, 0)); }
-/* « Nouveau lieu » : bas-gauche, en face de « recentrer » (pouce gauche ; coin
-   libre ; la mention de la carte passe dessous, cf. §1). Icône épingle+
-   pour ne pas la confondre avec le « + » du zoom. */
-.follow-ctl-add { right: auto; left: 12px; bottom: calc(28px + env(safe-area-inset-bottom, 0)); }
-/* Bouton recentrer : icône cobalt (couleur « device location », cf. point bleu). */
-.follow-ctl .is-locate { color: var(--gps); }
-.follow-ctl .is-locate:active { background: var(--surface-muted); }
-/* Rafts masqués quand ils gêneraient : sous le bottom sheet POI (.has-sheet),
-   ou par-dessus le bouton « Autoriser » de l'invite GPS refusée (.has-invite,
-   où il n'y a de toute façon ni point bleu à recentrer ni zoom utile). */
-.follow-ui.has-sheet .follow-ctl,
-.follow-ui.has-invite .follow-ctl { display: none; }
-
-/* ============================================================
-   4. CTA « Suivre ce circuit » (fiche circuit mobile)
-   ============================================================
-   Inséré sous la description, au-dessus de la barre d'actions (.cc-actions).
-   Affiché seulement si le circuit a une trace ; sinon, note discrète. */
-.suivre-wrap { padding: 2px 16px 12px; background: var(--surface); }
-.btn-suivre {
-    width: 100%; height: 52px; border: 0; border-radius: 12px; cursor: pointer;
-    font-family: inherit;
-    background: var(--cta-bg); color: var(--cta-fg, #fff);
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    font-size: 15.5px; font-weight: 700;
-    box-shadow: 0 6px 18px -6px color-mix(in oklab, var(--cta-bg) 70%, transparent);
-}
-.btn-suivre svg { width: 20px; height: 20px; }
-.btn-suivre:active { filter: brightness(0.95); }
 
 .no-trace {
     margin: 2px 16px 12px; padding: 11px 13px; border-radius: 12px;
@@ -274,23 +175,6 @@
 .gps-invite-btn[hidden] { display: none; }
 
 /* ============================================================
-   8. MARQUEUR POI VISITÉ (PR3) — atténué + pastille verte de coche
-   ============================================================
-   Le marqueur ne DISPARAÎT pas quand il est coché visité (le masquage des
-   visités = Lot 2) : on l'atténue et on pose une pastille de coche verte,
-   même langage que la timeline (.cartel-step.is-done). */
-.hw-icon.hw-mk-done .hw-icon-wrapper { opacity: .5; }
-.hw-icon.hw-mk-done::after {
-    content: ""; position: absolute; top: -2px; right: -2px;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--ok, #10B981);
-    box-shadow: 0 0 0 2px #fff;
-    /* petite coche en SVG inline (currentColor blanc) */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: center;
-}
-
-/* ============================================================
    9. BOTTOM SHEET D'APERÇU POI (PR3, variante A : compact, photo à gauche)
    ============================================================
    Mi-hauteur : la carte + le tracé + le point bleu restent visibles au-dessus.
@@ -376,7 +260,7 @@
    ============================================================
    Pastille de la couleur du tracé réel (.real-track-polyline, panels.css)
    avec un chevron blanc, posée sur la ligne tous les ~90 px dans le sens de la
-   marche. La rotation est appliquée par mobile-follow.js (CSSOM). */
+   marche. La rotation est appliquée par follow-screen.js (CSSOM). */
 .follow-arrow-icon { background: transparent !important; border: 0 !important; pointer-events: none; }
 .follow-arrow { width: 18px; height: 18px; }
 .follow-arrow svg { display: block; width: 18px; height: 18px; overflow: visible; }
@@ -385,20 +269,6 @@
     fill: none; stroke: #fff; stroke-width: 2.2;
     stroke-linecap: round; stroke-linejoin: round;
 }
-
-/* ============================================================
-   « AUTOUR DE MOI » (bouton « Carte » du dock, 08/11/2026)
-   ============================================================ */
-/* Même carte que le suivi, sans circuit : le tracé d'un circuit resté actif
-   (dessiné par map.js) ne doit pas apparaître. */
-body.follow-around .circuit-polyline,
-body.follow-around .real-track-polyline,
-body.follow-around .real-track-polyline-done {
-    display: none;
-}
-/* Invite « Zoomez pour voir les lieux » : sous le toast GPS s'ils coexistent. */
-#follow-zoom-hint { top: calc(140px + env(safe-area-inset-top, 0)); }
-#follow-zoom-hint svg { width: 15px; height: 15px; }
 
 /* ============================================================
    TABLEAU DE MARCHE (17/11/2026, maquette « Tableau de marche », A)

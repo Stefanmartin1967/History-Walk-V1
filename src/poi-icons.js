@@ -23,7 +23,7 @@
 //   « Atelier » comme générique de la catégorie (sans sous-type).
 // - Les autres catégories sont mono-niveau.
 //
-// Utilisé par map.js (markers) + mobile-nav.js + mobile-poi.js + info-popover.
+// Utilisé par map.js (markers), la carte du téléphone et info-popover.
 
 // ───── Constantes communes (issues du handoff) ─────
 const G = '<line x1="10" y1="82" x2="86" y2="82" stroke="#C9A876" stroke-width="3.5" fill="none" stroke-linecap="round"/>';

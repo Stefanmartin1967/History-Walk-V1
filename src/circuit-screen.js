@@ -30,7 +30,7 @@ import {
     escapeHtml, getPoiId, getPoiProp, getZoneFromCoords, getRealDistance, getOrthodromicDistance,
 } from './utils.js';
 import { isCircuitCompleted, isCircuitTested, collectCircuitPhotoUrls } from './circuit.js';
-import { circuitHasTrace } from './mobile-follow.js';
+import { circuitHasTrace } from './circuit-lookup.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { createDrawerSheet } from './drawer-gesture.js';
 import { startFlagMarker } from './circuit-starts.js';
@@ -280,9 +280,8 @@ export function mountCircuitScreen(host, opts) {
         descEl.textContent = stripCircuitSignature(circuit.description) || '';
     }
 
-    // Les icônes de la page d'aujourd'hui (mobile-poi.js) : QR, GPX (les
-    // officiels ont un fichier), fait, cacher, et supprimer pour un circuit à
-    // soi.
+    // Les icônes de l'ancienne page d'un circuit : QR, GPX (les officiels ont
+    // un fichier), fait, cacher, et supprimer pour un circuit à soi.
     function renderActions() {
         const done = isCircuitCompleted(circuit);
         const hidden = (state.hiddenCircuitIds || []).includes(String(circuit.id));

@@ -8,7 +8,7 @@ import { switchSidebarTab } from './ui-sidebar.js';
 import { getPoiId, getPoiName, applyFilters, recomputeVu } from './data.js';
 import { getRealDistance, getOrthodromicDistance, getZoneFromCoords, getPoiProp } from './utils.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData, getPoiPhotos, getPendingAdminPhotos } from './database.js';
-import { isMobileView, getCurrentView } from './mobile-state.js';
+import { isMobileView } from './mobile-state.js';
 import * as View from './circuit-view.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
@@ -352,8 +352,7 @@ function revokeCoverObjectUrl() {
 // des étapes. Réutilise collectPoiPhotoUrls (même collecte publiées/draft/blobs
 // que le viewer d'un POI), concatène, puis ouvre le viewer plein écran. Les
 // objectURL des blobs sont révoqués à la fermeture (revoke de chaque POI).
-// Exportée : réutilisée par le hero de l'onglet Circuit mobile (mobile-poi.js).
-export async function openCircuitGallery() {
+async function openCircuitGallery() {
     const circuit = state.currentCircuit;
     if (!circuit || circuit.length === 0) return;
 
@@ -965,11 +964,6 @@ export async function reloadMissingTraceOnReconnect() {
         return;
     }
     notifyCircuitChanged(); // carte, suivi compris (listener 'circuit:updated' de map.js)
-    // Détail du circuit (distance réelle), seulement s'il est la vue affichée :
-    // une fiche ouverte occupe le même conteneur et serait remplacée.
-    if (getCurrentView() === 'circuit-details' && state.currentFeatureId == null) {
-        eventBus.emit('mobile:render-poi-list', state.currentCircuit);
-    }
 }
 onNetworkBack(reloadMissingTraceOnReconnect);
 
@@ -1022,10 +1016,9 @@ export async function loadCircuitById(id) {
     // 3. Délégation à la VUE (On sort le HTML d'ici !)
     View.updateCircuitForm(circuitToLoad);
 
-    // 4. Gestion de l'affichage selon le mode (Mobile ou PC)
-    if (isMobileView()) {
-        eventBus.emit('mobile:render-poi-list', state.currentCircuit);
-    } else {
+    // 4. L'affichage, sur PC. Sur le téléphone, l'écran du circuit sur la
+    // carte (mobile-map.js) se dessine lui-même une fois le circuit chargé.
+    if (!isMobileView()) {
         // Refactor PR2 (15/05/2026) : on est en CONSULTATION d'un circuit (pas
         // en création). Auparavant, on activait abusivement isSelectionModeActive
         // pour bénéficier des effets de bord (switchSidebarTab + renderCircuitPanel)
@@ -1128,8 +1121,7 @@ export async function loadCircuitFromIds(inputString, importedName = null) {
         || (state.myCircuits || []).find(sameSteps);
     if (existing) {
         if (isMobileView()) {
-            // La carte (racine), puis l'écran du circuit sur elle (PR 8).
-            eventBus.emit('mobile:switch-view', 'circuits');
+            // L'écran du circuit, sur la carte (PR 8).
             eventBus.emit('mobile:open-circuit', existing.id);
         } else {
             await loadCircuitById(existing.id);
@@ -1168,9 +1160,8 @@ export async function loadCircuitFromIds(inputString, importedName = null) {
 
     // 5. Mise à jour de l'affichage
     if (isMobileView()) {
-        // La carte (racine), puis l'écran du nouveau circuit sur elle (test
-        // 5, S25, 26/11/2026 : on restait sur la liste ; PR 8 : la carte).
-        eventBus.emit('mobile:switch-view', 'circuits');
+        // L'écran du nouveau circuit, sur la carte (test 5, S25, 26/11/2026 :
+        // on restait sur la liste ; PR 8 : la carte).
         eventBus.emit('mobile:open-circuit', newCircuitId);
     } else {
         // Refactor PR2 (15/05/2026) : loadCircuitFromIds (import QR) charge un

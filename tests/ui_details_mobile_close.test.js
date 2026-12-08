@@ -137,14 +137,15 @@ describe('la fiche venue de l\'aperçu de la nouvelle carte', () => {
     it('fermée (le Back) : plus de poignée ; ouverte ensuite d\'ailleurs, la croix ferme la fiche', () => {
         const onMobileClose = vi.fn();
         openDetailsPanel(0, null, false, { onMobileClose });
-        closeDetailsPanel(false);
+        closeDetailsPanel();
         expect(grip()).toBeNull();
         openDetailsPanel(1);
         expect(grip()).toBeNull();
         closeBtn().click();
         expect(onMobileClose).not.toHaveBeenCalled();
         expect(eventBus.emit).toHaveBeenCalledWith('details-panel:closed');
-        expect(eventBus.emit).toHaveBeenCalledWith('mobile:render-circuits-list');
+        // Rien n'est redessiné dessous : l'ancienne liste est partie (PR 8b).
+        expect(eventBus.emit).not.toHaveBeenCalledWith('mobile:render-circuits-list');
     });
 
     it('sans fermeture donnée, sur son entrée (#p) : la croix fait le Back, comme le téléphone (PR 8)', () => {

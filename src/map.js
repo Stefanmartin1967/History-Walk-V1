@@ -630,8 +630,8 @@ export function fitReferenceLayer(id) {
 }
 
 // --- LE PEINTRE DE POINTS (Reçoit les données déjà filtrées) ---
-// PC seulement. Sur mobile, la carte n'existe que pour le suivi de circuit
-// (mobile-follow.js), qui pose ses propres marqueurs : les étapes du circuit.
+// PC seulement. Sur mobile, la carte du téléphone (mobile-map.js) pose ses
+// propres marqueurs : ses pastilles, les étapes d'un circuit.
 // Peindre ici toute la destination par-dessus (enregistrement d'une fiche,
 // 05/11/2026, Charleroi) laissait des icônes jamais mises à jour : lieu en
 // double après « Capturer position », et un clic qui ouvrait la fiche

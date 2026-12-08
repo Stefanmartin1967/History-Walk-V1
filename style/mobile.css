@@ -8,14 +8,6 @@
    largeur, touch-target augmenté, marges latérales 12px. Le ruban
    gauche (4px) signale le statut "officiel" (brand) / "vérifié" (ok).
    ============================================================ */
-.mc-search-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--surface-muted);
-}
 .mc-search {
     flex: 1;
     height: 40px;
@@ -62,19 +54,6 @@
 .mc-search-clear:hover { background: rgba(0, 0, 0, 0.05); color: var(--ink); }
 .mc-search-clear.is-hidden { display: none; }
 .mc-search-clear svg { width: 14px; height: 14px; }
-.mc-icon-btn {
-    width: 40px;
-    height: 40px;
-    background: var(--surface-muted);
-    border: 1px solid transparent;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    color: var(--ink-soft);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.mc-icon-btn svg { width: 18px; height: 18px; }
 
 .mc-list {
     display: flex;
@@ -393,26 +372,6 @@
 .filter-sheet-apply:hover { filter: brightness(1.05); }
 .filter-sheet-apply:active { transform: translateY(1px); box-shadow: none; }
 
-/* Badge sur le bouton filtres de la toolbar (.mc-icon-btn) */
-.mc-icon-btn { position: relative; }
-.mc-icon-btn .badge-n {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--brand);
-    color: #fff;
-    font-size: 10.5px;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    line-height: 1;
-    box-shadow: 0 0 0 2px var(--surface);
-}
-
 /* Tri : grille 2x2 (4 options de tri sur mobile : Proximité / Vérifiés /
    Court / Long — légèrement plus riche que PC qui n'a que 3 cases.
    Followup mémorisé : ajouter Distance ↓ sur PC.) */
@@ -550,33 +509,7 @@
    vivent dans le cartel/eyebrow (.cc-eyebrow) sous la photo, sans doublon.
    .cc-hero-tags et .cc-pill retirés ; reste le compteur « N photos ».) */
 
-/* Identité (eyebrow + titre + flag) */
-.cc-ident {
-    padding: 14px 16px 8px;
-    background: var(--surface);
-}
-.cc-eyebrow {
-    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin: 0 0 6px;
-}
-.cc-eyebrow .sep { opacity: 0.5; }
-.cc-title {
-    margin: 0 0 6px;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-}
+/* Le badge officiel / vérifié */
 .cc-flag {
     font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 10.5px;
@@ -596,33 +529,6 @@
 }
 .cc-flag[data-flag="official"] { color: var(--brand-2, var(--brand)); }
 .cc-flag[data-flag="verified"] { color: var(--ok); }
-/* Ligne sous le titre : badge à gauche, « < n/total > » calé à droite
-   (margin-left:auto → reste à droite aussi sans badge, circuit perso). */
-.cc-ident-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 20px;
-}
-.cc-ident-row .cc-flag { margin-top: 0; }
-.cc-ident-row .cc-pager { margin-left: auto; }
-
-/* Description */
-.cc-desc {
-    padding: 6px 16px 12px;
-    background: var(--surface);
-}
-.cc-desc-text {
-    margin: 0;
-    font-style: italic;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--ink-soft);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
 
 /* Toolbar actions (3 icônes mobile : partage / GPX / fait) */
 .cc-actions {
@@ -658,70 +564,8 @@
 .cc-act:disabled { opacity: 0.35; cursor: not-allowed; }
 .cc-act svg { width: 20px; height: 20px; }
 
-/* Composant chevrons « < n/total > » réutilisable */
-.cc-pager {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-variant-numeric: tabular-nums;
-}
-.cc-pager-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: transparent;
-    border: 0;
-    color: var(--ink-soft);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    position: relative;
-}
-/* Cible tactile 44px (audit AC6) sans grossir le visuel : zone de toucher
-   étendue par pseudo-élément (hit-slop). 28+2×8=44 ; compact 20+2×12=44.
-   Pas de chevauchement : le compteur n/total entre les 2 chevrons est plus
-   large que l'extension. */
-.cc-pager-btn::after {
-    content: '';
-    position: absolute;
-    inset: -8px;
-}
-.cc-pager.is-compact .cc-pager-btn::after { inset: -12px; }
-.cc-pager-btn:hover { background: var(--surface-muted); color: var(--ink); }
-.cc-pager-btn:disabled { opacity: 0.3; pointer-events: none; }
-.cc-pager-btn svg { width: 14px; height: 14px; }
-.cc-pager-pos {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink);
-    min-width: 38px;
-    text-align: center;
-}
-/* Variante compacte : chevrons mono uppercase, sur la ligne du badge
-   de la fiche circuit mobile (.cc-ident-row) */
-.cc-pager.is-compact { gap: 2px; }
-.cc-pager.is-compact .cc-pager-btn {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-}
-.cc-pager.is-compact .cc-pager-btn svg { width: 11px; height: 11px; }
-.cc-pager.is-compact .cc-pager-pos {
-    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-    color: var(--ink-soft);
-    min-width: 0;
-}
-
 /* Timeline steps mobile : mini-cartels (.cartel-step défini dans cartel.css) +
    3e colonne pour le chevron + espacement vertical (le conteneur n'a pas de gap). */
-.cc-timeline-wrap { padding: 12px 12px 20px; }
-.cc-timeline-wrap .cartel-step {
-    grid-template-columns: 34px 1fr auto;
-    margin-bottom: 8px;
-}
 .cartel-step-chev { color: var(--ink-soft); display: grid; place-items: center; }
 .cartel-step-chev svg { width: 18px; height: 18px; }
 
@@ -817,16 +661,11 @@
 .hw-btn svg { width: 16px; height: 16px; }
 
 /* ============================================================
-   RECHERCHE MOBILE — refonte PR 5 chantier design
-   Pattern .search-* : header avec input + bouton clear, état vide
-   = catégories en grid 2 cols, état actif = résultats avec <mark>
-   highlight du match. Pas de "récents" (décision Stefan).
+   RECHERCHE — refonte PR 5 chantier design
+   Pattern .search-* : le champ, les catégories, les résultats avec <mark>
+   highlight du match. Repris par la recherche de la carte du téléphone
+   (map-search.js) ; la page Recherche d'origine est partie à la PR 8b.
    ============================================================ */
-.search-bar {
-    padding: 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--surface-muted);
-}
 .search-input {
     height: 48px;
     background: var(--surface-muted);
@@ -853,28 +692,8 @@
     color: var(--ink);
 }
 .search-input input::placeholder { color: var(--ink-soft); }
-.search-clear {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--line);
-    color: var(--surface);
-    border: 0;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.search-clear svg { width: 12px; height: 12px; color: var(--surface); }
-.search-clear[hidden] { display: none; }
 
 /* État vide : catégories en grid 2 colonnes */
-.search-empty-body {
-    padding: 18px 12px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
 .search-section-title {
     font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 10.5px;
@@ -938,12 +757,6 @@
 .search-no-result p { margin: 0; font-size: 14px; }
 
 /* État résultats */
-.ms-results {
-    padding: 8px 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
 .ms-results-count {
     font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 11px;
@@ -1429,19 +1242,6 @@ html[data-theme="nuit"] .menu-item.love .menu-item-icon { background: rgba(219, 
     gap: 8px;
     min-height: 54px;
 }
-.m-top-back {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--surface-muted);
-    border: 0;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    color: var(--ink);
-    flex-shrink: 0;
-}
-.m-top-back svg { width: 18px; height: 18px; }
 .m-top-title {
     flex: 1;
     font-size: 16px;
@@ -1468,69 +1268,4 @@ html[data-theme="nuit"] .menu-item.love .menu-item-icon { background: rgba(219, 
     background: var(--paper-raised);
     border-top: 1px solid var(--border-filet);
     box-shadow: 0 -8px 20px -12px rgba(20, 42, 67, 0.18);
-}
-
-/* ─── Filtres actifs de « Mes Circuits » : bande de puces au-dessus du dock ───
-   Handoff Claude Design « écran bas », lot 2 (12/11/2026). Le bouton réglages
-   de l'en-tête disait COMBIEN de filtres, jamais LESQUELS. Une puce par filtre
-   (getActiveMobileFilters, mobile-circuits.js), toute la puce est la cible
-   (44 px) et retire son filtre ; « Tout réinitialiser » au bout. Défile de
-   côté ; cachée sans filtre et hors de la liste (resetMobileSlots). */
-.m-filter-strip {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: var(--space-sm) var(--space-md);
-    background: var(--paper);
-    border-top: var(--border-filet);
-}
-.m-filter-strip[hidden] { display: none; }
-.m-filter-strip::-webkit-scrollbar { display: none; }
-.m-chip {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    height: var(--tap-min);
-    padding: 0 calc(var(--space-sm) + var(--space-xs)) 0 var(--space-md);
-    border: var(--border-filet-strong);
-    border-radius: var(--radius-pill);
-    background: var(--paper-raised);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--font-size-base);
-    font-weight: var(--weight-semibold);
-    white-space: nowrap;
-    cursor: pointer;
-}
-.m-chip svg {
-    width: calc(var(--space-md) + var(--space-2xs));
-    height: calc(var(--space-md) + var(--space-2xs));
-    color: var(--ink-soft);
-}
-.m-chip:active {
-    background: var(--brand-soft);
-    border-color: var(--brand);
-}
-.m-chip:focus-visible,
-.m-chip-reset:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-}
-.m-chip-reset {
-    flex: none;
-    height: var(--tap-min);
-    padding: 0 var(--space-sm);
-    border: 0;
-    background: transparent;
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: var(--font-size-base);
-    font-weight: var(--weight-semibold);
-    text-decoration: underline;
-    text-underline-offset: var(--space-2xs);
-    white-space: nowrap;
-    cursor: pointer;
 }
