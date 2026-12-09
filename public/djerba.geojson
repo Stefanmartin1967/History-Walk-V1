@@ -714,13 +714,13 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Errahmen",
+        "Nom du site FR": "Mosquée Errahmen (Midoun)",
         "Nom du site arabe": "جامع الرحمان",
         "Catégorie": "Mosquée",
         "Zone": "Midoun",
         "Source": "Répertoire J. Fathallah, n° 296 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nPlaque de la mosquée, relevée sur place le 11 novembre 2025",
         "HW_ID": "HW-01K77WPE68Q2NTEKRWSPCDZZGE",
-        "description": "Mosquée du centre de Midoun.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 296 sous le nom de Mosquée Errahmen (« Clément ») : mosquée malékite rénovée, de datation « ancienne ».\nSur place, une plaque porte le nom « جامع الرحمان ».",
+        "description": "Mosquée du centre de Midoun.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 296 sous le nom de Mosquée Errahmen (« Clément ») : mosquée malékite rénovée, de datation « ancienne ».\nSur place, une plaque porte le nom « جامع الرحمان ».\nÀ ne pas confondre avec la mosquée Errahmen de Guechaine, à 8 kilomètres.",
         "accessPoint": [
           10.9906779,
           33.8106229
@@ -2827,13 +2827,13 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ar-Rahman",
-        "Nom du site arabe": "جامع الرحمن",
+        "Nom du site FR": "Mosquée Errahmen (Guechaine)",
+        "Nom du site arabe": "مسجد الرحمن",
         "Catégorie": "Mosquée",
         "Zone": "Sedghaiane",
         "Source": "Répertoire J. Fathallah, n° 139 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf",
         "HW_ID": "HW-01K77WPE6CNKRKMD8T6VEG3WSE",
-        "description": "139 Mosquée Errahmen (clément). Guechaine. Mosquée malékite. Ancienne.",
+        "description": "Mosquée de Guechaine, à Sedghaiane.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 139 sous le nom d'Errahmen, « le Clément » : mosquée malékite de datation « ancienne ».\nAppelée Mosquée Errahmain sur OSM. À ne pas confondre avec la mosquée Errahmen de Midoun, à 8 kilomètres.",
         "accessPoint": [
           10.9094212,
           33.8277085
@@ -2849,9 +2849,9 @@
         "Téléphone": "",
         "Horaires": "",
         "Facebook": "",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "osmCheckedDate": null,
         "mapsChecked": true,
