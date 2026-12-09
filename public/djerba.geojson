@@ -4108,7 +4108,7 @@
         "Zone": "Robbana",
         "Source": "Répertoire J. Fathallah, n° 166 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba",
         "HW_ID": "HW-01K77WPE6EZ7K06GM4HAWDESAE",
-        "description": "166 Mosquée Jeddi Amara Balbali. Robbana. Mosquée malékite à origine ibadite nokkarite. 4ᵉ siècle de l'hégire / 10ᵉ siècle ap. J.-C.Mosquée de Robbana.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 166 sous le nom de Jeddi Amara Balbali : mosquée malékite d'origine ibadite nokkarite, du 4ᵉ siècle de l'hégire, soit le 10ᵉ siècle. La liste Wikipédia des mosquées de Djerba la date aussi du 10ᵉ siècle et la donne en activité.\nOpenStreetMap la nomme Jedi Amor El Belbeli, ou mosquée de Robbana.",
+        "description": "Mosquée de Robbana.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 166 sous le nom de Jeddi Amara Balbali : mosquée malékite d'origine ibadite nokkarite, du 4ᵉ siècle de l'hégire, soit le 10ᵉ siècle. La liste Wikipédia des mosquées de Djerba la date aussi du 10ᵉ siècle et la donne en activité.\nOpenStreetMap la nomme Jedi Amor El Belbeli, ou mosquée de Robbana.",
         "accessPoint": [
           10.9007785,
           33.7693165
@@ -12788,7 +12788,7 @@
         "osmChecked": true,
         "osmCheckedDate": null,
         "mapsChecked": true,
-        "mapsHasPhoto": true,
+        "mapsHasPhoto": false,
         "jalelChecked": true,
         "accessPoint": [
           10.8919764,
