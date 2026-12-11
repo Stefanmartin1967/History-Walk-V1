@@ -14823,14 +14823,14 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Jedi Bou Amor",
-        "Catégorie": "Site archéologique",
+        "Nom du site FR": "Mosquée Bouamor",
+        "Catégorie": "Mosquée",
         "osm_ref": "node/13431619309",
         "HW_ID": "HW-01KZH0VFPVFEXSGAQDC73MMSV8",
-        "description": "Jedi Bou Amor (Guellala, Jerba Ajim, Médenine) est un site archéologique. Jedi Bou Amor se trouve à proximité du cimetière d'El Mouhechi, ainsi que de la petite ville de Sedouikech.",
+        "description": "Mosquée de Sedouikech.\nLe répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 186 une mosquée Bouamor, à Ouersighen : mosquée ibadite wahbite en quasi-ruines, de datation « ancienne ».\nLa liste Wikipédia des mosquées de Djerba place à cet endroit la mosquée Bouamor, dans le quartier de Guaza : wahbite, de datation « ancienne », et ruinée. Les deux sources ne donnent pas le même quartier.\nOpenStreetMap y signale un site archéologique nommé Jedi Bou Amor.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://mapcarta.com/fr/N13431619309",
+        "Source": "Répertoire J. Fathallah, n° 186 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba",
         "verified": false,
         "introuvableCarte": false,
         "descriptionPublic": false,
@@ -14838,7 +14838,9 @@
         "accessPoint": [
           10.8971011,
           33.724263
-        ]
+        ],
+        "mapsChecked": true,
+        "jalelChecked": true
       }
     },
     {
