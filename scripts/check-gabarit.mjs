@@ -189,6 +189,16 @@ export const REGLES = [
             /Jalel n° ?\d+\s*[—–-]/.test(l) || /«\s*Mosquée [^»]*\.\s[^»]*»/.test(l)),
     },
     {
+        // Jeddi Amara Balbali (Robbana), 09/12/2026 : la nouvelle description collée
+        // derrière l'ancienne transcription, restée en tête (« 166 Mosquée Jeddi Amara
+        // Balbali. Robbana. Mosquée malékite… J.-C.Mosquée de Robbana. »). Les entrées
+        // du répertoire commencent par leur numéro (trois chiffres au plus, une année
+        // en a quatre) suivi du nom : Mosquée, Sidi, Mausolée…
+        id: 'ancienne-transcription-jalel', gabarit: '§2',
+        titre: 'Reste d\'une ancienne transcription de Jalel (« 166 Mosquée X. Quartier. … ») : à retirer',
+        trouver: (p) => lignes(p.description).filter(l => /^\d{1,3}\s+\p{Lu}/u.test(l)),
+    },
+    {
         id: 'lecture-satellite', gabarit: '§3 ter',
         titre: 'Lecture de satellite ou Street View (note privée, pas description)',
         trouver: (p) => lignes(p.description).filter(l => /satellite|street ?view|vue aérienne/i.test(l)),
@@ -202,9 +212,14 @@ export const REGLES = [
         // El Cheikh (Houmt Souk), 23/10/2026 : « mosquée ibadite de 1548.Sur place, … »,
         // un retour à la ligne perdu au collage. Minuscule, chiffre ou guillemet
         // fermant, puis un point collé à une majuscule.
+        // Jeddi Amara Balbali, 09/12/2026 : « 10ᵉ siècle ap. J.-C.Mosquée de Robbana »
+        // passait, la lettre devant le point étant une majuscule (abréviation). Une
+        // majuscule, un point, puis un mot qui commence par une majuscule suivie d'une
+        // minuscule est aussi une phrase collée ; les sigles (A.M.V.P.P.C.) n'ont pas
+        // de minuscule et restent admis.
         id: 'phrase-collee', gabarit: '§1',
         titre: 'Deux phrases collées (point suivi d\'une majuscule sans espace)',
-        trouver: (p) => lignes(p.description).filter(l => /[\p{Ll}\d»)]\.\p{Lu}/u.test(l)),
+        trouver: (p) => lignes(p.description).filter(l => /[\p{Ll}\d»)]\.\p{Lu}|\p{Lu}\.\p{Lu}\p{Ll}/u.test(l)),
     },
     {
         // Amghar, 23/10/2026 : la phrase UNESCO collée deux fois, l'ancienne
