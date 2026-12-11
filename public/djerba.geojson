@@ -14931,16 +14931,17 @@
         "Accès": "Extérieur seulement",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
         "maps_ref": "https://maps.app.goo.gl/Dd9J8YRGp5N7zBoS6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Essouani",
         "accessPoint": [
           10.8687426,
           33.8648261
-        ]
+        ],
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Oratoire Sabban et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nOpenStreetMap la nomme Sabban Synagogue."
       }
     },
     {
@@ -14960,15 +14961,18 @@
         "HW_ID": "HW-01KZH0VEEPCWQYFYHV9EQ862K0",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
-        "verified": false,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nWikipédia, « Synagogue des Cohanim de Djirt » | https://fr.wikipedia.org/wiki/Synagogue_des_Cohanim_de_Djirt",
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Essouani",
         "accessPoint": [
           10.8681467,
           33.8638885
-        ]
+        ],
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat haCohanim et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nL'article Wikipédia qui lui est consacré, sans citer de source, lui donne le nom hébreu de Beit Knesset Kohanim HaDintreisa et la rattache au rite séfarade. Selon lui, elle porte le nom de Djirt, l'ancien village juif devenu Erriadh (Hara Sghira) ; la tradition y place l'installation des premiers Juifs de l'île, des prêtres (cohanim) exilés de Jérusalem après la destruction du Temple de Salomon."
       }
     },
     {
@@ -18856,6 +18860,38 @@
           33.8466663
         ],
         "Zone": "Oualeg"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.869758,
+          33.86469
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Eliezer",
+        "Catégorie": "Synagogue",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Eliezer et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9JZA3V2SBXSYZ5V9AN1CPBP",
+        "accessPoint": [
+          10.8697299,
+          33.8648443
+        ],
+        "Zone": "Essouani"
       }
     }
   ]
