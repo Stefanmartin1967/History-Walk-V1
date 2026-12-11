@@ -14318,7 +14318,7 @@
         "HW_ID": "HW-01KZH0VHFXC3ZQ3X20CDR88MRR",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": true,
         "Zone": "Midoun",
         "Nom du site arabe": "",
@@ -14332,7 +14332,7 @@
         "Téléphone": "",
         "Horaires": "",
         "Facebook": "",
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "accessPoint": [
           10.9742805,
           33.8371082
