@@ -18941,7 +18941,7 @@
         "Catégorie": "Synagogue",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Bezalel et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Bezalel et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nAppelée Slat Rabbi Bezalel Synagogue sur Maps.\nSon emplacement exact reste à confirmer sur place.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
@@ -18955,6 +18955,67 @@
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M9JZMA5GVBXQEEADPECQTYVS",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868161,
+          33.867587
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Rebbi Brahem",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Brahem et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K04X9A5159567HWG75WTKV",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868489,
+          33.867383
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Oratoire Maatouk Haddad",
+        "Catégorie": "Synagogue",
+        "État": "Désaffecté",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Oratoire Maatouk Haddad et le donne pour abandonné, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nAppelé Maatouk Haddad Synagogue sur Maps.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K0CYRRMHFXTZ54ZS6Q03AE",
+        "accessPoint": [
+          10.8685216,
+          33.8672741
+        ],
         "Zone": "Essouani"
       }
     }
