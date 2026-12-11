@@ -19063,7 +19063,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Alyat Ishaq Houri.",
+        "Nom du site FR": "Alyat Ishaq Houri",
         "Catégorie": "Synagogue",
         "État": "En activité",
         "Accès": "Extérieur seulement",
@@ -19081,6 +19081,35 @@
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M9K0TD6H08G1GGQ82QXSZXRE",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868146,
+          33.866753
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Alyat Rebbi Sassi",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Alyat Rebbi Sassi et le donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K13C0MN4BA41RBWZGH7AQS",
         "Zone": "Essouani"
       }
     }
