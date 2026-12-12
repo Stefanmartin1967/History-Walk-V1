@@ -18891,6 +18891,7 @@
           10.8697299,
           33.8648443
         ],
+        "Accès": "Extérieur seulement",
         "Zone": "Essouani"
       }
     },
@@ -19016,6 +19017,7 @@
           10.8685216,
           33.8672741
         ],
+        "Accès": "Extérieur seulement",
         "Zone": "Essouani"
       }
     },
@@ -19142,6 +19144,7 @@
           10.8698207,
           33.865261
         ],
+        "Accès": "Extérieur seulement",
         "Zone": "Essouani"
       }
     },
@@ -19174,6 +19177,7 @@
           10.8683669,
           33.8657488
         ],
+        "Accès": "Extérieur seulement",
         "Zone": "Essouani"
       }
     },
@@ -19202,6 +19206,7 @@
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M9NDDC3PB26TZ9DM989K3ZQ4",
+        "Accès": "Extérieur seulement",
         "Zone": "Bou Melel"
       }
     },
@@ -19231,6 +19236,7 @@
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M9NDNW3QA06FE4HT3B2HR6X3",
+        "Accès": "Extérieur seulement",
         "Zone": "Erriadh"
       }
     }
