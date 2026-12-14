@@ -19208,7 +19208,8 @@
         "jalelChecked": false,
         "HW_ID": "HW-01M9NDDC3PB26TZ9DM989K3ZQ4",
         "Accès": "Extérieur seulement",
-        "Zone": "Bou Melel"
+        "Zone": "Bou Melel",
+        "État": "En activité"
       }
     },
     {
@@ -19224,10 +19225,10 @@
         "Nom du site FR": "Synagogue Trabelsiya (Erriadh)",
         "Catégorie": "Synagogue",
         "État": "En activité",
-        "description": "Synagogue de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Trabelsiya et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "description": "Synagogue de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Trabelsiya et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, la date du 19ᵉ siècle. Selon lui, des Juifs venus de Libye l'ont fondée et lui ont donné le nom de leur région d'origine, la Tripolitaine.\nSelon une tradition orale rapportée par la même source, les Juifs de Djerba s'opposaient à une synagogue distincte pour les Libyens et détruisaient chaque construction commencée ; ceux-ci l'auraient finalement bâtie en une seule nuit, et elle n'aurait plus été détruite.\nSelon Diarna, pendant le pèlerinage de la Ghriba, la menara portée en procession depuis la Ghriba fait halte dans cette synagogue, comme dans deux autres du village.\nSon emplacement exact reste à confirmer sur place.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Trabelsia Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=1832\nDiarna, « Slat Trabelsiya (Tripoli) » | http://archive.diarna.org/site/detail/public/364/",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
