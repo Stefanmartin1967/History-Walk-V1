@@ -5084,13 +5084,13 @@
         "Nom du site arabe": "كنيس الغريبة",
         "Catégorie": "Synagogue",
         "Zone": "Erriadh",
-        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-017 | https://whc.unesco.org/fr/list/1640/cartes/\nWikipédia, « Synagogue de la Ghriba (Djerba) » | https://fr.wikipedia.org/wiki/Synagogue_de_la_Ghriba_%28Djerba%29\nPanneau et plaque de la synagogue, relevés sur place le 17 novembre 2025",
+        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-017 | https://whc.unesco.org/fr/list/1640/cartes/\nWikipédia, « Synagogue de la Ghriba (Djerba) » | https://fr.wikipedia.org/wiki/Synagogue_de_la_Ghriba_%28Djerba%29\nCenter for Jewish Art, « El Garibah (El Ghriba) Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3528\nPanneau et plaque de la synagogue, relevés sur place le 17 novembre 2025",
         "HW_ID": "HW-01K77WPE6GA20S9G7CF10EAFSW",
         "Sous-type": "",
         "État": "En activité",
         "Accès": "Intérieur visitable",
         "info_gpx": "",
-        "description": "Synagogue d'Erriadh (Hara Sghira), lieu de pèlerinage juif.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nSelon l'article Wikipédia qui lui est consacré, c'est la plus ancienne synagogue en activité de Tunisie et d'Afrique, et l'un des principaux repères des Juifs de Djerba. La tradition la fait remonter à des prêtres (cohanim) venus de Jérusalem après la destruction du Temple en 586 av. J.-C., sans que rien ne l'établisse. Chaque année, à la fête de Lag Ba'omer, un pèlerinage y rassemble plusieurs milliers de personnes.\nSur place, un panneau reprend cette tradition (« date de l'an 586 avant l'ère vulgaire ») et présente le lieu comme un centre d'étude de la Torah ; une plaque porte une bénédiction pour le président Habib Bourguiba.",
+        "description": "Synagogue d'Erriadh (Hara Sghira), lieu de pèlerinage juif.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nSelon l'article Wikipédia qui lui est consacré, c'est la plus ancienne synagogue en activité de Tunisie et d'Afrique, et l'un des principaux repères des Juifs de Djerba. La tradition la fait remonter à des prêtres (cohanim) venus de Jérusalem après la destruction du Temple en 586 av. J.-C., sans que rien ne l'établisse. Chaque année, à la fête de Lag Ba'omer, un pèlerinage y rassemble plusieurs milliers de personnes.\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010), décrit un ensemble formé de la synagogue, d'un cimetière et d'une hôtellerie pour les pèlerins, l'oukala, dont la cour intérieure est entourée de galeries couvertes ; une seconde oukala a été bâtie en 1967.\nSelon la même source, le bâtiment lui-même ne semble pas ancien : une lettre du rabbin Makhlouf Aydan date son inauguration de 1647, et il aurait été reconstruit vers 1840-1850, puis restauré ou rebâti dans les années 1920 et remanié dans les années 1930.\nSelon elle encore, les pèlerines déposent des œufs portant leurs vœux dans une « grotte » sous l'armoire de la Torah, où elles allument des bougies.\nSur place, un panneau reprend cette tradition (« date de l'an 586 avant l'ère vulgaire ») et présente le lieu comme un centre d'étude de la Torah ; une plaque porte une bénédiction pour le président Habib Bourguiba.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Téléphone": "",
@@ -5100,7 +5100,23 @@
         "osm_ref": "node/297765095",
         "maps_ref": "https://maps.app.goo.gl/C4AQayDXL2Xv1ntd9",
         "introuvableCarte": false,
-        "descriptionPublic": true
+        "descriptionPublic": true,
+        "photos": [
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267049173.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267051800.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267054061.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267056723.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267059117.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267061569.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267064000.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267065976.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267068814.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267071476.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267073876.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267076455.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267078678.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267080726.jpg"
+        ]
       }
     },
     {
