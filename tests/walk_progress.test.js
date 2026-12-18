@@ -59,11 +59,53 @@ describe('placesAlong / nextPlace', () => {
         expect(alongs[2]).toBeGreaterThan(prep.total - 5);
     });
 
+    it('en approchant d’un lieu, son point est le plus proche du passage, pas un point d’avant', () => {
+        // Tracé fin (un point tous les ~7 m) ; un lieu à ~7 m au nord, à ~355 m.
+        // Avant le 18/12/2026, la tolérance retenait un point ~30 m plus tôt
+        // sur le même passage (la chapelle Saint-Roch d'Aiseau, 40 m trop tôt).
+        const fine = Array.from({ length: 101 }, (_, i) => [LAT, LON + i * 0.0001]);
+        const prep = prepareTrack(fine);
+        const place = [LAT + 0.000063, LON + 0.005];
+        const [along] = placesAlong([place], prep);
+        expect(along).toBeGreaterThan(352);
+        expect(along).toBeLessThan(358);
+        // Une position au même endroit, au premier relevé : même règle.
+        expect(locateOnTrack(place, prep, null).along).toBeGreaterThan(352);
+    });
+
+    it('en marchant, la position sur le tracé suit la marche, sans rester derrière', () => {
+        // Avant le 18/12/2026 : jusqu'à 25 m de retard sur un tracé fin.
+        const fine = Array.from({ length: 101 }, (_, i) => [LAT, LON + i * 0.0001]);
+        const prep = prepareTrack(fine);
+        let along = null;
+        for (let i = 0; i <= 60; i++) {
+            along = locateOnTrack(fine[i], prep, along).along;
+            expect(Math.abs(along - prep.cum[i])).toBeLessThan(1);
+        }
+    });
+
+    it('un lieu longé deux fois (aller-retour) : le premier passage', () => {
+        const out = Array.from({ length: 51 }, (_, i) => [LAT, LON + i * 0.0001]);
+        const back = out.slice(0, -1).reverse().map(([la, lo]) => [la + 0.00005, lo]); // retour ~5 m plus au nord
+        const prep = prepareTrack([...out, ...back]);
+        const [along] = placesAlong([[LAT + 0.00003, LON + 0.0025]], prep);
+        expect(along).toBeLessThan(prep.total / 2);
+    });
+
     it('le prochain lieu est le premier pas encore dépassé', () => {
         const alongs = [0, 500, 1200];
-        expect(nextPlace(alongs, 10)).toEqual({ index: 1, inM: 490 });
+        expect(nextPlace(alongs, 20)).toEqual({ index: 1, inM: 480 });
         expect(nextPlace(alongs, 520)).toEqual({ index: 2, inM: 680 });
-        expect(nextPlace(alongs, 1200)).toBeNull();
+        expect(nextPlace(alongs, 1220)).toBeNull();
+    });
+
+    it('un lieu reste le prochain jusqu’à 15 m après lui, pas 15 m avant', () => {
+        const alongs = [0, 500, 1200];
+        expect(nextPlace(alongs, 490)).toEqual({ index: 1, inM: 10 }); // 10 m avant
+        expect(nextPlace(alongs, 510)).toEqual({ index: 1, inM: 0 });  // 10 m après
+        expect(nextPlace(alongs, 516).index).toBe(2);                  // 16 m après
+        // Au bout du tracé, le dernier lieu (l'arrivée d'une boucle) est passé.
+        expect(nextPlace(alongs, 1190, 1200)).toBeNull();
     });
 });
 
@@ -127,7 +169,7 @@ describe('createWalkTracker', () => {
         const t = createWalkTracker(LOOP, places);
         t.update([LAT, LON + 0.002]);
         t.update([LAT + 0.002, LON + 0.004]);
-        expect(t.update([LAT + 0.0042, LON + 0.0038]).next.index).toBe(2); // juste après le lieu 2
+        expect(t.update([LAT + 0.0042, LON + 0.003]).next.index).toBe(2); // ~70 m après le lieu 2
         expect(t.update([LAT + 0.0039, LON + 0.004]).next.index).toBe(2);  // petit recul : reste 2
     });
 

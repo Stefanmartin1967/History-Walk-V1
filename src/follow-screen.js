@@ -98,8 +98,28 @@ export function mountFollowScreen(host, opts) {
         <button type="button" class="gps-invite-btn" data-invite-btn></button>
         <button type="button" class="gps-invite-btn is-secondary" data-invite-retry>Réessayer</button>
     `;
-    host.append(top, acq, invite);
-    [top, invite].forEach((root) => createIcons({ icons: appIcons, root }));
+    // Le Back qui arrêterait le suivi pose d'abord la question (essai de
+    // terrain du 18/12/2026 : un geste Retour involontaire coupait la marche et
+    // ses kilomètres). Même encadré que celui de la position.
+    const ask = document.createElement('div');
+    ask.className = 'gps-invite mmap-follow-invite mmap-follow-ask';
+    ask.hidden = true;
+    ask.setAttribute('role', 'alertdialog');
+    ask.setAttribute('aria-labelledby', 'mmap-ask-t');
+    ask.innerHTML = `
+        <div class="gps-invite-ico"><i data-lucide="flag"></i></div>
+        <div class="gps-invite-body">
+            <div class="gps-invite-t" id="mmap-ask-t">Arrêter le suivi ?</div>
+            <div class="gps-invite-s" data-ask-s></div>
+        </div>
+        <button type="button" class="gps-invite-btn" data-ask-continue>Continuer le suivi</button>
+        <button type="button" class="gps-invite-btn is-secondary" data-ask-stop>Arrêter</button>
+    `;
+    host.append(top, acq, invite, ask);
+    [top, invite, ask].forEach((root) => createIcons({ icons: appIcons, root }));
+    let askHandlers = null;
+    ask.querySelector('[data-ask-continue]').addEventListener('click', () => askHandlers?.onContinue());
+    ask.querySelector('[data-ask-stop]').addEventListener('click', () => askHandlers?.onStop());
 
     const $ = (sel) => top.querySelector(sel);
     const board = $('[data-board]');
@@ -183,11 +203,37 @@ export function mountFollowScreen(host, opts) {
         setWake(on) {
             $('[data-wake]').hidden = !on;
         },
+        /**
+         * « Arrêter le suivi ? », avec « Continuer le suivi » et « Arrêter ».
+         * @param {object} q
+         * @param {number} q.done les mètres faits (0 : rien n'est dit)
+         * @param {() => void} q.onContinue
+         * @param {() => void} q.onStop
+         */
+        askStop(q) {
+            askHandlers = q;
+            const s = ask.querySelector('[data-ask-s]');
+            s.textContent = q.done >= 10 ? `Les ${formatDistance(q.done)} faits ne seront pas gardés.` : '';
+            s.hidden = !s.textContent;
+            ask.hidden = false;
+            host.classList.add('has-ask');
+            ask.querySelector('[data-ask-continue]').focus();
+        },
+        closeAsk() {
+            askHandlers = null;
+            ask.hidden = true;
+            host.classList.remove('has-ask');
+        },
+        /** @returns {boolean} la question est posée */
+        isAsking() {
+            return !ask.hidden;
+        },
         remove() {
             top.remove();
             acq.remove();
             invite.remove();
-            host.classList.remove('has-invite');
+            ask.remove();
+            host.classList.remove('has-invite', 'has-ask');
         },
     };
 }
