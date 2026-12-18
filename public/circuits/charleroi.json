@@ -118,5 +118,30 @@
       "avoid": true,
       "weight": 100
     }
+  },
+  {
+    "id": "HW-01MA475VE9N9F4E2966BCW4JF3",
+    "name": "Boucle autour de Château de la Belle-Motte",
+    "file": "charleroi/Boucle autour de Château de la Belle-Motte.gpx",
+    "description": "",
+    "distance": "6.7 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Fosses-la-Ville",
+    "poiIds": [
+      "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF",
+      "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
+      "HW-01M6EV510SFM3R6MVHB11MRPF6",
+      "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF"
+    ],
+    "trackHash": "194-ea2aaa7b",
+    "stepsHash": "4-3e3d587c",
+    "ascend": 132,
+    "routing": {
+      "variant": "chemins",
+      "force": 0,
+      "avoid": true,
+      "weight": 100
+    }
   }
 ]
