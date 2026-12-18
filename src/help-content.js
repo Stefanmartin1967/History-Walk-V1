@@ -805,9 +805,14 @@ export const GUIDE_MES_CIRCUITS = {
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
-                votre position. Tant que vous n'avez pas rejoint le tracé, le <strong>tableau de
-                marche</strong> vous guide vers le départ : <strong>« Départ à 2,1 km, vers
-                l'est »</strong>. Ensuite, il dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
+                votre position. Tant que vous n'êtes pas au départ, le <strong>tableau de
+                marche</strong> vous y guide : <strong>« Départ à 2,1 km, vers
+                l'est »</strong>. Loin du départ, <strong>« Itinéraire »</strong> l'ouvre dans
+                votre appli de navigation, pour y aller en voiture <span class="help-muted">(aussi
+                depuis l'écran du circuit, icône de voiture)</span>. Déjà sur le tracé, mais loin
+                du départ ? <strong>« Commencer ici »</strong> fait partir la marche de là : une
+                boucle se fait alors en entier et se termine où vous avez commencé. Ensuite, le
+                tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
                 distance pour y arriver, le long du tracé)</span>. À plus de 50 m du tracé, il
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, et un

@@ -2206,6 +2206,7 @@ describe('l\'écran d\'un circuit', () => {
 describe('le suivi sur la même carte (PR 5)', () => {
     const WEST_OF_START = { latitude: 33.80, longitude: 10.88 }; // ~1,9 km à l'ouest du départ
     const ON_TRACE = { latitude: 33.775, longitude: 10.875 };    // au milieu du premier tronçon
+    const NEAR_START = { latitude: 33.7995, longitude: 10.8995 }; // sur le tracé, ~70 m après le départ
     const board = () => $('.mmap-follow [data-board]');
     const inBoard = (sel) => $(`.mmap-follow ${sel}`);
     const stepMarker = (name) => h.markers.filter((m) => !m.removed && m.opts?.title === name
@@ -2283,26 +2284,58 @@ describe('le suivi sur la même carte (PR 5)', () => {
         fix(WEST_OF_START);
         h.fitBounds.mockClear();
         h.flyTo.mockClear();
-        fix(ON_TRACE);
+        fix(NEAR_START);
         expect(h.flyTo).toHaveBeenCalledTimes(1);
         expect(h.fitBounds).not.toHaveBeenCalled();
         expect(inBoard('[data-start]').hidden).toBe(true);
+        expect(inBoard('[data-start-acts]').hidden).toBe(true);
         h.flyTo.mockClear();
-        fix({ latitude: 33.776, longitude: 10.875 });
+        fix({ latitude: 33.799, longitude: 10.899 });
         expect(h.flyTo).not.toHaveBeenCalled();
     });
 
-    it('déjà sur le tracé : la carte va vers la position, le tableau compte depuis là', async () => {
+    it('sur le tracé loin du départ : le départ reste visé ; « Commencer ici » fait partir de là', async () => {
         await startFollowing();
         h.fitBounds.mockClear();
         h.flyTo.mockClear();
         fix(ON_TRACE);
+        expect(inBoard('[data-start]').hidden).toBe(false);
+        expect(inBoard('[data-start-acts]').hidden).toBe(false);
+        expect(inBoard('[data-start-here]').hidden).toBe(false);
+        expect(inBoard('[data-next]').hidden).toBe(true);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(h.flyTo).not.toHaveBeenCalled();
+        inBoard('[data-start-here]').click();
         expect(h.flyTo).toHaveBeenCalledTimes(1);
-        expect(h.fitBounds).not.toHaveBeenCalled();
         expect(inBoard('[data-start]').hidden).toBe(true);
+        expect(inBoard('[data-start-acts]').hidden).toBe(true);
         expect(inBoard('[data-done]').textContent).toBe('0 m');
         expect(inBoard('[data-next]').hidden).toBe(false);
         expect(inBoard('[data-name]').textContent).toBe('Lieu B');
+    });
+
+    it('« Itinéraire » : le départ loin, l\'appli de navigation y mène', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+        await startFollowing();
+        fix(WEST_OF_START); // ~1,9 km : « Itinéraire », pas « Commencer ici »
+        expect(inBoard('[data-start-car]').hidden).toBe(false);
+        expect(inBoard('[data-start-here]').hidden).toBe(true);
+        inBoard('[data-start-car]').click();
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(open.mock.calls[0][0]).toContain('destination=33.800000,10.900000');
+        // À moins d'un kilomètre du départ : à pied, plus d'itinéraire.
+        fix({ latitude: 33.80, longitude: 10.895 });
+        expect(inBoard('[data-start-acts]').hidden).toBe(true);
+        open.mockRestore();
+    });
+
+    it('l\'écran du circuit : l\'itinéraire vers le départ', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+        openMap();
+        await openCircuitScreen();
+        $('.mmap-cs-acts [data-act="route"]').click();
+        expect(open.mock.calls[0][0]).toContain('destination=33.800000,10.900000');
+        open.mockRestore();
     });
 
     it('loin de la destination : la carte reste, avec le message ; l\'icône en contour', async () => {
@@ -2464,6 +2497,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
     it('« Fiche » ne coupe pas le suivi : au retour, il reprend, la carte où on l\'a laissée, le tableau où il en était', async () => {
         await startFollowing();
         fix(ON_TRACE);
+        inBoard('[data-start-here]').click();
         stepMarker('Lieu B').click();
         setHash('#sheet');
         $('#pv-fiche').click();

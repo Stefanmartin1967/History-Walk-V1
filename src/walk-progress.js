@@ -19,8 +19,14 @@
 // Le suivi de la nouvelle carte du téléphone (PR 5 du chantier « carte du
 // téléphone », plan validé par Stefan le 07/12/2026 : « Oui, on part ») passe
 // guideToStart : tant qu'on n'a pas rejoint le tracé, le tableau vise le départ
-// (« Départ à 2,1 km, vers l'est », décidé le 06/12) ; rejoint ailleurs qu'au
-// départ, il compte depuis ce point, et non la partie d'avant comme faite.
+// (« Départ à 2,1 km, vers l'est », décidé le 06/12).
+//
+// Rejoint loin du départ (essai de Stefan à la Belle-Motte, décidé le
+// 18/12/2026) : le tableau vise toujours le départ, et « Commencer ici » le
+// fait partir de là. Une boucle se fait alors en entier et finit où l'on a
+// commencé (« ça aide pour reprendre la voiture ») ; un aller simple compte
+// depuis ce point jusqu'à l'arrivée. Avant, le tracé rejoint n'importe où
+// faisait commencer là, et une boucle finissait à son départ officiel.
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
@@ -33,6 +39,10 @@ const BACKTRACK_M = 60;
 const AMBIGUITY_M = 25;
 // Un lieu est « passé » quand on l'a dépassé d'autant le long du tracé.
 const PASSED_M = 15;
+// Le tracé rejoint à moins de tant de son départ : la marche commence.
+const START_NEAR_M = 100;
+// Une boucle : l'arrivée du tracé à moins de tant de son départ.
+const LOOP_M = 100;
 
 const M_PER_DEG_LAT = 110540;
 const mPerDegLon = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
@@ -177,38 +187,85 @@ export function formatDistance(m) {
  * @param {number[][]} track
  * @param {number[][]} places points des lieux, dans l'ordre du circuit
  * @param {object} [opts]
- * @param {boolean} [opts.guideToStart] avant le tracé, viser le départ ; une
- *   fois dessus, compter depuis l'endroit où on l'a rejoint
+ * @param {boolean} [opts.guideToStart] avant le départ, le viser ; rejoint
+ *   loin de lui, « Commencer ici » (startHere) fait partir de là
  */
 export function createWalkTracker(track, places, { guideToStart = false } = {}) {
-    const prep = prepareTrack(track);
+    let prep = prepareTrack(track);
     if (!prep) return null;
-    const alongs = placesAlong(places, prep);
+    let alongs = placesAlong(places, prep);
+    let order = alongs.map((_, i) => i); // lieu du tableau → lieu du circuit
     const start = prep.pts[0];
     let along = null;   // progression retenue (gelée hors du tracé)
-    let joinedAt = 0;   // où l'on a rejoint le tracé (guideToStart) : on compte depuis là
+    let joinedAt = 0;   // où la marche a commencé : on compte depuis là
     let off = false;
     let passed = 0;     // lieux déjà dépassés : on ne les « dé-passe » pas en tournant autour
+    let here = null;    // sur le tracé loin du départ, pas encore commencé
+
+    // La marche commence à `hit` : les lieux d'avant ne comptent pas comme
+    // passés, le prochain est le premier après ce point.
+    function begin(hit) {
+        joinedAt = hit.along;
+        along = hit.along;
+        const first = nextPlace(alongs, hit.along, prep.total);
+        passed = first ? first.index : alongs.length;
+        here = null;
+    }
+
+    // Une boucle commencée ailleurs qu'à son départ : le tracé repart de ce
+    // point, fait le tour et y revient ; les lieux suivent, le départ officiel
+    // (premier et dernier lieu de la boucle) une seule fois.
+    function rotate(hit) {
+        const { pts, total } = prep;
+        const gap = dist(pts[pts.length - 1], pts[0]);
+        const rotated = [hit.point, ...pts.slice(hit.i + 1), ...pts.slice(0, hit.i + 1), hit.point];
+        const shift = (a) => (a >= hit.along ? a - hit.along : a + total - hit.along + gap);
+        const n = places.length;
+        const loopPlaces = n > 1 && dist(places[0], places[n - 1]) <= LOOP_M;
+        const kept = alongs
+            .map((a, i) => ({ a: shift(a), i }))
+            .filter(({ i }) => !(loopPlaces && i === n - 1))
+            .sort((x, y) => x.a - y.a);
+        prep = prepareTrack(rotated);
+        alongs = kept.map(k => k.a);
+        order = kept.map(k => k.i);
+        joinedAt = 0;
+        along = 0;
+        passed = 0;
+        here = null;
+    }
+
     return {
-        total: prep.total,
+        get total() { return prep.total; },
+        /**
+         * « Commencer ici » : la marche part du dernier point du tracé où l'on
+         * était, loin du départ.
+         * @returns {boolean} faux s'il n'y a pas de tel point
+         */
+        startHere() {
+            if (!here) return false;
+            const loop = dist(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
+            if (loop) rotate(here);
+            else begin(here);
+            return true;
+        },
         /**
          * @returns {{done: number, left: number, share: number, off: boolean,
          *   offM: number, nearest: number[], direction: string,
          *   next: {index: number, inM: number}|null,
-         *   toStart: {m: number, direction: string, point: number[]}|null}}
+         *   toStart: {m: number, direction: string, point: number[]}|null,
+         *   canStartHere: boolean}}
          */
         update(p) {
             const hit = locateOnTrack(p, prep, along);
             off = off ? hit.distM > OFF_TRACK_BACK_M : hit.distM > OFF_TRACK_M;
             if (!off) {
-                if (along == null && guideToStart) {
-                    joinedAt = hit.along;
-                    // Les lieux d'avant ne comptent pas comme passés : le
-                    // prochain est le premier après ce point.
-                    const first = nextPlace(alongs, hit.along, prep.total);
-                    passed = first ? first.index : alongs.length;
-                }
-                along = hit.along;
+                if (along != null) along = hit.along;
+                else if (!guideToStart) along = hit.along;
+                else if (hit.along <= START_NEAR_M) begin(hit);
+                else here = hit; // loin du départ : on le vise toujours
+            } else if (along == null) {
+                here = null;
             }
             const done = along == null ? 0 : along - joinedAt;
             const length = prep.total - joinedAt;
@@ -216,7 +273,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
             if (next && next.index < passed) next = { index: passed, inM: Math.max(0, alongs[passed] - along) };
             if (next) passed = next.index;
             else if (along != null) passed = alongs.length;
-            // Pas encore sur le tracé : le départ, à vol d'oiseau (06/12/2026).
+            // Pas encore commencé : le départ, à vol d'oiseau (06/12/2026).
             const toStart = guideToStart && along == null
                 ? { m: dist(p, start), direction: directionWord(p, start), point: start }
                 : null;
@@ -228,8 +285,9 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
                 offM: hit.distM,
                 nearest: hit.point,
                 direction: directionWord(p, hit.point),
-                next: passed >= alongs.length ? null : next,
+                next: passed >= alongs.length || !next ? null : { index: order[next.index], inM: next.inM },
                 toStart,
+                canStartHere: !!here,
             };
         },
     };

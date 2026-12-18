@@ -1135,6 +1135,49 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     color: var(--map-start-bg);
 }
 
+/* Sous « Départ à… » : « Commencer ici » sur le tracé loin du départ,
+   « Itinéraire » en voiture quand il est loin (essai du 18/12/2026). */
+.wb-start-acts {
+    display: flex;
+    gap: 8px;
+}
+.wb-start-acts[hidden],
+.wb-start-btn[hidden] {
+    display: none;
+}
+.wb-start-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.wb-start-btn.is-primary {
+    border-color: transparent;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+.wb-start-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+.wb-start-btn:active {
+    filter: brightness(0.95);
+}
+
 /* Le pointillé de la position au départ (planche 08), posé sur la carte. */
 .leaflet-overlay-pane path.mmap-fw-link {
     fill: none;

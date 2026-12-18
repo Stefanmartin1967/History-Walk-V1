@@ -13,6 +13,10 @@
 // (« Départ à 2,1 km, vers l'est », décidé le 06/12), et un pointillé relie la
 // position au départ (planche 08).
 //
+// Après l'essai de la Belle-Motte (décidé par Stefan le 18/12/2026) : sous
+// « Départ à… », « Commencer ici » quand on est sur le tracé loin du départ,
+// et « Itinéraire » (en voiture, vers le départ) quand il est loin.
+//
 // Ce module dessine ; mobile-map.js tient la position, la carte et l'historique.
 
 import L from 'leaflet';
@@ -20,6 +24,9 @@ import { trackRenderer } from './map.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml } from './utils.js';
 import { formatDistance } from './walk-progress.js';
+
+// Au-delà, le départ se rejoint plutôt en voiture : « Itinéraire » s'affiche.
+export const CAR_FROM_M = 1000;
 import { arrowPositions, metersPerPixel } from './follow-arrows.js';
 import { inAppGeoSentence } from './geo-permission.js';
 
@@ -43,6 +50,8 @@ export function followTitle(name) {
  * @param {() => void} opts.onClose la croix
  * @param {() => void} opts.onHelp « Comment faire ? »
  * @param {() => void} opts.onRetry « Réessayer »
+ * @param {() => void} opts.onStartHere « Commencer ici »
+ * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
  */
 export function mountFollowScreen(host, opts) {
     const top = document.createElement('div');
@@ -68,6 +77,10 @@ export function mountFollowScreen(host, opts) {
                 <div class="wb-start" data-start hidden>
                     <i data-lucide="flag"></i>
                     <span><b>Départ à <span data-start-m></span></b>, vers <span data-start-dir></span></span>
+                </div>
+                <div class="wb-start-acts" data-start-acts hidden>
+                    <button type="button" class="wb-start-btn is-primary" data-start-here><i data-lucide="footprints"></i><span>Commencer ici</span></button>
+                    <button type="button" class="wb-start-btn" data-start-car><i data-lucide="car"></i><span>Itinéraire</span></button>
                 </div>
                 <div class="wb-next" data-next hidden>
                     <span class="wb-num" data-num></span>
@@ -126,6 +139,8 @@ export function mountFollowScreen(host, opts) {
     let inviteHelp = false; // le bouton principal de l'encadré ouvre l'aide
 
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
+    $('[data-start-here]').addEventListener('click', opts.onStartHere);
+    $('[data-start-car]').addEventListener('click', opts.onStartCar);
     invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
         if (inviteHelp) opts.onHelp();
         else opts.onRetry();
@@ -171,6 +186,11 @@ export function mountFollowScreen(host, opts) {
             $('[data-next]').hidden = guiding || s.off || !next;
             $('[data-end]').hidden = guiding || s.off || !!next || s.done === 0;
             $('[data-off]').hidden = guiding || !s.off;
+            const here = guiding && !!s.canStartHere;
+            const car = guiding && s.toStart.m >= CAR_FROM_M;
+            $('[data-start-acts]').hidden = !here && !car;
+            $('[data-start-here]').hidden = !here;
+            $('[data-start-car]').hidden = !car;
             if (guiding) {
                 $('[data-start-m]').textContent = formatDistance(s.toStart.m);
                 $('[data-start-dir]').textContent = s.toStart.direction;
