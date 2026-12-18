@@ -35,6 +35,7 @@ import { stripCircuitSignature } from './circuit-description.js';
 import { createDrawerSheet } from './drawer-gesture.js';
 import { startFlagMarker } from './circuit-starts.js';
 import { generateCircuitQR } from './ui-circuit-editor.js';
+import { openDirections } from './directions.js';
 import {
     handleCircuitVisitedToggle, setCircuitHidden, performCircuitDeletion, isOfficialCircuitId,
 } from './circuit-actions.js';
@@ -281,14 +282,17 @@ export function mountCircuitScreen(host, opts) {
     }
 
     // Les icônes de l'ancienne page d'un circuit : QR, GPX (les officiels ont
-    // un fichier), fait, cacher, et supprimer pour un circuit à soi.
+    // un fichier), fait, cacher, et supprimer pour un circuit à soi. En tête,
+    // l'itinéraire en voiture vers le départ (essai du 18/12/2026).
     function renderActions() {
         const done = isCircuitCompleted(circuit);
         const hidden = (state.hiddenCircuitIds || []).includes(String(circuit.id));
         const gpxFile = state.officialCircuits?.find((c) => c.id === circuit.id)?.file;
         const doneLabel = done ? 'Marquer comme non fait' : 'Marquer comme fait';
         const hideLabel = hidden ? 'Réafficher ce circuit' : 'Cacher ce circuit';
+        const route = startPoint() ? '<button type="button" class="cc-act" data-act="route" aria-label="Itinéraire vers le départ" title="Itinéraire vers le départ"><i data-lucide="car"></i></button>' : '';
         acts.innerHTML = `
+            ${route}
             <button type="button" class="cc-act" data-act="share" aria-label="Partager le circuit" title="Partager le circuit"><i data-lucide="qr-code"></i></button>
             ${gpxFile
                 ? `<a class="cc-act" href="./circuits/${escapeHtml(gpxFile)}" download aria-label="Télécharger GPX" title="Télécharger GPX"><i data-lucide="download"></i></a>`
@@ -378,11 +382,20 @@ export function mountCircuitScreen(host, opts) {
         const btn = e.target.closest('[data-act]');
         if (!btn || btn.disabled) return;
         const act = btn.dataset.act;
-        if (act === 'share') generateCircuitQR();
+        if (act === 'route') openDirections(startPoint(), circuit.name || '');
+        else if (act === 'share') generateCircuitQR();
         else if (act === 'done') toggleDone();
         else if (act === 'hide') toggleHidden();
         else if (act === 'delete') deleteCircuit();
     });
+
+    // Le départ : le début du tracé (là où le suivi mène), sinon le 1er lieu.
+    function startPoint() {
+        const t = circuit?.realTrack;
+        if (Array.isArray(t) && t.length >= 2 && Number.isFinite(t[0]?.[0])) return [t[0][0], t[0][1]];
+        const c = steps[0]?.geometry?.coordinates;
+        return c ? [c[1], c[0]] : null;
+    }
 
     async function toggleDone() {
         const result = await handleCircuitVisitedToggle(circuit.id, isCircuitCompleted(circuit));

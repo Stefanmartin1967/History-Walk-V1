@@ -52,6 +52,7 @@ import {
 
     // Catégories POI (map.js iconMap)
     CircleHelp, Hotel, CarTaxiFront,
+    Car, // « Itinéraire » vers le départ d'un circuit (suivi, écran du circuit)
 
     // Suivi GPS mobile (wake lock chip)
     Sun,
@@ -118,7 +119,7 @@ export const appIcons = {
     Award, Trophy, Star, StarOff, Rocket, Sparkles, Zap, Crown,
     Bird, Flame, Snowflake, PawPrint, Mountain, Dog, Sprout, Feather, Footprints,
 
-    CircleHelp, Hotel, CarTaxiFront,
+    CircleHelp, Hotel, CarTaxiFront, Car,
 
     Sun,
 

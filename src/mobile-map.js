@@ -147,6 +147,7 @@ import { loadCircuitById } from './circuit.js';
 import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
+import { openDirections } from './directions.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
 } from './follow-screen.js';
@@ -1262,6 +1263,8 @@ function showFollow() {
         onClose: stopFollow,
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
+        onStartHere: startFollowHere,
+        onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
     });
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
@@ -1282,6 +1285,13 @@ function stopFollow() {
     _stopConfirmed = true;
     _fw?.closeAsk();
     history.back();
+}
+
+// « Commencer ici » : sur le tracé loin du départ, la marche part de là (une
+// boucle fait le tour et revient ici ; décidé par Stefan le 18/12/2026).
+function startFollowHere() {
+    if (!_fwRun?.tracker?.startHere() || !_lastLatLng) return;
+    followPosition(_lastLatLng);
 }
 
 // « Arrêter le suivi ? », posée par un Back qui arrêterait le suivi.

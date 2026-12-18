@@ -204,10 +204,30 @@ describe('createWalkTracker, guideToStart', () => {
         expect(s.next.index).toBe(1);
     });
 
-    it('rejoint au milieu : compte depuis là, les lieux d’avant ne sont pas passés', () => {
+    it('rejoint loin du départ : le départ reste visé, « Commencer ici » est proposé', () => {
         const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
-        const joined = t.update([LAT + 0.0002, LON + 0.006]); // ~22 m au nord, après le lieu 2
+        const s = t.update([LAT + 0.0002, LON + 0.006]); // ~22 m au nord, après le lieu 2
+        expect(s.toStart.m).toBeGreaterThan(420);
+        expect(s.canStartHere).toBe(true);
+        expect(s.done).toBe(0);
+        expect(s.next).toBeNull();
+        // Rejoint près du départ : la marche commence, sans rien demander.
+        const n = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        const near = n.update([LAT + 0.0002, LON + 0.001]); // ~71 m du départ, le long du tracé
+        expect(near.toStart).toBeNull();
+        expect(near.canStartHere).toBe(false);
+        // Hors du tracé : plus de « Commencer ici ».
+        expect(t.update([LAT - 0.0011, LON + 0.006]).canStartHere).toBe(false);
+        expect(t.startHere()).toBe(false);
+    });
+
+    it('« Commencer ici » sur un aller simple : compte depuis là jusqu’à l’arrivée', () => {
+        const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        t.update([LAT + 0.0002, LON + 0.006]);
+        expect(t.startHere()).toBe(true);
+        const joined = t.update([LAT + 0.0002, LON + 0.006]);
         expect(joined.toStart).toBeNull();
+        expect(joined.canStartHere).toBe(false);
         expect(joined.done).toBeCloseTo(0, 6);
         expect(joined.share).toBeCloseTo(0, 6);
         expect(joined.left).toBeGreaterThan(270);
@@ -220,8 +240,35 @@ describe('createWalkTracker, guideToStart', () => {
         expect(later.share).toBeLessThan(0.55);
     });
 
+    it('« Commencer ici » sur une boucle : le tour entier, fini où l’on a commencé', () => {
+        const loopPlaces = [[LAT, LON], [LAT + 0.004, LON + 0.004], [LAT, LON]]; // départ, coin nord-est, arrivée
+        const t = createWalkTracker(LOOP, loopPlaces, { guideToStart: true });
+        const full = t.total;
+        const here = [LAT + 0.002, LON + 0.004]; // milieu du côté est, en montant
+        expect(t.update(here).canStartHere).toBe(true);
+        t.startHere();
+        const s = t.update(here);
+        expect(s.done).toBeCloseTo(0, 3);
+        expect(s.left).toBeCloseTo(full, 0);         // le tour entier reste à faire
+        expect(s.next.index).toBe(1);                // le coin nord-est, ~222 m plus loin
+        expect(s.next.inM).toBeGreaterThan(215);
+        expect(s.next.inM).toBeLessThan(230);
+        // Le coin passé, puis le côté nord et ouest : le prochain est le départ
+        // officiel (n° 1 sur la carte), pas l'arrivée en double.
+        [[LAT + 0.004, LON + 0.003], [LAT + 0.004, LON + 0.001], [LAT + 0.002, LON]].forEach(p => t.update(p));
+        const back = t.update([LAT + 0.0005, LON]);
+        expect(back.next.index).toBe(0);
+        // Sur le côté sud, puis remonté jusqu'au point de départ : fini.
+        [[LAT, LON + 0.001], [LAT, LON + 0.003], [LAT + 0.001, LON + 0.004]].forEach(p => t.update(p));
+        const end = t.update([LAT + 0.0019, LON + 0.004]);
+        expect(end.next).toBeNull();
+        expect(end.left).toBeLessThan(15);
+        expect(end.done).toBeGreaterThan(full - 15);
+    });
+
     it('sorti du tracé ensuite : « hors du tracé », plus le départ', () => {
         const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        t.update([LAT, LON + 0.0005]); // ~35 m après le départ : commencé
         t.update([LAT, LON + 0.002]);
         const s = t.update([LAT - 0.0011, LON + 0.002]);
         expect(s.off).toBe(true);
