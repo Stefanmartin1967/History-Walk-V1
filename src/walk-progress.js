@@ -55,7 +55,34 @@ export function prepareTrack(track) {
     return { pts, cum, total: cum[cum.length - 1] };
 }
 
-// Projection d'un point sur le segment i : { along, distM, point }.
+// Les passages du tracé près d'un point, dans l'ordre du parcours, chacun par
+// son point le plus proche. Un passage = des segments qui se suivent, tous assez
+// proches (à AMBIGUITY_M près du plus proche de tout le tracé) : la boucle qui
+// revient à son départ, ou l'aller-retour par le même chemin, passent deux fois.
+// Avant le 18/12/2026, on choisissait parmi TOUS les segments assez proches ; or
+// en approchant d'un point, le tracé est déjà « assez proche » 25 m avant lui :
+// un lieu était posé trop tôt (la chapelle Saint-Roch d'Aiseau, 40 m ; 90 lieux
+// sur 258 dans les circuits publiés) et la marche restait jusqu'à 25 m derrière
+// la position (essai de Stefan à la Belle-Motte).
+// @param {Array<{i: number, along: number, distM: number}>} cands dans l'ordre des segments
+function passages(cands) {
+    const minD = Math.min(...cands.map(c => c.distM));
+    const out = [];
+    let run = null;
+    for (const c of cands) {
+        if (c.distM > minD + AMBIGUITY_M) { run = null; continue; }
+        if (run && c.i === run.last + 1) {
+            run.last = c.i;
+            if (c.distM < run.hit.distM) { run.hit = c; out[out.length - 1] = c; }
+        } else {
+            run = { hit: c, last: c.i };
+            out.push(c);
+        }
+    }
+    return out;
+}
+
+// Projection d'un point sur le segment i : { i, along, distM, point }.
 function projectOn(prep, i, p) {
     const a = prep.pts[i], b = prep.pts[i + 1];
     const kx = mPerDegLon(p[0]);
@@ -64,7 +91,7 @@ function projectOn(prep, i, p) {
     const len2 = dx * dx + dy * dy;
     const t = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
     const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    return { along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
+    return { i, along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
 }
 
 /**
@@ -78,13 +105,11 @@ export function locateOnTrack(p, prep, prevAlong = null) {
     const cands = [];
     for (let i = 0; i < prep.pts.length - 1; i++) cands.push(projectOn(prep, i, p));
     const nearest = cands.reduce((m, c) => (c.distM < m.distM ? c : m));
-    const close = cands.filter(c => c.distM <= nearest.distM + AMBIGUITY_M);
-    if (prevAlong == null) {
-        // 1er fix : au plus tôt du parcours (le départ d'une boucle, pas sa fin).
-        return close.reduce((m, c) => (c.along < m.along ? c : m));
-    }
-    // Ensuite : la projection qui prolonge la marche, sans grand retour arrière.
-    const ahead = close.filter(c => c.along >= prevAlong - BACKTRACK_M);
+    const ps = passages(cands);
+    // 1er fix : le premier passage (le départ d'une boucle, pas sa fin).
+    if (prevAlong == null) return ps[0];
+    // Ensuite : le passage qui prolonge la marche, sans grand retour arrière.
+    const ahead = ps.filter(c => c.along >= prevAlong - BACKTRACK_M);
     if (ahead.length === 0) return nearest;
     return ahead.reduce((m, c) => (Math.abs(c.along - prevAlong) < Math.abs(m.along - prevAlong) ? c : m));
 }
@@ -104,21 +129,29 @@ export function placesAlong(places, prep) {
             if (c.along + 1e-6 >= from) cands.push(c);
         }
         if (cands.length === 0) return from;
-        // Le plus tôt parmi les passages les plus proches : le départ d'une
-        // boucle est au début ET à la fin du tracé — au début ici, à la fin
-        // quand il revient comme dernière étape (cherché après les autres).
-        const minD = Math.min(...cands.map(c => c.distM));
-        const along = cands.filter(c => c.distM <= minD + AMBIGUITY_M)
-            .reduce((m, c) => (c.along < m.along ? c : m)).along;
+        // Le premier passage près du lieu : le départ d'une boucle est au début
+        // ET à la fin du tracé — au début ici, à la fin quand il revient comme
+        // dernière étape (cherché après les autres).
+        const along = passages(cands)[0].along;
         from = along;
         return along;
     });
 }
 
-/** Le prochain lieu après `along`, ou null quand tous sont passés. */
-export function nextPlace(alongs, along) {
-    const i = (alongs || []).findIndex(a => a > along + PASSED_M);
-    return i < 0 ? null : { index: i, inM: alongs[i] - along };
+/**
+ * Le prochain lieu, ou null quand tous sont passés. Un lieu reste le prochain
+ * jusqu'à ce qu'on l'ait dépassé de PASSED_M (« dans 0 m » devant lui). Avant le
+ * 18/12/2026, le test était à l'envers : le lieu était compté passé 15 m AVANT
+ * d'y arriver (essai de Stefan à la chapelle Saint-Roch d'Aiseau). Un lieu au
+ * bout du tracé (l'arrivée d'une boucle) ne peut pas être dépassé : il est
+ * passé à PASSED_M de la fin.
+ * @param {number[]} alongs
+ * @param {number} along
+ * @param {number} [total] la longueur du tracé
+ */
+export function nextPlace(alongs, along, total = Infinity) {
+    const i = (alongs || []).findIndex(a => along <= Math.min(a + PASSED_M, total - PASSED_M));
+    return i < 0 ? null : { index: i, inM: Math.max(0, alongs[i] - along) };
 }
 
 const DIRECTIONS = ['le nord', 'le nord-est', "l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest'];
@@ -172,14 +205,14 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
                     joinedAt = hit.along;
                     // Les lieux d'avant ne comptent pas comme passés : le
                     // prochain est le premier après ce point.
-                    const first = nextPlace(alongs, hit.along);
+                    const first = nextPlace(alongs, hit.along, prep.total);
                     passed = first ? first.index : alongs.length;
                 }
                 along = hit.along;
             }
             const done = along == null ? 0 : along - joinedAt;
             const length = prep.total - joinedAt;
-            let next = along == null ? null : nextPlace(alongs, along);
+            let next = along == null ? null : nextPlace(alongs, along, prep.total);
             if (next && next.index < passed) next = { index: passed, inM: Math.max(0, alongs[passed] - along) };
             if (next) passed = next.index;
             else if (along != null) passed = alongs.length;

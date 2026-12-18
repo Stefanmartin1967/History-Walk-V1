@@ -226,6 +226,7 @@ let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitt
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
 let _fwWake = null;        // l'écran maintenu allumé
+let _stopConfirmed = false; // la croix ou « Arrêter » : le Back qui suit arrête le suivi sans question
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
 // option A) ; la recherche de la position s'arrête quand la carte se ferme et
@@ -302,11 +303,8 @@ function buildOverlay() {
         </div>
         <div class="mmap-bottom" id="mmap-bottom">
             <div class="mmap-ctl-row">
-                <div class="mmap-fw-ctl">
-                    <button type="button" class="mmap-ctl" id="mmap-zoom-in" aria-label="Zoomer"><i data-lucide="plus"></i></button>
-                    <button type="button" class="mmap-ctl" id="mmap-zoom-out" aria-label="Dézoomer"><i data-lucide="minus"></i></button>
-                    <button type="button" class="mmap-ctl mmap-fw-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
-                </div>
+                <button type="button" class="mmap-ctl mmap-fw-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
+                <div class="mmap-fw-ctl" id="mmap-fw-ctl"></div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>
         </div>
@@ -350,10 +348,8 @@ function buildOverlay() {
     img.addEventListener('error', () => { img.hidden = true; });
     overlay.querySelector('#mmap-layer').addEventListener('click', toggleBaseLayer);
     overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
-    // Pendant le suivi (planche 08) : un niveau de zoom entier par toucher,
-    // comme le suivi d'aujourd'hui, et « Nouveau lieu ».
-    overlay.querySelector('#mmap-zoom-in').addEventListener('click', () => map.zoomIn(1));
-    overlay.querySelector('#mmap-zoom-out').addEventListener('click', () => map.zoomOut(1));
+    // Pendant le suivi : « Nouveau lieu », seul en bas à gauche (essai de
+    // terrain du 18/12/2026 ; on zoome au doigt, comme sur le reste de la carte).
     overlay.querySelector('#mmap-add-place').addEventListener('click', addPlace);
     // « ‹ Carte », et « Carte » du dock sur l'écran d'un circuit : la carte
     // comme on l'avait laissée.
@@ -538,7 +534,18 @@ export function mobileMapBack() {
             closeSheet();
             return;
         }
-        // Sous #suivi : le suivi s'arrête, l'écran du circuit revient.
+        // Sous #suivi, sans la croix ni « Arrêter » : la question d'abord
+        // (essai du 18/12/2026, un geste Retour involontaire coupait la
+        // marche). L'entrée du suivi revient ; un second Back referme la
+        // question, et le suivi continue.
+        if (!_stopConfirmed) {
+            pushMobileLevel('suivi');
+            if (_fw.isAsking()) _fw.closeAsk();
+            else askStopFollow();
+            return;
+        }
+        // Le suivi s'arrête, l'écran du circuit revient.
+        _stopConfirmed = false;
         endFollow();
         if (hash === '#circuit' || hash === '#circuit-fiche') return;
     }
@@ -1252,7 +1259,7 @@ function showFollow() {
     _fw = mountFollowScreen(_overlay, {
         name: circuit?.name,
         zone: first ? getZoneFromCoords(first[0], first[1]) || '' : '',
-        onClose: () => history.back(),
+        onClose: stopFollow,
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
     });
@@ -1262,8 +1269,28 @@ function showFollow() {
     _fwWake.start();
     _fw.setGps('acquiring');
     if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
-    // Le bouton des fonds est caché (planche 08) : le Plan ou le Satellite
-    // choisi reste.
+    // Le bouton des fonds passe en tête de la colonne de droite : sa place
+    // habituelle, en haut à droite, est sous la carte du titre (essai de
+    // terrain du 18/12/2026 ; la planche 08 le cachait).
+    _overlay.querySelector('#mmap-fw-ctl').appendChild(_overlay.querySelector('#mmap-layer'));
+    placeAttribution();
+}
+
+// La croix, ou « Arrêter » : le suivi s'arrête sans rien demander, par le
+// Back de l'entrée du suivi (mobileMapBack).
+function stopFollow() {
+    _stopConfirmed = true;
+    _fw?.closeAsk();
+    history.back();
+}
+
+// « Arrêter le suivi ? », posée par un Back qui arrêterait le suivi.
+function askStopFollow() {
+    _fw.askStop({
+        done: _fwRun?.last?.done || 0,
+        onContinue: () => _fw.closeAsk(),
+        onStop: stopFollow,
+    });
 }
 
 function stepName(index) {
@@ -1283,7 +1310,12 @@ function closeFollowScreen() {
     _fwArrows = null;
     _fwLine = null;
     _fwWake = null;
-    if (_overlay) _overlay.classList.remove('is-follow');
+    if (_overlay) {
+        _overlay.classList.remove('is-follow');
+        // Le bouton des fonds retrouve sa place, en haut à droite.
+        _overlay.querySelector('.mmap-top').appendChild(_overlay.querySelector('#mmap-layer'));
+        placeAttribution();
+    }
 }
 
 // La croix, ou le Back : l'écran du circuit revient comme on l'a laissé, la
@@ -1300,6 +1332,7 @@ function endFollowRun() {
     if (!_fwRun) return;
     const prev = _fwRun.prevPos;
     _fwRun = null;
+    _stopConfirmed = false;
     setFollowActive(false);
     _onFix = null;
     if (prev === 'off') turnOff();
@@ -1677,7 +1710,17 @@ function placeAttribution() {
     if (!_bottom || !map) return;
     const row = _bottom.querySelector('.mmap-ctl-row');
     const covered = Math.max(0, _bottom.offsetHeight - (row ? row.offsetHeight : 0));
-    map.getContainer().style.setProperty('--mmap-covered', `${covered}px`);
+    const box = map.getContainer();
+    box.style.setProperty('--mmap-covered', `${covered}px`);
+    // Pendant le suivi, « Nouveau lieu » est en bas à gauche : la mention
+    // passe 8 px au-dessus de lui (sous l'aperçu d'un lieu, il est caché).
+    const add = _fw && _overlay.querySelector('#mmap-add-place');
+    if (add && add.offsetParent) {
+        const above = box.getBoundingClientRect().bottom - add.getBoundingClientRect().top;
+        box.style.setProperty('--mmap-attr-bottom', `${Math.round(above + 8)}px`);
+    } else {
+        box.style.removeProperty('--mmap-attr-bottom');
+    }
 }
 
 // ─── FONDS DE CARTE ───────────────────────────────────────────────────────────

@@ -2242,8 +2242,11 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(inBoard('.follow-title').textContent).toBe('Circuit c1');
         expect(inBoard('.follow-eyebrow').textContent).toContain('SUIVI · MIDOUN');
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
-        expect($('#mmap-zoom-in')).not.toBeNull();
+        // Trois boutons (essai du 18/12/2026) : pas de zoom ; les fonds en
+        // tête de la colonne de droite ; « Nouveau lieu » à part.
+        expect($('#mmap-zoom-in')).toBeNull();
         expect($('#mmap-add-place')).not.toBeNull();
+        expect($('#mmap-layer').parentElement.id).toBe('mmap-fw-ctl');
         expect(posBtn().classList.contains('is-on')).toBe(true);
         expect(watchCount).toBe(before + 1);
         expect($('.mmap-follow-acq').hidden).toBe(false);
@@ -2372,6 +2375,53 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
     });
 
+    it('le Back qui arrêterait le suivi demande d\'abord ; un second Back referme la question, le suivi continue', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        h.pushMobileLevel.mockClear();
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect(h.pushMobileLevel).toHaveBeenCalledWith('suivi');
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect($('.mmap-follow-ask').hidden).toBe(false);
+        expect($('.mmap-follow-ask').textContent).toContain('Arrêter le suivi ?');
+        expect($('.mmap-ui').classList.contains('has-ask')).toBe(true);
+        setHash('#circuit'); // second Back
+        mm.mobileMapBack();
+        expect($('.mmap-follow-ask').hidden).toBe(true);
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect(h.setFollowActive).not.toHaveBeenCalledWith(false);
+        // « Continuer le suivi » referme aussi la question.
+        setHash('#circuit');
+        mm.mobileMapBack();
+        $('.mmap-follow-ask [data-ask-continue]').click();
+        expect($('.mmap-follow-ask').hidden).toBe(true);
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+    });
+
+    it('« Arrêter » : le suivi s\'arrête ; le bouton des fonds retrouve sa place en haut', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        setHash('#circuit');
+        mm.mobileMapBack();
+        back.mockClear();
+        $('.mmap-follow-ask [data-ask-stop]').click();
+        expect(back).toHaveBeenCalled();
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);
+        expect($('.mmap-follow-ask')).toBeNull();
+        expect($('.mmap-top').lastElementChild.id).toBe('mmap-layer');
+        // Un nouveau suivi pose de nouveau la question au Back.
+        setHash('#circuit');
+        $('.mmap-cs-head [data-follow]').click();
+        setHash('#suivi');
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect($('.mmap-follow-ask').hidden).toBe(false);
+    });
+
     it('la position allumée avant le suivi le reste à l\'arrêt', async () => {
         openMap();
         posBtn().click();
@@ -2380,8 +2430,10 @@ describe('le suivi sur la même carte (PR 5)', () => {
         $('.mmap-cs-head [data-follow]').click();
         setHash('#suivi');
         navigator.geolocation.clearWatch.mockClear();
+        inBoard('[data-close]').click();
         setHash('#circuit');
         mm.mobileMapBack();
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);
         expect(posBtn().classList.contains('is-on')).toBe(true);
         expect(navigator.geolocation.clearWatch).not.toHaveBeenCalled();
     });
@@ -2400,6 +2452,10 @@ describe('le suivi sur la même carte (PR 5)', () => {
         setHash('#suivi');
         mm.mobileMapBack(); // l'aperçu se ferme
         expect(h.setFollowActive).not.toHaveBeenCalledWith(false);
+        setHash('#circuit');
+        mm.mobileMapBack(); // la question
+        expect(h.setFollowActive).not.toHaveBeenCalledWith(false);
+        $('.mmap-follow-ask [data-ask-stop]').click();
         setHash('#circuit');
         mm.mobileMapBack(); // le suivi s'arrête
         expect(h.setFollowActive).toHaveBeenLastCalledWith(false);
@@ -2433,7 +2489,8 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(h.flyTo).not.toHaveBeenCalled();
         expect(h.fitBounds).not.toHaveBeenCalled();
         expect(h.emit).not.toHaveBeenCalledWith('circuit:clear', false);
-        // Le suivi s'arrête ensuite comme d'habitude.
+        // Le suivi s'arrête ensuite comme d'habitude, par la croix.
+        inBoard('[data-close]').click();
         setHash('#circuit');
         mm.mobileMapBack();
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(false);

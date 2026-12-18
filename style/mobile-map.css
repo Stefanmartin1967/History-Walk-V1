@@ -58,7 +58,7 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     body.mmap-active .leaflet-bottom.leaflet-left {
         left: 8px;
         right: calc(12px + var(--map-ctl-size) + 8px);
-        bottom: calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px);
+        bottom: var(--mmap-attr-bottom, calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px));
     }
     /* La fenêtre des filtres des circuits, ouverte depuis le tiroir, passe
        au-dessus de la carte (même hauteur d'empilement sinon). */
@@ -1057,15 +1057,18 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
    ============================================================
    L'écran du suivi d'aujourd'hui garde sa forme (décidé le 05/12/2026) : la
    carte du titre et son tableau de marche viennent de mobile-follow.css
-   (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche, le
-   bouton des fonds et le dock s'effacent ; à droite, le zoom, « Nouveau lieu »
-   et l'icône de position (planche 08). */
-.mmap-fw-ctl {
+   (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche et
+   le dock s'effacent. Trois boutons (essai de terrain du 18/12/2026) : à
+   droite, le bouton des fonds (déplacé par mobile-map.js : sa place en haut
+   est sous la carte du titre) puis l'icône de position ; à gauche, seul,
+   « Nouveau lieu », qui n'est pas un geste du suivi. Pas de zoom : on zoome
+   au doigt, comme sur le reste de la carte. */
+.mmap-fw-ctl,
+.mmap-fw-add {
     display: none;
 }
 .mmap-ui.is-follow .mmap-cs-back,
 .mmap-ui.is-follow .mmap-head,
-.mmap-ui.is-follow .mmap-layer,
 .mmap-ui.is-follow .mmap-dock,
 .mmap-ui.is-follow .mmap-cs {
     display: none;
@@ -1074,25 +1077,37 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     bottom: var(--mmap-safe-bottom);
 }
 .mmap-ui.is-follow .mmap-ctl-row {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    row-gap: 18px;
     padding-bottom: 28px;
 }
 .mmap-ui.is-follow .mmap-fw-ctl {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
 }
-.mmap-fw-add {
-    margin-top: 12px;
+.mmap-ui.is-follow .mmap-fw-add {
+    display: grid;
+    grid-column: 1;
+    grid-row: 2;
+}
+.mmap-ui.is-follow .mmap-pos {
+    grid-column: 3;
+    grid-row: 2;
 }
 /* Sous l'aperçu d'un lieu, l'icône de position seule reste ; l'encadré sans
    position prend le bas de l'écran. */
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
-.mmap-ui.is-follow.has-invite .mmap-ctl-row {
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-add,
+.mmap-ui.is-follow.has-invite .mmap-ctl-row,
+.mmap-ui.is-follow.has-ask .mmap-ctl-row {
     display: none;
+}
+/* « Arrêter le suivi ? » passe devant l'encadré de la position. */
+.mmap-ui .mmap-follow-ask {
+    z-index: 1201;
 }
 /* La carte du titre passe au-dessus de la carte, sous l'aperçu. L'écran
    laisse passer les gestes vers la carte (pointer-events: none) : la carte du
