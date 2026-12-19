@@ -10,7 +10,7 @@
      me-userspace.css   — Classes de contenu partagées (Sauvegarder + Corbeille)
                           — origine refonte V3 Mon Espace, shell dissous en PR3 (06/06/2026)
      mobile.css         — vues mobile (circuits, POI, menu) + écran de bienvenue
-     explorer-card.css  — carte explorateur (modale stats + iframe impression)
+     explorer-card.css  — Mon Carnet de Voyage (fenêtre + carte imprimée)
      filter-panel.css   — panneau de filtres unifié (refonte Claude Design)
      topbar-v2.css      — refonte topbar : destination selector + Filtres unique
      circuit-compare.css — panneau « Choisir l'itinéraire » (comparateur de tracé, PC)

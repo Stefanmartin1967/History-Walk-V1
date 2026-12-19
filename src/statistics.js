@@ -1,9 +1,10 @@
-import { state } from './state.js';
+import { state, getActiveDestinationName } from './state.js';
 import { getRealDistance, getOrthodromicDistance, isCandidate, getDerivedZone, escapeHtml } from './utils.js';
 import { getPoiId } from './data.js';
 import { isShownToUser } from './poi-visibility.js';
 import { openHwModal } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
+import { renderMedal, ensureMedalDefs, medalDefsMarkup } from './carnet-medal.js';
 import explorerCardCssUrl from '../style/explorer-card.css?url';
 
 // --- MON CARNET DE VOYAGE : LES RANGS (refonte du 19/12/2026) ---
@@ -19,30 +20,30 @@ import explorerCardCssUrl from '../style/explorer-card.css?url';
 // Rang de marcheur : km des circuits marqués « faits ». Le premier rang
 // s'obtient au premier circuit fait, quelle que soit sa longueur (min: 0).
 export const WALKER_RANKS = [
-    { min: 0, title: 'Colibri', the: 'le ', icon: 'feather', phrase: 'Le plus petit, mais déjà en route.' },
-    { min: 10, title: 'Hérisson', the: 'le ', icon: 'sprout', phrase: 'Pas après pas, sans te presser.' },
-    { min: 20, title: 'Renard', the: 'le ', icon: 'dog', phrase: 'Tu connais déjà les bons raccourcis.' },
-    { min: 35, title: 'Lynx', the: 'le ', icon: 'eye', phrase: "Rien n'échappe à ton regard." },
-    { min: 50, title: 'Chamois', the: 'le ', icon: 'mountain', phrase: 'Les montées ne te font plus peur.' },
-    { min: 75, title: 'Loup', the: 'le ', icon: 'paw-print', phrase: 'Tu marches loin et tu tiens la distance.' },
-    { min: 100, title: 'Grand Cerf', the: 'le ', icon: 'crown', phrase: 'Cent kilomètres : la forêt te salue.' },
-    { min: 150, title: 'Ours', the: "l'", icon: 'paw-print', phrase: 'Une force tranquille, des journées entières à pied.' },
-    { min: 200, title: 'Aigle Royal', the: "l'", icon: 'bird', phrase: 'Tu vois le pays de très haut.' },
-    { min: 300, title: 'Phénix', the: 'le ', icon: 'flame', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
+    { min: 0, key: 'colibri', title: 'Colibri', the: 'le ', icon: 'feather', phrase: 'Le plus petit, mais déjà en route.' },
+    { min: 10, key: 'herisson', title: 'Hérisson', the: 'le ', icon: 'sprout', phrase: 'Pas après pas, sans te presser.' },
+    { min: 20, key: 'renard', title: 'Renard', the: 'le ', icon: 'dog', phrase: 'Tu connais déjà les bons raccourcis.' },
+    { min: 35, key: 'lynx', title: 'Lynx', the: 'le ', icon: 'eye', phrase: "Rien n'échappe à ton regard." },
+    { min: 50, key: 'chamois', title: 'Chamois', the: 'le ', icon: 'mountain', phrase: 'Les montées ne te font plus peur.' },
+    { min: 75, key: 'loup', title: 'Loup', the: 'le ', icon: 'paw-print', phrase: 'Tu marches loin et tu tiens la distance.' },
+    { min: 100, key: 'cerf', title: 'Grand Cerf', the: 'le ', icon: 'crown', phrase: 'Cent kilomètres : la forêt te salue.' },
+    { min: 150, key: 'ours', title: 'Ours', the: "l'", icon: 'paw-print', phrase: 'Une force tranquille, des journées entières à pied.' },
+    { min: 200, key: 'aigle', title: 'Aigle Royal', the: "l'", icon: 'bird', phrase: 'Tu vois le pays de très haut.' },
+    { min: 300, key: 'phenix', title: 'Phénix', the: 'le ', icon: 'flame', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
 ];
 
 // Rang d'explorateur : nombre de lieux vus.
 export const EXPLORER_RANKS = [
-    { min: 1, title: 'Bois', the: 'le ', color: '#8B4513', phrase: 'Ton premier lieu, ta première trace.' },
-    { min: 10, title: 'Pierre', the: 'la ', color: '#888888', phrase: 'Tes visites prennent racine.' },
-    { min: 20, title: 'Cuivre', the: 'le ', color: '#B87333', phrase: 'Le métal commence à briller.' },
-    { min: 35, title: 'Bronze', the: 'le ', color: '#CD7F32', phrase: 'Tu sais où poser les yeux.' },
-    { min: 50, title: 'Acier', the: "l'", color: '#434B4D', phrase: 'Solide, curieux, infatigable.' },
-    { min: 75, title: 'Argent', the: "l'", color: '#C0C0C0', phrase: 'Ta collection prend de la valeur.' },
-    { min: 100, title: 'Or', the: "l'", color: '#FFD700', phrase: 'Cent lieux : un vrai trésor.' },
-    { min: 150, title: 'Émeraude', the: "l'", color: '#50C878', phrase: "Tu vois ce que d'autres ne voient pas." },
-    { min: 200, title: 'Saphir', the: 'le ', color: '#0F52BA', phrase: "Un regard d'une rare profondeur." },
-    { min: 300, title: 'Diamant', the: 'le ', color: '#B9F2FF', phrase: "Le patrimoine n'a plus de secret pour toi." },
+    { min: 1, key: 'bois', title: 'Bois', the: 'le ', color: '#8B4513', phrase: 'Ton premier lieu, ta première trace.' },
+    { min: 10, key: 'pierre', title: 'Pierre', the: 'la ', color: '#888888', phrase: 'Tes visites prennent racine.' },
+    { min: 20, key: 'cuivre', title: 'Cuivre', the: 'le ', color: '#B87333', phrase: 'Le métal commence à briller.' },
+    { min: 35, key: 'bronze', title: 'Bronze', the: 'le ', color: '#CD7F32', phrase: 'Tu sais où poser les yeux.' },
+    { min: 50, key: 'acier', title: 'Acier', the: "l'", color: '#434B4D', phrase: 'Solide, curieux, infatigable.' },
+    { min: 75, key: 'argent', title: 'Argent', the: "l'", color: '#C0C0C0', phrase: 'Ta collection prend de la valeur.' },
+    { min: 100, key: 'or', title: 'Or', the: "l'", color: '#FFD700', phrase: 'Cent lieux : un vrai trésor.' },
+    { min: 150, key: 'emeraude', title: 'Émeraude', the: "l'", color: '#50C878', phrase: "Tu vois ce que d'autres ne voient pas." },
+    { min: 200, key: 'saphir', title: 'Saphir', the: 'le ', color: '#0F52BA', phrase: "Un regard d'une rare profondeur." },
+    { min: 300, key: 'diamant', title: 'Diamant', the: 'le ', color: '#B9F2FF', phrase: "Le patrimoine n'a plus de secret pour toi." },
 ];
 
 // Au-delà du Diamant (300 lieux), un carat de plus tous les 300 lieux :
@@ -53,6 +54,7 @@ const CARAT_STEP = 300;
 // Destinations où « x % de l'île » a un sens. En Wallonie (≈ 2 700 lieux), un
 // pourcentage global resterait minuscule et découragerait.
 const ISLAND_MAP_IDS = new Set(['djerba']);
+const NOT_A_ZONE = new Set(['Hors zone', 'A définir']);
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -152,7 +154,9 @@ function computeExplorer() {
         const isSeen = !!state.userData[getPoiId(f)]?.vu;
         if (isSeen) seen++;
         const zone = (getDerivedZone(f) || '').trim();
-        if (!zone) continue;
+        // « Hors zone » (lieu hors des quartiers) et « A définir » (quartiers
+        // pas chargés) ne sont pas des zones : le lieu compte, sans ligne de zone.
+        if (!zone || NOT_A_ZONE.has(zone)) continue;
         const z = byZone.get(zone) || { name: zone, seen: 0, total: 0 };
         z.total++;
         if (isSeen) z.seen++;
@@ -183,7 +187,7 @@ function computeExplorer() {
         };
     }
 
-    const mapId = state.currentMapId || state.activeMapId;
+    const mapId = state.currentMapId || state.destinations?.activeMapId;
     const wholePercent = ISLAND_MAP_IDS.has(mapId) && total > 0
         ? Math.floor((seen / total) * 100)
         : null;
@@ -217,175 +221,225 @@ export function calculateStats() {
     };
 }
 
-// --- AFFICHAGE MODALE ---
-// PR 1 de la refonte : l'écran garde sa forme, avec les nouveaux chiffres.
-// Le médaillon et le nouveau Carnet viennent à la PR 2.
+// --- AFFICHAGE : MON CARNET DE VOYAGE ---
+// Maquette Claude Design du 19/12/2026, version « A · médaillon en tête » :
+// le médaillon et le titre, puis les km, puis les lieux et les zones.
+// Tout sur les jetons du thème (style/explorer-card.css) ; seules les teintes
+// des matières, DANS le médaillon, sont fixes.
 
-const plural = (n, one, many) => `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
+const ZONES_SHOWN = 5;
+
+const nf = (n) => n.toLocaleString('fr-FR');
+const plural = (n, one, many) => `${nf(n)} ${n > 1 ? many : one}`;
 
 function walkerGoal(w) {
-    if (!w.rank) return 'Ton premier circuit t\'attend.';
-    if (!w.next) return 'Le plus haut rang est atteint.';
-    return `Encore ${w.remaining.toLocaleString('fr-FR')} km ${forRank(w.next)}`;
+    if (!w.rank) return `Ton premier circuit te fera ${w.next.title}.`;
+    if (!w.next) return 'Tu as atteint le plus haut rang.';
+    return `Encore ${nf(w.remaining)} km ${forRank(w.next)}`;
 }
 
 function explorerGoal(e) {
-    if (!e.rank) return 'Ton premier lieu t\'attend.';
+    if (!e.rank) return `Ton premier lieu vu te fera ${e.next.title}.`;
     return `Encore ${plural(e.remaining, 'lieu', 'lieux')} ${forRank(e.next)}`;
 }
 
+/** Le titre et la ligne qui l'accompagne, y compris au niveau zéro. */
+function headings({ walker, explorer, title }) {
+    if (title) return { main: title, sub: '' };
+    if (walker.rank) return { main: walker.rank.title, sub: 'Ton premier lieu t\'attend' };
+    if (explorer.rank) return { main: explorer.rank.title, sub: 'Ton premier circuit t\'attend' };
+    return { main: 'Ton premier circuit t\'attend', sub: 'Ton premier lieu t\'attend' };
+}
+
+function medalFor({ walker, explorer, title }, size) {
+    return renderMedal({
+        animal: walker.rank?.key || null,
+        material: explorer.rank?.key || null,
+        carats: explorer.carats,
+        size,
+        label: title || 'Pas encore de rang',
+    });
+}
+
+function bar(progress, extraClass = '') {
+    const pct = Math.round(Math.max(0, Math.min(100, progress)));
+    return `<div class="carnet-bar${extraClass}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-width="${pct}"></i></div>`;
+}
+
+function zoneRow(z) {
+    return `<li class="carnet-zone">
+        <span class="carnet-zone-name">${escapeHtml(z.name)}</span>
+        ${bar(z.percent, ' is-thin')}
+        <span class="carnet-zone-pct">${z.percent} %</span>
+    </li>`;
+}
+
+function zonesSection(e) {
+    if (e.zones.length === 0) return '';
+    const complete = e.completeZones;
+    const completeBox = complete.length > 0 ? `
+        <div class="carnet-complete">
+            <i data-lucide="check"></i>
+            <div><strong>${plural(complete.length, 'zone complète', 'zones complètes')}</strong><br>
+            <span>${escapeHtml(complete.map(z => z.name).join(', '))}</span></div>
+        </div>` : '';
+    const head = e.zones.slice(0, ZONES_SHOWN);
+    const rest = e.zones.slice(ZONES_SHOWN);
+    const more = rest.length > 0 ? `
+        <ul class="carnet-zones" id="carnet-zones-more" hidden>${rest.map(zoneRow).join('')}</ul>
+        <button type="button" class="carnet-toggle" id="carnet-zones-toggle" aria-expanded="false" aria-controls="carnet-zones-more"
+            data-more="Voir ${rest.length > 1 ? `les ${rest.length} autres zones` : 'l\'autre zone'}">
+            <span>Voir ${rest.length > 1 ? `les ${rest.length} autres zones` : 'l\'autre zone'}</span><i data-lucide="chevron-down"></i>
+        </button>` : '';
+    return `
+        <div class="carnet-zones-block">
+            <div class="carnet-zones-head"><div class="carnet-zones-title">Tes zones</div><span>${plural(e.zones.length, 'visitée', 'visitées')}</span></div>
+            ${completeBox}
+            <ul class="carnet-zones">${head.map(zoneRow).join('')}</ul>
+            ${more}
+        </div>`;
+}
+
+function carnetHtml(stats) {
+    const { walker, explorer } = stats;
+    const h = headings(stats);
+    const isZero = !walker.rank && !explorer.rank;
+    const destination = getActiveDestinationName();
+    const furet = isZero
+        ? `<img class="carnet-furet" src="${import.meta.env?.BASE_URL || './'}icons/icon-192.png" alt="Le furet d'Heripia" width="72" height="72">`
+        : '';
+
+    const rankSection = `
+        <section class="carnet-rank" aria-label="Ton rang">
+            ${destination ? `<div class="carnet-meta">${escapeHtml(destination)}</div>` : ''}
+            <div class="carnet-medal-wrap">${medalFor(stats, isZero ? 128 : 152)}${furet}</div>
+            <h2 class="carnet-title${isZero ? ' is-zero' : ''}">${escapeHtml(h.main)}</h2>
+            ${h.sub ? `<div class="carnet-subtitle">${escapeHtml(h.sub)}</div>` : ''}
+        </section>`;
+    if (isZero) return `<div class="carnet">${rankSection}</div>`;
+
+    const own = walker.ownKm > 0 ? `dont ${nf(walker.ownKm)} sur tes propres circuits` : '';
+    const wholeLine = explorer.wholePercent !== null ? `<div class="carnet-whole">${explorer.wholePercent} % de l'île</div>` : '';
+
+    return `<div class="carnet">
+        ${rankSection}
+        <section class="carnet-block">
+            <div class="carnet-block-head"><i data-lucide="footprints"></i><span class="carnet-meta">Marcheur</span></div>
+            <div class="carnet-figure"><span class="carnet-big">${nf(walker.km)} km</span>${own ? `<span class="carnet-detail">${own}</span>` : ''}</div>
+            ${bar(walker.rank ? walker.progress : 0)}
+            <div class="carnet-goal">${escapeHtml(walkerGoal(walker))}</div>
+        </section>
+        <section class="carnet-block">
+            <div class="carnet-block-head"><i data-lucide="map-pin"></i><span class="carnet-meta">Explorateur</span></div>
+            <div class="carnet-figure"><span class="carnet-big">${plural(explorer.seen, 'lieu', 'lieux')}</span><span class="carnet-detail">vus</span></div>
+            ${bar(explorer.rank ? explorer.progress : 0)}
+            <div class="carnet-goal">${escapeHtml(explorerGoal(explorer))}</div>
+            ${wholeLine}
+            ${zonesSection(explorer)}
+        </section>
+    </div>`;
+}
+
+/** La carte imprimée (A6, papier blanc), indépendante du thème choisi. */
+function printCardHtml(stats) {
+    const { walker, explorer } = stats;
+    const h = headings(stats);
+    const destination = getActiveDestinationName();
+    const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const lines = [];
+    if (walker.rank) {
+        const own = walker.ownKm > 0 ? `, dont ${nf(walker.ownKm)} sur mes propres circuits` : '';
+        lines.push(`<div><strong>${nf(walker.km)} km</strong>${own}</div>`);
+    }
+    if (explorer.rank) {
+        const where = explorer.zones.length > 0 ? ` vus dans ${plural(explorer.zones.length, 'zone', 'zones')}` : ' vus';
+        lines.push(`<div><strong>${plural(explorer.seen, 'lieu', 'lieux')}</strong>${where}</div>`);
+        if (explorer.completeZones.length > 0) {
+            lines.push(`<div>${plural(explorer.completeZones.length, 'zone complète', 'zones complètes')} : ${escapeHtml(explorer.completeZones.map(z => z.name).join(', '))}</div>`);
+        }
+    }
+    return `<div class="carnet-print">
+        <div class="carnet-print-medal">${medalFor(stats, 150)}<div class="carnet-print-meta">Marcheur · Explorateur</div></div>
+        <div class="carnet-print-text">
+            <div class="carnet-print-meta">Mon Carnet de Voyage</div>
+            ${destination ? `<div class="carnet-print-dest">${escapeHtml(destination)}</div>` : ''}
+            <div class="carnet-print-title">${escapeHtml(h.main)}</div>
+            ${h.sub ? `<div class="carnet-print-sub">${escapeHtml(h.sub)}</div>` : ''}
+            ${lines.length ? `<div class="carnet-print-lines">${lines.join('')}</div>` : ''}
+            <div class="carnet-print-foot">heripia.com · ${today}</div>
+        </div>
+    </div>`;
+}
+
 export async function showStatisticsModal() {
-    const { walker, explorer, title } = calculateStats();
+    const stats = calculateStats();
+    ensureMedalDefs();
 
-    const heading = title
-        || (walker.rank ? `${walker.rank.title} · ton premier lieu t'attend`
-            : explorer.rank ? `${explorer.rank.title} · ton premier circuit t'attend`
-                : 'Ton premier circuit t\'attend');
-
-    const ownDetail = walker.ownKm > 0 ? `, dont ${walker.ownKm.toLocaleString('fr-FR')} sur tes propres circuits` : '';
-    const zonesLine = explorer.zones.length > 0
-        ? `${plural(explorer.zones.length, 'zone visitée', 'zones visitées')} · ${plural(explorer.completeZones.length, 'complète', 'complètes')}`
-        : 'Tes zones apparaîtront dès ton premier lieu vu';
-    const wholeLine = explorer.wholePercent !== null ? `${explorer.wholePercent} % de l'île` : '';
-
-    // Avatar SVG (Inline) — remplacé par le médaillon à la PR 2.
-    const avatarSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-
-    // -- HTML --
-    // Styles de la carte explorateur : chargés globalement via style/explorer-card.css
-    const html = `
-    <div id="explorer-card-root">
-        <div class="explorer-card" id="explorer-card-print">
-            <div class="card-header">
-                <div class="avatar">
-                    ${avatarSvg}
-                </div>
-                <div class="title-area">
-                    <h2 id="dynamic-title">${escapeHtml(heading)}</h2>
-                </div>
-            </div>
-
-            <div class="stats-container">
-                <div class="stat-group">
-                    <div class="stat-label">
-                        <span>Marcheur${walker.rank ? ` (${escapeHtml(walker.rank.title)})` : ''}</span>
-                        <span>${walker.km.toLocaleString('fr-FR')} km${ownDetail}</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-fill" data-width="${walker.progress}"></div>
-                    </div>
-                    <div class="next-goal">${escapeHtml(walkerGoal(walker))}</div>
-                </div>
-
-                <div class="stat-group">
-                    <div class="stat-label">
-                        <span>Explorateur${explorer.rank ? ` (${escapeHtml(explorer.rank.title)})` : ''}</span>
-                        <span>${plural(explorer.seen, 'lieu', 'lieux')}</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-fill" data-width="${explorer.progress}"></div>
-                    </div>
-                    <div class="next-goal">${escapeHtml(explorerGoal(explorer))}</div>
-                </div>
-            </div>
-
-            <div class="footer-stats">
-                <div>${escapeHtml(zonesLine)}</div>
-                ${wholeLine ? `<div>${escapeHtml(wholeLine)}</div>` : ''}
-            </div>
-        </div>
-
-        <div class="card-actions">
-            <button id="btn-print-card" class="action-btn-print">
-                <i data-lucide="printer"></i> Imprimer ma carte
-            </button>
-        </div>
-    </div>
-    `;
-
-    // Migration V2 : openHwModal md avec carte explorateur + bouton "Imprimer"
-    // dans le body. Footer = juste "Fermer". L'ancienne customClass
-    // 'gamification-modal' (max-width: 500px) devient inutile car size: 'md'
-    // donne 560px, suffisant pour la carte de 340px + paddings.
     const modalPromise = openHwModal({
-        size: 'md',
-        icon: 'award',
+        size: 'sm',
+        icon: 'book-open',
         title: 'Mon Carnet de Voyage',
-        body: html,
-        footer: null, // bouton "Fermer" générique
+        body: carnetHtml(stats),
+        footer: '<button type="button" class="btn btn-ghost carnet-print-btn" id="btn-print-card"><i data-lucide="printer"></i> Imprimer ma carte</button>',
     });
 
     // Bind après ouverture (DOM prêt)
     setTimeout(() => {
-        const bodyEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal-body');
-        if (bodyEl) {
-            // 1. Initialiser les icônes Lucide
-            createIcons({ icons: appIcons, root: bodyEl });
+        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
+        if (!modalEl) return;
+        createIcons({ icons: appIcons, root: modalEl });
 
-            // 2. Appliquer les largeurs des progress-fill via CSSOM (CSP-safe : data-width en template)
-            bodyEl.querySelectorAll('.progress-fill[data-width]').forEach(bar => {
-                bar.style.width = `${bar.dataset.width}%`;
+        // Largeurs des barres via le CSSOM (CSP sans 'unsafe-inline').
+        modalEl.querySelectorAll('.carnet-bar > i[data-width]').forEach(fill => {
+            fill.style.width = `${fill.dataset.width}%`;
+        });
+
+        const toggle = modalEl.querySelector('#carnet-zones-toggle');
+        const more = modalEl.querySelector('#carnet-zones-more');
+        if (toggle && more) {
+            toggle.addEventListener('click', () => {
+                const open = more.hidden;
+                more.hidden = !open;
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.querySelector('span').textContent = open ? 'Réduire' : toggle.dataset.more;
+                toggle.classList.toggle('is-open', open);
             });
-
-            // 3. Attacher l'événement d'impression
-            const btnPrint = bodyEl.querySelector('#btn-print-card');
-            if (btnPrint) {
-                btnPrint.addEventListener('click', () => {
-                    printCardElement();
-                });
-            }
         }
+
+        modalEl.querySelector('#btn-print-card')?.addEventListener('click', () => printCard(stats));
     }, 30);
 
     await modalPromise;
 }
 
-function printCardElement() {
-    const cardElement = document.getElementById('explorer-card-print');
-    if (!cardElement) return;
-
+function printCard(stats) {
     const iframe = document.createElement('iframe');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
+    iframe.className = 'carnet-print-frame';
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow.document;
 
-    // Write full HTML doc for correct rendering.
-    // Styles (card + print overrides + @page) chargés via explorer-card.css
-    // externe. La classe explorer-card-print-body sur <body> active les
-    // règles scopées @page/flex center/color-adjust pour ce contexte iframe.
-    // URL absolue via import.meta.env.BASE_URL → compatible GitHub Pages sub-path.
+    // Document complet : la feuille explorer-card.css (règles de la carte
+    // imprimée et @page), les définitions du médaillon, puis la carte.
+    // URL de la feuille via import ?url → compatible GitHub Pages sub-path.
     doc.open();
-    doc.write(`
-        <!DOCTYPE html>
-        <html>
+    doc.write(`<!DOCTYPE html>
+        <html lang="fr">
         <head>
-            <title>Impression Carte Explorateur</title>
+            <meta charset="utf-8">
+            <title>Mon Carnet de Voyage</title>
             <link rel="stylesheet" href="${explorerCardCssUrl}">
         </head>
-        <body class="explorer-card-print-body">
-            ${cardElement.outerHTML}
+        <body class="carnet-print-body">
+            ${medalDefsMarkup()}
+            ${printCardHtml(stats)}
         </body>
-        </html>
-    `);
+        </html>`);
     doc.close();
 
-    // Re-apply progress-fill widths via CSSOM : CSP style-src (sans 'unsafe-inline')
-    // strip les style="..." serialisés par outerHTML dans le HTML parsé. Les data-width
-    // attributs ne sont pas affectés, donc on reconstruit les largeurs inline post-parse.
-    doc.querySelectorAll('.progress-fill[data-width]').forEach(bar => {
-        bar.style.width = `${bar.dataset.width}%`;
-    });
-
-    // Image loading safety (if SVG relies on ext resources, which it doesn't, but good practice)
     setTimeout(() => {
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
-        setTimeout(() => document.body.removeChild(iframe), 2000); // Cleanup
+        setTimeout(() => iframe.remove(), 2000);
     }, 500);
 }
