@@ -684,9 +684,9 @@ export function resumeMobileMap() {
  * elle : le Back qui les défait, puis la suite. Ouverte : la suite tout de
  * suite. Sinon (le démarrage) : elle s'ouvre, son entrée remplaçant celle où
  * l'on est.
- * @param {'filters'|'note'|{circuit: string}|{place: object}} [action] la suite :
+ * @param {'filters'|'note'|{circuit: string}|{place: object}|{walkNote: object}} [action] la suite :
  *   la fenêtre « Filtres », « Nouvelle note », l'écran d'un circuit, un lieu et
- *   son aperçu
+ *   son aperçu, une note de balade (« Mes notes de balade », PR B2)
  */
 export function goHomeMap(action) {
     if (_active) { runHomeAction(action); return; }
@@ -695,7 +695,7 @@ export function goHomeMap(action) {
         rewindToMap();
         return;
     }
-    openMobileMap({ home: true, framed: !!(action?.circuit || action?.place) });
+    openMobileMap({ home: true, framed: !!(action?.circuit || action?.place || action?.walkNote) });
     runHomeAction(action);
 }
 
@@ -705,6 +705,22 @@ function runHomeAction(action) {
     else if (action === 'note') void takeNote();
     else if (action.circuit) openCircuit(action.circuit, { fromLink: true });
     else if (action.place) showPlaceOnMap(action.place);
+    else if (action.walkNote) showWalkNoteOnMap(action.walkNote);
+}
+
+// « Voir sur la carte » d'une note de balade (PR B2) : la carte va à l'endroit
+// noté, la note dans une bulle ; sur l'écran d'un circuit, le tiroir se baisse.
+function showWalkNoteOnMap(note) {
+    if (!map || !Number.isFinite(note?.lat) || !Number.isFinite(note?.lng)) return;
+    if (_cs) requestCircuitHeight('low');
+    const ll = [note.lat, note.lng];
+    map.setView(ll, Math.max(map.getZoom() || 0, 17));
+    const when = new Date(note.at);
+    const time = Number.isNaN(when.getTime()) ? '' : when.toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    L.popup({ className: 'mmap-note-pop', maxWidth: 260, autoPanPaddingBottomRight: [20, drawerCover('low') + 20] })
+        .setLatLng(ll)
+        .setContent(`<div class="mmap-note-pop-in"><strong>Note de balade</strong>${time ? `<small>${escapeHtml(time)}</small>` : ''}<p dir="auto">${escapeHtml(note.text)}</p></div>`)
+        .openOn(map);
 }
 
 // Le Back qui revient sur l'entrée de la carte (onHwBack la rouvre), une fois.
@@ -1062,6 +1078,7 @@ function showCircuit({ fit }) {
             eventBus.emit('circuit:list-updated');
             leaveCircuit();
         },
+        onSeeNote: showWalkNoteOnMap,
     });
     _cs.setHeight(_csHeight, { animate: false });
     _csLayer = createCircuitLayer(map, openStep);

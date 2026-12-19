@@ -21,6 +21,8 @@ const h = vi.hoisted(() => ({
     toast: vi.fn(),
     viewer: vi.fn(() => Promise.resolve()),
     polylines: [],
+    walkNotes: [],
+    delNote: vi.fn(async () => true),
 }));
 
 vi.mock('leaflet', () => ({
@@ -74,6 +76,10 @@ vi.mock('../src/circuit-actions.js', () => ({
 vi.mock('../src/toast.js', () => ({ showToast: h.toast }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
 vi.mock('../src/ui-photo-viewer.js', () => ({ openPhotoViewer: h.viewer }));
+vi.mock('../src/walk-notes.js', () => ({
+    listWalkNotes: async (mapId) => h.walkNotes.filter(n => !mapId || n.mapId === mapId),
+    deleteWalkNote: h.delNote,
+}));
 
 import {
     formatKm, formatStartDistance, circuitLine, circuitPath, createCircuitLayer, mountCircuitScreen,
@@ -109,6 +115,10 @@ beforeEach(() => {
     h.completed = false;
     h.tested = false;
     h.polylines.length = 0;
+    h.state.isAdmin = false;
+    h.state.currentMapId = 'djerba';
+    h.walkNotes = [];
+    h.delNote.mockClear();
     [h.qr, h.toggleDone, h.setHidden, h.del, h.confirm, h.toast, h.viewer].forEach((fn) => fn.mockClear());
     opts = {
         space: () => ({ screen: 812, below: 76, above: 8 }),
@@ -303,5 +313,67 @@ describe('les icônes de la page d\'aujourd\'hui', () => {
         expect(h.setHidden).toHaveBeenCalledWith('HW-1', true);
         expect(h.toast).toHaveBeenCalledWith(`« ${official.name} » caché de la liste.`, 'success', 5000, expect.any(Object));
         expect(opts.onChanged).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('« Mes notes de cette balade » (PR B2)', () => {
+    const wnote = (id, over = {}) => ({ id, mapId: 'djerba', circuitId: 'HW-1', circuit: official.name, text: `Note ${id}`, at: '2026-12-18T09:42:00Z', lat: 33.8, lng: 10.9, ...over });
+
+    it('les notes prises en suivant ce circuit, sous les étapes, avec leurs deux boutons', async () => {
+        h.walkNotes = [wnote('n2', { at: '2026-12-18T10:15:00Z' }), wnote('n1'), wnote('autre', { circuitId: 'HW-2' }), wnote('ailleurs', { mapId: 'charleroi' })];
+        mount();
+        await settle();
+        expect($('.mmap-cs-notes').hidden).toBe(false);
+        expect($('.mmap-cs-notes .wnl-group-title').textContent).toBe('Mes notes de cette balade · 2');
+        expect([...host.querySelectorAll('.wnl-text')].map(e => e.textContent)).toEqual(['Note n1', 'Note n2']);
+        expect(host.querySelectorAll('[data-wn-see]')).toHaveLength(2);
+        expect(host.querySelectorAll('[data-wn-del]')).toHaveLength(2);
+    });
+
+    it('rien s\'il n\'y en a pas ; rien pour l\'admin (il les lit dans « À traiter »)', async () => {
+        mount();
+        await settle();
+        expect($('.mmap-cs-notes').hidden).toBe(true);
+        document.body.innerHTML = '<div id="host"></div>';
+        host = document.getElementById('host');
+        h.state.isAdmin = true;
+        h.walkNotes = [wnote('n1')];
+        mount();
+        await settle();
+        expect($('.mmap-cs-notes').hidden).toBe(true);
+    });
+
+    it('« Voir sur la carte » : la note à la carte ; sans endroit, pas de bouton', async () => {
+        opts.onSeeNote = vi.fn();
+        h.walkNotes = [wnote('n1'), wnote('n2', { lat: undefined, lng: undefined, at: '2026-12-18T11:00:00Z' })];
+        mount();
+        await settle();
+        expect(host.querySelectorAll('[data-wn-see]')).toHaveLength(1);
+        host.querySelector('[data-wn-see]').click();
+        await settle();
+        expect(opts.onSeeNote).toHaveBeenCalledWith(expect.objectContaining({ id: 'n1' }));
+    });
+
+    it('« Supprimer » : confirmé, la note part et la liste se relit', async () => {
+        h.walkNotes = [wnote('n1')];
+        h.delNote.mockImplementation(async (id) => { h.walkNotes = h.walkNotes.filter(n => n.id !== id); return true; });
+        mount();
+        await settle();
+        host.querySelector('[data-wn-del]').click();
+        await settle(); await settle();
+        expect(h.confirm).toHaveBeenCalled();
+        expect(h.delNote).toHaveBeenCalledWith('n1');
+        expect($('.mmap-cs-notes').hidden).toBe(true);
+    });
+
+    it('« Supprimer » annulé : rien ne part', async () => {
+        h.walkNotes = [wnote('n1')];
+        h.confirm.mockResolvedValueOnce(false);
+        mount();
+        await settle();
+        host.querySelector('[data-wn-del]').click();
+        await settle();
+        expect(h.delNote).not.toHaveBeenCalled();
+        expect($('.mmap-cs-notes').hidden).toBe(false);
     });
 });

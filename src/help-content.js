@@ -847,7 +847,11 @@ export const GUIDE_MES_CIRCUITS = {
                 <p><strong>Une note en marchant</strong> : <strong>« Note »</strong>, dans le dock
                 de la carte, ou au centre du bas pendant le suivi. Écrivez (ou dictez) un mot :
                 un passage barré, un lieu à ajouter au circuit… Heripia y ajoute l'endroit,
-                l'heure et le circuit suivi. La note est gardée sur ce téléphone
+                l'heure et le circuit suivi. La note est gardée sur ce téléphone, et suit votre
+                compte Google s'il est relié. Relisez-la sous les étapes du circuit
+                (<strong>« Mes notes de cette balade »</strong>) ou dans le Menu
+                (<strong>« Mes notes de balade »</strong>), avec « Voir sur la carte » et
+                « Supprimer »
                 <span class="help-muted">(pour l'administrateur, elle part vers le PC, tout de
                 suite ou dès le retour du réseau ; son compte s'affiche sur « Note » en
                 attendant)</span>.</p>

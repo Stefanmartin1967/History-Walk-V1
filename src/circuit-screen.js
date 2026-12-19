@@ -15,6 +15,8 @@
 //         d'aujourd'hui (QR, GPX, fait, cacher, supprimer), puis les étapes ;
 //       remonté : la même tête avec le bouton « Carte », puis les photos des
 //         étapes (trois, et leur nombre), la description et les étapes.
+//   Sous les étapes, pour un visiteur : « Mes notes de cette balade », s'il en
+//   a pris en suivant ce circuit (PR B2, walk-notes-ui.js).
 //
 // Le tiroir ne connaît ni la carte ni l'historique : il dessine le circuit
 // qu'on lui donne, fait les actions d'aujourd'hui, et dit ce que le doigt
@@ -41,6 +43,8 @@ import {
 } from './circuit-actions.js';
 import { showToast } from './toast.js';
 import { showConfirm } from './modal.js';
+import { notesOfCircuit, noteRowHtml, bindNoteActions } from './walk-notes-ui.js';
+import { eventBus } from './events.js';
 
 // Icône « check » de Lucide, en ligne : le repère d'un lieu visité se dessine
 // sans passer par createIcons.
@@ -189,6 +193,7 @@ export function createCircuitLayer(map, onStep) {
  * @param {(index: number) => void} opts.onStep une étape touchée
  * @param {() => void} opts.onChanged fait ou caché : la liste des circuits suit
  * @param {() => void} opts.onDeleted le circuit est supprimé
+ * @param {(note: object) => void} [opts.onSeeNote] « Voir sur la carte » d'une note de balade
  */
 export function mountCircuitScreen(host, opts) {
     const el = document.createElement('section');
@@ -220,6 +225,7 @@ export function mountCircuitScreen(host, opts) {
             <div class="mmap-cs-photos"></div>
             <p class="mmap-cs-desc"></p>
             <div class="mmap-cs-steps"></div>
+            <section class="mmap-cs-notes" hidden></section>
         </div>
     `;
     host.appendChild(el);
@@ -236,12 +242,15 @@ export function mountCircuitScreen(host, opts) {
     const photosEl = $('.mmap-cs-photos');
     const descEl = $('.mmap-cs-desc');
     const stepsEl = $('.mmap-cs-steps');
+    const notesEl = $('.mmap-cs-notes');
 
     let circuit = null;
     let steps = [];
     let photos = { urls: [], revoke: () => {} };
     let photoSeq = 0;
     let removed = false;
+    let notes = [];
+    let noteSeq = 0;
 
     const sheet = createDrawerSheet({
         el, grip, handle, host,
@@ -323,6 +332,20 @@ export function mountCircuitScreen(host, opts) {
         createIcons({ icons: appIcons, root: stepsEl });
     }
 
+    // « Mes notes de cette balade » (visiteurs) : rien s'il n'y en a pas.
+    async function loadNotes() {
+        const seq = ++noteSeq;
+        const id = circuit?.id;
+        const found = await notesOfCircuit(id).catch(() => []);
+        if (removed || seq !== noteSeq || circuit?.id !== id) return;
+        notes = found;
+        notesEl.hidden = notes.length === 0;
+        notesEl.innerHTML = notes.length ? `
+            <h3 class="wnl-group-title">Mes notes de cette balade · ${notes.length}</h3>
+            <ul class="wnl-notes">${notes.map(n => noteRowHtml(n, { withDay: true })).join('')}</ul>` : '';
+        createIcons({ icons: appIcons, root: notesEl });
+    }
+
     // Les photos des étapes, celles de la galerie du circuit : trois vignettes
     // (2:1:1) et leur nombre ; rien sans photo (planche 07b).
     async function loadPhotos() {
@@ -374,6 +397,14 @@ export function mountCircuitScreen(host, opts) {
         const step = e.target.closest('[data-step]');
         if (step) opts.onStep(Number(step.dataset.step));
     });
+    bindNoteActions(notesEl, {
+        notes: () => notes,
+        onSee: (note) => opts.onSeeNote?.(note),
+        afterDelete: (done) => { if (done) void loadNotes(); },
+    });
+    // Une note prise ou arrivée d'un autre appareil (synchro Google).
+    const onNotesChanged = () => { if (circuit) void loadNotes(); };
+    eventBus.on('walknotes:changed', onNotesChanged);
     photosEl.addEventListener('click', (e) => {
         const ph = e.target.closest('[data-photo]');
         if (ph) openPhotos(Number(ph.dataset.photo));
@@ -453,6 +484,7 @@ export function mountCircuitScreen(host, opts) {
             renderHead();
             renderActions();
             renderSteps();
+            if (changed) void loadNotes();
             if (changed) {
                 photos.revoke();
                 photos = { urls: [], revoke: () => {} };
@@ -471,6 +503,7 @@ export function mountCircuitScreen(host, opts) {
         },
         remove() {
             removed = true;
+            eventBus.off('walknotes:changed', onNotesChanged);
             photos.revoke();
             el.remove();
             delete host.dataset.drawer;
