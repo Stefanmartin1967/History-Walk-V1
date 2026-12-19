@@ -54,8 +54,8 @@ import {
     CircleHelp, Hotel, CarTaxiFront,
     Car, // « Itinéraire » vers le départ d'un circuit (suivi, écran du circuit)
 
-    // Suivi GPS mobile (wake lock chip)
-    Sun,
+    // Suivi GPS mobile (wake lock chip ; le son hors du tracé coupé)
+    Sun, VolumeX,
 
     // UI & layout
     Pencil, Edit3, Printer, Palette, Languages, Paperclip, BookOpen,
@@ -121,7 +121,7 @@ export const appIcons = {
 
     CircleHelp, Hotel, CarTaxiFront, Car,
 
-    Sun,
+    Sun, VolumeX,
 
     Pencil, Edit3, Printer, Palette, Languages, Paperclip, BookOpen,
     Clock, Calendar, CalendarCheck, CalendarOff, CalendarArrowUp, CalendarArrowDown,

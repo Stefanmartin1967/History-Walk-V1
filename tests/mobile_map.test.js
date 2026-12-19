@@ -95,6 +95,9 @@ const h = vi.hoisted(() => {
         newPlace: vi.fn(async () => null),       // la fenêtre « Nouveau lieu »
         nearby: vi.fn(async () => 'create'),     // « Il y a déjà un lieu tout près »
         createPlace: vi.fn(() => 7),
+        // Le son hors du tracé (décidé le 18/12/2026)
+        playAlarm: vi.fn(),
+        unlockAlarm: vi.fn(),
     };
 });
 
@@ -300,6 +303,12 @@ vi.mock('../src/geo-permission.js', () => ({
     openGeoPermissionHelp: h.openGeoHelp,
     onGeoPermissionGranted: (fn) => { h.onGranted = fn; return () => { h.onGranted = null; }; },
     inAppGeoSentence: () => h.inAppSentence,
+}));
+// Le rythme de l'alarme, le vrai ; le son, factice.
+vi.mock('../src/off-track-alarm.js', async (importOriginal) => ({
+    ...(await importOriginal()),
+    playAlarm: h.playAlarm,
+    unlockAlarmSound: h.unlockAlarm,
 }));
 
 const runRafs = () => { const q = h.rafs.splice(0); q.forEach((fn) => fn()); };
@@ -2207,6 +2216,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
     const WEST_OF_START = { latitude: 33.80, longitude: 10.88 }; // ~1,9 km à l'ouest du départ
     const ON_TRACE = { latitude: 33.775, longitude: 10.875 };    // au milieu du premier tronçon
     const NEAR_START = { latitude: 33.7995, longitude: 10.8995 }; // sur le tracé, ~70 m après le départ
+    const OFF_NEAR_START = { latitude: 33.7985, longitude: 10.9005 }; // ~140 m à côté du tracé
     const board = () => $('.mmap-follow [data-board]');
     const inBoard = (sel) => $(`.mmap-follow ${sel}`);
     const stepMarker = (name) => h.markers.filter((m) => !m.removed && m.opts?.title === name
@@ -2573,6 +2583,35 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(h.createPlace).not.toHaveBeenCalled();
         expect(mm.isMobileMapActive()).toBe(true);
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+    });
+
+    it('hors du tracé : le son, une fois ; « Couper le son » jusqu\'au retour sur le tracé', async () => {
+        h.playAlarm.mockClear();
+        h.unlockAlarm.mockClear();
+        await startFollowing();
+        expect(h.unlockAlarm).toHaveBeenCalledTimes(1); // dans le geste « Suivre »
+        fix(NEAR_START);
+        expect(h.playAlarm).not.toHaveBeenCalled();
+        fix(OFF_NEAR_START);
+        expect(inBoard('[data-off]').hidden).toBe(false);
+        expect(h.playAlarm).toHaveBeenCalledTimes(1);
+        fix(OFF_NEAR_START);
+        expect(h.playAlarm).toHaveBeenCalledTimes(1);
+        const mute = inBoard('[data-mute]');
+        mute.click();
+        expect(mute.classList.contains('is-muted')).toBe(true);
+        expect(mute.disabled).toBe(true);
+        fix(NEAR_START);
+        expect(mute.classList.contains('is-muted')).toBe(false);
+        expect(mute.disabled).toBe(false);
+    });
+
+    it('en allant au départ, pas de son, même loin du tracé', async () => {
+        h.playAlarm.mockClear();
+        await startFollowing();
+        fix(WEST_OF_START);
+        expect(inBoard('[data-start]').hidden).toBe(false);
+        expect(h.playAlarm).not.toHaveBeenCalled();
     });
 
     it('un circuit sans tracé ne se suit pas', async () => {
