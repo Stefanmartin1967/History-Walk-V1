@@ -601,7 +601,8 @@ export const GUIDE_LIEU = {
                 <strong>lieu de terrain à valider</strong> : il est <strong>« Caché aux
                 visiteurs »</strong>, et sa fiche dit quand il a été créé et pendant quel
                 circuit. Une fois relu, <strong>« Valider &amp; enregistrer »</strong> le
-                rend visible.</p>`,
+                rend visible. Sur PC, <strong>Centre de contrôle → Outils → « À traiter »</strong>
+                réunit, balade par balade, ces lieux et les notes prises en marchant.</p>`,
         },
         {
             heading: `2 · Éditer un lieu`,

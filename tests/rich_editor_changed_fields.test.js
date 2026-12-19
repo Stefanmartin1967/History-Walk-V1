@@ -380,7 +380,7 @@ describe('lieu de terrain : « Valider & enregistrer »', () => {
         expect(field('btn-validate-save-rich-poi').hidden).toBe(false);
     });
 
-    it('lieu publié : validé, l\'overlay le rend visible et retire la marque', async () => {
+    it('lieu publié : validé, l\'overlay le rend visible et retire la date ; le circuit reste', async () => {
         state.isAdmin = true;
         state.loadedFeatures = [publishedCafe(terrain)];
         await RichEditor.openForEdit(ID);
@@ -389,10 +389,11 @@ describe('lieu de terrain : « Valider & enregistrer »', () => {
         const f = state.loadedFeatures[0];
         expect(getPoiProp(f, 'introuvableCarte')).toBe(false);
         expect(getPoiProp(f, 'terrainDate')).toBeNull();
-        expect(getPoiProp(f, 'terrainCircuit')).toBeNull();
+        // Le circuit reste : « À traiter » proposera de l'y ajouter (PR C2).
+        expect(getPoiProp(f, 'terrainCircuit')).toBe('Boucle du phare');
     });
 
-    it('lieu local (créé sur ce téléphone) : validé, les clés partent du lieu', async () => {
+    it('lieu local (créé sur ce téléphone) : validé, la date part du lieu ; le circuit reste', async () => {
         state.isAdmin = true;
         const f = publishedCafe(terrain);
         state.loadedFeatures = [f];
@@ -402,7 +403,7 @@ describe('lieu de terrain : « Valider & enregistrer »', () => {
         await vi.waitFor(() => expect(closeHwModal).toHaveBeenCalled());
         expect(f.properties.introuvableCarte).toBe(false);
         expect('terrainDate' in f.properties).toBe(false);
-        expect('terrainCircuitId' in f.properties).toBe(false);
+        expect(f.properties.terrainCircuitId).toBe('c1');
     });
 
     it('un lieu caché sans marque (disparu) : ni ligne, ni « Valider »', async () => {

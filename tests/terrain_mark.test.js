@@ -15,10 +15,8 @@ describe('terrain-mark', () => {
         expect(newTerrainMark(null, at)).toEqual({ introuvableCarte: true, terrainDate: '2026-12-19' });
     });
 
-    it('validé : visible, la marque à null', () => {
-        expect(validatedTerrainMark()).toEqual({
-            introuvableCarte: false, terrainDate: null, terrainCircuitId: null, terrainCircuit: null,
-        });
+    it('validé : visible, la date à null ; le circuit reste pour « À traiter » (19/12/2026)', () => {
+        expect(validatedTerrainMark()).toEqual({ introuvableCarte: false, terrainDate: null });
     });
 
     it('lit la marque dans l\'overlay d\'abord ; null = plus de marque', () => {

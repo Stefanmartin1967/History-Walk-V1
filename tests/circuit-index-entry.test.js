@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
+vi.mock('../src/a-traiter.js', () => ({
+    countATraiter: async () => ({ places: 0, notes: 0 }),
+    summaryText: () => '',
+}));
+
 // Test du builder d'entrée d'index circuit (buildCircuitIndexEntry). Le format
 // DOIT matcher scripts/generate-circuit-index.js (sinon drift entre l'index
 // commité côté client et l'index régénéré par l'Action). On mocke toutes les
