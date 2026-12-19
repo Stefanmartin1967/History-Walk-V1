@@ -15691,10 +15691,10 @@
         "HW_ID": "HW-01M6EV510SFM3R6MVHB11MRPF6",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue du Centre, à Aiseau-Presles.\nGoogle Maps la nomme chapelle Saint-Roch ; OpenStreetMap y indique un oratoire de bord de chemin, sans nom. La dédicace reste à confirmer sur place.",
+        "description": "Chapelle de la rue du Centre, à Aiseau-Presles.\nGoogle Maps la nomme chapelle Saint-Roch ; OpenStreetMap y indique un oratoire de bord de chemin, sans nom.\nSur place, aucune dédicace n'est inscrite ; une plaque indique que sa restauration a obtenu le Prix du patrimoine 2012 de la Société royale d'Archéologie, d'Histoire et de Paléontologie de Charleroi.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -15706,7 +15706,9 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694837382.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694839145.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694840989.jpg"
-        ]
+        ],
+        "État": "En activité",
+        "Source": "Plaque de la chapelle et observation sur place, le 18 décembre 2026"
       }
     },
     {
