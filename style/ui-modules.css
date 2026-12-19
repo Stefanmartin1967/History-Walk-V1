@@ -395,8 +395,6 @@
     color: var(--text-dark);
 }
 
-.global-rank { font-style: italic; font-size: 0.75rem; color: #666; margin-top: 2px; }
-
 .stats-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .stat-group { margin-bottom: 0; }
 .stat-label {
@@ -406,7 +404,7 @@
 }
 .progress-bar-container { width: 100%; height: 6px; background: var(--progress-bg); border-radius: 3px; overflow: hidden; }
 .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-copper), #e68a3e); transition: width 0.5s ease-in-out; }
-.next-goal { font-size: 0.6rem; color: #888; margin-top: 1px; text-align: right; display: none; }
+.next-goal { font-size: 0.65rem; color: var(--ink-soft); margin-top: 2px; text-align: right; }
 
 .footer-stats {
     display: flex; justify-content: space-between;
