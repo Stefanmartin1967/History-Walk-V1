@@ -50041,6 +50041,144 @@
         "HW_ID": "HW-01M79QQE77W4YQ1C8W0241MH2M",
         "Zone": "Ham-sur-Heure-Nalinnes"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.6034907,
+          50.4035074
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Cimetière français de belle motte",
+        "Catégorie": "Site funéraire",
+        "HW_ID": "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+        "created_at": "2026-12-18T13:15:47.599Z",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5871737,
+          50.4095722
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Sainte Marie d'Oignies",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4P7AA1JTA93WPE228XWJXS",
+        "created_at": "2026-12-18T13:42:19.708Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5861476,
+          50.4098908
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle près de l'église",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+        "created_at": "2026-12-18T13:50:31.979Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5840633,
+          50.4103409
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle Fatima",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+        "created_at": "2026-12-18T13:58:06.073Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "Zone": "Aiseau-Presles"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5800459,
+          50.4120232
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Notre-Dame des sept douleurs",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
+        "created_at": "2026-12-18T14:06:40.485Z",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles"
+      }
     }
   ]
 }
