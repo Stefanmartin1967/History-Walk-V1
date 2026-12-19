@@ -3,8 +3,7 @@ import { eventBus } from './events.js';
 import { getPoiId } from './utils.js';
 import { showToast } from './toast.js';
 import { closeAllDropdowns } from './ui-utils.js';
-import { showAlert, showConfirm, openHwModal } from './modal.js';
-import { WALKER_RANKS, EXPLORER_RANKS } from './statistics.js';
+import { showAlert, showConfirm } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { uploadFileToGitHub, getStoredToken } from './github-sync.js';
 import { GITHUB_OWNER, GITHUB_REPO, RAW_BASE, GITHUB_PATHS } from './config.js';
@@ -223,32 +222,9 @@ function setupAdminListeners() {
     // la liste de nettoyage migration plus bas pour les users avec ancienne
     // version cachée.
 
-    // --- Ajout Dynamique du Bouton RANGS dans le Menu Admin ---
-    // menuContent est déjà déclaré plus haut dans la fonction
+    // Le bouton « Rangs & XP » a quitté ce menu le 19/12/2026 : le tableau des
+    // rangs s'ouvre pour tous depuis « Mon Carnet de Voyage » (statistics.js).
     if (menuContent) {
-        // On vérifie si le bouton existe déjà (pour éviter les doublons lors des HMR)
-        let btnRanks = document.getElementById('btn-admin-show-ranks');
-        if (!btnRanks) {
-            btnRanks = document.createElement('button');
-            btnRanks.id = 'btn-admin-show-ranks';
-            btnRanks.className = 'tools-menu-item';
-            btnRanks.innerHTML = `<i data-lucide="award"></i> Rangs & XP`;
-            // Insérer avant le premier séparateur ou à la fin
-            const separator = menuContent.querySelector('div[style*="height:1px"]');
-            if (separator) {
-                menuContent.insertBefore(btnRanks, separator);
-            } else {
-                menuContent.appendChild(btnRanks);
-            }
-            // Refresh icons
-            createIcons({ icons: appIcons, root: btnRanks });
-        }
-
-        // Listener (on remplace l'ancien pour éviter les doublons d'écouteurs)
-        const newBtn = btnRanks.cloneNode(true);
-        btnRanks.parentNode.replaceChild(newBtn, btnRanks);
-        newBtn.addEventListener('click', showRankTable);
-
         // --- CENTRE DE CONTRÔLE (Remplace les anciens boutons) ---
         let btnControl = document.getElementById('btn-admin-control-center');
         if (!btnControl) {
@@ -275,6 +251,7 @@ function setupAdminListeners() {
         //   - btn-admin-github-upload (PR #592 — doublon de "Publier un circuit")
         //   - btn-admin-scout, btn-admin-export-master, btn-open-geojson,
         //     btn-admin-datamanager (15/05/2026 — déplacés dans CC admin > Outils)
+        //   - btn-admin-show-ranks (19/12/2026 — tableau des rangs dans le Carnet)
         [
             'btn-admin-config-github',
             'btn-admin-publish-map',
@@ -282,101 +259,13 @@ function setupAdminListeners() {
             'btn-admin-scout',
             'btn-admin-export-master',
             'btn-open-geojson',
-            'btn-admin-datamanager'
+            'btn-admin-datamanager',
+            'btn-admin-show-ranks'
         ].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.remove();
         });
     }
-}
-
-function showRankTable() {
-    // Paliers fixes (refonte du 19/12/2026). Ce tableau sort du menu admin et
-    // s'ouvre depuis le Carnet, avec les médaillons, à la PR 3.
-    // --- Lignes Marcheur (km de circuits faits) ---
-    const animalRows = WALKER_RANKS.map(r => `
-        <tr>
-            <td><i data-lucide="${r.icon}"></i></td>
-            <td>${r.title}</td>
-            <td>${r.min === 0 ? '1er circuit' : `${r.min} km`}</td>
-        </tr>
-    `).join('');
-
-    // --- Lignes Explorateur (lieux vus) ---
-    // Couleur dynamique via data-color : appliquée au CSSOM post-render (CSP sans 'unsafe-inline')
-    const materialRows = EXPLORER_RANKS.map(r => `
-        <tr>
-            <td><span class="rank-dot" data-color="${r.color}"></span></td>
-            <td>${r.title}</td>
-            <td>${r.min === 1 ? '1er lieu' : `${r.min} lieux`}</td>
-        </tr>
-    `).join('');
-
-    // Migration V2 : openHwModal md avec subheader (tabs) + body (panels).
-    // Pattern Mon Espace : footer false (croix uniquement) — c'est une modale
-    // info-only, le bouton "Fermer" en footer ne sert à rien.
-    const subheader = `
-        <div class="ue-tabs">
-            <button class="ue-tab is-active" type="button" data-rank-tab="animals">🐾 Marcheur</button>
-            <button class="ue-tab" type="button" data-rank-tab="materials">💎 Explorateur</button>
-        </div>
-    `;
-
-    const body = `
-        <div class="rank-tabs-wrapper">
-            <div class="rank-tab-panel is-active" id="rank-panel-animals">
-                <p class="rank-tab-hint">Km des circuits faits, officiels et perso</p>
-                <table class="rank-table">
-                    <thead><tr><th>Badge</th><th>Titre</th><th>Requis</th></tr></thead>
-                    <tbody>${animalRows}</tbody>
-                </table>
-            </div>
-
-            <div class="rank-tab-panel" id="rank-panel-materials">
-                <p class="rank-tab-hint">Lieux vus ; au-delà de 300, un carat tous les 300 lieux</p>
-                <table class="rank-table">
-                    <thead><tr><th>Couleur</th><th>Titre</th><th>Requis</th></tr></thead>
-                    <tbody>${materialRows}</tbody>
-                </table>
-            </div>
-        </div>
-    `;
-
-    openHwModal({
-        size: 'md',
-        icon: 'award',
-        title: 'Tableau des Rangs',
-        subheader,
-        body,
-        footer: false,
-    });
-
-    // Bind après ouverture (DOM prêt)
-    setTimeout(() => {
-        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
-        if (!modalEl) return;
-
-        // 1. Icônes Lucide
-        createIcons({ icons: appIcons, root: modalEl });
-
-        // 2. Couleur des rank-dot via CSSOM (CSP-safe)
-        modalEl.querySelectorAll('.rank-dot[data-color]').forEach(dot => {
-            dot.style.backgroundColor = dot.dataset.color;
-        });
-
-        // 3. Logique des onglets
-        const tabs = modalEl.querySelectorAll('.ue-tab[data-rank-tab]');
-        const panels = modalEl.querySelectorAll('.rank-tab-panel');
-        tabs.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.rankTab;
-                tabs.forEach(b => b.classList.remove('is-active'));
-                panels.forEach(p => p.classList.remove('is-active'));
-                btn.classList.add('is-active');
-                modalEl.querySelector(`#rank-panel-${target}`)?.classList.add('is-active');
-            });
-        });
-    }, 30);
 }
 
 // --- GITHUB UPLOAD UI ---

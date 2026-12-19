@@ -183,30 +183,6 @@
 }
 .admin-github-note { font-size: 0.8em; color: var(--ink-soft); }
 
-.rank-table-wrapper { }
-.rank-table { width: 100%; border-collapse: collapse; }
-.rank-table thead { background: var(--surface-muted); }
-.rank-table th,
-.rank-table td { padding: 6px 10px; }
-.rank-table th:nth-child(1), .rank-table td:nth-child(1) { text-align: center; }
-.rank-table th:nth-child(2), .rank-table td:nth-child(2) { text-align: left; }
-.rank-table th:nth-child(3), .rank-table td:nth-child(3) { text-align: right; }
-.rank-table tr { border-bottom: 1px solid var(--line); }
-.rank-table td:nth-child(1) { font-size: 24px; }
-.rank-table td:nth-child(2) { font-weight: 600; color: var(--ink); }
-.rank-table td:nth-child(3) { color: var(--ink-soft); font-family: monospace; }
-.rank-table-note { margin-top: 15px; font-size: 12px; color: var(--ink-soft); font-style: italic; }
-.rank-section-label { margin: 18px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-.rank-section-label:first-child { margin-top: 0; }
-
-/* Rank tabs (Tableau des Rangs) — migré V2 : tabs portées par .ue-tabs/.ue-tab
-   dans le subheader de openHwModal. Restent ici les styles de panels et table. */
-.rank-tabs-wrapper { width: 100%; white-space: normal; }
-.rank-tab-panel { display: none; }
-.rank-tab-panel.is-active { display: block; }
-.rank-tab-hint { font-size: 11px; color: var(--ink-soft); font-style: italic; margin: 0 0 8px; }
-.rank-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); vertical-align: middle; }
-
 /* ================================================
    FILEMAAGER.JS — Contribution modal icons
    ================================================ */

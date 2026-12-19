@@ -20,30 +20,30 @@ import explorerCardCssUrl from '../style/explorer-card.css?url';
 // Rang de marcheur : km des circuits marqués « faits ». Le premier rang
 // s'obtient au premier circuit fait, quelle que soit sa longueur (min: 0).
 export const WALKER_RANKS = [
-    { min: 0, key: 'colibri', title: 'Colibri', the: 'le ', icon: 'feather', phrase: 'Le plus petit, mais déjà en route.' },
-    { min: 10, key: 'herisson', title: 'Hérisson', the: 'le ', icon: 'sprout', phrase: 'Pas après pas, sans te presser.' },
-    { min: 20, key: 'renard', title: 'Renard', the: 'le ', icon: 'dog', phrase: 'Tu connais déjà les bons raccourcis.' },
-    { min: 35, key: 'lynx', title: 'Lynx', the: 'le ', icon: 'eye', phrase: "Rien n'échappe à ton regard." },
-    { min: 50, key: 'chamois', title: 'Chamois', the: 'le ', icon: 'mountain', phrase: 'Les montées ne te font plus peur.' },
-    { min: 75, key: 'loup', title: 'Loup', the: 'le ', icon: 'paw-print', phrase: 'Tu marches loin et tu tiens la distance.' },
-    { min: 100, key: 'cerf', title: 'Grand Cerf', the: 'le ', icon: 'crown', phrase: 'Cent kilomètres : la forêt te salue.' },
-    { min: 150, key: 'ours', title: 'Ours', the: "l'", icon: 'paw-print', phrase: 'Une force tranquille, des journées entières à pied.' },
-    { min: 200, key: 'aigle', title: 'Aigle Royal', the: "l'", icon: 'bird', phrase: 'Tu vois le pays de très haut.' },
-    { min: 300, key: 'phenix', title: 'Phénix', the: 'le ', icon: 'flame', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
+    { min: 0, key: 'colibri', title: 'Colibri', the: 'le ', phrase: 'Le plus petit, mais déjà en route.' },
+    { min: 10, key: 'herisson', title: 'Hérisson', the: 'le ', phrase: 'Pas après pas, sans te presser.' },
+    { min: 20, key: 'renard', title: 'Renard', the: 'le ', phrase: 'Tu connais déjà les bons raccourcis.' },
+    { min: 35, key: 'lynx', title: 'Lynx', the: 'le ', phrase: "Rien n'échappe à ton regard." },
+    { min: 50, key: 'chamois', title: 'Chamois', the: 'le ', phrase: 'Les montées ne te font plus peur.' },
+    { min: 75, key: 'loup', title: 'Loup', the: 'le ', phrase: 'Tu marches loin et tu tiens la distance.' },
+    { min: 100, key: 'cerf', title: 'Grand Cerf', the: 'le ', phrase: 'Cent kilomètres : la forêt te salue.' },
+    { min: 150, key: 'ours', title: 'Ours', the: "l'", phrase: 'Une force tranquille, des journées entières à pied.' },
+    { min: 200, key: 'aigle', title: 'Aigle Royal', the: "l'", phrase: 'Tu vois le pays de très haut.' },
+    { min: 300, key: 'phenix', title: 'Phénix', the: 'le ', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
 ];
 
 // Rang d'explorateur : nombre de lieux vus.
 export const EXPLORER_RANKS = [
-    { min: 1, key: 'bois', title: 'Bois', the: 'le ', color: '#8B4513', phrase: 'Ton premier lieu, ta première trace.' },
-    { min: 10, key: 'pierre', title: 'Pierre', the: 'la ', color: '#888888', phrase: 'Tes visites prennent racine.' },
-    { min: 20, key: 'cuivre', title: 'Cuivre', the: 'le ', color: '#B87333', phrase: 'Le métal commence à briller.' },
-    { min: 35, key: 'bronze', title: 'Bronze', the: 'le ', color: '#CD7F32', phrase: 'Tu sais où poser les yeux.' },
-    { min: 50, key: 'acier', title: 'Acier', the: "l'", color: '#434B4D', phrase: 'Solide, curieux, infatigable.' },
-    { min: 75, key: 'argent', title: 'Argent', the: "l'", color: '#C0C0C0', phrase: 'Ta collection prend de la valeur.' },
-    { min: 100, key: 'or', title: 'Or', the: "l'", color: '#FFD700', phrase: 'Cent lieux : un vrai trésor.' },
-    { min: 150, key: 'emeraude', title: 'Émeraude', the: "l'", color: '#50C878', phrase: "Tu vois ce que d'autres ne voient pas." },
-    { min: 200, key: 'saphir', title: 'Saphir', the: 'le ', color: '#0F52BA', phrase: "Un regard d'une rare profondeur." },
-    { min: 300, key: 'diamant', title: 'Diamant', the: 'le ', color: '#B9F2FF', phrase: "Le patrimoine n'a plus de secret pour toi." },
+    { min: 1, key: 'bois', title: 'Bois', the: 'le ', phrase: 'Ton premier lieu, ta première trace.' },
+    { min: 10, key: 'pierre', title: 'Pierre', the: 'la ', phrase: 'Tes visites prennent racine.' },
+    { min: 20, key: 'cuivre', title: 'Cuivre', the: 'le ', phrase: 'Le métal commence à briller.' },
+    { min: 35, key: 'bronze', title: 'Bronze', the: 'le ', phrase: 'Tu sais où poser les yeux.' },
+    { min: 50, key: 'acier', title: 'Acier', the: "l'", phrase: 'Solide, curieux, infatigable.' },
+    { min: 75, key: 'argent', title: 'Argent', the: "l'", phrase: 'Ta collection prend de la valeur.' },
+    { min: 100, key: 'or', title: 'Or', the: "l'", phrase: 'Cent lieux : un vrai trésor.' },
+    { min: 150, key: 'emeraude', title: 'Émeraude', the: "l'", phrase: "Tu vois ce que d'autres ne voient pas." },
+    { min: 200, key: 'saphir', title: 'Saphir', the: 'le ', phrase: "Un regard d'une rare profondeur." },
+    { min: 300, key: 'diamant', title: 'Diamant', the: 'le ', phrase: "Le patrimoine n'a plus de secret pour toi." },
 ];
 
 // Au-delà du Diamant (300 lieux), un carat de plus tous les 300 lieux :
@@ -312,9 +312,10 @@ function carnetHtml(stats) {
     const rankSection = `
         <section class="carnet-rank" aria-label="Ton rang">
             ${destination ? `<div class="carnet-meta">${escapeHtml(destination)}</div>` : ''}
-            <div class="carnet-medal-wrap">${medalFor(stats, isZero ? 128 : 152)}${furet}</div>
+            <div class="carnet-medal-wrap"><button type="button" class="carnet-medal-btn" data-carnet-ranks aria-label="${escapeHtml(h.main)} — voir tous les rangs">${medalFor(stats, isZero ? 128 : 152)}</button>${furet}</div>
             <h2 class="carnet-title${isZero ? ' is-zero' : ''}">${escapeHtml(h.main)}</h2>
             ${h.sub ? `<div class="carnet-subtitle">${escapeHtml(h.sub)}</div>` : ''}
+            <button type="button" class="carnet-link" data-carnet-ranks>Voir tous les rangs<i data-lucide="chevron-right"></i></button>
         </section>`;
     if (isZero) return `<div class="carnet">${rankSection}</div>`;
 
@@ -407,9 +408,120 @@ export async function showStatisticsModal() {
         }
 
         modalEl.querySelector('#btn-print-card')?.addEventListener('click', () => printCard(stats));
+        modalEl.querySelectorAll('[data-carnet-ranks]').forEach(el => {
+            el.addEventListener('click', () => showRankTable());
+        });
     }, 30);
 
     await modalPromise;
+}
+
+// --- TOUS LES RANGS ---
+// Maquette Claude Design du 19/12/2026, « onglets » : le rang du moment en tête,
+// puis un onglet par échelle. Ouvert depuis le Carnet (lien ou médaillon), pour
+// tout le monde (avant : bouton « Rangs & XP » du menu admin seulement).
+// Côté marcheur, chaque animal est frappé dans TA matière ; côté explorateur,
+// chaque matière porte TON animal : on voit à quoi ressemblera ton médaillon.
+
+function rankRow(r, i, list, current, next, remaining, unit, medal) {
+    const idx = current ? list.indexOf(current) : -1;
+    let end = '';
+    if (i === idx) end = '<span class="ranks-pill">Ton rang</span>';
+    else if (i < idx) end = '<span class="ranks-done" aria-label="Atteint"><i data-lucide="check"></i></span>';
+    else if (list[i] === next && remaining > 0) end = `<span class="ranks-left">encore ${nf(remaining)} ${unit(remaining)}</span>`;
+    return `<li class="ranks-row${i === idx ? ' is-current' : ''}">
+        ${medal}
+        <div class="ranks-text">
+            <div class="ranks-line"><span class="ranks-name">${escapeHtml(r.title)}</span><span class="ranks-req">${escapeHtml(r.req)}</span></div>
+            <div class="ranks-phrase">${escapeHtml(r.phrase)}</div>
+        </div>
+        ${end}
+    </li>`;
+}
+
+function ranksHtml(stats) {
+    const { walker, explorer, title } = stats;
+    // Sans rang d'un côté, l'autre échelle se montre avec le premier rang.
+    const myMaterial = explorer.rank?.key || EXPLORER_RANKS[0].key;
+    const myAnimal = walker.rank?.key || WALKER_RANKS[0].key;
+    const destination = getActiveDestinationName();
+    const h = headings(stats);
+
+    const walkerRows = WALKER_RANKS.map((r, i) => rankRow(
+        { ...r, req: r.min === 0 ? 'au 1er circuit' : `dès ${r.min} km` }, i, WALKER_RANKS,
+        walker.rank, walker.next, walker.remaining, () => 'km',
+        renderMedal({ animal: r.key, material: myMaterial, size: 52, label: r.title }),
+    )).join('');
+    const explorerRows = EXPLORER_RANKS.map((r, i) => rankRow(
+        { ...r, req: r.min === 1 ? 'au 1er lieu' : `dès ${r.min} lieux` }, i, EXPLORER_RANKS,
+        explorer.rank, explorer.next, explorer.remaining, (n) => (n > 1 ? 'lieux' : 'lieu'),
+        renderMedal({ material: r.key, animal: myAnimal, size: 52, label: r.title }),
+    )).join('');
+
+    const carats = explorer.carats > 0
+        ? ` Tu en as ${plural(explorer.carats, 'carat', 'carats')} ; encore ${plural(explorer.remaining, 'lieu', 'lieux')} pour le suivant.`
+        : '';
+
+    return `<div class="ranks">
+        <div class="ranks-head">
+            ${medalFor(stats, 56)}
+            <div>
+                <div class="carnet-meta">${destination ? `${escapeHtml(destination)} · ` : ''}ton rang</div>
+                <div class="ranks-mine">${escapeHtml(title || h.main)}</div>
+            </div>
+        </div>
+        <div class="ranks-tabs" role="tablist" aria-label="Rangs">
+            <button type="button" role="tab" class="ranks-tab is-active" id="ranks-tab-w" aria-selected="true" aria-controls="ranks-panel-w" data-ranks-tab="w">Marcheur · km</button>
+            <button type="button" role="tab" class="ranks-tab" id="ranks-tab-e" aria-selected="false" aria-controls="ranks-panel-e" data-ranks-tab="e">Explorateur · lieux</button>
+        </div>
+        <div role="tabpanel" id="ranks-panel-w" aria-labelledby="ranks-tab-w">
+            <ul class="ranks-list">${walkerRows}</ul>
+        </div>
+        <div role="tabpanel" id="ranks-panel-e" aria-labelledby="ranks-tab-e" hidden>
+            <ul class="ranks-list">${explorerRows}</ul>
+            <div class="ranks-note">Au-delà de 300 lieux, le Diamant gagne un carat tous les 300 lieux : 2 carats à 600, 3 carats à 900…${carats}</div>
+        </div>
+    </div>`;
+}
+
+export function showRankTable() {
+    const stats = calculateStats();
+    ensureMedalDefs();
+
+    openHwModal({
+        size: 'sm',
+        title: 'Tous les rangs',
+        body: ranksHtml(stats),
+        footer: false,
+    });
+
+    setTimeout(() => {
+        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
+        if (!modalEl) return;
+
+        // Retour au Carnet, à gauche du titre comme dans la maquette.
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'ranks-back';
+        back.setAttribute('aria-label', 'Retour au carnet');
+        back.innerHTML = '<i data-lucide="chevron-left"></i>';
+        back.addEventListener('click', () => showStatisticsModal());
+        modalEl.querySelector('.hw-modal-header')?.prepend(back);
+
+        createIcons({ icons: appIcons, root: modalEl });
+
+        const tabs = modalEl.querySelectorAll('[data-ranks-tab]');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    const on = t === tab;
+                    t.classList.toggle('is-active', on);
+                    t.setAttribute('aria-selected', String(on));
+                    modalEl.querySelector(`#ranks-panel-${t.dataset.ranksTab}`).hidden = !on;
+                });
+            });
+        });
+    }, 30);
 }
 
 function printCard(stats) {

@@ -6,6 +6,14 @@
 
 ---
 
+- MON CARNET DE VOYAGE : TOUS LES RANGS, POUR TOUT LE MONDE (v3.7.629). Refonte décidée avec Stefan le 19/12/2026, PR 3 sur 3, d'après la maquette Claude Design (version « onglets »).
+  - « Voir tous les rangs », sous le titre du Carnet, ou un toucher sur le médaillon, ouvre le tableau ; la flèche en haut à gauche revient au Carnet.
+  - En tête, ton médaillon et ton rang ; puis deux onglets, « Marcheur · km » et « Explorateur · lieux ». Chaque rang : son médaillon, son seuil (« dès 75 km », « au 1er lieu »), sa phrase ; une coche pour ceux atteints, « Ton rang » encadré, « encore 18 km » sur le suivant.
+  - Côté marcheur, chaque animal est frappé dans ta matière ; côté explorateur, chaque matière porte ton animal (sans rang, le premier de l'autre échelle).
+  - Sous l'échelle des matières, les carats au-delà du Diamant, et où tu en es si tu en as.
+  - Le bouton « Rangs & XP » quitte le menu admin, avec l'ancien tableau et ses styles.
+  - L'aide « Utiliser Mes circuits » › « Suivre votre parcours » présente le Carnet et ses deux rangs.
+
 - MON CARNET DE VOYAGE : LE MÉDAILLON ET LE NOUVEAU CARNET (v3.7.628). Refonte décidée avec Stefan le 19/12/2026, PR 2 sur 3, d'après la maquette Claude Design (version « A · médaillon en tête », médaillon « pièce frappée »).
   - Un médaillon unique : l'animal du rang de marcheur frappé dans la matière du rang d'explorateur (10 silhouettes × 10 matières, bois veiné, pierre grenue, acier brossé, pierres taillées à facettes), et le nombre de carats sous le Diamant. Les dessins viennent tels quels de la maquette (`src/carnet-medal-art.js`) ; leurs couleurs ne valent que dans le médaillon, le reste de l'écran suit le thème.
   - L'écran : la destination, le médaillon, le titre ; « Marcheur » (km, dont ceux des circuits perso, barre, « Encore 18 km pour le Grand Cerf ») ; « Explorateur » (lieux vus, barre, ce qui manque pour la matière suivante, « % de l'île » à Djerba) ; « Tes zones » (les zones complètes dans un encadré, 5 zones puis « Voir les N autres zones »).

@@ -748,6 +748,15 @@ export const GUIDE_MES_CIRCUITS = {
                     <li><strong>Filtre « Mon parcours »</strong> : laissez <strong>Tout</strong>,
                         ou affichez seulement ce qui vous reste <strong>À faire</strong>, ou ce
                         que vous avez déjà <strong>Fait</strong>.</li>
+                    <li><strong>Mon Carnet de Voyage</strong>
+                        <span class="help-muted">(Outils sur PC, Menu sur téléphone)</span> : deux
+                        rangs, comptés pour la destination ouverte. <strong>Marcheur</strong> : les km
+                        de vos circuits faits, officiels et les vôtres, du Colibri au Phénix.
+                        <strong>Explorateur</strong> : les lieux visités, du Bois au Diamant, puis un
+                        carat tous les 300 lieux. Les deux font votre médaillon
+                        <span class="help-muted">(« Loup d'Argent »)</span>. Le Carnet montre aussi
+                        vos zones et leur %. <strong>Voir tous les rangs</strong> ouvre le tableau.
+                        Le rang suit vos coches : décocher un circuit peut le faire baisser.</li>
                 </ul>`,
         },
         {
