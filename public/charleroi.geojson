@@ -50072,20 +50072,30 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Sainte Marie d'Oignies",
+        "Nom du site FR": "Chapelle Sainte-Marie d'Oignies (Aiseau)",
         "Catégorie": "Chapelle",
         "HW_ID": "HW-01MA4P7AA1JTA93WPE228XWJXS",
         "created_at": "2026-12-18T13:42:19.708Z",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle du centre d'Aiseau, près de l'église Saint-Martin.\nSelon l'article Wikipédia qui lui est consacré, Marie d'Oignies, mystique née à Nivelles en 1177, rejoignit vers 1207 une communauté de béguines installée près du prieuré d'Oignies, où elle mourut en 1213. Le même article signale un buste-reliquaire de la sainte, attribué à Henri Libert (1622), conservé dans l'église Saint-Martin d'Aiseau.\nSur place, la plaque au-dessus de la porte porte l'inscription « Ste Marie d'Ongnies, priez pour nous ».",
+        "Source": "Wikipédia, « Marie d'Oignies » | https://fr.wikipedia.org/wiki/Marie_d%27Oignies\nPlaque de la chapelle, relevée sur place le 18 décembre 2026",
+        "osm_ref": "way/1396810354",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4P7AA1JTA93WPE228XWJXS_1797692833246.jpg"
+        ]
       }
     },
     {
