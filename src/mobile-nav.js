@@ -137,7 +137,7 @@ export function initMobileMode() {
 
     // ─── « Carte » et « Filtre » : le dock de la carte, sur le Menu ───────────
     // La carte revient comme on l'a laissée ; « Filtre » y ouvre la fenêtre
-    // « Filtres » (PR 8). Ajout (data-view="add-poi") ramène aussi à la carte.
+    // « Filtres » (PR 8). Note (data-view="note") ramène aussi à la carte.
     document.getElementById('btn-mobile-map')?.addEventListener('click', (e) => {
         e.preventDefault();
         goHomeMap();
@@ -153,10 +153,12 @@ export function initMobileMode() {
 
 // ─── Routeur de vues ──────────────────────────────────────────────────────────
 // Deux vues seulement depuis la PR 8b : le Menu ('actions'), posé sur la carte,
-// et « Ajout » ('add-poi'), qui ramène à la carte et y ouvre « Nouveau lieu ».
+// et « Note » ('note'), qui ramène à la carte et y ouvre « Nouvelle note »
+// (« Ajout » et « Nouveau lieu » jusqu'au 19/12/2026 ; « Nouveau lieu » est
+// passé en bas à gauche de la carte).
 
 export function switchMobileView(viewName) {
-    if (viewName === 'add-poi') { goHomeMap('add'); return; }
+    if (viewName === 'note') { goHomeMap('note'); return; }
     if (viewName !== 'actions') return;
 
     // Proactif C7 : le Menu a sa propre entrée d'historique ; le Back la pop

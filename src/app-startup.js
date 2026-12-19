@@ -26,6 +26,7 @@ import { fetchDestinationsJson } from './publish-destination.js';
 import { isDestinationPublished, applyMovedPosition } from './utils.js';
 import { installOverlayBaseHook } from './overlay-base-hook.js';
 import { initNoteSync } from './note-sync.js';
+import { initWalkNoteSync } from './walk-notes.js';
 import { showRestoreSummaryIfPending } from './restore-ui.js';
 import { checkOfficialUpdatesAtBoot } from './official-update-ui.js';
 import { initGoogleSync } from './google-sync-ui.js';
@@ -724,6 +725,9 @@ export async function loadAndInitializeMap() {
     // Notes privées (18/11/2026) : passe de synchronisation par version, puis à
     // chaque retour du réseau (note-sync.js). Admin avec jeton seulement.
     initNoteSync();
+    // Notes de balade (19/12/2026) : celles qui attendent partent, puis au
+    // retour du réseau (walk-notes.js). Admin avec jeton seulement.
+    initWalkNoteSync();
     // Restauration qui vient d'avoir lieu (19/11/2026) : son résumé, ses textes à choisir.
     void showRestoreSummaryIfPending();
     // Fiches officielles mises à jour depuis une modification du user (20/11/2026).

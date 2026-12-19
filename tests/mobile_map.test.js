@@ -96,6 +96,9 @@ const h = vi.hoisted(() => {
         nearby: vi.fn(async () => 'create'),     // « Il y a déjà un lieu tout près »
         // L'éditeur du lieu, celui du PC (RichEditor.openForCreate) : nom vide (19/12/2026)
         createPlace: vi.fn(),
+        // Les notes de balade (19/12/2026) : l'enregistrement (walk-notes.js)
+        addNote: vi.fn(async () => 'sent'),
+        pendingNotes: vi.fn(async () => 0),
         // Le son hors du tracé (décidé le 18/12/2026)
         playAlarm: vi.fn(),
         unlockAlarm: vi.fn(),
@@ -292,6 +295,11 @@ vi.mock('../src/mobile-new-place.js', () => ({
     showNewPlaceModal: h.newPlace,
 }));
 vi.mock('../src/richEditor.js', () => ({ RichEditor: { openForCreate: h.createPlace } }));
+vi.mock('../src/walk-notes.js', () => ({
+    newWalkNote: (p) => ({ id: 'bn_1', ...p }),
+    addWalkNote: h.addNote,
+    pendingWalkNotes: h.pendingNotes,
+}));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: h.nearby }));
 vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: vi.fn() }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
@@ -507,7 +515,7 @@ describe('ouverture', () => {
     it('le dock : quatre boutons, chacun avec son mot ; Carte est l\'écran où l\'on est', () => {
         openMap();
         const words = [...document.querySelectorAll('.mmap-dock-btn span:not(.mmap-dock-dot)')].map((s) => s.textContent);
-        expect(words).toEqual(['Carte', 'Filtre', 'Ajout', 'Menu']);
+        expect(words.filter(Boolean)).toEqual(['Carte', 'Filtre', 'Note', 'Menu']);
         expect($('.mmap-dock-btn.is-active').getAttribute('aria-current')).toBe('page');
     });
 
@@ -1046,9 +1054,9 @@ describe('le dock pendant l\'essai', () => {
         expect(h.currentView).toBe('carte');              // le Menu, touché ensuite, repose son entrée
     });
 
-    it('Ajout : « Nouveau lieu » sur la carte ; annulé, on reste sur la carte (PR 8)', async () => {
+    it('« Nouveau lieu », en bas à gauche : la fenêtre sur la carte ; annulé, on reste sur la carte', async () => {
         openMap();
-        $('#mmap-dock-add').click();
+        $('#mmap-add-place').click();
         await settle();
         expect(h.newPlace).toHaveBeenCalledTimes(1);
         expect(mm.isMobileMapActive()).toBe(true);
@@ -1056,11 +1064,11 @@ describe('le dock pendant l\'essai', () => {
         expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', expect.anything());
     });
 
-    it('Ajout : l\'éditeur du lieu, nom vide ; enregistré, sa fiche se pose sur la carte ; le Back la rend', async () => {
+    it('« Nouveau lieu » : l\'éditeur du lieu, nom vide ; enregistré, sa fiche se pose sur la carte ; le Back la rend', async () => {
         openMap();
         setHash('#carte');
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
-        $('#mmap-dock-add').click();
+        $('#mmap-add-place').click();
         await settle();
         expect(h.nearby).toHaveBeenCalledWith(33.78, 10.87);
         // L'éditeur s'ouvre sur la carte, le nom vide ; rien n'est encore créé.
@@ -1078,11 +1086,11 @@ describe('le dock pendant l\'essai', () => {
         expect(mm.isMobileMapActive()).toBe(true);
     });
 
-    it('Ajout, un lieu déjà tout près : « Ouvrir ce lieu » ; sa fiche se pose sur la carte, rien n\'est créé', async () => {
+    it('« Nouveau lieu », un lieu déjà tout près : « Ouvrir ce lieu » ; sa fiche se pose sur la carte, rien n\'est créé', async () => {
         openMap();
         h.newPlace.mockResolvedValueOnce({ latitude: 33.80, longitude: 10.90 });
         h.nearby.mockResolvedValueOnce('opened');
-        $('#mmap-dock-add').click();
+        $('#mmap-add-place').click();
         await settle();
         expect(h.createPlace).not.toHaveBeenCalled();
         expect(mm.isMobileMapActive()).toBe(false);
@@ -2858,15 +2866,15 @@ describe('goHomeMap : la carte, écran d\'ouverture (PR 8)', () => {
         expect(h.openMapFilters.mock.calls[0][0].tab).toBe('places');
     });
 
-    it('« Ajout » du dock du Menu : « Nouveau lieu », une fois la carte revenue', async () => {
+    it('« Note » du dock du Menu : la feuille « Nouvelle note », une fois la carte revenue', async () => {
         openMap();
         closeMap();
-        mm.goHomeMap('add');
-        expect(h.newPlace).not.toHaveBeenCalled();
+        mm.goHomeMap('note');
+        expect($('.wn-sheet')).toBeNull();
         setHash('#carte');
         mm.resumeMobileMap();
         await settle();
-        expect(h.newPlace).toHaveBeenCalledTimes(1);
+        expect($('.wn-sheet')).not.toBeNull();
     });
 
     it('un QR scanné depuis le Menu : la carte revient, puis l\'écran du circuit', async () => {
@@ -2901,5 +2909,156 @@ describe('le lien d\'un lieu (?poi=), sur téléphone (PR 8)', () => {
         expect(h.replaceMobileLevel).toHaveBeenCalledWith('carte');
         expect(h.fitBounds).not.toHaveBeenCalled();
         expect($('.pv-sheet').textContent).toContain('Lieu A');
+    });
+});
+
+// ─── La note de balade (« Saisie sur le terrain », PR B1, 19/12/2026) ─────────
+describe('la note de balade', () => {
+    beforeEach(() => {
+        h.addNote.mockClear();
+        h.addNote.mockResolvedValue('sent');
+        h.pendingNotes.mockResolvedValue(0);
+    });
+    const typeNote = (text) => {
+        const area = $('.wn-text');
+        area.value = text;
+        area.dispatchEvent(new Event('input'));
+    };
+
+    it('« Nouveau lieu » est en bas à gauche, « Note » dans le dock, sur la carte comme dans le suivi', () => {
+        openMap();
+        expect($('#mmap-add-place')).not.toBeNull();
+        expect($('#mmap-dock-note')).not.toBeNull();
+        expect($('#mmap-dock-add')).toBeNull();
+    });
+
+    it('« Note » du dock : la feuille, son entrée d\'historique ; « Enregistrer » attend un texte ; « Annuler » passe par le Back', async () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        setHash('#carte');
+        h.pushMobileLevel.mockClear();
+        $('#mmap-dock-note').click();
+        expect(h.pushMobileLevel).toHaveBeenCalledWith('note');
+        expect($('.wn-sheet')).not.toBeNull();
+        expect($('[data-save]').disabled).toBe(true);
+        expect($('.wn-meta').textContent).toContain('Sans circuit');
+        typeNote('Passage barré');
+        expect($('[data-save]').disabled).toBe(false);
+        $('[data-cancel]').click();
+        await settle();
+        expect($('.wn-sheet')).toBeNull();
+        expect(back).toHaveBeenCalledTimes(1);
+        // Le Back revient sur #carte : rien d'autre ne bouge.
+        mm.mobileMapBack();
+        expect(mm.isMobileMapActive()).toBe(true);
+        expect(h.addNote).not.toHaveBeenCalled();
+        back.mockRestore();
+    });
+
+    it('le Back du téléphone annule la feuille, sans rien enregistrer', async () => {
+        openMap();
+        setHash('#carte');
+        $('#mmap-dock-note').click();
+        typeNote('Un texte commencé');
+        mm.mobileMapBack();
+        await settle();
+        expect($('.wn-sheet')).toBeNull();
+        expect(h.addNote).not.toHaveBeenCalled();
+        expect(mm.isMobileMapActive()).toBe(true);
+    });
+
+    it('un toucher à côté ne jette pas un texte commencé', () => {
+        openMap();
+        $('#mmap-dock-note').click();
+        typeNote('À garder');
+        $('[data-scrim]').click();
+        expect($('.wn-sheet')).not.toBeNull();
+    });
+
+    it('enregistrée sur la carte : sans circuit ; « Envoyée vers le PC »', async () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        openMap();
+        $('#mmap-dock-note').click();
+        typeNote('  Panneau à rephotographier  ');
+        $('[data-save]').click();
+        await vi.waitFor(() => expect(h.addNote).toHaveBeenCalledTimes(1));
+        const note = h.addNote.mock.calls[0][0];
+        expect(note.text).toBe('Panneau à rephotographier');
+        expect(note.circuit).toBeNull();
+        expect(note.mapId).toBe(h.state.currentMapId);
+        await settle();
+        expect($('#mmap-toast').textContent).toContain('Note enregistrée');
+        expect($('#mmap-toast').textContent).toContain('Envoyée vers le PC.');
+        back.mockRestore();
+    });
+
+    it('sans réseau : « Note gardée sur le téléphone » ; le compte en attente sur « Note »', async () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        h.addNote.mockResolvedValueOnce('pending');
+        openMap();
+        $('#mmap-dock-note').click();
+        typeNote('Sans réseau');
+        $('[data-save]').click();
+        await vi.waitFor(() => expect(h.addNote).toHaveBeenCalledTimes(1));
+        await settle();
+        expect($('#mmap-toast').textContent).toContain('Note gardée sur le téléphone');
+        h.pendingNotes.mockResolvedValue(2);
+        h.listeners['walknotes:changed']();
+        await settle();
+        const badge = $('#mmap-dock-note [data-note-badge]');
+        expect(badge.hidden).toBe(false);
+        expect(badge.textContent).toBe('2');
+        expect($('#mmap-dock-note').getAttribute('aria-label')).toBe('Prendre une note (2 en attente de réseau)');
+        h.pendingNotes.mockResolvedValue(0);
+        back.mockRestore();
+    });
+
+    describe('pendant le suivi', () => {
+        let go;
+        beforeEach(() => {
+            h.circuitList = [circuit('c1', [[33.80, 10.90]])];
+            h.allCircuits = [screenCircuit('c1')];
+            go = vi.spyOn(history, 'go').mockImplementation(() => {});
+        });
+        afterEach(() => { go.mockRestore(); });
+
+        async function startFollowing() {
+            openMap();
+            setHash('#carte');
+            flagOf('c1').click();
+            await settle();
+            setHash('#circuit');
+            h.size = { x: 375, y: 812 };
+            $('.mmap-cs-head [data-follow]').click();
+            setHash('#suivi');
+        }
+
+        it('« Note » au centre : l\'endroit, l\'heure et le circuit suivi s\'ajoutent', async () => {
+            const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+            await startFollowing();
+            fix({ latitude: 33.7995, longitude: 10.8995 });
+            $('#mmap-fw-note').click();
+            expect($('.wn-meta').textContent).toContain('Endroit noté (± 10 m)');
+            expect($('.wn-meta').textContent).toContain('Circuit c1');
+            typeNote('Passage barré par une nouvelle construction');
+            $('[data-save]').click();
+            await vi.waitFor(() => expect(h.addNote).toHaveBeenCalledTimes(1));
+            const note = h.addNote.mock.calls[0][0];
+            expect(note.circuit).toEqual({ id: 'c1', name: 'Circuit c1' });
+            expect(note.latLng).toEqual([33.7995, 10.8995]);
+            expect(note.accuracy).toBe(10);
+            expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+            back.mockRestore();
+        });
+
+        it('le Back ferme la feuille ; le suivi continue, sans « Arrêter le suivi ? »', async () => {
+            await startFollowing();
+            $('#mmap-fw-note').click();
+            mm.mobileMapBack(); // revenu sur #suivi
+            await settle();
+            expect($('.wn-sheet')).toBeNull();
+            expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+            expect($('.mmap-follow-ask').hidden).toBe(true);
+        });
     });
 });

@@ -593,10 +593,10 @@ export const GUIDE_LIEU = {
                 <p class="help-muted">Deux autres entrées mènent à la même fiche : des
                 <strong>coordonnées GPS</strong> collées dans la recherche (puis Entrée), et
                 « Créer un lieu » à l'import photo.</p>
-                <p><strong>Sur téléphone</strong> : <strong>« Ajout »</strong> <span
-                class="help-muted">(ou « Nouveau lieu » pendant le suivi d'un circuit)</span>
-                capture votre position, puis la même fiche <strong>« Nouveau lieu »</strong>
-                s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>
+                <p><strong>Sur téléphone</strong> : le bouton <strong>« Nouveau lieu »</strong>,
+                en bas à gauche de la carte <span class="help-muted">(aussi pendant le suivi d'un
+                circuit)</span>, capture votre position, puis la même fiche <strong>« Nouveau
+                lieu »</strong> s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>
                 <p class="help-muted">Pour l'administrateur, un lieu créé ainsi est un
                 <strong>lieu de terrain à valider</strong> : il est <strong>« Caché aux
                 visiteurs »</strong>, et sa fiche dit quand il a été créé et pendant quel
@@ -840,6 +840,15 @@ export const GUIDE_MES_CIRCUITS = {
                 <p><strong>Sans circuit</strong> : touchez l'<strong>icône de position</strong>
                 sur la carte. Elle se centre sur vous, avec les lieux Heripia des environs.
                 Touchez un lieu : son aperçu dit à quelle distance il se trouve.</p>
+                <p><strong>Une note en marchant</strong> : <strong>« Note »</strong>, dans le dock
+                de la carte, ou au centre du bas pendant le suivi. Écrivez (ou dictez) un mot :
+                un passage barré, un lieu à ajouter au circuit… Heripia y ajoute l'endroit,
+                l'heure et le circuit suivi. La note est gardée sur ce téléphone
+                <span class="help-muted">(pour l'administrateur, elle part vers le PC, tout de
+                suite ou dès le retour du réseau ; son compte s'affiche sur « Note » en
+                attendant)</span>.</p>
+                <p><strong>Un lieu découvert</strong> : <strong>« Nouveau lieu »</strong>, en bas à
+                gauche, sur la carte comme pendant le suivi.</p>
                 <p><strong>À activer côté téléphone</strong> : la <strong>localisation</strong>.
                 Sans elle, pas de point bleu pendant le suivi — et vos photos prises pendant la
                 marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>

@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Le routeur du téléphone (mobile-nav.js). Depuis la PR 8b de la carte du
 // téléphone (08/12/2026), il ne reste que deux vues : le Menu ('actions'),
-// posé sur la carte, et « Ajout » ('add-poi'), qui ramène à la carte. Les
+// posé sur la carte, et « Note » ('note'), qui ramène à la carte. Les
 // anciennes pages (« Mes Circuits », la Recherche…) sont parties.
 
 // --- Mocks (hoisted par vitest) ---
@@ -76,7 +76,7 @@ function setupMobileDOM() {
         <div id="mobile-dock"></div>
         <button class="mobile-nav-btn" id="btn-mobile-map">Carte</button>
         <button class="mobile-nav-btn" id="btn-mobile-filter">Filtre</button>
-        <button class="mobile-nav-btn" data-view="add-poi">Ajout</button>
+        <button class="mobile-nav-btn" data-view="note">Note</button>
         <button class="mobile-nav-btn" data-view="actions">Menu</button>
     `;
 }
@@ -131,16 +131,16 @@ describe('switchMobileView — le Menu', () => {
     it('le bouton Menu du dock est allumé', () => {
         switchMobileView('actions');
         const menu = document.querySelector('.mobile-nav-btn[data-view="actions"]');
-        const add = document.querySelector('.mobile-nav-btn[data-view="add-poi"]');
+        const add = document.querySelector('.mobile-nav-btn[data-view="note"]');
         expect(menu.classList.contains('active')).toBe(true);
         expect(add.classList.contains('active')).toBe(false);
     });
 });
 
-describe('switchMobileView — « Ajout » et les vues parties', () => {
-    it('« Ajout » : la carte, puis « Nouveau lieu » sur elle', () => {
-        switchMobileView('add-poi');
-        expect(goHomeMap).toHaveBeenCalledWith('add');
+describe('switchMobileView — « Note » et les vues parties', () => {
+    it('« Note » : la carte, puis la feuille « Nouvelle note » sur elle', () => {
+        switchMobileView('note');
+        expect(goHomeMap).toHaveBeenCalledWith('note');
         expect(setCurrentView).not.toHaveBeenCalled();
         expect(renderMobileMenu).not.toHaveBeenCalled();
     });

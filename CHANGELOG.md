@@ -6,6 +6,13 @@
 
 ---
 
+- LA NOTE DE BALADE (v3.7.622). « Saisie sur le terrain », PR B1, validée par Stefan le 19/12/2026 (Design 1A et 1C) : ne rien oublier d'une balade, surtout à Djerba, où elle ne sera traitée qu'au retour.
+  - « Note » : au centre du bas pendant le suivi, et dans le dock de la carte (et du Menu), à la place de « Ajout ». Pour tous.
+  - « Nouveau lieu » passe en bas à gauche de la carte, comme pendant le suivi : un lieu découvert en voiture, sans circuit, se crée au même endroit.
+  - La feuille « Nouvelle note » monte du bas et grandit avec le texte, jusqu'en haut de l'écran si besoin ; elle remonte au-dessus du clavier. L'endroit (avec sa précision), l'heure et le circuit suivi s'ajoutent seuls. Le Back l'annule ; un toucher à côté ne jette pas un texte commencé.
+  - Les notes sont gardées sur le téléphone. Celles de l'administrateur partent vers le dépôt privé (un fichier par note, `<destination>/balades/`), tout de suite ou au retour du réseau ; leur compte s'affiche sur « Note » en attendant. Celles d'un visiteur restent sur son téléphone (sa synchronisation Google viendra avec la PR B2).
+  - La relecture viendra avec « À traiter » (PR C, sur PC) et, pour les visiteurs, avec la PR B2.
+
 - LE LIEU DE TERRAIN, À VALIDER (v3.7.621). Décidé par Stefan le 19/12/2026 (note de conception « Saisie sur le terrain ») : un lieu créé en balade reste « comme un candidat Scout qui reste à curer », pour ne rien oublier d'une balade faite à Djerba avant le retour en Belgique.
   - « Existence à confirmer » devient « Caché aux visiteurs », d'après son effet, le même pour tous ses usages : existence douteuse, lieu disparu, et maintenant lieu créé sur le terrain. Éditeur, fiche (icône d'œil barré), filtre. Les lieux qui le portent ne changent pas.
   - Un lieu que l'administrateur crée sur le téléphone est « Caché aux visiteurs » d'office et porte sa marque : « Créé sur le terrain le 19/12/2026, pendant « Boucle … » » (le circuit suivi, s'il y en a un). La marque est sur sa fiche, pour l'administrateur.
