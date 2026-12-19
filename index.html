@@ -52,7 +52,7 @@
          Georgia → Spectral au premier affichage d'une fiche. Le sous-ensemble
          latin-ext ne se charge que si une page en a besoin. -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/spectral/spectral-latin-700-normal.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=8.99">
+    <link rel="stylesheet" href="style.css?v=9.00">
     <!-- Mon Espace user (refonte V3 23/05/2026 : 2 onglets Sauvegarde+Corbeille).
          Lien direct car les @imports CSS dans style.css sont cachés par Vite en
          dev — voir note historique sur le boot splash en bas de style.css. -->
@@ -224,9 +224,9 @@
                     <span>GOD MODE</span>
                 </button>
                 <div class="tools-menu" id="admin-menu-content">
-                    <!-- Section vide au boot : les boutons "Rangs & XP" et
-                         "Centre de Contrôle" sont ajoutés dynamiquement par
-                         admin.js. Les autres outils (Scout, Data Manager,
+                    <!-- Section vide au boot : le bouton "Centre de Contrôle"
+                         est ajouté dynamiquement par admin.js ("Rangs & XP"
+                         l'a quitté le 19/12/2026 pour le Carnet de Voyage). Les autres outils (Scout, Data Manager,
                          Export Master, Importer GeoJSON) ont été déplacés en
                          cartes dans CC admin > Outils (15/05/2026) pour
                          centraliser tout l'admin sous un seul point d'entrée. -->

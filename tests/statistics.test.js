@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { calculateStats, rankTitle, WALKER_RANKS, EXPLORER_RANKS } from '../src/statistics.js';
+import { calculateStats, rankTitle, showRankTable, WALKER_RANKS, EXPLORER_RANKS } from '../src/statistics.js';
+import { openHwModal } from '../src/modal.js';
 import { state } from '../src/state.js';
 import { medalDefsMarkup } from '../src/carnet-medal.js';
 
@@ -36,7 +38,8 @@ vi.mock('../src/data.js', () => ({
 }));
 
 vi.mock('../src/modal.js', () => ({
-    showAlert: vi.fn()
+    showAlert: vi.fn(),
+    openHwModal: vi.fn(() => new Promise(() => {})),
 }));
 
 /** n lieux p0..p(n-1), les `seen` premiers cochés « vu », dans la zone donnée. */
@@ -296,5 +299,60 @@ describe('le médaillon', () => {
         for (const r of EXPLORER_RANKS) {
             for (const part of ['rim', 'fld', 'an']) expect(defs).toContain(`id="hwm-g-${r.key}-${part}"`);
         }
+    });
+});
+
+describe('Tous les rangs', () => {
+    beforeEach(() => {
+        state.loadedFeatures = [];
+        state.userData = {};
+        state.officialCircuits = [];
+        state.myCircuits = [];
+        state.officialCircuitsStatus = {};
+        openHwModal.mockClear();
+    });
+
+    /** Le corps du tableau, en DOM, et la ligne d'un rang. */
+    function table() {
+        showRankTable();
+        const root = document.createElement('div');
+        root.innerHTML = openHwModal.mock.calls[0][0].body;
+        const row = (name) => [...root.querySelectorAll('.ranks-row')]
+            .find(li => li.querySelector('.ranks-name').textContent === name);
+        return { root, row };
+    }
+
+    it('rang atteint, « Ton rang », « encore » sur le suivant seulement', () => {
+        places(84, 84);
+        const { row } = table();
+        expect(row('Acier').querySelector('[aria-label="Atteint"]')).not.toBeNull();
+        expect(row('Argent').classList.contains('is-current')).toBe(true);
+        expect(row('Argent').textContent).toContain('Ton rang');
+        expect(row('Or').textContent).toContain('encore 16 lieux');
+        expect(row('Émeraude').querySelector('.ranks-left')).toBeNull();
+    });
+
+    it('les seuils et les phrases de chaque échelle', () => {
+        const { row } = table();
+        expect(row('Colibri').textContent).toContain('au 1er circuit');
+        expect(row('Loup').textContent).toContain('dès 75 km');
+        expect(row('Bois').textContent).toContain('au 1er lieu');
+        expect(row('Or').textContent).toContain('dès 100 lieux');
+        expect(row('Phénix').textContent).toContain('Tu renais à chaque départ');
+    });
+
+    it('niveau zéro : aucun rang marqué, « encore 1 lieu » pour le Bois', () => {
+        places(5, 0);
+        const { root, row } = table();
+        expect(root.querySelector('.is-current')).toBeNull();
+        expect(root.querySelector('[aria-label="Atteint"]')).toBeNull();
+        expect(row('Bois').textContent).toContain('encore 1 lieu');
+        expect(row('Colibri').querySelector('.ranks-left')).toBeNull();
+    });
+
+    it('au-delà du Diamant, les carats dans la note', () => {
+        places(650, 650);
+        const { root } = table();
+        expect(root.querySelector('.ranks-note').textContent).toContain('Tu en as 2 carats ; encore 250 lieux pour le suivant.');
     });
 });
