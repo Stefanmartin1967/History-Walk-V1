@@ -15701,7 +15701,12 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694837382.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694839145.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694840989.jpg"
+        ]
       }
     },
     {
@@ -50183,7 +50188,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Notre-Dame des sept douleurs",
+        "Nom du site FR": "Chapelle Notre-Dame des Sept Douleurs (Aiseau)",
         "Catégorie": "Chapelle",
         "HW_ID": "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
         "created_at": "2026-12-18T14:06:40.485Z",
@@ -50192,14 +50197,21 @@
         "Accès": "Extérieur seulement",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "osmChecked": false,
-        "mapsChecked": false,
-        "mapsHasPhoto": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "description": "Chapelle Notre-Dame des Sept Douleurs, à Aiseau.\nSur place, le fronton porte l'inscription « N-D des 7 douleurs ».",
+        "Source": "Inscription du fronton, relevée sur place le 18 décembre 2026",
+        "maps_ref": "https://maps.app.goo.gl/92tr6NQBJ5b3zxxB7",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4QKWV8F16ER8FN79Q63Z3X_1797694835435.jpg"
+        ]
       }
     },
     {
