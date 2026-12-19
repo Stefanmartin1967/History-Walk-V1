@@ -4,7 +4,7 @@ import { map, startMarkerDrag } from './map.js';
 import { state, POI_CATEGORIES, APP_VERSION, getActiveDestinationCountry, getActiveDestinationName } from './state.js';
 import { buildNewPlaceSuggestion } from './suggestion-email.js';
 import { getActiveDestinationCurrency, countryDialCode } from './countries.js';
-import { getPoiId, commitPendingPoiIfNeeded, updatePoiCoordinates, updatePoiData } from './data.js';
+import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, normalizeCommonsCategory, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
 import { addPoiFeature } from './data.js';
@@ -85,6 +85,9 @@ let currentMode = 'CREATE'; // 'CREATE' | 'EDIT'
 let currentFeatureId = null; // Pour le mode EDIT
 let currentDraftCoords = null; // Pour le mode CREATE
 let currentPhotos = []; // Pour le mode CREATE (import photos)
+// Mode CREATE : ce qui suit la création à la place de la fiche du lieu (la
+// carte du téléphone pose la fiche sur elle, mobile-map.js).
+let currentOnCreated = null;
 // Note privée affichée à l'ouverture (mode EDIT) : on ne marque la note « à
 // envoyer » que si elle a vraiment changé (note-sync.js).
 let initialNotesValue = '';
@@ -375,11 +378,15 @@ export const RichEditor = {
      * @param {number} lat
      * @param {number} lng
      * @param {Array} photos (Optionnel) Liste des photos importées
+     * @param {object} [opts]
+     * @param {(index: number) => void} [opts.onCreated] le lieu créé (son index
+     *   dans state.loadedFeatures), à la place de l'ouverture de sa fiche
      */
-    openForCreate: (lat, lng, photos = []) => {
+    openForCreate: (lat, lng, photos = [], { onCreated = null } = {}) => {
         currentMode = 'CREATE';
         currentDraftCoords = { lat, lng };
         currentPhotos = photos;
+        currentOnCreated = onCreated;
         currentFeatureId = null;
         initialFormData = null;
 
@@ -443,7 +450,12 @@ export const RichEditor = {
         // certains setValue peuvent l'avoir set à true via les listeners input)
         isDirty = false;
         updateSaveButtonState();
-        document.getElementById(DOM_IDS.INPUTS.NAME_FR)?.focus();
+        const nameInput = document.getElementById(DOM_IDS.INPUTS.NAME_FR);
+        nameInput?.focus();
+        // En admin, « Statut de la fiche » et « Vérifications » passent devant
+        // le nom : sur un téléphone, il tombait sous l'écran (19/12/2026). La
+        // création s'ouvre sur la ligne du nom.
+        nameInput?.closest('.rich-poi-row-2col')?.scrollIntoView?.({ block: 'start' });
     },
 
     /**
@@ -459,6 +471,7 @@ export const RichEditor = {
         }
 
         currentMode = 'EDIT';
+        currentOnCreated = null;
         currentFeatureId = poiId;
         currentDraftCoords = null;
         currentPhotos = [];
@@ -1624,10 +1637,13 @@ async function executeCreate(data) {
 
     // Affiche la fiche du lieu créé (Stefan, 09/11/2026) : sans ça, la fiche
     // ouverte AVANT la création restait à l'écran — seule la création avec
-    // photos (addPhotosToPoi) ouvrait la nouvelle. Le mobile crée par un autre
-    // chemin (mobile-new-place.js), qui ouvre déjà la fiche du nouveau lieu.
+    // photos (addPhotosToPoi) ouvrait la nouvelle. Le téléphone la pose sur sa
+    // carte lui-même (onCreated, mobile-map.js).
     const newIndex = state.loadedFeatures.indexOf(newFeature);
-    if (newIndex > -1) openDetailsPanel(newIndex);
+    if (newIndex > -1) {
+        if (currentOnCreated) currentOnCreated(newIndex);
+        else openDetailsPanel(newIndex);
+    }
 
     showToast("Lieu créé et enregistré localement.", "success");
 
@@ -1719,10 +1735,6 @@ async function executeEdit(data, validated = false) {
     if ('notes' in data && String(data.notes ?? '').trim() !== String(initialNotesValue ?? '').trim()) {
         noteEdited(poiId).catch(err => console.warn('[NoteSync] (Rich Editor) :', err.message));
     }
-
-    // Si c'est un POI "pending" (création mobile en attente), on finalise la persistance
-    // du GeoJSON maintenant que l'utilisateur a rempli la fiche via le Rich Editor.
-    await commitPendingPoiIfNeeded(poiId);
 
     if (state.isAdmin) {
         // [ADMIN] Tracking : signale au CC que ce POI a été modifié.

@@ -152,7 +152,8 @@ import { createOffTrackAlarm, unlockAlarmSound, playAlarm } from './off-track-al
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
 } from './follow-screen.js';
-import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
+import { showNewPlaceModal } from './mobile-new-place.js';
+import { RichEditor } from './richEditor.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { markAttention } from './attention.js';
 
@@ -1469,13 +1470,13 @@ function retryPosition() {
     startWatch();
 }
 
-// « Nouveau lieu » pendant le suivi (le dock est caché), comme le suivi
-// d'aujourd'hui : la fenêtre de l'Ajout, puis la fiche du nouveau lieu pour le
-// nommer. La fiche quitte la carte sans arrêter le suivi ; le Back y revient.
-// « Ajout » du dock, et « Nouveau lieu » pendant le suivi : la fenêtre
-// « Nouveau lieu » sur la carte, sans la quitter. Annulée, on reste sur la
-// carte ; le lieu créé ouvre sa fiche, posée sur la carte comme celle de
-// l'aperçu (le suivi continue dessous).
+// « Ajout » du dock, et « Nouveau lieu » pendant le suivi (le dock est
+// caché) : la fenêtre « Nouveau lieu » sur la carte, sans la quitter, puis
+// l'éditeur du lieu, celui du PC, le nom vide (essai de la Belle-Motte,
+// 18/12/2026 : « Nouveau Lieu » à effacer, puis « Éditer » à toucher pour
+// compléter la fiche). Annulé, on reste sur la carte, sans lieu créé ;
+// enregistré, le lieu ouvre sa fiche, posée sur la carte comme celle de
+// l'aperçu (le suivi continue dessous ; le Back y revient).
 async function addPlace() {
     if (!_active) return;
     const position = await showNewPlaceModal();
@@ -1487,9 +1488,13 @@ async function addPlace() {
         leaveMapFor('fiche');
         return;
     }
-    const index = createPlaceAt(position);
-    leaveMapFor('fiche');
-    openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+    RichEditor.openForCreate(position.latitude, position.longitude, [], {
+        onCreated: (index) => {
+            if (!_active) return;
+            leaveMapFor('fiche');
+            openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+        },
+    });
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────

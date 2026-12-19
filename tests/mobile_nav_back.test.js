@@ -65,7 +65,6 @@ vi.mock('../src/data.js', () => ({
     getPoiId: vi.fn(),
     getPoiName: vi.fn(),
     addPoiFeature: vi.fn(),
-    addPendingPoiFeature: vi.fn()
 }));
 
 vi.mock('../src/lucide-icons.js', () => ({

@@ -94,7 +94,8 @@ const h = vi.hoisted(() => {
         // Le suivi (PR 5)
         newPlace: vi.fn(async () => null),       // la fenêtre « Nouveau lieu »
         nearby: vi.fn(async () => 'create'),     // « Il y a déjà un lieu tout près »
-        createPlace: vi.fn(() => 7),
+        // L'éditeur du lieu, celui du PC (RichEditor.openForCreate) : nom vide (19/12/2026)
+        createPlace: vi.fn(),
         // Le son hors du tracé (décidé le 18/12/2026)
         playAlarm: vi.fn(),
         unlockAlarm: vi.fn(),
@@ -289,8 +290,8 @@ vi.mock('../src/circuit-actions.js', () => ({
 }));
 vi.mock('../src/mobile-new-place.js', () => ({
     showNewPlaceModal: h.newPlace,
-    createPlaceAt: h.createPlace,
 }));
+vi.mock('../src/richEditor.js', () => ({ RichEditor: { openForCreate: h.createPlace } }));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: h.nearby }));
 vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: vi.fn() }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
@@ -1055,14 +1056,19 @@ describe('le dock pendant l\'essai', () => {
         expect(h.emit).not.toHaveBeenCalledWith('mobile:switch-view', expect.anything());
     });
 
-    it('Ajout : le lieu créé ouvre sa fiche, posée sur la carte ; le Back la rend', async () => {
+    it('Ajout : l\'éditeur du lieu, nom vide ; enregistré, sa fiche se pose sur la carte ; le Back la rend', async () => {
         openMap();
         setHash('#carte');
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-dock-add').click();
         await settle();
         expect(h.nearby).toHaveBeenCalledWith(33.78, 10.87);
-        expect(h.createPlace).toHaveBeenCalledTimes(1);
+        // L'éditeur s'ouvre sur la carte, le nom vide ; rien n'est encore créé.
+        expect(h.createPlace).toHaveBeenCalledWith(33.78, 10.87, [], { onCreated: expect.any(Function) });
+        expect(h.openDetailsPanel).not.toHaveBeenCalled();
+        expect(mm.isMobileMapActive()).toBe(true);
+        // Enregistré : la fiche du lieu se pose sur la carte.
+        h.createPlace.mock.calls[0][3].onCreated(7);
         expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
@@ -2566,12 +2572,14 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(invite.querySelector('[data-invite-retry]').hidden).toBe(true);
     });
 
-    it('« Nouveau lieu » : la fiche du nouveau lieu ; le suivi est gardé pour le retour', async () => {
+    it('« Nouveau lieu » : l\'éditeur, puis la fiche du nouveau lieu ; le suivi est gardé pour le retour', async () => {
         await startFollowing();
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-add-place').click();
-        await vi.waitFor(() => expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) }));
-        expect(h.createPlace).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(h.createPlace).toHaveBeenCalledTimes(1));
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        h.createPlace.mock.calls[0][3].onCreated(7);
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
     });

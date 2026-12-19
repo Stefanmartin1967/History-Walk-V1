@@ -42,8 +42,6 @@ vi.mock('../src/data.js', () => ({
         return Promise.resolve();
     }),
     updatePoiCoordinates: vi.fn(),
-    isPendingPoi: vi.fn(() => false),
-    discardPendingPoi: vi.fn(),
 }));
 
 vi.mock('../src/tts.js', () => ({ speakText: vi.fn() }));

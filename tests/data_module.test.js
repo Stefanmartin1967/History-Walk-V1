@@ -133,10 +133,6 @@ import {
     getFilteredFeatures,
     passesUserFilters,
     passesStructuralFilters,
-    isPendingPoi,
-    addPendingPoiFeature,
-    commitPendingPoiIfNeeded,
-    discardPendingPoi,
     removeUnpublishedPoi,
     updatePoiData,
     addPoiFeature,
@@ -307,23 +303,6 @@ describe('recomputeVu', () => {
         const ud = { vuManual: true, visitedByCircuits: [] };
         recomputeVu(ud);
         expect(ud.vu).toBe(true);
-    });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-describe('isPendingPoi', () => {
-    it('retourne false si POI absent de loadedFeatures', () => {
-        expect(isPendingPoi('unknown')).toBe(false);
-    });
-
-    it('retourne false si POI présent mais non pending', () => {
-        state.loadedFeatures = [poi('p1')];
-        expect(isPendingPoi('p1')).toBe(false);
-    });
-
-    it('retourne true si POI présent avec _pending=true', () => {
-        state.loadedFeatures = [poi('p1', { _pending: true })];
-        expect(isPendingPoi('p1')).toBe(true);
     });
 });
 
@@ -649,112 +628,6 @@ describe('passesStructuralFilters', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-describe('addPendingPoiFeature', () => {
-    it('génère un HW_ID si absent ou format invalide', () => {
-        const f = { type: 'Feature', properties: {}, geometry: null };
-        addPendingPoiFeature(f);
-        expect(f.properties.HW_ID).toMatch(/^HW-/);
-        expect(f.properties.HW_ID.length).toBe(29);
-    });
-
-    it('préserve un HW_ID valide existant', () => {
-        const validId = 'HW-' + '1'.repeat(26);
-        const f = poi(validId);
-        addPendingPoiFeature(f);
-        expect(f.properties.HW_ID).toBe(validId);
-    });
-
-    it('marque le feature avec _pending=true et l\'ajoute à loadedFeatures + customFeatures', () => {
-        const f = { type: 'Feature', properties: {}, geometry: null };
-        addPendingPoiFeature(f);
-        expect(f.properties._pending).toBe(true);
-        expect(state.loadedFeatures).toContain(f);
-        expect(state.customFeatures).toContain(f);
-    });
-
-    it('initialise userData[id] et lie properties.userData', () => {
-        const f = { type: 'Feature', properties: {}, geometry: null };
-        addPendingPoiFeature(f);
-        const id = f.properties.HW_ID;
-        expect(state.userData[id]).toBeDefined();
-        expect(f.properties.userData).toBe(state.userData[id]);
-    });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-describe('commitPendingPoiIfNeeded', () => {
-    it('no-op si POI absent de loadedFeatures', async () => {
-        await commitPendingPoiIfNeeded('unknown');
-        expect(saveAppState).not.toHaveBeenCalled();
-    });
-
-    it('no-op si POI présent mais non pending', async () => {
-        state.loadedFeatures = [poi('p1')];
-        await commitPendingPoiIfNeeded('p1');
-        expect(saveAppState).not.toHaveBeenCalled();
-    });
-
-    it('retire le flag _pending et persiste customPois + lastGeoJSON', async () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f];
-        state.customFeatures = [f];
-
-        await commitPendingPoiIfNeeded('p1');
-
-        expect(f.properties._pending).toBeUndefined();
-        expect(saveAppState).toHaveBeenCalledWith('customPois_djerba', state.customFeatures);
-        expect(saveAppState).toHaveBeenCalledWith('lastGeoJSON_djerba', expect.objectContaining({
-            type: 'FeatureCollection',
-            features: expect.arrayContaining([f])
-        }));
-    });
-
-    it('admin : addToDraft("poi", id, { type: "creation" }) si state.isAdmin', async () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f];
-        state.isAdmin = true;
-
-        await commitPendingPoiIfNeeded('p1');
-
-        expect(addToDraft).toHaveBeenCalledWith('poi', 'p1', { type: 'creation' });
-    });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-describe('discardPendingPoi', () => {
-    it('retire le POI pending de loadedFeatures', () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f, poi('p2')];
-        discardPendingPoi('p1');
-        expect(state.loadedFeatures.map(x => x.properties.HW_ID)).toEqual(['p2']);
-    });
-
-    it('retire le POI pending de customFeatures', () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f];
-        state.customFeatures = [f];
-        discardPendingPoi('p1');
-        expect(state.customFeatures).toHaveLength(0);
-    });
-
-    it('cleanup userData[id] s\'il est vide', () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f];
-        state.userData['p1'] = {}; // empty
-        discardPendingPoi('p1');
-        expect(state.userData['p1']).toBeUndefined();
-    });
-
-    it('préserve userData[id] s\'il contient des champs (pas de cleanup destructif)', () => {
-        const f = poi('p1', { _pending: true });
-        state.loadedFeatures = [f];
-        state.userData['p1'] = { vuManual: true };
-        discardPendingPoi('p1');
-        expect(state.userData['p1']).toEqual({ vuManual: true });
-    });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
 describe('updatePoiData', () => {
     it('initialise userData[poiId] si absent', async () => {
         await updatePoiData('p1', 'notes', 'hello');
@@ -904,15 +777,14 @@ describe('addPoiFeature', () => {
         expect(f.properties.HW_ID).toBe(validId);
     });
 
-    it('ajoute le feature à loadedFeatures + customFeatures sans flag _pending', async () => {
+    it('ajoute le feature à loadedFeatures + customFeatures', async () => {
         const f = poi('HW-' + '2'.repeat(26));
         await addPoiFeature(f);
         expect(state.loadedFeatures).toContain(f);
         expect(state.customFeatures).toContain(f);
-        expect(f.properties._pending).toBeUndefined();
     });
 
-    it('persiste customPois immédiatement via saveAppState (vs addPendingPoiFeature qui ne persiste pas)', async () => {
+    it('persiste customPois immédiatement via saveAppState', async () => {
         const f = poi('HW-' + '3'.repeat(26));
         await addPoiFeature(f);
         expect(saveAppState).toHaveBeenCalledWith('customPois_djerba', state.customFeatures);
