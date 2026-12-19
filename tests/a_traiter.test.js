@@ -46,13 +46,22 @@ describe('terrainPlaces', () => {
         ];
         const out = at.terrainPlaces(features, ['e']);
         expect(out.map((p) => p.id)).toEqual(['a', 'd']);
-        expect(out[0]).toMatchObject({ index: 0, name: 'Lieu a', hidden: true, mark: { circuitId: 'c1', circuit: 'Erriadh' } });
+        expect(out[0]).toMatchObject({ index: 0, name: 'Lieu a', hidden: true, kind: 'valider', mark: { circuitId: 'c1', circuit: 'Erriadh' } });
         expect(out[1]).toMatchObject({ index: 3, hidden: false });
     });
 
-    it('validé (la date retirée par l\'overlay) : plus à valider', () => {
-        const f = place('a', { terrainDate: '2026-12-19', terrainCircuitId: 'c1', userData: { terrainDate: null } });
+    it('validé (la date retirée par l\'overlay) : plus à valider ; sans circuit, plus rien', () => {
+        const f = place('a', { terrainDate: '2026-12-19', userData: { terrainDate: null } });
         expect(at.terrainPlaces([f])).toEqual([]);
+    });
+
+    it('validé, son circuit retenu : à ajouter, sans jour (PR C2)', () => {
+        const f = place('a', { terrainDate: '2026-12-19', terrainCircuitId: 'c1', terrainCircuit: 'Erriadh', terrainNextStep: 'b', userData: { terrainDate: null } });
+        const [p] = at.terrainPlaces([f]);
+        expect(p).toMatchObject({ kind: 'ajouter', mark: { date: '', circuitId: 'c1', circuit: 'Erriadh', nextStep: 'b' } });
+        // Rangé sous son circuit, après les balades datées.
+        const blocks = at.groupByWalk([{ id: 'n', at: '2026-12-14T10:00:00', text: 'x' }], [p]);
+        expect(blocks.map(b => b.key)).toEqual(['d:2026-12-14', 'c:c1:']);
     });
 });
 
@@ -76,16 +85,16 @@ describe('loadWalkNotes', () => {
     it('countATraiter : les lieux, et les notes d\'après la seule liste du dépôt', async () => {
         h.files = [{ id: 'a', sha: '1' }, { id: 'b', sha: '2' }];
         h.state.loadedFeatures = [place('p', { terrainDate: '2026-12-19' })];
-        expect(await at.countATraiter()).toEqual({ places: 1, notes: 2 });
+        expect(await at.countATraiter()).toEqual({ places: 1, toJoin: 0, notes: 2 });
     });
 
     it('countATraiter : dépôt illisible ou pas de jeton, les notes à null', async () => {
         h.state.loadedFeatures = [];
         h.listFails = true;
-        expect(await at.countATraiter()).toEqual({ places: 0, notes: null });
+        expect(await at.countATraiter()).toEqual({ places: 0, toJoin: 0, notes: null });
         h.listFails = false;
         h.token = null;
-        expect(await at.countATraiter()).toEqual({ places: 0, notes: null });
+        expect(await at.countATraiter()).toEqual({ places: 0, toJoin: 0, notes: null });
         h.token = 'jeton';
     });
 
@@ -93,6 +102,7 @@ describe('loadWalkNotes', () => {
         expect(at.summaryText(2, 3)).toBe('2 lieux à valider, 3 notes de balade');
         expect(at.summaryText(0, 1)).toBe('1 note de balade');
         expect(at.summaryText(0, 0)).toBe('');
+        expect(at.summaryText(1, 0, 2)).toBe('1 lieu à valider, 2 lieux à ajouter à leur circuit');
     });
 });
 

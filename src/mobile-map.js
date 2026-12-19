@@ -147,6 +147,7 @@ import { loadCircuitById } from './circuit.js';
 import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
+import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm } from './off-track-alarm.js';
 import {
@@ -1265,6 +1266,7 @@ function followCircuit() {
     });
     _fwRun = {
         track,
+        steps,          // les étapes du tableau (l'index de `next`)
         tracker: track ? createWalkTracker(track, places, { guideToStart: true }) : null,
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
@@ -1516,13 +1518,24 @@ async function addPlace() {
     // suivi s'il y en a un (terrain-mark.js ; sans effet pour un visiteur).
     const followed = _fwRun ? getActiveCircuit() : null;
     RichEditor.openForCreate(position.latitude, position.longitude, [], {
-        terrain: { circuit: followed ? { id: followed.id, name: followed.name } : null },
+        terrain: { circuit: followed ? { id: followed.id, name: followed.name, nextStep: nextStepNow() } : null },
         onCreated: (index) => {
             if (!_active) return;
             leaveMapFor('fiche');
             openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
         },
     });
+}
+
+// La prochaine étape du suivi, pour le lieu créé maintenant (« À traiter » le
+// placera avant elle dans le circuit, PR C2 du 19/12/2026) ; TERRAIN_END s'il
+// les a toutes passées. Rien hors du tracé ou avant le départ : le PC calcule.
+function nextStepNow() {
+    const s = _fwRun?.last;
+    if (!s || s.off || s.toStart) return null;
+    if (!s.next) return TERRAIN_END;
+    const step = _fwRun.steps?.[s.next.index];
+    return step ? String(getPoiId(step)) : null;
 }
 
 // ─── NOTE DE BALADE ───────────────────────────────────────────────────────────

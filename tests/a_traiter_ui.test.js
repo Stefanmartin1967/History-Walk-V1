@@ -16,6 +16,10 @@ const h = vi.hoisted(() => ({
     popup: null,
     setView: null,
     toast: null,
+    plan: null,
+    joined: [],
+    forgotten: [],
+    opened: [],
 }));
 
 vi.mock('../src/state.js', () => ({ state: h.state }));
@@ -43,6 +47,14 @@ vi.mock('../src/private-notes.js', () => ({
     removeWalkNoteFile: vi.fn(async () => {
         if (h.removeFails) throw new Error('HTTP 409');
     }),
+}));
+
+// « Ajouter ici » (PR C2) : la place calculée et les écritures, simulées.
+vi.mock('../src/a-traiter-circuit.js', () => ({
+    planJoin: async () => h.plan,
+    joinCircuit: async (place, plan) => { h.joined.push([place.id, plan.index]); },
+    forgetJoin: async (place) => { h.forgotten.push(place.id); },
+    openCircuit: async (id) => { h.opened.push(id); },
 }));
 
 const ui = await import('../src/a-traiter-ui.js');
@@ -86,6 +98,10 @@ beforeEach(() => {
     h.popup = null;
     h.setView = vi.fn();
     h.toast = vi.fn();
+    h.plan = null;
+    h.joined = [];
+    h.forgotten = [];
+    h.opened = [];
 });
 
 describe('l\'écran « À traiter »', () => {
@@ -184,5 +200,93 @@ describe('l\'écran « À traiter »', () => {
         expect($('.cc-empty')).toBeNull();
         expect($('.cc-at-summary').textContent).toBe('Aucun lieu créé sur le terrain à valider.');
         expect($('[data-retry]')).toBeNull();
+    });
+});
+
+// PR C2 (19/12/2026) : un lieu validé né pendant un circuit.
+describe('un lieu à ajouter à son circuit', () => {
+    const ferme = {
+        properties: {
+            HW_ID: 'p2', 'Nom du site FR': 'Ferme de la Tour', introuvableCarte: false,
+            terrainCircuitId: 'c1', terrainCircuit: 'Boucle de la Belle-Motte', terrainNextStep: 'B',
+        },
+        geometry: { type: 'Point', coordinates: [4.45, 50.41] },
+    };
+    const okPlan = (extra = {}) => ({
+        status: 'ok', circuit: { id: 'c1', name: 'Boucle de la Belle-Motte' }, index: 4, far: false, distM: 8, how: 'step',
+        before: { n: 4, name: 'Chapelle Saint-Roch' }, after: { n: 5, name: 'Château' }, ...extra,
+    });
+
+    beforeEach(() => {
+        h.files = [];
+        h.state.loadedFeatures = [other, ferme];
+    });
+
+    it('où il irait, et « Ajouter ici » / « Ne pas ajouter »', async () => {
+        h.plan = okPlan();
+        await open();
+        expect($('.cc-at-summary').textContent).toContain('1 lieu à ajouter à son circuit');
+        expect($('.cc-at-walk-title').textContent).toBe('Boucle de la Belle-Motte');
+        expect($('.cc-at-walk-sub').textContent).toBe('1 lieu à ajouter');
+        expect($('.cc-at-hint').textContent).toBe('À ajouter entre l\'étape 4 · Chapelle Saint-Roch et l\'étape 5 · Château.');
+        expect($('[data-join]')).not.toBeNull();
+        expect($('[data-forget]').textContent).toBe('Ne pas ajouter');
+    });
+
+    it('« Ajouter ici » : ajouté à cette place, le lieu quitte la liste, le retour le sait', async () => {
+        h.plan = okPlan();
+        await open();
+        $('[data-join]').click();
+        await vi.waitFor(() => expect($('.cc-at-done')).not.toBeNull());
+        expect(h.joined).toEqual([['p2', 4]]);
+        expect($('.cc-at-done').textContent).toContain('« Ferme de la Tour » ajouté à « Boucle de la Belle-Motte » : il partira avec « Tout publier ».');
+        expect($('[data-join]')).toBeNull();
+        $('[data-back]').click();
+        expect(onBack).toHaveBeenCalledWith(true);
+    });
+
+    it('« Ne pas ajouter » : le lieu oublie son circuit', async () => {
+        h.plan = okPlan();
+        await open();
+        $('[data-forget]').click();
+        await vi.waitFor(() => expect(h.forgotten).toEqual(['p2']));
+        expect(h.joined).toEqual([]);
+        await vi.waitFor(() => expect($('.cc-at-done').textContent).toContain('ne sera pas ajouté'));
+    });
+
+    it('loin du tracé : il le dit, « Ouvrir le circuit » au lieu d\'« Ajouter ici »', async () => {
+        h.plan = okPlan({ far: true, distM: 123.4 });
+        await open();
+        expect($('.cc-at-hint').textContent).toBe('À 123 m du tracé : il faudra le retracer (place prévue : entre l\'étape 4 · Chapelle Saint-Roch et l\'étape 5 · Château).');
+        expect($('[data-join]')).toBeNull();
+        $('[data-circuit]').click();
+        await vi.waitFor(() => expect(h.opened).toEqual(['c1']));
+        expect(close).toHaveBeenCalled();
+    });
+
+    it('le circuit n\'existe plus, ou le lieu y est déjà', async () => {
+        h.plan = { status: 'missing' };
+        await open();
+        expect($('.cc-at-hint').textContent).toBe('Le circuit « Boucle de la Belle-Motte » n\'existe plus sur ce poste.');
+        expect($('[data-forget]').textContent).toBe('Ne pas ajouter');
+        h.plan = { status: 'already', circuit: { id: 'c1' } };
+        await open();
+        expect($('.cc-at-hint').textContent).toBe('Déjà dans le circuit.');
+        expect($('[data-forget]').textContent).toBe('C\'est fait');
+    });
+
+    it('caché de nouveau : à rendre visible d\'abord, « Ouvrir la fiche » seul', async () => {
+        h.state.loadedFeatures = [other, { ...ferme, properties: { ...ferme.properties, introuvableCarte: true } }];
+        await open();
+        expect($('.cc-at-hint').textContent).toBe('Caché aux visiteurs : à rendre visible avant de l\'ajouter au circuit.');
+        expect($('[data-open]')).not.toBeNull();
+        expect($('[data-join]')).toBeNull();
+    });
+
+    it('le retour sans rien changer : « changed » à false', async () => {
+        h.plan = okPlan();
+        await open();
+        $('[data-back]').click();
+        expect(onBack).toHaveBeenCalledWith(false);
     });
 });

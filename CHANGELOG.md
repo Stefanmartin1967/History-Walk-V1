@@ -6,6 +6,14 @@
 
 ---
 
+- AJOUTER AU CIRCUIT UN LIEU DE TERRAIN (v3.7.624). « Saisie sur le terrain », PR C2, validée par Stefan le 19/12/2026.
+  - Sur le téléphone, un lieu créé pendant un suivi retient la prochaine étape (rien hors du tracé ou avant le départ).
+  - « À traiter » : un lieu validé qui retient son circuit dit où il irait (« À ajouter entre l'étape 4 · … et l'étape 5 · … »).
+    - « Ajouter ici » l'y met, sans retracer : le circuit passe dans « Modifications », « Tout publier » l'envoie avec le tracé déjà publié.
+    - « Ne pas ajouter » : le lieu oublie son circuit.
+  - Sans étape retenue, sa place est calculée sur le tracé (sans tracé : le moindre détour). À plus de 50 m du tracé, la ligne le dit et propose « Ouvrir le circuit ».
+  - Circuit disparu ou lieu déjà dedans : la ligne le dit, un clic le retire de la liste.
+
 - À TRAITER, DE RETOUR DU TERRAIN (v3.7.623). « Saisie sur le terrain », PR C1, validée par Stefan le 19/12/2026 (Design 3B : balade par balade ; dans l'onglet Outils, pas d'onglet à lui).
   - Centre de contrôle → Outils → « À traiter » (section Terrain), avec son compte ; sur le tableau de bord, une carte « À traiter · de retour du terrain » quand il y a quelque chose.
   - Un bloc par balade (un circuit et un jour ; « Sans circuit » par jour), les plus récentes d'abord : ses notes de balade, lues dans le dépôt privé (« Voir sur la carte » : la carte va à l'endroit, la note dans une bulle ; « Traitée » : la note quitte le dépôt), et ses lieux de terrain à valider (« Ouvrir la fiche » : on valide dans l'éditeur, où l'on corrige le nom provisoire).
