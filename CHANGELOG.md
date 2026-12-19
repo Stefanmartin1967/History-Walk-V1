@@ -6,6 +6,13 @@
 
 ---
 
+- LES NOTES DE BALADE DES VISITEURS (v3.7.625). « Saisie sur le terrain », PR B2, validée par Stefan le 19/12/2026.
+  - Les notes d'un visiteur suivent sa synchronisation Google (fichier de la destination : `walkNotes`, `deletedWalkNotes`) ; réunies sans question, une note ne se modifie pas ; une note supprimée ne revient pas d'un autre appareil.
+  - Sur l'écran d'un circuit (téléphone), « Mes notes de cette balade », sous les étapes, s'il y en a.
+  - Dans le Menu, « Mon parcours » › « Mes notes de balade » : toutes celles de la destination, par jour et par circuit.
+  - Chaque note : « Voir sur la carte » (la carte va à l'endroit noté, la note dans une bulle) et « Supprimer » (confirmé).
+  - L'admin n'a pas ces écrans : ses notes passent par le dépôt privé et se lisent dans « À traiter ».
+
 - AJOUTER AU CIRCUIT UN LIEU DE TERRAIN (v3.7.624). « Saisie sur le terrain », PR C2, validée par Stefan le 19/12/2026.
   - Sur le téléphone, un lieu créé pendant un suivi retient la prochaine étape (rien hors du tracé ou avant le départ).
   - « À traiter » : un lieu validé qui retient son circuit dit où il irait (« À ajouter entre l'étape 4 · … et l'étape 5 · … »).

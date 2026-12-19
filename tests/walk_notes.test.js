@@ -158,3 +158,49 @@ describe('sendPendingWalkNotes', () => {
         expect(h.write).not.toHaveBeenCalled();
     });
 });
+
+describe('visiteurs : supprimer, réunir (PR B2)', () => {
+    const at = (id, t, over = {}) => ({ id, mapId: 'djerba', text: id, at: t, ...over });
+
+    it('une note prise par un visiteur demande une synchronisation', async () => {
+        h.state.isAdmin = false;
+        await wn.addWalkNote(note());
+        expect(h.emit).toHaveBeenCalledWith('sync:local-change');
+    });
+
+    it('supprimer : la note quitte l’appareil, sa suppression est retenue', async () => {
+        h.state.isAdmin = false;
+        h.store.walkNotes = [at('a', '1'), at('b', '2', { mapId: 'charleroi' })];
+        expect(await wn.deleteWalkNote('a', 99)).toBe(true);
+        expect(h.store.walkNotes.map(n => n.id)).toEqual(['b']);
+        expect(h.store.deletedWalkNotes_djerba).toEqual({ a: 99 });
+        expect(h.emit).toHaveBeenCalledWith('sync:local-change');
+        expect(await wn.deleteWalkNote('a')).toBe(false);
+    });
+
+    it('le compte du menu suit les lectures et les écritures', async () => {
+        h.store.walkNotes = [at('a', '1'), at('b', '2'), at('c', '3', { mapId: 'charleroi' })];
+        await wn.listWalkNotes();
+        expect(wn.walkNoteCount('djerba')).toBe(2);
+        await wn.deleteWalkNote('a');
+        expect(wn.walkNoteCount('djerba')).toBe(1);
+        expect(wn.walkNoteCount('charleroi')).toBe(1);
+    });
+
+    it('mergeWalkNotes : les deux côtés, moins les supprimées, par heure', () => {
+        const r = wn.mergeWalkNotes([at('a', '2'), at('x', '0')], [at('b', '1', { sent: true }), at('a', '2')], { x: 5 });
+        expect(r.list.map(n => n.id)).toEqual(['b', 'a']);
+        expect(r.list[0]).not.toHaveProperty('sent');
+        expect(r.arrived).toBe(1);
+    });
+
+    it('applySyncedWalkNotes : les autres destinations ne bougent pas, l’état local est gardé', async () => {
+        h.store.walkNotes = [at('a', '1', { sent: true }), at('c', '3', { mapId: 'charleroi' })];
+        const changed = await wn.applySyncedWalkNotes('djerba', [at('a', '1'), at('b', '2')], { z: 1 });
+        expect(changed).toBe(true);
+        expect(h.store.walkNotes.map(n => n.id).sort()).toEqual(['a', 'b', 'c']);
+        expect(h.store.walkNotes.find(n => n.id === 'a').sent).toBe(true);
+        expect(h.store.deletedWalkNotes_djerba).toEqual({ z: 1 });
+        expect(await wn.applySyncedWalkNotes('djerba', [at('a', '1'), at('b', '2')], {})).toBe(false);
+    });
+});

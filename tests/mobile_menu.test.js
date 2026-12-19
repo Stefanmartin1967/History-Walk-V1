@@ -3,9 +3,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Hoisted shared state pour capturer les callbacks eventBus enregistrés à l'import
-const _hoisted = vi.hoisted(() => ({ adminToggleCallback: null }));
+const _hoisted = vi.hoisted(() => ({ adminToggleCallback: null, walkNotes: 0 }));
 
 // --- Mocks (hoisted par vitest) ---
+// Notes de balade d'un visiteur (PR B2) : le compte du menu.
+vi.mock('../src/walk-notes.js', () => ({ walkNoteCount: () => _hoisted.walkNotes }));
+
 vi.mock('../src/state.js', () => {
     // Refonte PR 4 : mobile-menu lit aussi state.loadedFeatures / officialCircuits
     // / myCircuits / officialCircuitsStatus pour calculer les sous-titres
@@ -339,5 +342,30 @@ describe('mobile-menu — eventBus listener admin:mode-toggled', () => {
 
         _hoisted.adminToggleCallback();
         expect(document.getElementById('mob-action-stats')).toBeNull();
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// « Saisie sur le terrain », PR B2 (19/12/2026) : les notes de balade d'un visiteur.
+describe('renderMobileMenu — « Mes notes de balade »', () => {
+    afterEach(() => { _hoisted.walkNotes = 0; });
+
+    it('dans « Mon parcours », avec leur nombre, s\'il y en a', () => {
+        _hoisted.walkNotes = 3;
+        renderMobileMenu();
+        const entry = document.getElementById('mob-action-walk-notes');
+        expect(entry).not.toBeNull();
+        expect(entry.textContent).toContain('Mes notes de balade');
+        expect(entry.textContent).toContain('3 notes');
+        expect(entry.closest('.menu-section').querySelector('.menu-section-label').textContent).toBe('Mon parcours');
+    });
+
+    it('absente sans note, et pour l\'admin (il les lit dans « À traiter »)', () => {
+        renderMobileMenu();
+        expect(document.getElementById('mob-action-walk-notes')).toBeNull();
+        _hoisted.walkNotes = 2;
+        state.isAdmin = true;
+        renderMobileMenu();
+        expect(document.getElementById('mob-action-walk-notes')).toBeNull();
     });
 });

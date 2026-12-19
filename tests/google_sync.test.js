@@ -358,3 +358,39 @@ describe('lieux arrivés d’un autre appareil (écran 50)', () => {
         expect(r.arrivedPlaces).toEqual(['VENU']);
     });
 });
+
+describe('notes de balade (« Saisie sur le terrain », PR B2)', () => {
+    const wnote = (id, at, over = {}) => ({ id, mapId: 'djerba', text: `Note ${id}`, at, ...over });
+
+    it('compte encore vide : les notes de l’appareil partent, sans leur état d’envoi', async () => {
+        h.app.walkNotes = [wnote('n1', '2026-12-18T10:00:00Z', { sent: false }), wnote('x', '2026-12-18T11:00:00Z', { mapId: 'other' })];
+        const r = await syncMap('djerba');
+        expect(r.created).toBe(true);
+        expect(h.writes[0].content.walkNotes).toEqual([wnote('n1', '2026-12-18T10:00:00Z')]);
+    });
+
+    it('les notes des deux appareils sont réunies, ici et dans le compte', async () => {
+        h.app.walkNotes = [wnote('n1', '2026-12-18T10:00:00Z', { sent: false })];
+        h.drive[fileNameFor('djerba')] = remoteFile({}, { walkNotes: [wnote('n2', '2026-12-18T09:00:00Z')] });
+        await syncMap('djerba');
+        expect(h.app.walkNotes.map(n => n.id).sort()).toEqual(['n1', 'n2']);
+        expect(h.writes.at(-1).content.walkNotes.map(n => n.id)).toEqual(['n2', 'n1']);
+    });
+
+    it('une note supprimée ici ne revient pas du compte, et le compte l’oublie', async () => {
+        h.app.deletedWalkNotes_djerba = { n2: 50 };
+        h.drive[fileNameFor('djerba')] = remoteFile({}, { walkNotes: [wnote('n2', '2026-12-18T09:00:00Z')] });
+        await syncMap('djerba');
+        expect(h.app.walkNotes || []).toEqual([]);
+        expect(h.writes.at(-1).content.walkNotes).toEqual([]);
+        expect(h.writes.at(-1).content.deletedWalkNotes).toEqual({ n2: 50 });
+    });
+
+    it('une note supprimée sur l’autre appareil quitte celui-ci', async () => {
+        h.app.walkNotes = [wnote('n1', '2026-12-18T10:00:00Z', { sent: false })];
+        h.drive[fileNameFor('djerba')] = remoteFile({}, { walkNotes: [], deletedWalkNotes: { n1: 70 } });
+        await syncMap('djerba');
+        expect(h.app.walkNotes).toEqual([]);
+        expect(h.app.deletedWalkNotes_djerba).toEqual({ n1: 70 });
+    });
+});
