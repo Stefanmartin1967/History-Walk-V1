@@ -33,7 +33,6 @@ vi.mock('../src/utils.js', async (importOriginal) => ({
 }));
 vi.mock('../src/data.js', () => ({
     getPoiId: (f) => f?.properties?.HW_ID,
-    commitPendingPoiIfNeeded: vi.fn(() => Promise.resolve()),
     updatePoiCoordinates: vi.fn(() => Promise.resolve()),
     updatePoiData: vi.fn(),
     addPoiFeature: vi.fn(),
@@ -282,5 +281,48 @@ describe('lieu local (custom) : enregistrement complet, inchangé', () => {
         // Seuls les champs perso (notes…) vont dans l'overlay d'un lieu local.
         expect(state.userData[ID]?.Horaires).toBeUndefined();
         expect(state.userData[ID]?.Source).toBeUndefined();
+    });
+});
+
+// 19/12/2026 — le téléphone crée un lieu avec l'éditeur du PC (essai de la
+// Belle-Motte : « Nouveau Lieu » était à effacer, puis « Éditer » à toucher).
+// La carte du téléphone pose elle-même la fiche du lieu créé (onCreated).
+function pick(id, value) {
+    const el = field(id);
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('création d\'un lieu', () => {
+    let addPoiFeature;
+    let openDetailsPanel;
+    beforeEach(async () => {
+        ({ addPoiFeature } = await import('../src/data.js'));
+        ({ openDetailsPanel } = await import('../src/ui-details.js'));
+        addPoiFeature.mockImplementation(async (f) => { state.loadedFeatures.push(f); });
+    });
+
+    it('le nom vide ; enregistré, onCreated reçoit le lieu, à la place de sa fiche', async () => {
+        const onCreated = vi.fn();
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated });
+        expect(field('rich-poi-name-fr').value).toBe('');
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée'); // la catégorie est demandée, comme sur PC
+        await save();
+        expect(addPoiFeature).toHaveBeenCalledTimes(1);
+        const created = addPoiFeature.mock.calls[0][0];
+        expect(created.properties['Nom du site FR']).toBe('Puits du chemin');
+        expect(created.geometry.coordinates).toEqual([10.9, 33.8]);
+        expect(onCreated).toHaveBeenCalledWith(state.loadedFeatures.indexOf(created));
+        expect(openDetailsPanel).not.toHaveBeenCalled();
+    });
+
+    it('sans onCreated (le PC) : la fiche du lieu créé s\'ouvre', async () => {
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated: vi.fn() });
+        RichEditor.openForCreate(33.8, 10.9);
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée'); // la catégorie est demandée, comme sur PC
+        await save();
+        expect(openDetailsPanel).toHaveBeenCalledWith(0);
     });
 });

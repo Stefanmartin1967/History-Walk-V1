@@ -6,6 +6,13 @@
 
 ---
 
+- UN NOUVEAU LIEU, SUR LE TÉLÉPHONE (v3.7.620). Demandé par Stefan après l'essai de la Belle-Motte (18/12/2026) : il fallait effacer « Nouveau Lieu » pour taper le nom, puis toucher « Éditer » pour compléter la fiche du lieu créé.
+  - « Ajout », ou « Nouveau lieu » pendant le suivi : après « Capturer », c'est la fiche « Nouveau lieu » du PC qui s'ouvre, le nom vide, prêt à taper. Comme sur PC, le nom et la catégorie sont demandés pour enregistrer. Enregistré, le lieu ouvre sa fiche, posée sur la carte (le suivi continue dessous).
+  - En admin, « Statut de la fiche » et « Vérifications » passent devant le nom : à la création, la fiche s'ouvre sur la ligne du nom (sur un téléphone, il tombait sous l'écran). L'édition d'un lieu existant ne change pas.
+  - Annulé, rien n'est créé. Avant, le lieu existait déjà « en attente » et n'était jeté qu'en refermant sa fiche sans rien y toucher : ce mécanisme est retiré.
+  - Comme sur PC, un visiteur qui crée un lieu se voit proposer de le suggérer par e-mail.
+  - L'aide (« Créer un lieu ») le dit.
+
 - LE SON HORS DU TRACÉ (v3.7.619). Décidé par Stefan le 18/12/2026, après l'essai de la Belle-Motte (« la vibration me semble légère, Wikiloc fait un son assez strident, ça m'a déjà évité pas mal de fois de quitter un circuit » ; puis « un rappel »).
   - Pendant le suivi, quand « Hors du tracé » apparaît (à plus de 50 m), un son aigu (six bips) et une vibration ; puis un rappel toutes les 30 secondes tant qu'on reste dehors. Pas de son en allant au départ. Ressorti du tracé moins de 10 secondes après la dernière alarme (la position qui hésite au bord), pas de nouvelle alarme tout de suite : le rappel suit.
   - Un détour voulu : l'icône de haut-parleur, au bout de la ligne « Hors du tracé », coupe le son jusqu'au retour sur le tracé.

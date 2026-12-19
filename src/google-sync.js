@@ -214,19 +214,14 @@ function applyPlacesInMemory(places) {
             state.loadedFeatures.push(feature);
         }
     }
-    // Lieux supprimés ailleurs : retirés de la carte (sauf un lieu « en attente »,
-    // créé ici et pas encore enregistré).
+    // Lieux supprimés ailleurs : retirés de la carte.
     const kept = new Set(places.map(p => p?.properties?.HW_ID));
-    const gone = (state.customFeatures || []).filter(f => !f?.properties?._pending && !kept.has(f?.properties?.HW_ID));
+    const gone = (state.customFeatures || []).filter(f => !kept.has(f?.properties?.HW_ID));
     if (gone.length) {
         const goneIds = new Set(gone.map(f => f.properties.HW_ID));
         state.loadedFeatures = (state.loadedFeatures || []).filter(f => !goneIds.has(f?.properties?.HW_ID));
     }
-    const pendingHere = (state.customFeatures || []).filter(f => f?.properties?._pending && !kept.has(f?.properties?.HW_ID));
-    state.customFeatures = [
-        ...places.map(p => (state.loadedFeatures || []).find(f => f?.properties?.HW_ID === p?.properties?.HW_ID) || p),
-        ...pendingHere,
-    ];
+    state.customFeatures = places.map(p => (state.loadedFeatures || []).find(f => f?.properties?.HW_ID === p?.properties?.HW_ID) || p);
 }
 
 /**

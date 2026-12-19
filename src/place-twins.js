@@ -47,7 +47,7 @@ export function nearbyPlaces(lat, lng, { radius = TWIN_RADIUS_M, max = 3, exclud
     const out = [];
     for (const f of state.loadedFeatures || []) {
         const id = getPoiId(f);
-        if (!id || id === excludeId || f?.properties?._pending || isHidden(id)) continue;
+        if (!id || id === excludeId || isHidden(id)) continue;
         if (officialOnly && (isCustom(id) || isCandidate(f))) continue;
         const p = latLngOf(f);
         if (!p) continue;
@@ -62,7 +62,7 @@ export function officialTwinOf(customId) {
     if (state.isAdmin || !isCustom(customId)) return null;
     const f = (state.loadedFeatures || []).find(x => getPoiId(x) === customId);
     const p = latLngOf(f);
-    if (!f || !p || f.properties?._pending) return null;
+    if (!f || !p) return null;
     const found = nearbyPlaces(p.lat, p.lng, { excludeId: customId, officialOnly: true, max: 5 })
         .find(n => answers[twinKey(customId, n.id)] !== 'different');
     return found ? { customId, officialId: found.id, official: found.feature, custom: f, dist: found.dist } : null;

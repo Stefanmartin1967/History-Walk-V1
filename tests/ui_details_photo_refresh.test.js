@@ -50,8 +50,6 @@ vi.mock('../src/data.js', () => ({
     getPatrimonialName: vi.fn(),
     updatePoiData: vi.fn(),
     updatePoiCoordinates: vi.fn(),
-    isPendingPoi: vi.fn(() => false),
-    discardPendingPoi: vi.fn(),
 }));
 
 vi.mock('../src/tts.js', () => ({ speakText: vi.fn() }));

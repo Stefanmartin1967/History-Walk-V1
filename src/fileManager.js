@@ -31,7 +31,8 @@ async function attachLocalDraft(exportData, mapId) {
 
 /**
  * Préfixes des lieux créés par l'utilisateur : sur PC (`HW-PC-`, richEditor),
- * sur le téléphone (`HW-MOB-`, mobile-new-place : « Nouveau lieu » du dock ou
+ * sur le téléphone (`HW-MOB-`, jusqu'au 19/12/2026 ; depuis, le téléphone crée aussi par
+ * richEditor : « Nouveau lieu » du dock ou
  * du suivi) ou importés (`auto_`). Les autres fiches viennent du site.
  *
  * `HW-MOB-` manquait jusqu'au 17/11/2026 : les lieux créés sur le téléphone

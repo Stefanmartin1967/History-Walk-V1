@@ -1,15 +1,10 @@
 // mobile-new-place.js
-// Création d'un lieu sur mobile à partir de la position GPS : fenêtre
-// « Nouveau lieu » + création du POI en attente. Partagé par le (+) du dock
-// (mobile-nav.js) et le bouton « Nouveau lieu » de la carte du suivi
-// (mobile-follow.js, 06/11/2026) — module à part pour éviter un import
-// circulaire entre ces deux-là.
+// Création d'un lieu sur mobile à partir de la position GPS : la fenêtre
+// « Nouveau lieu », qui capture la position. La suite est l'éditeur du lieu,
+// celui du PC (RichEditor.openForCreate, depuis la carte : mobile-map.js,
+// 19/12/2026).
 
-import { state } from './state.js';
-import { addPendingPoiFeature } from './data.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { getZoneFromCoords } from './utils.js';
-import { showToast } from './toast.js';
 import { openHwModal, closeModal } from './modal.js';
 import { geoErrorTexts } from './geo-permission.js';
 
@@ -21,7 +16,7 @@ import { geoErrorTexts } from './geo-permission.js';
 // Workflow :
 //   1. Tap « + » (dock ou suivi) → showNewPlaceModal() ouvre la modale
 //   2. Géoloc lancée en parallèle, coords apparaissent dans la card pulse
-//   3. Utilisateur tap « Capturer » → POI créé avec coords pré-acquises
+//   3. Utilisateur tap « Capturer » → resolve(coords pré-acquises)
 //      OU tap « Annuler » / Esc / clic backdrop / X → resolve(null)
 
 export function showNewPlaceModal() {
@@ -126,39 +121,4 @@ export function showNewPlaceModal() {
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
     });
-}
-
-// Crée le lieu (en attente : il n'est enregistré qu'à la 1re modification de
-// sa fiche, sinon closeDetailsPanel le jette) et renvoie son index dans
-// state.loadedFeatures, à passer à openDetailsPanel.
-export function createPlaceAt(position) {
-    const { latitude, longitude } = position;
-    const newPoiId = `HW-MOB-${Date.now()}`;
-
-    // Dégel de Zone : on ne FIGE plus le quartier dans le POI — il se dérive de la
-    // position partout (getDerivedZone). On le calcule juste pour le toast informatif,
-    // via getZoneFromCoords (qui gère Polygon ET MultiPolygon, contrairement à l'ancien
-    // point-dans-polygone inline qui ne voyait que les Polygon → faux « Hors Zone »).
-    const detectedZone = getZoneFromCoords(latitude, longitude);
-
-    const newFeature = {
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [longitude, latitude] },
-        properties: {
-            "Nom du site FR": "Nouveau Lieu",
-            "Catégorie": "A définir",
-            "HW_ID": newPoiId,
-            "created_at": new Date().toISOString()
-        }
-    };
-
-    // Persistance différée : on ajoute le POI en mémoire seulement.
-    // La sauvegarde disque (customPois + lastGeoJSON) aura lieu uniquement
-    // lorsque l'utilisateur aura édité au moins un champ. Si la fiche est
-    // fermée sans modification, `closeDetailsPanel` jette le POI fantôme.
-    addPendingPoiFeature(newFeature);
-
-    showToast(`Lieu créé (Zone : ${detectedZone})`, "success");
-
-    return state.loadedFeatures.length - 1;
 }

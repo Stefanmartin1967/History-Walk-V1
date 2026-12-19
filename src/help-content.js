@@ -592,7 +592,11 @@ export const GUIDE_LIEU = {
                 </ul>
                 <p class="help-muted">Deux autres entrées mènent à la même fiche : des
                 <strong>coordonnées GPS</strong> collées dans la recherche (puis Entrée), et
-                « Créer un lieu » à l'import photo.</p>`,
+                « Créer un lieu » à l'import photo.</p>
+                <p><strong>Sur téléphone</strong> : <strong>« Ajout »</strong> <span
+                class="help-muted">(ou « Nouveau lieu » pendant le suivi d'un circuit)</span>
+                capture votre position, puis la même fiche <strong>« Nouveau lieu »</strong>
+                s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>`,
         },
         {
             heading: `2 · Éditer un lieu`,
