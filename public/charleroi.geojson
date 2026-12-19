@@ -16005,24 +16005,6 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          4.5998048,
-          50.4024378
-        ]
-      },
-      "properties": {
-        "Nom du site FR": "Château de la Belle-Motte",
-        "Catégorie": "Château",
-        "osm_ref": "way/1478616621",
-        "candidate": true,
-        "HW_ID": "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF",
-        "Zone": "Fosses-la-Ville"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
           4.6848109,
           50.5324227
         ]
@@ -50052,7 +50034,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Cimetière français de belle motte",
+        "Nom du site FR": "Cimetière français de Belle-Motte",
         "Catégorie": "Site funéraire",
         "HW_ID": "HW-01MA4MPQGFYDCQ388BMV0VZ357",
         "created_at": "2026-12-18T13:15:47.599Z",
@@ -50060,14 +50042,24 @@
         "Accès": "Extérieur seulement",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "osmChecked": false,
-        "mapsChecked": false,
-        "mapsHasPhoto": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "description": "Cimetière militaire français du lieu-dit de la Belle-Motte, à Aiseau (Aiseau-Presles).\nSelon l'article Wikipédia consacré à Aiseau, qui s'appuie sur « Mémoire et Souvenirs d'Aiseau » de Marie-Rose Piefort, il rassemble des soldats tombés lors de la bataille de Charleroi, du 21 au 23 août 1914, notamment autour de la ferme de la Belle-Motte, qui brûla pendant les combats. 4 057 soldats français y sont inhumés : 1 182 dans des tombes, 2 875 dans deux ossuaires. Les soldats allemands, d'abord enterrés là aussi, ont ensuite été transférés au cimetière de Vladslo.\nL'article le dit construit après la guerre ; la Wallonie indique qu'il a été créé en 1917 par les Allemands. Les datations varient selon les sources.\nIl est l'un des 16 sites wallons inscrits le 20 septembre 2023 sur la Liste du patrimoine mondial de l'UNESCO, dans le bien « Sites funéraires et mémoriels de la Première Guerre mondiale (Front Ouest) ».\nSur place, les piliers de l'entrée portent l'inscription « Cimetière français de Belle-Motte » et les dates 1914 et 1918.",
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nWallonie, « 16 sites funéraires de la Première guerre mondiale reconnus par l'UNESCO » | https://wallonie.be/fr/actualites/16-sites-funeraires-de-la-premiere-guerre-mondiale-reconnus-par-lunesco\nInscription des piliers de l'entrée et observation sur place, le 18 décembre 2026",
+        "osm_ref": "way/136416425",
+        "maps_ref": "https://maps.app.goo.gl/G8SHjQEapHntycsJ9",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692097097.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692099608.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692101589.jpg"
+        ]
       }
     },
     {
