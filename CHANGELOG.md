@@ -6,6 +6,12 @@
 
 ---
 
+- LE SON HORS DU TRACÉ (v3.7.619). Décidé par Stefan le 18/12/2026, après l'essai de la Belle-Motte (« la vibration me semble légère, Wikiloc fait un son assez strident, ça m'a déjà évité pas mal de fois de quitter un circuit » ; puis « un rappel »).
+  - Pendant le suivi, quand « Hors du tracé » apparaît (à plus de 50 m), un son aigu (six bips) et une vibration ; puis un rappel toutes les 30 secondes tant qu'on reste dehors. Pas de son en allant au départ. Ressorti du tracé moins de 10 secondes après la dernière alarme (la position qui hésite au bord), pas de nouvelle alarme tout de suite : le rappel suit.
+  - Un détour voulu : l'icône de haut-parleur, au bout de la ligne « Hors du tracé », coupe le son jusqu'au retour sur le tracé.
+  - Limites, Heripia étant une page web : l'alarme ne sonne que l'écran allumé, Heripia devant (le suivi garde l'écran allumé) ; le son suit le volume multimédia ; sur iPhone, pas de vibration, et le mode silencieux coupe le son.
+  - L'aide le dit.
+
 - LE DÉPART D'UN CIRCUIT, AU SUIVI (v3.7.618). Décidé par Stefan le 18/12/2026, après l'essai de la Belle-Motte.
   - Sur le tracé, mais loin du départ : le tableau vise toujours le départ (« Départ à 1,2 km, vers le nord »), et « Commencer ici » fait partir la marche de là. Une boucle se fait alors en entier et se termine où l'on a commencé (« ça aide pour reprendre la voiture ») ; un aller simple compte depuis ce point jusqu'à l'arrivée. Avant, rejoindre le tracé n'importe où faisait commencer là, sans proposer le départ, et une boucle s'arrêtait à son départ officiel. À moins de 100 m du départ, le long du tracé, la marche commence comme avant, sans rien demander.
   - « Itinéraire » : rejoindre le départ en voiture. Dans le suivi, quand le départ est à plus d'un kilomètre, et sur l'écran du circuit (icône de voiture, en tête des actions). Sur Android, le téléphone propose l'appli (Maps, OsmAnd, Waze…), comme l'appli des marches ADEPS ; sur iPhone, Plans d'Apple ; sur PC, Google Maps.

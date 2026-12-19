@@ -52,6 +52,7 @@ export function followTitle(name) {
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
  * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
+ * @param {() => void} opts.onMute le son hors du tracé coupé, jusqu'au retour sur le tracé
  */
 export function mountFollowScreen(host, opts) {
     const top = document.createElement('div');
@@ -91,6 +92,7 @@ export function mountFollowScreen(host, opts) {
                 <div class="wb-off" data-off hidden>
                     <i data-lucide="alert-triangle"></i>
                     <span><b>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
+                    <button type="button" class="wb-mute" data-mute aria-label="Couper le son jusqu'au retour sur le tracé"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
                 </div>
             </div>
         </div>
@@ -141,6 +143,7 @@ export function mountFollowScreen(host, opts) {
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
     $('[data-start-here]').addEventListener('click', opts.onStartHere);
     $('[data-start-car]').addEventListener('click', opts.onStartCar);
+    $('[data-mute]').addEventListener('click', opts.onMute);
     invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
         if (inviteHelp) opts.onHelp();
         else opts.onRetry();
@@ -218,6 +221,16 @@ export function mountFollowScreen(host, opts) {
                 board.hidden = true;
             }
             host.classList.toggle('has-invite', noPosition);
+        },
+        /**
+         * Le son hors du tracé coupé (jusqu'au retour sur le tracé), ou non.
+         * @param {boolean} on
+         */
+        setMuted(on) {
+            const btn = $('[data-mute]');
+            btn.classList.toggle('is-muted', on);
+            btn.disabled = on;
+            btn.setAttribute('aria-label', on ? 'Son coupé jusqu\'au retour sur le tracé' : 'Couper le son jusqu\'au retour sur le tracé');
         },
         /** @param {boolean} on l'écran reste allumé */
         setWake(on) {

@@ -148,6 +148,7 @@ import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
 import { openDirections } from './directions.js';
+import { createOffTrackAlarm, unlockAlarmSound, playAlarm } from './off-track-alarm.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
 } from './follow-screen.js';
@@ -227,6 +228,7 @@ let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitt
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
 let _fwWake = null;        // l'écran maintenu allumé
+let _fwAlarm = null;       // le son hors du tracé, et son rappel
 let _stopConfirmed = false; // la croix ou « Arrêter » : le Back qui suit arrête le suivi sans question
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
@@ -1226,6 +1228,8 @@ function readPositionOnce() {
 function followCircuit() {
     const circuit = getActiveCircuit();
     if (!_cs || _fw || !circuitHasTrace(circuit)) return;
+    // Dans le geste : sans lui, le navigateur ne laisserait pas sonner l'alarme.
+    unlockAlarmSound();
     const track = Array.isArray(circuit.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
     const steps = (state.currentCircuit || []).filter(f => f?.geometry?.coordinates);
     // Les lieux sur le tracé : leur point d'accès s'il y en a un (là où le tracé
@@ -1265,7 +1269,9 @@ function showFollow() {
         onRetry: retryPosition,
         onStartHere: startFollowHere,
         onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
+        onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
+    _fwAlarm = createOffTrackAlarm({ ring: playAlarm });
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
@@ -1313,6 +1319,7 @@ function stepName(index) {
 function closeFollowScreen() {
     if (!_fw) return;
     _fwWake.stop();
+    _fwAlarm.stop();
     _fw.remove();
     _fwArrows.remove();
     _fwLine.remove();
@@ -1320,6 +1327,7 @@ function closeFollowScreen() {
     _fwArrows = null;
     _fwLine = null;
     _fwWake = null;
+    _fwAlarm = null;
     if (_overlay) {
         _overlay.classList.remove('is-follow');
         // Le bouton des fonds retrouve sa place, en haut à droite.
@@ -1358,6 +1366,10 @@ function followPosition(ll) {
     const s = run.tracker ? run.tracker.update(ll) : null;
     run.last = s;
     _fw.setBoard(s, stepName);
+    // Hors du tracé (pas en allant au départ) : le son, puis son rappel.
+    const off = !!(s?.off && !s.toStart);
+    _fwAlarm.set(off);
+    if (!off) _fw.setMuted(false);
     const far = isFarFromDestination(ll);
     // Pas de pointillé de l'autre bout du monde : la carte reste sur la
     // destination (planche 09).
@@ -1432,6 +1444,7 @@ function followGpsError(err) {
         removePuck();
         _fwLine.clear();
         _awaitingPermission = true;
+        _fwAlarm.set(false);
         _fw.setGps('blocked');
         return;
     }
@@ -1442,6 +1455,7 @@ function followGpsError(err) {
     _gpsErrStreak++;
     if (_gpsErrStreak >= GPS_LOSS_STREAK) {
         removePuck();
+        _fwAlarm.set(false); // plus de position : plus de rappel
         _fw.setGps('acquiring');
     }
 }

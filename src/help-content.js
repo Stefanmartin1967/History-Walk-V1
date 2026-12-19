@@ -815,9 +815,14 @@ export const GUIDE_MES_CIRCUITS = {
                 tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
                 distance pour y arriver, le long du tracé)</span>. À plus de 50 m du tracé, il
-                l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, et un
-                pointillé vous relie au point le plus proche du tracé ; la progression reprend
-                quand vous le rejoignez. Heripia n'enregistre pas votre marche : ni vitesse, ni
+                l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
+                son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez
+                dehors ; un pointillé vous relie au point le plus proche du tracé, et la
+                progression reprend quand vous le rejoignez. Un détour voulu ? L'icône de
+                haut-parleur coupe le son jusqu'au retour sur le tracé. Le son suit le
+                <strong>volume multimédia</strong> du téléphone, et ne sonne que l'écran allumé,
+                Heripia devant <span class="help-muted">(sur iPhone, pas de vibration, et le mode
+                silencieux coupe le son)</span>. Heripia n'enregistre pas votre marche : ni vitesse, ni
                 dénivelé parcouru.</p>
                 <p><strong>⚠️ Encore en test.</strong> Le suivi fonctionne, mais nous n'avons
                 pas terminé toutes les vérifications terrain. <strong>Gardez votre application
