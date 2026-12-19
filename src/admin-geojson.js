@@ -8,6 +8,7 @@ import { getPoiId, isCandidate, deriveZoneSafe, movedPosition } from './utils.js
 import { PERSONAL_KEYS } from './config.js';
 import { BASE_KEY } from './overlay-base.js';
 import { ORIG_KEY } from './candidate-edits.js';
+import { TERRAIN_KEYS } from './terrain-mark.js';
 
 // `keepCandidates` : faut-il laisser passer les candidats Scout non curés
 // (`properties.candidate`) ? Défaut = false (sûr) → ils sont EXCLUS. Un candidat
@@ -90,6 +91,8 @@ export function generateMasterGeoJSONData(excludedIds = [], { keepCandidates = f
             // garde candidate:true (et n'arrive ici que sur le chemin keepCandidates,
             // i.e. un brouillon admin-only ; ailleurs il est exclu en amont).
             if (properties.candidate === false) delete properties.candidate;
+            // Lieu de terrain validé : l'overlay porte la marque à null.
+            TERRAIN_KEYS.forEach(k => { if (properties[k] == null || properties[k] === '') delete properties[k]; });
 
             // Blindage : l'ID unifié ne doit pas être écrasé par une vieille valeur dans userData.
             if (standardizedHWID) {

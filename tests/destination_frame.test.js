@@ -37,7 +37,7 @@ describe('computeDestinationFrame', () => {
         expect(computeDestinationFrame(undefined)).toBeNull();
     });
 
-    it("un lieu « Existence à confirmer » ne compte pas : un visiteur ne le voit pas", () => {
+    it("un lieu « Caché aux visiteurs » ne compte pas : un visiteur ne le voit pas", () => {
         const frame = computeDestinationFrame([
             place('A', 33.80, 10.90),
             place('B', 33.85, 10.95),
@@ -92,7 +92,7 @@ describe('currentDestinationFrame', () => {
 // quand la position est à plus de 10 km du cadre ; il donne la distance au lieu
 // le plus proche.
 describe('currentDestinationPlaces', () => {
-    it('les lieux du cadre : sans ceux de l’appareil, ni « Existence à confirmer », ni lieux du Scout à valider', () => {
+    it('les lieux du cadre : sans ceux de l’appareil, ni « Caché aux visiteurs », ni lieux du Scout à valider', () => {
         const perso = place('PERSO', 34.50, 11.50);
         state.loadedFeatures = [
             place('A', 33.80, 10.90),

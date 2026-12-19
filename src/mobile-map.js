@@ -1488,7 +1488,11 @@ async function addPlace() {
         leaveMapFor('fiche');
         return;
     }
+    // Lieu de terrain (admin) : caché aux visiteurs, à valider, avec le circuit
+    // suivi s'il y en a un (terrain-mark.js ; sans effet pour un visiteur).
+    const followed = _fwRun ? getActiveCircuit() : null;
     RichEditor.openForCreate(position.latitude, position.longitude, [], {
+        terrain: { circuit: followed ? { id: followed.id, name: followed.name } : null },
         onCreated: (index) => {
             if (!_active) return;
             leaveMapFor('fiche');

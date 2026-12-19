@@ -596,7 +596,12 @@ export const GUIDE_LIEU = {
                 <p><strong>Sur téléphone</strong> : <strong>« Ajout »</strong> <span
                 class="help-muted">(ou « Nouveau lieu » pendant le suivi d'un circuit)</span>
                 capture votre position, puis la même fiche <strong>« Nouveau lieu »</strong>
-                s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>`,
+                s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>
+                <p class="help-muted">Pour l'administrateur, un lieu créé ainsi est un
+                <strong>lieu de terrain à valider</strong> : il est <strong>« Caché aux
+                visiteurs »</strong>, et sa fiche dit quand il a été créé et pendant quel
+                circuit. Une fois relu, <strong>« Valider &amp; enregistrer »</strong> le
+                rend visible.</p>`,
         },
         {
             heading: `2 · Éditer un lieu`,

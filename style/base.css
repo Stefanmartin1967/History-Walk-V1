@@ -355,7 +355,8 @@ body {
 /* Ligne « Candidat à curer » (réunif C1b) : cachée sauf pour un candidat Scout.
    [hidden] doit l'emporter sur le display:flex de .fiche-row. */
 .fiche-row[hidden] { display: none !important; }
-#rich-poi-candidate-row .lbl .t { color: var(--warn-fg); } /* candidat = attention */
+#rich-poi-candidate-row .lbl .t,
+#rich-poi-terrain-row .lbl .t { color: var(--warn-fg); } /* candidat, lieu de terrain = attention */
 
 /* Mobile : paires repliées en 1 colonne (standard formulaire mobile).
    Indispensable car la grille 1fr 1fr déborde sinon : les <input>/<select>

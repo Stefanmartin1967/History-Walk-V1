@@ -1,0 +1,77 @@
+// terrain-mark.js
+// La marque d'un lieu créé sur le terrain (note de conception « Saisie sur le
+// terrain », 19/12/2026). Un lieu que l'admin crée sur le téléphone est caché
+// aux visiteurs d'office (drapeau `introuvableCarte`, « Caché aux visiteurs ») et
+// porte la date de sa création et, s'il est né pendant un suivi, le circuit
+// suivi. C'est cette marque, et pas le drapeau, qui fait de lui un lieu à
+// valider : un lieu disparu, caché lui aussi, n'en est pas un. « Valider &
+// enregistrer » enlève la marque et le drapeau.
+//
+// La marque est un champ du lieu, publié avec lui : c'est ainsi qu'elle passe du
+// téléphone au PC (le lieu, caché, n'est montré à aucun visiteur).
+
+import { getPoiProp } from './utils.js';
+
+const DATE = 'terrainDate';             // 'AAAA-MM-JJ'
+const CIRCUIT_ID = 'terrainCircuitId';  // le circuit suivi, s'il y en avait un
+const CIRCUIT_NAME = 'terrainCircuit';  // son nom à ce moment-là
+
+/**
+ * Les champs à poser sur un lieu créé sur le terrain.
+ * @param {{id?: string, name?: string}|null} circuit le circuit suivi, ou null
+ * @param {Date} [now]
+ * @returns {object}
+ */
+export function newTerrainMark(circuit, now = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const mark = {
+        introuvableCarte: true,
+        [DATE]: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    };
+    if (circuit?.id) {
+        mark[CIRCUIT_ID] = circuit.id;
+        mark[CIRCUIT_NAME] = circuit.name || '';
+    }
+    return mark;
+}
+
+/**
+ * Les champs qui valident un lieu de terrain : la marque part, le lieu devient
+ * visible. `null` retire la clé (custom) ou la masque dans l'overlay (publié) ;
+ * la publication retire les clés nulles (admin-geojson.js).
+ * @returns {object}
+ */
+export function validatedTerrainMark() {
+    return { introuvableCarte: false, [DATE]: null, [CIRCUIT_ID]: null, [CIRCUIT_NAME]: null };
+}
+
+/** Les clés de la marque (la publication retire celles qui sont nulles). */
+export const TERRAIN_KEYS = [DATE, CIRCUIT_ID, CIRCUIT_NAME];
+
+/**
+ * La marque d'un lieu, ou null s'il n'a pas été créé sur le terrain.
+ * @param {object} feature
+ * @returns {{date: string, circuitId: string|null, circuit: string|null}|null}
+ */
+export function terrainMark(feature) {
+    const date = getPoiProp(feature, DATE);
+    if (!date) return null;
+    return {
+        date,
+        circuitId: getPoiProp(feature, CIRCUIT_ID) || null,
+        circuit: getPoiProp(feature, CIRCUIT_NAME) || null,
+    };
+}
+
+/**
+ * « Créé sur le terrain le 19/12/2026, pendant « Boucle … » ».
+ * @param {{date: string, circuit: string|null}} mark
+ * @returns {string}
+ */
+export function terrainMarkText(mark) {
+    const [y, m, d] = String(mark.date).split('-');
+    const when = y && m && d ? `${d}/${m}/${y}` : mark.date;
+    return mark.circuit
+        ? `Créé sur le terrain le ${when}, pendant « ${mark.circuit} »`
+        : `Créé sur le terrain le ${when}`;
+}

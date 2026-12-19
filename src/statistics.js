@@ -55,7 +55,7 @@ export const MATERIAL_RANKS = [
 export function calculateStats() {
     // 1. POIs Visités (Base de référence pour la Gamification)
     // Sur les lieux MONTRÉS à l'utilisateur (isShownToUser) : ni supprimés, ni
-    // « Existence à confirmer » masqués — avant le 18/10/2026, un visiteur avait
+    // « Caché aux visiteurs » masqués — avant le 18/10/2026, un visiteur avait
     // 16 lieux invisibles dans son total et ne pouvait jamais atteindre 100 %.
     // Les visités sont pris dans le même ensemble (jamais plus que le total).
     // Les captures Scout à curer (candidats) n'y entrent pas non plus : ce ne

@@ -30,7 +30,7 @@ export function getSearchResults(query, features = state.loadedFeatures) {
     if (!normalizedQuery) return [];
 
     const filteredFeatures = features.filter(f => {
-        // Ni lieu supprimé, ni « Existence à confirmer » que la carte masque
+        // Ni lieu supprimé, ni « Caché aux visiteurs » que la carte masque
         // (toujours pour un visiteur) : même règle que la carte.
         if (!isShownToUser(f)) return false;
 

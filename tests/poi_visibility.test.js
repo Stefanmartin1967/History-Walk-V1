@@ -38,7 +38,7 @@ describe('isHiddenUnconfirmed', () => {
         expect(isHiddenUnconfirmed(place('HW-B'))).toBe(false);
     });
 
-    it('lit l\'overlay : « Existence à confirmer » posé localement compte', () => {
+    it('lit l\'overlay : « Caché aux visiteurs » posé localement compte', () => {
         expect(isHiddenUnconfirmed(place('HW-A', {}, { introuvableCarte: true }))).toBe(true);
     });
 
@@ -51,7 +51,7 @@ describe('isHiddenUnconfirmed', () => {
 });
 
 describe('isShownToUser', () => {
-    it('ni supprimé ni « Existence à confirmer » masqué → montré', () => {
+    it('ni supprimé ni « Caché aux visiteurs » masqué → montré', () => {
         expect(isShownToUser(place('HW-A'))).toBe(true);
     });
 
@@ -60,7 +60,7 @@ describe('isShownToUser', () => {
         expect(isShownToUser(place('HW-A'))).toBe(false);
     });
 
-    it('« Existence à confirmer » masqué → pas montré', () => {
+    it('« Caché aux visiteurs » masqué → pas montré', () => {
         expect(isShownToUser(place('HW-A', { introuvableCarte: true }))).toBe(false);
     });
 });
