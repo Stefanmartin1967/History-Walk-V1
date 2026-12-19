@@ -136,7 +136,8 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 .mmap-ctl-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: flex-end;
     padding: 0 12px 12px;
 }
 
@@ -1062,9 +1063,11 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
    droite, le bouton des fonds (déplacé par mobile-map.js : sa place en haut
    est sous la carte du titre) puis l'icône de position ; à gauche, seul,
    « Nouveau lieu », qui n'est pas un geste du suivi. Pas de zoom : on zoome
-   au doigt, comme sur le reste de la carte. */
+   au doigt, comme sur le reste de la carte. Au centre du bas, « Note »
+   (19/12/2026, Design 1A). Hors du suivi, « Nouveau lieu » reste en bas à
+   gauche, et « Note » est dans le dock. */
 .mmap-fw-ctl,
-.mmap-fw-add {
+.mmap-fw-note {
     display: none;
 }
 .mmap-ui.is-follow .mmap-cs-back,
@@ -1088,10 +1091,15 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     grid-column: 3;
     grid-row: 1;
 }
-.mmap-ui.is-follow .mmap-fw-add {
-    display: grid;
+.mmap-ui.is-follow .mmap-add {
     grid-column: 1;
     grid-row: 2;
+}
+.mmap-ui.is-follow .mmap-fw-note {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
 }
 .mmap-ui.is-follow .mmap-pos {
     grid-column: 3;
@@ -1100,7 +1108,8 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 /* Sous l'aperçu d'un lieu, l'icône de position seule reste ; l'encadré sans
    position prend le bas de l'écran. */
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
-.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-add,
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-add,
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-note,
 .mmap-ui.is-follow.has-invite .mmap-ctl-row,
 .mmap-ui.is-follow.has-ask .mmap-ctl-row {
     display: none;
@@ -1435,4 +1444,169 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     font-size: 12px;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   NOTE DE BALADE (« Saisie sur le terrain », PR B1, 19/12/2026)
+   ============================================================
+   « Note » au centre du bas pendant le suivi (Design 1A), dans le dock
+   sinon ; la feuille « Nouvelle note » (Design 1C) monte du bas et grandit
+   avec le texte (walk-note-sheet.js). */
+.mmap-fw-note {
+    position: relative;
+    width: auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+}
+.mmap-fw-note svg {
+    width: 20px;
+    height: 20px;
+}
+/* Le compte des notes qui attendent le réseau (admin, Design 1F). */
+.mmap-note-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: var(--warn-fg);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--surface);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.mmap-note-badge[hidden] {
+    display: none;
+}
+.mmap-dock-btn .mmap-note-badge {
+    top: 4px;
+    right: auto;
+    left: calc(50% + 6px);
+}
+
+.wn-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1400;
+    pointer-events: auto;
+}
+.wn-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 12, 27, .18);
+}
+.wn-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100% - 12px);
+    box-sizing: border-box;
+    padding: 10px 16px calc(16px + var(--mmap-safe-bottom, 0px));
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 34px rgba(2, 12, 27, .22);
+    animation: pvSheetUp .22s cubic-bezier(.2, .7, .3, 1);
+}
+.wn-grip {
+    align-self: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+}
+.wn-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+}
+.wn-title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--brand);
+}
+/* Le champ grandit avec le texte (sa hauteur posée par le script) ; la
+   feuille bornée, il rétrécit et défile. */
+.wn-text {
+    flex: 0 1 auto;
+    min-height: 76px;
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    overflow-y: auto;
+    border: 2px solid var(--brand);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.wn-text:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.wn-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+.wn-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.wn-meta svg {
+    width: 14px;
+    height: 14px;
+}
+.wn-acts {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.wn-btn {
+    flex: 1;
+    height: 48px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.wn-btn.is-primary {
+    flex: 1.6;
+    border: 0;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+.wn-btn:disabled {
+    opacity: .45;
+    cursor: default;
 }

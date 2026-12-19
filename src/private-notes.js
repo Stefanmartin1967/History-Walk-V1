@@ -107,6 +107,36 @@ export async function writeNoteFile(mapId, poiId, text, expectedSha) {
     return result?.content?.sha || null;
 }
 
+// ─── Notes de balade (« Saisie sur le terrain », PR B1, 19/12/2026) ───────────
+// Un fichier par note, dans un sous-dossier : `<mapId>/balades/<id>.json`.
+// Le sous-dossier n'est pas lu par listNoteFiles (qui ne garde que les fichiers
+// `note_*.txt` du dossier de la destination). Une note ne change pas après son
+// envoi : elle est créée, jamais réécrite.
+
+/** Chemin d'une note de balade dans le dépôt privé. */
+export function walkNotePath(mapId, id) {
+    const safeId = String(id).replace(/[^a-zA-Z0-9-_]/g, '_');
+    return `${mapId}/balades/${safeId}.json`;
+}
+
+/**
+ * Crée le fichier d'une note de balade. GitHub refuse (422) si le fichier
+ * existe déjà : c'est le cas d'un envoi arrivé dont la réponse s'est perdue.
+ * L'appelant le compte comme envoyé.
+ */
+export async function writeWalkNoteFile(note) {
+    const token = getStoredToken();
+    if (!token) throw new Error('Jeton GitHub manquant');
+    const body = JSON.stringify({ v: 1, ...note }, null, 2);
+    const bytes = new TextEncoder().encode(body);
+    await uploadFileToGitHub(
+        new File([bytes], `${note.id}.json`, { type: 'application/json' }),
+        token, GITHUB_OWNER, GITHUB_WORK_REPO, walkNotePath(note.mapId, note.id),
+        `travail: note de balade ${note.id}`,
+        { create: true }
+    );
+}
+
 /** Supprime la note du dépôt, CETTE version seulement (expectedSha). */
 export async function removeNoteFile(mapId, poiId, expectedSha) {
     const token = getStoredToken();
