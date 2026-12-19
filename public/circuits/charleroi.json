@@ -121,27 +121,85 @@
   },
   {
     "id": "HW-01MA475VE9N9F4E2966BCW4JF3",
-    "name": "Boucle autour de Château de la Belle-Motte",
-    "file": "charleroi/Boucle autour de Château de la Belle-Motte.gpx",
+    "name": "Boucle autour de Cimetière français de belle motte",
+    "file": "charleroi/Boucle autour de Cimetière français de belle motte.gpx",
     "description": "",
-    "distance": "6.7 km",
+    "distance": "6.9 km",
     "isOfficial": true,
     "hasRealTrack": true,
-    "zone": "Fosses-la-Ville",
+    "zone": "Aiseau-Presles",
     "poiIds": [
-      "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF",
+      "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+      "HW-01MA4P7AA1JTA93WPE228XWJXS",
       "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
+      "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+      "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+      "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
       "HW-01M6EV510SFM3R6MVHB11MRPF6",
-      "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF"
+      "HW-01MA4MPQGFYDCQ388BMV0VZ357"
     ],
-    "trackHash": "194-ea2aaa7b",
-    "stepsHash": "4-3e3d587c",
-    "ascend": 132,
+    "trackHash": "198-a7147189",
+    "stepsHash": "8-0dc2e8b6",
+    "ascend": 120,
     "routing": {
       "variant": "chemins",
       "force": 0,
       "avoid": true,
       "weight": 100
+    },
+    "waypoints": {
+      "ids": [
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+        "HW-01MA4P7AA1JTA93WPE228XWJXS",
+        "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
+        "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+        "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+        "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
+        "HW-01M6EV510SFM3R6MVHB11MRPF6",
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357"
+      ],
+      "passages": {
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357>HW-01MA4P7AA1JTA93WPE228XWJXS#0": [
+          [
+            50.403553,
+            4.600847
+          ],
+          [
+            50.405441,
+            4.598315
+          ],
+          [
+            50.405837,
+            4.594839
+          ],
+          [
+            50.406666,
+            4.592539
+          ]
+        ],
+        "HW-01M6EV510SFM3R6MVHB11MRPF6>HW-01MA4MPQGFYDCQ388BMV0VZ357#0": [
+          [
+            50.418912,
+            4.590825
+          ],
+          [
+            50.415286,
+            4.591341
+          ],
+          [
+            50.412839,
+            4.59707
+          ],
+          [
+            50.407937,
+            4.598918
+          ],
+          [
+            50.407921,
+            4.603776
+          ]
+        ]
+      }
     }
   }
 ]
