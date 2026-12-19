@@ -6,6 +6,12 @@
 
 ---
 
+- NOM AUTOMATIQUE D'UN CIRCUIT RESTÉ SUR UN ANCIEN NOM (v3.7.626). Demandée par Stefan le 19/12/2026 (« Boucle autour de Cimetière français de belle motte », le départ s'appelant désormais « Cimetière français de Belle-Motte »).
+  - Cause : le Centre de contrôle ne reconnaissait un nom automatique que d'après les noms du GPX publié. Retracé et renommé dans la même publication, le circuit avait un GPX déjà à jour et un nom calculé avant le renommage : plus rien ne le proposait.
+  - Le nom est désormais reconnu d'après les noms du GPX publié, des fiches publiées et des fiches actuelles, sans tenir compte de la casse, des accents, des traits d'union, des apostrophes ni des espaces. « Modifications » propose alors le nom à jour (ligne « Nom »), aussi pour un circuit jamais publié.
+  - Un nom tapé à la main n'est jamais touché ; un nom automatique déjà à jour, même rendu unique (« via … », « (2) »), non plus.
+  - À la publication, le nom proposé n'est pris que si le circuit porte encore le nom jugé par le Centre de contrôle.
+
 - LES NOTES DE BALADE DES VISITEURS (v3.7.625). « Saisie sur le terrain », PR B2, validée par Stefan le 19/12/2026.
   - Les notes d'un visiteur suivent sa synchronisation Google (fichier de la destination : `walkNotes`, `deletedWalkNotes`) ; réunies sans question, une note ne se modifie pas ; une note supprimée ne revient pas d'un autre appareil.
   - Sur l'écran d'un circuit (téléphone), « Mes notes de cette balade », sous les étapes, s'il y en a.

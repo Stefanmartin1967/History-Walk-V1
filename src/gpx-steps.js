@@ -134,6 +134,27 @@ export function isAutoCircuitName(name, firstName, lastName, isLoop) {
     return n.startsWith(base) && /^ \(\d+\)$/.test(n.slice(base.length));
 }
 
+// Casse, accents, traits d'union, apostrophes et espaces ignorés.
+const looseName = (s) => String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[-\u2010-\u2015'\u2019]/g, ' ')
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Même question qu'isAutoCircuitName, sans tenir compte de la casse, des
+ * accents, des traits d'union, des apostrophes ni des espaces : « Boucle autour
+ * de Cimetière français de belle motte » est le nom automatique d'une boucle
+ * dont le départ s'appelle désormais « Cimetière français de Belle-Motte ».
+ * Un nom qui ne diffère du nom automatique que par ces détails n'a pas été
+ * choisi à la main (19/12/2026).
+ */
+export function isLooseAutoCircuitName(name, firstName, lastName, isLoop) {
+    const base = looseName(autoCircuitBaseName(firstName, lastName, isLoop));
+    const n = looseName(name);
+    if (n === base || n.startsWith(`${base} via `)) return true;
+    return n.startsWith(base) && /^ \(\d+\)$/.test(n.slice(base.length));
+}
+
 // Empreintes des étapes des GPX publiés pendant la session (par id de
 // circuit) : après une publication, on se fie à ce qu'on vient d'écrire
 // plutôt qu'à une relecture du serveur, qui peut être en retard.

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     gpxStepsOf, parseGpxSteps, stepsFingerprint, describeStepChanges,
-    autoCircuitBaseName, isAutoCircuitName, rememberPublishedSteps, publishedStepsFingerprint,
+    autoCircuitBaseName, isAutoCircuitName, isLooseAutoCircuitName, rememberPublishedSteps, publishedStepsFingerprint,
 } from '../src/gpx-steps.js';
 import { escapeXml } from '../src/utils.js';
 
@@ -109,6 +109,23 @@ describe('nom automatique', () => {
         expect(isAutoCircuitName('Les mosquées du sud', 'A', 'B', false)).toBe(false);
         expect(isAutoCircuitName('Circuit de A à B et retour', 'A', 'B', false)).toBe(false);
         expect(isAutoCircuitName('Circuit de A à C', 'A', 'B', false)).toBe(false);
+    });
+
+    // 19/12/2026 : « belle motte » → « Belle-Motte ».
+    it('comparaison souple : casse, accents, traits d’union et espaces ignorés', () => {
+        const loose = (n) => isLooseAutoCircuitName(n, 'Cimetière français de Belle-Motte', 'Cimetière français de Belle-Motte', true);
+        expect(loose('Boucle autour de Cimetière français de belle motte')).toBe(true);
+        expect(loose('Boucle autour de cimetiere francais de  Belle - Motte')).toBe(true);
+        expect(loose('Boucle autour de Cimetière français de belle motte (2)')).toBe(true);
+        expect(loose('Boucle autour de Cimetière français de belle motte via Chapelle')).toBe(true);
+        expect(isLooseAutoCircuitName("Circuit de Chapelle d'Ongnies à B", 'Chapelle d’Ongnies', 'B', false)).toBe(true);
+    });
+
+    it('comparaison souple : un nom tapé à la main reste un nom tapé à la main', () => {
+        const loose = (n) => isLooseAutoCircuitName(n, 'Cimetière français de Belle-Motte', 'Cimetière français de Belle-Motte', true);
+        expect(loose('Autour du cimetière français')).toBe(false);
+        expect(loose('Boucle autour de Cimetière français de belle motte et retour')).toBe(false);
+        expect(loose('Boucle autour de Cimetière de Belle-Motte')).toBe(false);
     });
 });
 
