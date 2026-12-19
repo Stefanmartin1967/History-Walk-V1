@@ -137,6 +137,51 @@ export async function writeWalkNoteFile(note) {
     );
 }
 
+/**
+ * Les notes de balade d'une destination dans le dépôt : [{ id, sha }], en UNE
+ * requête (le dossier). [] si le dossier n'existe pas. LÈVE si la lecture échoue.
+ * @returns {Promise<Array<{id: string, sha: string}>>}
+ */
+export async function listWalkNoteFiles(mapId) {
+    const token = getStoredToken();
+    if (!token) throw new Error('Jeton GitHub manquant');
+    const res = await fetchWithTimeout(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_WORK_REPO}/contents/${mapId}/balades`,
+        { cache: 'no-store', headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } }
+    );
+    if (res.status === 404) return [];
+    if (!res.ok) throw new Error(`Notes de balade illisibles (HTTP ${res.status})`);
+    const items = await res.json();
+    return (Array.isArray(items) ? items : [])
+        .map(it => {
+            const m = it?.type === 'file' && /^(.+)\.json$/.exec(it.name || '');
+            return m ? { id: m[1], sha: it.sha } : null;
+        })
+        .filter(Boolean);
+}
+
+/** Une note de balade du dépôt (son contenu), ou null si elle n'y est plus. LÈVE sinon. */
+export async function readWalkNoteFile(mapId, id) {
+    const token = getStoredToken();
+    if (!token) throw new Error('Jeton GitHub manquant');
+    const res = await fetchWithTimeout(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_WORK_REPO}/contents/${walkNotePath(mapId, id)}`,
+        { cache: 'no-store', headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' } }
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Note de balade illisible (HTTP ${res.status})`);
+    const data = await res.json();
+    return JSON.parse(data.content ? decodeBase64Utf8(data.content) : '{}');
+}
+
+/** « Traitée » : la note de balade quitte le dépôt (son historique reste dans Git). */
+export async function removeWalkNoteFile(mapId, id, expectedSha) {
+    const token = getStoredToken();
+    if (!token) throw new Error('Jeton GitHub manquant');
+    await deleteFileFromGitHub(token, GITHUB_OWNER, GITHUB_WORK_REPO, walkNotePath(mapId, id),
+        `travail: note de balade traitée ${id}`, expectedSha ? { expectedSha } : {});
+}
+
 /** Supprime la note du dépôt, CETTE version seulement (expectedSha). */
 export async function removeNoteFile(mapId, poiId, expectedSha) {
     const token = getStoredToken();

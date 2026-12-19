@@ -2,6 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+// « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
+vi.mock('../src/a-traiter.js', () => ({
+    countATraiter: async () => ({ places: 0, notes: 0 }),
+    summaryText: () => '',
+}));
+
 // Centre de Contrôle (23/11/2026, maquette écrans 61-63 validée par Stefan) :
 // tableau de bord sans outils + « N lieux à vérifier » ; onglet Outils en groupes ;
 // les deux outils GeoJSON retirés.
@@ -83,11 +89,13 @@ describe('onglet Outils', () => {
         const tabs = [...document.querySelectorAll('.cc-nav-item')].map(b => b.dataset.tab);
         expect(tabs.slice(0, 4)).toEqual(['dashboard', 'changes', 'tools', 'maintenance']);
     });
-    it('groupes Lieux, Circuits, Destination ; plus de GeoJSON', async () => {
+    it('groupes Terrain, Lieux, Circuits, Destination ; plus de GeoJSON', async () => {
         renderTab('tools', diff(), {});
         await tick();
         const titles = [...content().querySelectorAll('.cc-section-title')].map(t => t.textContent);
-        expect(titles).toEqual(['Lieux', 'Circuits', 'Destination']);
+        // Terrain : « À traiter » (« Saisie sur le terrain », PR C1, 19/12/2026).
+        expect(titles).toEqual(['Terrain', 'Lieux', 'Circuits', 'Destination']);
+        expect(content().querySelector('#btn-cc-tool-a-traiter')).not.toBeNull();
         expect(content().querySelector('#btn-cc-tool-mode-donnees')).not.toBeNull();
         expect(content().querySelector('#btn-cc-upload-circuit-card')).not.toBeNull();
         expect(content().textContent).not.toContain('GeoJSON');

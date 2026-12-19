@@ -5,7 +5,8 @@
 // porte la date de sa création et, s'il est né pendant un suivi, le circuit
 // suivi. C'est cette marque, et pas le drapeau, qui fait de lui un lieu à
 // valider : un lieu disparu, caché lui aussi, n'en est pas un. « Valider &
-// enregistrer » enlève la marque et le drapeau.
+// enregistrer » enlève la date et le drapeau, mais garde le circuit : « À
+// traiter » propose ensuite de l'y ajouter (décidé par Stefan le 19/12/2026).
 //
 // La marque est un champ du lieu, publié avec lui : c'est ainsi qu'elle passe du
 // téléphone au PC (le lieu, caché, n'est montré à aucun visiteur).
@@ -36,13 +37,14 @@ export function newTerrainMark(circuit, now = new Date()) {
 }
 
 /**
- * Les champs qui valident un lieu de terrain : la marque part, le lieu devient
- * visible. `null` retire la clé (custom) ou la masque dans l'overlay (publié) ;
- * la publication retire les clés nulles (admin-geojson.js).
+ * Les champs qui valident un lieu de terrain : la date part, le lieu devient
+ * visible. Le circuit reste, jusqu'à la décision de l'y ajouter ou non (« À
+ * traiter »). `null` retire la clé (custom) ou la masque dans l'overlay
+ * (publié) ; la publication retire les clés nulles (admin-geojson.js).
  * @returns {object}
  */
 export function validatedTerrainMark() {
-    return { introuvableCarte: false, [DATE]: null, [CIRCUIT_ID]: null, [CIRCUIT_NAME]: null };
+    return { introuvableCarte: false, [DATE]: null };
 }
 
 /** Les clés de la marque (la publication retire celles qui sont nulles). */

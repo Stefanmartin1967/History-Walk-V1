@@ -1431,3 +1431,60 @@ html[data-theme="nuit"] .cc-hero {
     .hw-modal-footer.note-footer { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
     .hw-modal-footer.note-footer .btn { width: 100%; min-height: 46px; }
 }
+
+/* ================================================
+   « À TRAITER » (« Saisie sur le terrain », PR C1, 19/12/2026)
+   Onglet Outils → « À traiter » : balade par balade (Design 3B), ses
+   notes et ses lieux de terrain (a-traiter-ui.js).
+   ================================================ */
+.cc-at-count {
+    min-width: 22px; height: 22px; padding: 0 7px;
+    box-sizing: border-box;
+    border-radius: var(--radius-pill);
+    background: var(--warn-soft); color: var(--warn-fg);
+    font-size: 12px; font-weight: 700; line-height: 22px;
+    text-align: center; font-variant-numeric: tabular-nums;
+}
+.cc-at-count[hidden] { display: none; }
+.cc-at-eyebrow { font-weight: 400; color: var(--ink-soft); }
+.cc-at-summary { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 var(--space-md); }
+.cc-at-foot { font-size: 12.5px; color: var(--ink-soft); margin: var(--space-md) 0 0; }
+.cc-at-walk + .cc-at-walk { margin-top: var(--space-md); }
+.cc-at-walk-title {
+    font-family: "Fraunces", "Playfair Display", Georgia, serif;
+    font-size: 18px; font-weight: 500; color: var(--ink);
+    margin: 0;
+}
+.cc-at-walk-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.cc-at-walk .cc-section-title { margin: var(--space-md) 0 var(--space-xs, 4px); }
+.cc-at-list { list-style: none; margin: 0; padding: 0; }
+.cc-at-note,
+.cc-at-place {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+.cc-at-list > li:first-child { border-top: 0; }
+.cc-at-time {
+    width: 44px; flex-shrink: 0; padding-top: 2px;
+    font-size: 13px; font-weight: 600; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+.cc-at-text { flex: 1; min-width: 0; font-size: 14px; color: var(--ink); line-height: 1.4; white-space: pre-wrap; }
+.cc-at-place-txt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.cc-at-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.cc-at-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 600; color: var(--warn-fg);
+}
+.cc-at-chip i[data-lucide], .cc-at-chip svg { width: 14px; height: 14px; }
+.cc-at-hint { flex-basis: 100%; font-size: 12.5px; color: var(--ink-soft); }
+.cc-at-acts { flex-shrink: 0; display: flex; gap: var(--space-sm); }
+.cc-at-btn { height: 32px; font-size: 12.5px; }
+.cc-at-btn i[data-lucide], .cc-at-btn svg { width: 15px; height: 15px; }
+.cc-at-btn:disabled { opacity: .5; cursor: default; }
+.cc-conflict-banner .cc-at-btn { margin-left: auto; }
+/* La bulle de « Voir sur la carte ». */
+.cc-at-pop strong { display: block; font-size: 13px; }
+.cc-at-pop small { display: block; color: var(--ink-soft); font-size: 12px; }
+.cc-at-pop p { margin: 6px 0 0; font-size: 13.5px; white-space: pre-wrap; }

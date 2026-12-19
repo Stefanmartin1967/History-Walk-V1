@@ -6,6 +6,13 @@
 
 ---
 
+- À TRAITER, DE RETOUR DU TERRAIN (v3.7.623). « Saisie sur le terrain », PR C1, validée par Stefan le 19/12/2026 (Design 3B : balade par balade ; dans l'onglet Outils, pas d'onglet à lui).
+  - Centre de contrôle → Outils → « À traiter » (section Terrain), avec son compte ; sur le tableau de bord, une carte « À traiter · de retour du terrain » quand il y a quelque chose.
+  - Un bloc par balade (un circuit et un jour ; « Sans circuit » par jour), les plus récentes d'abord : ses notes de balade, lues dans le dépôt privé (« Voir sur la carte » : la carte va à l'endroit, la note dans une bulle ; « Traitée » : la note quitte le dépôt), et ses lieux de terrain à valider (« Ouvrir la fiche » : on valide dans l'éditeur, où l'on corrige le nom provisoire).
+  - Un lieu encore caché, dans un circuit, le dit : « à valider avant de l'ajouter au circuit ».
+  - « Valider & enregistrer » retire la date et le drapeau, mais garde le circuit : la PR C2 proposera d'y ajouter le lieu, à sa place.
+  - Sans jeton ou sans réseau, l'écran le dit (« Réessayer ») et montre quand même les lieux. Rien n'est publié depuis cet écran.
+
 - LA NOTE DE BALADE (v3.7.622). « Saisie sur le terrain », PR B1, validée par Stefan le 19/12/2026 (Design 1A et 1C) : ne rien oublier d'une balade, surtout à Djerba, où elle ne sera traitée qu'au retour.
   - « Note » : au centre du bas pendant le suivi, et dans le dock de la carte (et du Menu), à la place de « Ajout ». Pour tous.
   - « Nouveau lieu » passe en bas à gauche de la carte, comme pendant le suivi : un lieu découvert en voiture, sans circuit, se crée au même endroit.
