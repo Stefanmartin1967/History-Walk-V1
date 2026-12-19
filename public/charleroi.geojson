@@ -50148,23 +50148,29 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Fatima",
+        "Nom du site FR": "Chapelle (Rue Joseph Martin)",
         "Catégorie": "Chapelle",
         "HW_ID": "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
         "created_at": "2026-12-18T13:58:06.073Z",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "Sous-type": "À porte",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "description": "Chapelle de la rue Joseph Martin, à Aiseau.\nSur place, aucune plaque ne donne sa dédicace ; à l'intérieur, une bannière représente Notre-Dame de Fátima.",
+        "Source": "Observation sur place, le 18 décembre 2026",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4Q46FSJMF9DB4FYS6Y369T_1797693881547.jpg"
+        ]
       }
     },
     {
