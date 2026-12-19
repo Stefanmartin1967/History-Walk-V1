@@ -1488,3 +1488,13 @@ html[data-theme="nuit"] .cc-hero {
 .cc-at-pop strong { display: block; font-size: 13px; }
 .cc-at-pop small { display: block; color: var(--ink-soft); font-size: 12px; }
 .cc-at-pop p { margin: 6px 0 0; font-size: 13.5px; white-space: pre-wrap; }
+/* « Ajouter ici » fait (PR C2) : ce qui vient de changer, en tête. */
+.cc-at-done {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 var(--space-md);
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--ok-soft); color: var(--ok-fg);
+    font-size: 13px;
+}
+.cc-at-done i[data-lucide], .cc-at-done svg { width: 15px; height: 15px; flex-shrink: 0; }

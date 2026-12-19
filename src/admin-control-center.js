@@ -215,7 +215,14 @@ export async function openControlCenter(initialTab = 'dashboard') {
         togglePhotoSkip: togglePhotoSkip,
         removeAdminPhoto: removeAdminPhoto,
         bulkSetPhotoSkip: bulkSetPhotoSkip,
-        resolveConflicts: resolveConflicts
+        resolveConflicts: resolveConflicts,
+        // « À traiter » a modifié un circuit ou un lieu (PR C2, 19/12/2026) : le
+        // diff est recalculé avant de réafficher l'onglet.
+        refreshChanges: async () => {
+            reconcileLocalChanges(adminDraft, saveDraft, updateButtonBadge);
+            await prepareDiffAndPurge();
+            return diffData;
+        },
     };
 
     openControlCenterModal(diffData, callbacks);

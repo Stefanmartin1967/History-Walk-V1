@@ -602,7 +602,10 @@ export const GUIDE_LIEU = {
                 visiteurs »</strong>, et sa fiche dit quand il a été créé et pendant quel
                 circuit. Une fois relu, <strong>« Valider &amp; enregistrer »</strong> le
                 rend visible. Sur PC, <strong>Centre de contrôle → Outils → « À traiter »</strong>
-                réunit, balade par balade, ces lieux et les notes prises en marchant.</p>`,
+                réunit, balade par balade, ces lieux et les notes prises en marchant. Un lieu
+                validé, né pendant un circuit, y dit où il irait (« entre l'étape 4 et
+                l'étape 5 ») : <strong>« Ajouter ici »</strong> l'y met, sans retracer ;
+                « Tout publier » envoie ensuite le circuit.</p>`,
         },
         {
             heading: `2 · Éditer un lieu`,

@@ -941,6 +941,23 @@ async function loadOfficialTrace(source) {
     return true;
 }
 
+/**
+ * Le tracé d'un circuit, chargé au besoin (un officiel : son GPX, gardé ensuite
+ * en mémoire sur l'objet de l'état). « À traiter » s'en sert pour placer un lieu
+ * de terrain dans son circuit (PR C2, 19/12/2026). null si le circuit n'en a
+ * pas ou s'il n'a pas pu être lu (pas de réseau).
+ * @param {object} circuit l'objet de l'état (findCircuitById)
+ * @returns {Promise<number[][]|null>}
+ */
+export async function ensureCircuitTrace(circuit) {
+    if (needsOfficialTrace(circuit)) {
+        try { await loadOfficialTrace(circuit); } catch (e) {
+            console.warn('[Circuit] tracé illisible :', circuit.file, e.message);
+        }
+    }
+    return Array.isArray(circuit?.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
+}
+
 // Retour du réseau (network-status.js) : le circuit affiché est un officiel
 // dont le tracé n'a pas pu être chargé — ouvert hors-ligne, jamais ouvert en
 // ligne sur cet appareil. On télécharge son tracé et on le dessine, sans geste

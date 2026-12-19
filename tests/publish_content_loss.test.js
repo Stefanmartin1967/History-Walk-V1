@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
 vi.mock('../src/a-traiter.js', () => ({
-    countATraiter: async () => ({ places: 0, notes: 0 }),
+    countATraiter: async () => ({ places: 0, toJoin: 0, notes: 0 }),
     summaryText: () => '',
 }));
 

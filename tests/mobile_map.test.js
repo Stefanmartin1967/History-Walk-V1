@@ -2586,13 +2586,33 @@ describe('le suivi sur la même carte (PR 5)', () => {
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-add-place').click();
         await vi.waitFor(() => expect(h.createPlace).toHaveBeenCalledTimes(1));
-        // Le lieu de terrain retient le circuit suivi.
-        expect(h.createPlace.mock.calls[0][3].terrain).toEqual({ circuit: { id: 'c1', name: 'Circuit c1' } });
+        // Le lieu de terrain retient le circuit suivi ; pas encore de position :
+        // pas d'étape (le PC calculera sa place).
+        expect(h.createPlace.mock.calls[0][3].terrain).toEqual({ circuit: { id: 'c1', name: 'Circuit c1', nextStep: null } });
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
         h.createPlace.mock.calls[0][3].onCreated(7);
         expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
+    });
+
+    it('« Nouveau lieu » en marchant : le lieu retient la prochaine étape (PR C2)', async () => {
+        await startFollowing();
+        fix(NEAR_START); // parti : A passé, B est la prochaine
+        h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
+        $('#mmap-add-place').click();
+        await vi.waitFor(() => expect(h.createPlace).toHaveBeenCalledTimes(1));
+        expect(h.createPlace.mock.calls[0][3].terrain.circuit.nextStep).toBe('B');
+    });
+
+    it('« Nouveau lieu » hors du tracé : pas d\'étape retenue', async () => {
+        await startFollowing();
+        fix(NEAR_START);
+        fix(OFF_NEAR_START);
+        h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
+        $('#mmap-add-place').click();
+        await vi.waitFor(() => expect(h.createPlace).toHaveBeenCalledTimes(1));
+        expect(h.createPlace.mock.calls[0][3].terrain.circuit.nextStep).toBeNull();
     });
 
     it('« Nouveau lieu » annulé : on reste dans le suivi', async () => {

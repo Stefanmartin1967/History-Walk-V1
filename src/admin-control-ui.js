@@ -918,12 +918,16 @@ export function renderTab(tab, diffData, callbacks) {
             const aTraiter = () => import('./a-traiter-ui.js');
             const openATraiter = async (origin) => (await aTraiter()).renderATraiterPanel(container, {
                 backLabel: origin === 'tools' ? 'Outils' : 'Tableau de bord',
-                onBack: () => renderTab(origin, diffData, callbacks),
+                // Un lieu ajouté à son circuit : « Modifications » le montre au retour.
+                onBack: async (changed) => {
+                    const data = changed && callbacks?.refreshChanges ? await callbacks.refreshChanges() : diffData;
+                    renderTab(origin, data, callbacks);
+                },
                 close: closeCCModal,
             });
             bindCardAction('btn-cc-tool-a-traiter', () => { void openATraiter('tools'); });
-            void countATraiter().then(({ places, notes }) => {
-                const total = places + (notes || 0);
+            void countATraiter().then(({ places, toJoin, notes }) => {
+                const total = places + toJoin + (notes || 0);
                 const count = container.querySelector('[data-at-count]');
                 if (count) { count.hidden = !total; count.textContent = total ? String(total) : ''; }
                 const slot = container.querySelector('#cc-a-traiter-slot');
@@ -933,7 +937,7 @@ export function renderTab(tab, diffData, callbacks) {
                         <div class="cc-card-ico"><i data-lucide="notebook-pen"></i></div>
                         <div class="cc-card-text">
                             <div class="cc-card-title">À traiter · de retour du terrain</div>
-                            <div class="cc-card-sub">${escapeXml(summaryText(places, notes || 0))}</div>
+                            <div class="cc-card-sub">${escapeXml(summaryText(places, notes || 0, toJoin))}</div>
                         </div>
                         <div class="cc-card-meta">Voir <i data-lucide="chevron-right"></i></div>
                     </div>`;

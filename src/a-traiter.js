@@ -11,29 +11,39 @@
 //
 // Une balade = un circuit et un jour ; les notes et lieux sans circuit sont
 // rangés par jour (« Sans circuit »).
+//
+// PR C2 (19/12/2026) : un lieu validé qui retient encore son circuit attend la
+// décision de l'y ajouter (« Ajouter ici », « Ne pas ajouter ») ; il n'a plus
+// de date (la validation la retire), il est rangé sous son circuit, sans jour.
 
 import { state } from './state.js';
 import { getStoredToken } from './github-sync.js';
-import { terrainMark } from './terrain-mark.js';
+import { terrainMark, circuitToJoin } from './terrain-mark.js';
 import { getPoiId, getPoiName, getPoiProp } from './utils.js';
 import { listWalkNoteFiles, readWalkNoteFile, removeWalkNoteFile } from './private-notes.js';
 
 /**
- * Les lieux de terrain à valider de la destination chargée.
+ * Les lieux de terrain de la destination chargée : à valider (kind 'valider'),
+ * ou validés et à ajouter à leur circuit (kind 'ajouter', mark.date vide).
  * @param {object[]} features state.loadedFeatures
  * @param {string[]} [hiddenIds] lieux supprimés (state.hiddenPoiIds)
- * @returns {Array<{index: number, id: string, name: string, feature: object, mark: object, hidden: boolean}>}
+ * @returns {Array<{index: number, id: string, name: string, feature: object,
+ *   mark: {date: string, circuitId: string|null, circuit: string|null, nextStep?: string|null},
+ *   kind: 'valider'|'ajouter', hidden: boolean}>}
  */
 export function terrainPlaces(features, hiddenIds = []) {
     const hidden = new Set((hiddenIds || []).map(String));
     const out = [];
     (features || []).forEach((feature, index) => {
-        const mark = terrainMark(feature);
-        if (!mark) return;
+        const toValidate = terrainMark(feature);
+        const toJoin = toValidate ? null : circuitToJoin(feature);
+        if (!toValidate && !toJoin) return;
         const id = String(getPoiId(feature));
         if (hidden.has(id)) return;
         out.push({
-            index, id, feature, mark,
+            index, id, feature,
+            mark: toValidate || { date: '', ...toJoin },
+            kind: toValidate ? 'valider' : 'ajouter',
             name: getPoiName(feature) || 'Lieu sans nom',
             hidden: !!getPoiProp(feature, 'introuvableCarte'),
         });
@@ -106,6 +116,7 @@ export function groupByWalk(notes, places) {
         if (b.circuitId && !b.circuit) b.circuit = 'Circuit';
     });
     // Les plus récentes d'abord ; le même jour, les circuits avant « Sans circuit ».
+    // Les lieux à ajouter (sans jour) à la fin.
     return list.sort((a, b) => b.day.localeCompare(a.day)
         || Number(!a.circuitId) - Number(!b.circuitId)
         || String(a.circuit).localeCompare(String(b.circuit)));
@@ -113,25 +124,29 @@ export function groupByWalk(notes, places) {
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
-/** Le résumé du haut : « 2 lieux à valider, 3 notes. » */
-export function summaryText(placeCount, noteCount) {
+/** Le résumé du haut : « 2 lieux à valider, 3 notes de balade, 1 lieu à ajouter à son circuit ». */
+export function summaryText(placeCount, noteCount, joinCount = 0) {
     const parts = [];
     if (placeCount) parts.push(plural(placeCount, 'lieu à valider', 'lieux à valider'));
     if (noteCount) parts.push(plural(noteCount, 'note de balade', 'notes de balade'));
+    if (joinCount) parts.push(plural(joinCount, 'lieu à ajouter à son circuit', 'lieux à ajouter à leur circuit'));
     return parts.join(', ');
 }
 
 /**
- * Combien de choses à traiter : les lieux tout de suite, les notes après une
- * lecture du dépôt (null si elle échoue ou sans jeton).
- * @returns {Promise<{places: number, notes: number|null}>}
+ * Combien de choses à traiter : les lieux tout de suite (à valider, à ajouter à
+ * leur circuit), les notes après une lecture du dépôt (null si elle échoue ou
+ * sans jeton).
+ * @returns {Promise<{places: number, toJoin: number, notes: number|null}>}
  */
 export async function countATraiter() {
-    const places = terrainPlaces(state.loadedFeatures, state.hiddenPoiIds).length;
-    if (!getStoredToken() || !state.currentMapId) return { places, notes: null };
+    const all = terrainPlaces(state.loadedFeatures, state.hiddenPoiIds);
+    const places = all.filter(p => p.kind === 'valider').length;
+    const toJoin = all.length - places;
+    if (!getStoredToken() || !state.currentMapId) return { places, toJoin, notes: null };
     try {
-        return { places, notes: await countWalkNotes(state.currentMapId) };
+        return { places, toJoin, notes: await countWalkNotes(state.currentMapId) };
     } catch {
-        return { places, notes: null };
+        return { places, toJoin, notes: null };
     }
 }
