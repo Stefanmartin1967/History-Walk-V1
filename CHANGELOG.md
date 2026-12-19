@@ -6,6 +6,14 @@
 
 ---
 
+- MON CARNET DE VOYAGE : LE MÉDAILLON ET LE NOUVEAU CARNET (v3.7.628). Refonte décidée avec Stefan le 19/12/2026, PR 2 sur 3, d'après la maquette Claude Design (version « A · médaillon en tête », médaillon « pièce frappée »).
+  - Un médaillon unique : l'animal du rang de marcheur frappé dans la matière du rang d'explorateur (10 silhouettes × 10 matières, bois veiné, pierre grenue, acier brossé, pierres taillées à facettes), et le nombre de carats sous le Diamant. Les dessins viennent tels quels de la maquette (`src/carnet-medal-art.js`) ; leurs couleurs ne valent que dans le médaillon, le reste de l'écran suit le thème.
+  - L'écran : la destination, le médaillon, le titre ; « Marcheur » (km, dont ceux des circuits perso, barre, « Encore 18 km pour le Grand Cerf ») ; « Explorateur » (lieux vus, barre, ce qui manque pour la matière suivante, « % de l'île » à Djerba) ; « Tes zones » (les zones complètes dans un encadré, 5 zones puis « Voir les N autres zones »).
+  - Niveau zéro : le disque en pointillés et son chemin, le furet (l'icône de l'appli dans un cadre rond), « Ton premier circuit t'attend » et « Ton premier lieu t'attend ».
+  - « Imprimer ma carte » : une carte A6 sur papier blanc (médaillon, destination, titre, km, lieux et zones, zones complètes, heripia.com et la date), la même dans tous les thèmes.
+  - « Hors zone » et « A définir » ne s'affichent plus comme des zones (leurs lieux comptent toujours).
+  - Le tableau des rangs pour tous (et « Voir tous les rangs » depuis le Carnet) vient à la PR 3.
+
 - MON CARNET DE VOYAGE : LE NOUVEAU CALCUL DES RANGS (v3.7.627). Refonte décidée avec Stefan le 19/12/2026, PR 1 sur 3 (voir « Mon Carnet de Voyage - note de conception.md »).
   - Tout se compte par destination. Plus de pourcentage de km ni de rang global : publier un circuit faisait baisser le rang de tout le monde.
   - Marcheur : km des circuits faits, officiels et perso, chacun pour sa longueur entière ; paliers fixes 1er circuit · 10 · 20 · 35 · 50 · 75 · 100 · 150 · 200 · 300 km (Colibri → Phénix ; « Ours » au lieu d'« Ours Polaire »). Un circuit caché mais fait compte.

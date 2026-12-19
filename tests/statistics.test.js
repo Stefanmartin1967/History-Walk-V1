@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { calculateStats, rankTitle, WALKER_RANKS, EXPLORER_RANKS } from '../src/statistics.js';
 import { state } from '../src/state.js';
+import { medalDefsMarkup } from '../src/carnet-medal.js';
 
 // Mock dependencies
 vi.mock('../src/utils.js', () => ({
@@ -25,7 +26,8 @@ vi.mock('../src/state.js', () => {
             hiddenCircuitIds: [],
             currentMapId: null,
         },
-        POI_CATEGORIES: []
+        POI_CATEGORIES: [],
+        getActiveDestinationName: () => '',
     };
 });
 
@@ -204,6 +206,15 @@ describe('Mon Carnet de Voyage — calcul des rangs (refonte du 19/12/2026)', ()
             expect(after.completeZones).toEqual([]);
         });
 
+        it('« Hors zone » et « A définir » ne sont pas des zones, mais leurs lieux comptent', () => {
+            places(4, 4, 'Hors zone');
+            state.loadedFeatures.push({ properties: { HW_ID: 'x', Zone: 'A définir' } });
+            state.userData.x = { vu: true };
+            const e = calculateStats().explorer;
+            expect(e.seen).toBe(5);
+            expect(e.zones).toEqual([]);
+        });
+
         it('« % de l\'île » seulement à Djerba', () => {
             places(10, 2);
             state.currentMapId = 'djerba';
@@ -275,5 +286,15 @@ describe('Mon Carnet de Voyage — calcul des rangs (refonte du 19/12/2026)', ()
             state.userData = { p0: { vu: true }, p1: { vu: true } };
             expect(calculateStats().explorer.seen).toBe(2);
         });
+    });
+});
+
+describe('le médaillon', () => {
+    it('chaque animal et chaque matière des échelles a son dessin', () => {
+        const defs = medalDefsMarkup();
+        for (const r of WALKER_RANKS) expect(defs).toContain(`id="hwm-an-${r.key}"`);
+        for (const r of EXPLORER_RANKS) {
+            for (const part of ['rim', 'fld', 'an']) expect(defs).toContain(`id="hwm-g-${r.key}-${part}"`);
+        }
     });
 });
