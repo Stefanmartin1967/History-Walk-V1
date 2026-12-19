@@ -6,6 +6,13 @@
 
 ---
 
+- MON CARNET DE VOYAGE : LE NOUVEAU CALCUL DES RANGS (v3.7.627). Refonte décidée avec Stefan le 19/12/2026, PR 1 sur 3 (voir « Mon Carnet de Voyage - note de conception.md »).
+  - Tout se compte par destination. Plus de pourcentage de km ni de rang global : publier un circuit faisait baisser le rang de tout le monde.
+  - Marcheur : km des circuits faits, officiels et perso, chacun pour sa longueur entière ; paliers fixes 1er circuit · 10 · 20 · 35 · 50 · 75 · 100 · 150 · 200 · 300 km (Colibri → Phénix ; « Ours » au lieu d'« Ours Polaire »). Un circuit caché mais fait compte.
+  - Explorateur : lieux vus, mêmes paliers (Bois → Diamant ; « Émeraude » au lieu de « Cristal »), puis un carat tous les 300 lieux ; les zones où un lieu est vu, chacune avec son %, et les zones complètes ; « % de l'île » à Djerba seulement.
+  - Titre combiné (« Loup d'Argent ») ; niveau zéro « Ton premier circuit t'attend » ; le rang se recalcule à chaque ouverture et peut baisser, c'est voulu.
+  - L'écran garde sa forme pour l'instant, avec les nouveaux chiffres et « Encore 8 km pour le Grand Cerf » ; le médaillon et le nouveau Carnet viennent à la PR 2, le tableau des rangs pour tous à la PR 3.
+
 - NOM AUTOMATIQUE D'UN CIRCUIT RESTÉ SUR UN ANCIEN NOM (v3.7.626). Demandée par Stefan le 19/12/2026 (« Boucle autour de Cimetière français de belle motte », le départ s'appelant désormais « Cimetière français de Belle-Motte »).
   - Cause : le Centre de contrôle ne reconnaissait un nom automatique que d'après les noms du GPX publié. Retracé et renommé dans la même publication, le circuit avait un GPX déjà à jour et un nom calculé avant le renommage : plus rien ne le proposait.
   - Le nom est désormais reconnu d'après les noms du GPX publié, des fiches publiées et des fiches actuelles, sans tenir compte de la casse, des accents, des traits d'union, des apostrophes ni des espaces. « Modifications » propose alors le nom à jour (ligne « Nom »), aussi pour un circuit jamais publié.

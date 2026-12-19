@@ -1,160 +1,93 @@
 import { state } from './state.js';
-import { getRealDistance, getOrthodromicDistance, isCandidate } from './utils.js';
+import { getRealDistance, getOrthodromicDistance, isCandidate, getDerivedZone, escapeHtml } from './utils.js';
 import { getPoiId } from './data.js';
 import { isShownToUser } from './poi-visibility.js';
 import { openHwModal } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import explorerCardCssUrl from '../style/explorer-card.css?url';
 
-// --- 0. RANGS GLOBAUX (Basé sur % Global = Distance% × POI% / 100) ---
-// pctGlobal = (distancePercent * poiPercent) / 100  → 0-100%
-// Système "hardcore" : il faut exceller sur BOTH axes pour atteindre les hauts rangs
-export const GLOBAL_RANKS = [
-    { min: 90, title: "Lueur d'Éternité" },
-    { min: 80, title: "Souffle Céleste" },
-    { min: 70, title: "Sagesse des Sables" },
-    { min: 60, title: "Regard d'Horizon" },
-    { min: 50, title: "Sillage d'Argent" },
-    { min: 40, title: "Âme Vagabonde" },
-    { min: 30, title: "Cœur Vaillant" },
-    { min: 20, title: "Esprit Curieux" },
-    { min: 10, title: "Petite Étincelle" },
-    { min: 0, title: "Premier Souffle" }
+// --- MON CARNET DE VOYAGE : LES RANGS (refonte du 19/12/2026) ---
+// Décisions dans « Mon Carnet de Voyage - note de conception.md » (Documentation).
+// - Tout se compte PAR DESTINATION (les circuits et les lieux chargés sont ceux
+//   de la destination ouverte).
+// - Plus de pourcentage de km ni de rang global : chaque circuit publié faisait
+//   baisser le rang de tout le monde. Deux rangs sur des PALIERS FIXES, les
+//   mêmes pour toutes les destinations.
+// - Le rang se recalcule à chaque ouverture, sans mémoire du meilleur rang :
+//   il peut baisser (circuit décoché, fiche supprimée), c'est voulu.
+
+// Rang de marcheur : km des circuits marqués « faits ». Le premier rang
+// s'obtient au premier circuit fait, quelle que soit sa longueur (min: 0).
+export const WALKER_RANKS = [
+    { min: 0, title: 'Colibri', the: 'le ', icon: 'feather', phrase: 'Le plus petit, mais déjà en route.' },
+    { min: 10, title: 'Hérisson', the: 'le ', icon: 'sprout', phrase: 'Pas après pas, sans te presser.' },
+    { min: 20, title: 'Renard', the: 'le ', icon: 'dog', phrase: 'Tu connais déjà les bons raccourcis.' },
+    { min: 35, title: 'Lynx', the: 'le ', icon: 'eye', phrase: "Rien n'échappe à ton regard." },
+    { min: 50, title: 'Chamois', the: 'le ', icon: 'mountain', phrase: 'Les montées ne te font plus peur.' },
+    { min: 75, title: 'Loup', the: 'le ', icon: 'paw-print', phrase: 'Tu marches loin et tu tiens la distance.' },
+    { min: 100, title: 'Grand Cerf', the: 'le ', icon: 'crown', phrase: 'Cent kilomètres : la forêt te salue.' },
+    { min: 150, title: 'Ours', the: "l'", icon: 'paw-print', phrase: 'Une force tranquille, des journées entières à pied.' },
+    { min: 200, title: 'Aigle Royal', the: "l'", icon: 'bird', phrase: 'Tu vois le pays de très haut.' },
+    { min: 300, title: 'Phénix', the: 'le ', icon: 'flame', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
 ];
 
-// --- 1. LES ANIMAUX (Basé sur % Distance Officielle) ---
-// 10 Paliers de 10%
-export const ANIMAL_RANKS = [
-    { min: 90, title: "Phénix", icon: "flame", description: "Légendaire" },
-    { min: 80, title: "Aigle Royal", icon: "bird", description: "Vue d'ensemble sur l'île" },
-    { min: 70, title: "Ours Polaire", icon: "snowflake", description: "Un marcheur confirmé" },
-    { min: 60, title: "Grand Cerf", icon: "crown", description: "Majestueux" },
-    { min: 50, title: "Loup", icon: "paw-print", description: "L'endurance s'installe" },
-    { min: 40, title: "Chamois", icon: "mountain", description: "On grimpe en compétence" },
-    { min: 30, title: "Lynx", icon: "eye", description: "L'agilité augmente" },
-    { min: 20, title: "Renard", icon: "dog", description: "On sort des sentiers battus" },
-    { min: 10, title: "Hérisson", icon: "sprout", description: "On commence à explorer" },
-    { min: 0, title: "Colibri", icon: "feather", description: "Les premiers pas" }
+// Rang d'explorateur : nombre de lieux vus.
+export const EXPLORER_RANKS = [
+    { min: 1, title: 'Bois', the: 'le ', color: '#8B4513', phrase: 'Ton premier lieu, ta première trace.' },
+    { min: 10, title: 'Pierre', the: 'la ', color: '#888888', phrase: 'Tes visites prennent racine.' },
+    { min: 20, title: 'Cuivre', the: 'le ', color: '#B87333', phrase: 'Le métal commence à briller.' },
+    { min: 35, title: 'Bronze', the: 'le ', color: '#CD7F32', phrase: 'Tu sais où poser les yeux.' },
+    { min: 50, title: 'Acier', the: "l'", color: '#434B4D', phrase: 'Solide, curieux, infatigable.' },
+    { min: 75, title: 'Argent', the: "l'", color: '#C0C0C0', phrase: 'Ta collection prend de la valeur.' },
+    { min: 100, title: 'Or', the: "l'", color: '#FFD700', phrase: 'Cent lieux : un vrai trésor.' },
+    { min: 150, title: 'Émeraude', the: "l'", color: '#50C878', phrase: "Tu vois ce que d'autres ne voient pas." },
+    { min: 200, title: 'Saphir', the: 'le ', color: '#0F52BA', phrase: "Un regard d'une rare profondeur." },
+    { min: 300, title: 'Diamant', the: 'le ', color: '#B9F2FF', phrase: "Le patrimoine n'a plus de secret pour toi." },
 ];
 
-// --- 2. LES MATIÈRES (Basé sur % POIs Visités) ---
-// 10 Paliers de 10%
-export const MATERIAL_RANKS = [
-    { min: 90, title: "Diamant", color: "#b9f2ff", cssClass: "rank-diamond" },
-    { min: 80, title: "Saphir", color: "#0F52BA", cssClass: "rank-sapphire" },
-    { min: 70, title: "Cristal", color: "#e6e6fa", cssClass: "rank-crystal" },
-    { min: 60, title: "Or", color: "#FFD700", cssClass: "rank-gold" },
-    { min: 50, title: "Argent", color: "#C0C0C0", cssClass: "rank-silver" },
-    { min: 40, title: "Acier", color: "#434B4D", cssClass: "rank-steel" },
-    { min: 30, title: "Bronze", color: "#CD7F32", cssClass: "rank-bronze" },
-    { min: 20, title: "Cuivre", color: "#B87333", cssClass: "rank-copper" },
-    { min: 10, title: "Pierre", color: "#888888", cssClass: "rank-stone" },
-    { min: 0, title: "Bois", color: "#8B4513", cssClass: "rank-wood" }
-];
+// Au-delà du Diamant (300 lieux), un carat de plus tous les 300 lieux :
+// « Diamant · 2 carats » à 600, 3 à 900… Même règle partout : Djerba (≈ 450
+// lieux) ne l'atteint simplement jamais.
+const CARAT_STEP = 300;
 
-export function calculateStats() {
-    // 1. POIs Visités (Base de référence pour la Gamification)
-    // Sur les lieux MONTRÉS à l'utilisateur (isShownToUser) : ni supprimés, ni
-    // « Caché aux visiteurs » masqués — avant le 18/10/2026, un visiteur avait
-    // 16 lieux invisibles dans son total et ne pouvait jamais atteindre 100 %.
-    // Les visités sont pris dans le même ensemble (jamais plus que le total).
-    // Les captures Scout à curer (candidats) n'y entrent pas non plus : ce ne
-    // sont pas encore des lieux d'Heripia (23/11/2026 : PC admin à 483 lieux,
-    // téléphone à 453, l'écart = 30 captures Djerba gardées sur le PC).
-    const shownFeatures = state.loadedFeatures.filter((f) => isShownToUser(f) && !isCandidate(f));
-    const totalPois = shownFeatures.length;
+// Destinations où « x % de l'île » a un sens. En Wallonie (≈ 2 700 lieux), un
+// pourcentage global resterait minuscule et découragerait.
+const ISLAND_MAP_IDS = new Set(['djerba']);
 
-    // Visité = coché « vu », rien d'autre (même chiffre que le menu du téléphone).
-    // Cocher « fait » sur un circuit coche déjà « vu » sur ses lieux du moment
-    // (visitedByCircuits, 09/2026). Jusqu'au 23/11/2026, le carnet comptait EN
-    // PLUS tous les lieux ACTUELS des circuits faits : un lieu ajouté au circuit
-    // après coup passait pour visité (carnet 86, menu 78 chez Stefan).
-    const visitedPois = shownFeatures
-        .filter((f) => state.userData[getPoiId(f)]?.vu)
-        .length;
+const round1 = (n) => Math.round(n * 10) / 10;
 
-    // Refonte Mon Espace V2 (14/05/2026) : un circuit caché (`hiddenCircuitIds`)
-    // n'entre pas dans le total des km objectifs.
-    const hiddenIds = state.hiddenCircuitIds || [];
-    const officialCircuits = (state.officialCircuits || [])
-        .filter(c => !hiddenIds.includes(String(c.id)));
-    const poiPercent = totalPois > 0 ? Math.round((visitedPois / totalPois) * 100) : 0;
+/** « de Bois », « d'Argent », « d'Émeraude » (titre du rang combiné). */
+function withDe(rank) {
+    return rank.the === "l'" ? `d'${rank.title}` : `de ${rank.title}`;
+}
 
-    // 2. Calculs Officiels (Distance)
-    // On réutilise la variable 'officialCircuits' déjà déclarée plus haut
-    let totalOfficialCircuitsAvailable = officialCircuits.length;
-    let totalOfficialDistanceAvailable = 0;
+/** « pour le Loup », « pour l'Ours », « pour la Pierre ». */
+function forRank(rank) {
+    return `pour ${rank.the || ''}${rank.title}`;
+}
 
-    officialCircuits.forEach(c => {
-        totalOfficialDistanceAvailable += getCircuitDistance(c);
-    });
-
-    // Convertir en KM pour affichage, mais garder mètres pour calcul précis
-    const totalOfficialKmAvailable = parseFloat((totalOfficialDistanceAvailable / 1000).toFixed(1));
-
-    // 3. Performance Joueur (Sur contenu officiel uniquement)
-    let userOfficialCircuits = 0;
-    let userOfficialDistance = 0;
-
-    officialCircuits.forEach(c => {
-        // Circuit terminé ?
-        if (state.officialCircuitsStatus[String(c.id)]) {
-            userOfficialCircuits++;
-            userOfficialDistance += getCircuitDistance(c);
-        }
-    });
-
-    const userOfficialKm = parseFloat((userOfficialDistance / 1000).toFixed(1));
-
-    // 4. Calculs XP (Pondération Dynamique - LEGACY SUPPORT)
-    let xpDistance = 0;
-    if (totalOfficialDistanceAvailable > 0) {
-        xpDistance = (userOfficialDistance / totalOfficialDistanceAvailable) * 10000;
+/** Rang atteint pour une valeur, ou null sous le premier palier. */
+function rankFor(list, value) {
+    let found = null;
+    for (const r of list) {
+        if (value >= r.min) found = r;
+        else break;
     }
+    return found;
+}
 
-    // On garde xpCircuits pour le "XP Total" legacy, même si on change l'affichage "Matière"
-    let xpCircuits = 0;
-    if (totalOfficialCircuitsAvailable > 0) {
-        xpCircuits = (userOfficialCircuits / totalOfficialCircuitsAvailable) * 10000;
-    }
-
-    const totalXP = Math.round(xpDistance + xpCircuits);
-
-    // 5. Détermination des Rangs
-    const distancePercent = totalOfficialDistanceAvailable > 0
-        ? (userOfficialDistance / totalOfficialDistanceAvailable) * 100
-        : 0;
-
-    const circuitPercent = totalOfficialCircuitsAvailable > 0
-        ? (userOfficialCircuits / totalOfficialCircuitsAvailable) * 100
-        : 0;
-
-    const animalRank = getRank(ANIMAL_RANKS, distancePercent);
-    // CHANGEMENT ICI : Le rang Matière dépend désormais du % de POIs visités
-    const materialRank = getRank(MATERIAL_RANKS, poiPercent);
-    // Rang global basé sur le score combiné (même formule que la modale)
-    const pctGlobal = (distancePercent * poiPercent) / 100;
-    const globalRank = getRank(GLOBAL_RANKS, pctGlobal);
-
-    return {
-        visitedPois,
-        totalPois,
-        poiPercent,
-
-        // Données Brutes
-        userOfficialCircuits,
-        totalOfficialCircuitsAvailable,
-        userOfficialKm,
-        totalOfficialKmAvailable,
-
-        // XP & Rangs (Legacy)
-        totalXP,
-        globalRank,
-        animalRank,
-        materialRank,
-        distancePercent,
-        circuitPercent
-    };
+/**
+ * Progression vers le palier suivant : rang atteint, palier suivant, ce qui
+ * manque, et la part du chemin faite entre les deux paliers (0–100).
+ */
+function stepProgress(list, value, rank) {
+    const idx = rank ? list.indexOf(rank) : -1;
+    const next = list[idx + 1] || null;
+    if (!next) return { next: null, remaining: 0, progress: 100 };
+    const from = rank ? rank.min : 0;
+    const span = next.min - from;
+    const progress = span > 0 ? Math.max(0, Math.min(100, ((value - from) / span) * 100)) : 0;
+    return { next, remaining: round1(Math.max(0, next.min - value)), progress };
 }
 
 function getCircuitDistance(circuit) {
@@ -173,72 +106,149 @@ function getCircuitDistance(circuit) {
     return getOrthodromicDistance(circuitFeatures);
 }
 
-function getRank(rankList, value) {
-    // Liste triée par min décroissant
-    return rankList.find(r => value >= r.min) || rankList[rankList.length - 1];
+/** Km des circuits faits de la destination ouverte, officiels et perso. */
+function computeWalker() {
+    let officialM = 0;
+    let ownM = 0;
+    let circuitsDone = 0;
+
+    // Un circuit fait compte pour sa longueur entière, une seule fois. Les
+    // circuits cachés (« Cacher un circuit ») comptent aussi : on les a
+    // parcourus (décision du 19/12/2026, la fonction reste hors du Carnet).
+    for (const c of state.officialCircuits || []) {
+        if (state.officialCircuitsStatus?.[String(c.id)] === true) {
+            circuitsDone++;
+            officialM += getCircuitDistance(c);
+        }
+    }
+    // Circuits perso : un circuit créé dans Heripia est un circuit Heripia ;
+    // le « fait » est sur l'honneur dans les deux cas (décision du 19/12/2026).
+    // state.myCircuits ne contient plus les officiels (filtrés au démarrage).
+    for (const c of state.myCircuits || []) {
+        if (c.isDeleted || c.isOfficial || c.isCompleted !== true) continue;
+        circuitsDone++;
+        ownM += getCircuitDistance(c);
+    }
+
+    const km = round1((officialM + ownM) / 1000);
+    const ownKm = round1(ownM / 1000);
+    const rank = circuitsDone > 0 ? rankFor(WALKER_RANKS, km) : null;
+    return { km, ownKm, circuitsDone, rank, ...stepProgress(WALKER_RANKS, km, rank) };
+}
+
+/** Lieux vus de la destination ouverte, rang, carats et zones. */
+function computeExplorer() {
+    // Les lieux MONTRÉS à l'utilisateur (isShownToUser) : ni supprimés, ni
+    // « Caché aux visiteurs » masqués (avant le 18/10/2026, un visiteur avait
+    // 16 lieux invisibles dans son total). Les captures Scout à curer
+    // (candidats) n'y entrent pas : ce ne sont pas encore des lieux d'Heripia.
+    const shown = state.loadedFeatures.filter((f) => isShownToUser(f) && !isCandidate(f));
+
+    // Vu = coché « vu », rien d'autre (même chiffre que le menu du téléphone).
+    // Cocher « fait » sur un circuit coche déjà « vu » sur ses lieux du moment.
+    const byZone = new Map();
+    let seen = 0;
+    for (const f of shown) {
+        const isSeen = !!state.userData[getPoiId(f)]?.vu;
+        if (isSeen) seen++;
+        const zone = (getDerivedZone(f) || '').trim();
+        if (!zone) continue;
+        const z = byZone.get(zone) || { name: zone, seen: 0, total: 0 };
+        z.total++;
+        if (isSeen) z.seen++;
+        byZone.set(zone, z);
+    }
+
+    // Les zones où l'on a vu au moins un lieu, chacune avec son %, calculé à
+    // l'affichage : une fiche ajoutée ne fait baisser que sa zone, et un
+    // redécoupage des zones (Namur) ne casse rien.
+    const zones = [...byZone.values()]
+        .filter((z) => z.seen > 0)
+        .map((z) => ({ ...z, percent: Math.floor((z.seen / z.total) * 100), complete: z.seen === z.total }))
+        .sort((a, b) => (b.percent - a.percent) || (b.seen - a.seen) || a.name.localeCompare(b.name, 'fr'));
+
+    const total = shown.length;
+    const rank = rankFor(EXPLORER_RANKS, seen);
+    const carats = seen >= 2 * CARAT_STEP ? Math.floor(seen / CARAT_STEP) : 0;
+
+    let progress = stepProgress(EXPLORER_RANKS, seen, rank);
+    if (!progress.next && rank) {
+        // Diamant atteint : le palier suivant est le carat suivant.
+        const reached = Math.max(1, Math.floor(seen / CARAT_STEP));
+        const nextMin = (reached + 1) * CARAT_STEP;
+        progress = {
+            next: { min: nextMin, title: `Diamant · ${reached + 1} carats`, the: 'le ' },
+            remaining: nextMin - seen,
+            progress: ((seen - reached * CARAT_STEP) / CARAT_STEP) * 100,
+        };
+    }
+
+    const mapId = state.currentMapId || state.activeMapId;
+    const wholePercent = ISLAND_MAP_IDS.has(mapId) && total > 0
+        ? Math.floor((seen / total) * 100)
+        : null;
+
+    return {
+        seen,
+        total,
+        rank,
+        carats,
+        zones,
+        completeZones: zones.filter((z) => z.complete),
+        wholePercent,
+        ...progress,
+    };
+}
+
+/** « Loup d'Argent », « Colibri de Diamant · 2 carats », ou null au niveau zéro. */
+export function rankTitle(walkerRank, explorerRank, carats = 0) {
+    if (!walkerRank || !explorerRank) return null;
+    const suffix = carats > 0 ? ` · ${carats} carats` : '';
+    return `${walkerRank.title} ${withDe(explorerRank)}${suffix}`;
+}
+
+export function calculateStats() {
+    const walker = computeWalker();
+    const explorer = computeExplorer();
+    return {
+        walker,
+        explorer,
+        title: rankTitle(walker.rank, explorer.rank, explorer.carats),
+    };
 }
 
 // --- AFFICHAGE MODALE ---
+// PR 1 de la refonte : l'écran garde sa forme, avec les nouveaux chiffres.
+// Le médaillon et le nouveau Carnet viennent à la PR 2.
+
+const plural = (n, one, many) => `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
+
+function walkerGoal(w) {
+    if (!w.rank) return 'Ton premier circuit t\'attend.';
+    if (!w.next) return 'Le plus haut rang est atteint.';
+    return `Encore ${w.remaining.toLocaleString('fr-FR')} km ${forRank(w.next)}`;
+}
+
+function explorerGoal(e) {
+    if (!e.rank) return 'Ton premier lieu t\'attend.';
+    return `Encore ${plural(e.remaining, 'lieu', 'lieux')} ${forRank(e.next)}`;
+}
 
 export async function showStatisticsModal() {
-    const stats = calculateStats();
+    const { walker, explorer, title } = calculateStats();
 
-    // Configuration conforme à la demande utilisateur (ordre croissant)
-    const CONFIG = {
-        paliers: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
-        animaux: ["Colibri", "Hérisson", "Renard", "Lynx", "Chamois", "Loup", "Grand Cerf", "Ours Polaire", "Aigle Royal", "Phénix"],
-        matieres: ["Bois", "Pierre", "Cuivre", "Bronze", "Acier", "Argent", "Or", "Cristal", "Saphir", "Diamant"],
-        rangs: ["Premier Souffle", "Petite Étincelle", "Esprit Curieux", "Cœur Vaillant", "Âme Vagabonde", "Sillage d'Argent", "Regard d'Horizon", "Sagesse des Sables", "Souffle Céleste", "Lueur d'Éternité"]
-    };
+    const heading = title
+        || (walker.rank ? `${walker.rank.title} · ton premier lieu t'attend`
+            : explorer.rank ? `${explorer.rank.title} · ton premier circuit t'attend`
+                : 'Ton premier circuit t\'attend');
 
-    // 1. Calculs Hardcore
-    const pctDist = Math.min(100, Math.max(0, stats.distancePercent));
-    // CHANGEMENT ICI : On utilise le pourcentage de POIs au lieu du pourcentage de Circuits
-    const pctPoi = Math.min(100, Math.max(0, stats.poiPercent));
-    const pctGlobal = (pctDist * pctPoi) / 100; // Système Hardcore : Distance * Exploration
+    const ownDetail = walker.ownKm > 0 ? `, dont ${walker.ownKm.toLocaleString('fr-FR')} sur tes propres circuits` : '';
+    const zonesLine = explorer.zones.length > 0
+        ? `${plural(explorer.zones.length, 'zone visitée', 'zones visitées')} · ${plural(explorer.completeZones.length, 'complète', 'complètes')}`
+        : 'Tes zones apparaîtront dès ton premier lieu vu';
+    const wholeLine = explorer.wholePercent !== null ? `${explorer.wholePercent} % de l'île` : '';
 
-    // 2. Trouver les rangs (Logique utilisateur)
-    const getRankInfo = (pct, list) => {
-        let idx = -1;
-        for (let i = 0; i < CONFIG.paliers.length; i++) {
-            if (pct >= CONFIG.paliers[i]) {
-                idx = i;
-            } else {
-                break;
-            }
-        }
-        if (idx >= list.length) idx = list.length - 1;
-        if (idx < 0) idx = 0;
-
-        const nextGoal = (idx < list.length - 1) ? CONFIG.paliers[idx + 1] : 100;
-
-        return {
-            title: list[idx],
-            currentPct: pct,
-            nextGoalPct: nextGoal
-        };
-    };
-
-    const animal = getRankInfo(pctDist, CONFIG.animaux);
-    const matiere = getRankInfo(pctPoi, CONFIG.matieres);
-    const globalR = getRankInfo(pctGlobal, CONFIG.rangs);
-
-    // 3. Calculs des Barres de Progression (Objectif Prochain Palier)
-    // Si on est à 32% et le prochain palier est 40%, la barre doit être à (32/40)*100 = 80%
-    const pctDistBar = animal.nextGoalPct > 0 ? Math.min(100, (pctDist / animal.nextGoalPct) * 100) : 0;
-    const pctPoiBar = matiere.nextGoalPct > 0 ? Math.min(100, (pctPoi / matiere.nextGoalPct) * 100) : 0;
-
-    // Titre dynamique
-    const formatDe = (mot) => {
-        const voyelles = ['A', 'E', 'I', 'O', 'U', 'Y', 'É', 'È'];
-        if (voyelles.includes(mot.charAt(0).toUpperCase())) {
-            return `d'${mot}`;
-        }
-        return `de ${mot}`;
-    };
-    const finalTitle = `${animal.title} ${formatDe(matiere.title)}`;
-
-    // Avatar SVG (Inline)
+    // Avatar SVG (Inline) — remplacé par le médaillon à la PR 2.
     const avatarSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
 
     // -- HTML --
@@ -251,38 +261,37 @@ export async function showStatisticsModal() {
                     ${avatarSvg}
                 </div>
                 <div class="title-area">
-                    <h2 id="dynamic-title">${finalTitle}</h2>
-                    <div id="global-rank-label" class="global-rank">Rang : ${globalR.title}</div>
+                    <h2 id="dynamic-title">${escapeHtml(heading)}</h2>
                 </div>
             </div>
 
             <div class="stats-container">
                 <div class="stat-group">
                     <div class="stat-label">
-                        <span id="label-animal">Distance (${animal.title})</span>
-                        <span id="val-distance">${stats.userOfficialKm} / ${stats.totalOfficialKmAvailable} km</span>
+                        <span>Marcheur${walker.rank ? ` (${escapeHtml(walker.rank.title)})` : ''}</span>
+                        <span>${walker.km.toLocaleString('fr-FR')} km${ownDetail}</span>
                     </div>
                     <div class="progress-bar-container">
-                        <div id="bar-distance" class="progress-fill" data-width="${pctDistBar}"></div>
+                        <div class="progress-fill" data-width="${walker.progress}"></div>
                     </div>
-                    <div id="goal-distance" class="next-goal">Objectif : ${animal.nextGoalPct}%</div>
+                    <div class="next-goal">${escapeHtml(walkerGoal(walker))}</div>
                 </div>
 
                 <div class="stat-group">
                     <div class="stat-label">
-                        <span id="label-matiere">Lieux (${matiere.title})</span>
-                        <span id="val-circuits">${stats.visitedPois} / ${stats.totalPois}</span>
+                        <span>Explorateur${explorer.rank ? ` (${escapeHtml(explorer.rank.title)})` : ''}</span>
+                        <span>${plural(explorer.seen, 'lieu', 'lieux')}</span>
                     </div>
                     <div class="progress-bar-container">
-                        <div id="bar-circuits" class="progress-fill" data-width="${pctPoiBar}"></div>
+                        <div class="progress-fill" data-width="${explorer.progress}"></div>
                     </div>
-                    <div id="goal-circuits" class="next-goal">Objectif : ${matiere.nextGoalPct}%</div>
+                    <div class="next-goal">${escapeHtml(explorerGoal(explorer))}</div>
                 </div>
             </div>
 
             <div class="footer-stats">
-                <div>📍 <span id="footer-km">${(stats.totalOfficialKmAvailable - stats.userOfficialKm).toFixed(1)}</span> km à parcourir</div>
-                <div>🗺️ <span id="footer-circuits">${stats.totalPois - stats.visitedPois}</span> lieux à découvrir</div>
+                <div>${escapeHtml(zonesLine)}</div>
+                ${wholeLine ? `<div>${escapeHtml(wholeLine)}</div>` : ''}
             </div>
         </div>
 
