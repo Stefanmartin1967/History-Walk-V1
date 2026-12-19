@@ -50201,6 +50201,44 @@
         "jalelChecked": false,
         "Zone": "Aiseau-Presles"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.585784399722222,
+          50.409546899999995
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Monument de la Marche Saint-Martin",
+        "Catégorie": "Monument",
+        "Sous-type": "Statue",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument de la Marche Saint-Martin, au centre d'Aiseau, près de l'église Saint-Martin.\nSelon l'article Wikipédia consacré à Aiseau, la Marche Saint-Martin est la plus connue des marches folkloriques du village, et ses origines remontent à plusieurs siècles. La marche d'Aiseau, dissoute dans les années 1950, a été reconstituée au début des années 1970.\nSur place, la pierre porte l'inscription « Honneur aux anciens, vive la Marche St Martin, Aiseau, mai 2006, 35ème anniversaire » ; la plaque de la statue indique « Sculpteur Angelo Pellegrino ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nInscriptions du monument, relevées sur place le 18 décembre 2026",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-19",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MA7ESZTA504G38VBTV07E0E7",
+        "accessPoint": [
+          4.5856371,
+          50.4094956
+        ],
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA7ESZTA504G38VBTV07E0E7_1797694263696.jpg"
+        ],
+        "Zone": "Aiseau-Presles"
+      }
     }
   ]
 }
