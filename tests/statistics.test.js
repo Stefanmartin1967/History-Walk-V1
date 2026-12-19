@@ -46,7 +46,7 @@ describe('Statistics System', () => {
         state.officialCircuitsStatus = {};
         state.myCircuits = [];
         state.hiddenPoiIds = []; // Important: Reset hidden POIs
-        state.activeFilters = {}; // aucun filtre « Existence à confirmer »
+        state.activeFilters = {}; // aucun filtre « Caché aux visiteurs »
         state.hiddenCircuitIds = []; // Refonte V2 : Reset blacklist
         vi.resetAllMocks();
     });
@@ -205,7 +205,7 @@ describe('Statistics System', () => {
         expect(stats.visitedPois).toBe(2); // p0, p1 — jamais plus que le total
     });
 
-    it('visiteur : les « Existence à confirmer » masqués sortent du total', () => {
+    it('visiteur : les « Caché aux visiteurs » masqués sortent du total', () => {
         state.activeFilters = { introuvableCarte: 'hide' };
         state.loadedFeatures = [
             { properties: { HW_ID: 'p0' } },
@@ -220,7 +220,7 @@ describe('Statistics System', () => {
         expect(stats.poiPercent).toBe(50);
     });
 
-    it('admin qui affiche les « Existence à confirmer » : ils restent dans le total', () => {
+    it('admin qui affiche les « Caché aux visiteurs » : ils restent dans le total', () => {
         state.activeFilters = { introuvableCarte: 'all' };
         state.loadedFeatures = [
             { properties: { HW_ID: 'p0' } },

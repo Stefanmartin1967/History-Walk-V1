@@ -16,7 +16,7 @@ vi.mock('../src/data.js', () => ({
     ].filter(Boolean),
 }));
 // Règle « lieu montré » (poi-visibility.js) : la vraie, sur un état sans lieu
-// supprimé ni filtre « Existence à confirmer » ; testée à part (poi_visibility).
+// supprimé ni filtre « Caché aux visiteurs » ; testée à part (poi_visibility).
 
 import { getSearchResults } from '../src/search.js';
 import { state } from '../src/state.js';

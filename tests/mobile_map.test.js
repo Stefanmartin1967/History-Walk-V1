@@ -1064,7 +1064,8 @@ describe('le dock pendant l\'essai', () => {
         await settle();
         expect(h.nearby).toHaveBeenCalledWith(33.78, 10.87);
         // L'éditeur s'ouvre sur la carte, le nom vide ; rien n'est encore créé.
-        expect(h.createPlace).toHaveBeenCalledWith(33.78, 10.87, [], { onCreated: expect.any(Function) });
+        // Hors suivi : un lieu de terrain sans circuit (terrain-mark.js, admin seulement).
+        expect(h.createPlace).toHaveBeenCalledWith(33.78, 10.87, [], { onCreated: expect.any(Function), terrain: { circuit: null } });
         expect(h.openDetailsPanel).not.toHaveBeenCalled();
         expect(mm.isMobileMapActive()).toBe(true);
         // Enregistré : la fiche du lieu se pose sur la carte.
@@ -2577,6 +2578,8 @@ describe('le suivi sur la même carte (PR 5)', () => {
         h.newPlace.mockResolvedValueOnce({ latitude: 33.78, longitude: 10.87 });
         $('#mmap-add-place').click();
         await vi.waitFor(() => expect(h.createPlace).toHaveBeenCalledTimes(1));
+        // Le lieu de terrain retient le circuit suivi.
+        expect(h.createPlace.mock.calls[0][3].terrain).toEqual({ circuit: { id: 'c1', name: 'Circuit c1' } });
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
         h.createPlace.mock.calls[0][3].onCreated(7);
         expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });

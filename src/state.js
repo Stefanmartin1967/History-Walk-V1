@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.620'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.621'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -119,7 +119,7 @@ export const state = {
         planifies: 'all',
         verified: 'all',
         candidate: 'all',
-        // Existence à confirmer (ex-« introuvable sur la carte ») : masqué par
+        // Caché aux visiteurs (ex-« introuvable sur la carte ») : masqué par
         // défaut — un visiteur non admin ne doit pas se voir proposer un lieu
         // dont l'existence n'est pas confirmée. setIsAdmin() resynchronise
         // cette valeur à chaque connexion/déconnexion admin.
@@ -383,7 +383,7 @@ export function setDraggingMarkerId(id) {
 export function setIsAdmin(isAdmin) {
     if (state.isAdmin === isAdmin) return;
     state.isAdmin = isAdmin;
-    // « Existence à confirmer » : visible pour l'admin (doit pouvoir les
+    // « Caché aux visiteurs » : visible pour l'admin (doit pouvoir les
     // retrouver pour aller les vérifier sur le terrain), masqué par défaut
     // dès qu'on repasse non-admin (logout = aperçu fidèle de ce que voit un
     // visiteur). Ne touche pas un choix manuel fait PENDANT la session admin

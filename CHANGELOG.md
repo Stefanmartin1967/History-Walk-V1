@@ -6,6 +6,14 @@
 
 ---
 
+- LE LIEU DE TERRAIN, À VALIDER (v3.7.621). Décidé par Stefan le 19/12/2026 (note de conception « Saisie sur le terrain ») : un lieu créé en balade reste « comme un candidat Scout qui reste à curer », pour ne rien oublier d'une balade faite à Djerba avant le retour en Belgique.
+  - « Existence à confirmer » devient « Caché aux visiteurs », d'après son effet, le même pour tous ses usages : existence douteuse, lieu disparu, et maintenant lieu créé sur le terrain. Éditeur, fiche (icône d'œil barré), filtre. Les lieux qui le portent ne changent pas.
+  - Un lieu que l'administrateur crée sur le téléphone est « Caché aux visiteurs » d'office et porte sa marque : « Créé sur le terrain le 19/12/2026, pendant « Boucle … » » (le circuit suivi, s'il y en a un). La marque est sur sa fiche, pour l'administrateur.
+  - Publié depuis le téléphone, il part avec le reste, caché, et le PC le reçoit avec sa marque : c'est ainsi qu'il passe du téléphone au PC. Un candidat Scout, lui, reste sur l'appareil où il est né.
+  - Sur PC, l'éditeur montre « Lieu de terrain à valider » et le bouton « Valider & enregistrer », comme pour un candidat Scout : il enlève la marque et rend le lieu visible. Un lieu caché sans marque (un lieu disparu) n'a pas ce bouton.
+  - Un visiteur qui crée un lieu ne change pas : son lieu n'est pas caché.
+  - L'aide (« Créer un lieu ») le dit.
+
 - UN NOUVEAU LIEU, SUR LE TÉLÉPHONE (v3.7.620). Demandé par Stefan après l'essai de la Belle-Motte (18/12/2026) : il fallait effacer « Nouveau Lieu » pour taper le nom, puis toucher « Éditer » pour compléter la fiche du lieu créé.
   - « Ajout », ou « Nouveau lieu » pendant le suivi : après « Capturer », c'est la fiche « Nouveau lieu » du PC qui s'ouvre, le nom vide, prêt à taper. Comme sur PC, le nom et la catégorie sont demandés pour enregistrer. Enregistré, le lieu ouvre sa fiche, posée sur la carte (le suivi continue dessous).
   - En admin, « Statut de la fiche » et « Vérifications » passent devant le nom : à la création, la fiche s'ouvre sur la ligne du nom (sur un téléphone, il tombait sous l'écran). L'édition d'un lieu existant ne change pas.

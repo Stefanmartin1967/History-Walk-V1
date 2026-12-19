@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe('getActiveFilters — ce qui compte comme « actif »', () => {
-    it('visiteur au repos : aucun filtre (« Existence à confirmer » masqué est le défaut, pas un choix)', () => {
+    it('visiteur au repos : aucun filtre (« Caché aux visiteurs » masqué est le défaut, pas un choix)', () => {
         expect(getActiveFilters()).toEqual([]);
     });
 
@@ -69,7 +69,7 @@ describe('removeActiveFilter — retirer UNE puce', () => {
         expect(applyFilters).toHaveBeenCalledTimes(1);
     });
 
-    it('une ligne 3 états repasse à SON défaut (visiteur : « Existence à confirmer » → masqués)', () => {
+    it('une ligne 3 états repasse à SON défaut (visiteur : « Caché aux visiteurs » → masqués)', () => {
         state.activeFilters = { introuvableCarte: 'all', vus: 'hide' };
         removeActiveFilter('introuvableCarte');
         removeActiveFilter('vus');

@@ -5,7 +5,7 @@
 //  - getSearchableNames : toutes les variantes de nom (pour la recherche agnostique)
 //  - getSearchResults   : recherche AGNOSTIQUE (on trouve en FR OU en arabe quel
 //                         que soit le réglage) + exclusion des POIs cachés et
-//                         des lieux « Existence à confirmer » masqués par le filtre
+//                         des lieux « Caché aux visiteurs » masqués par le filtre
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -170,7 +170,7 @@ describe('getSearchResults — recherche agnostique à la langue', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // Note de test 19 (03/10/2026) : « Mahrab » proposait au visiteur « Mosquée
 // Mahrab Ghrib », lieu que la carte lui masque (introuvableCarte: true).
-describe('getSearchResults — lieux « Existence à confirmer »', () => {
+describe('getSearchResults — lieux « Caché aux visiteurs »', () => {
     const doute = feat('d', { 'Nom du site FR': 'Mosquée Mahrab Ghrib', introuvableCarte: true });
     const sur = feat('e', { 'Nom du site FR': 'Mosquée Mahrab' });
     const ids = (r) => r.map(f => f.properties.HW_ID);

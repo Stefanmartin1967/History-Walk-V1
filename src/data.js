@@ -223,7 +223,7 @@ async function checkAndApplyMigrations() {
 // Écouteur pour déclencher la migration dès que le mode Admin est activé
 eventBus.on('admin:mode-toggled', (isAdmin) => {
     if (isAdmin) checkAndApplyMigrations();
-    // setIsAdmin() vient de resynchroniser le défaut « Existence à confirmer »
+    // setIsAdmin() vient de resynchroniser le défaut « Caché aux visiteurs »
     // (state.js) — il faut re-filtrer pour que ça se voie immédiatement,
     // login ET logout (checkAndApplyMigrations peut sortir tôt sans réafficher).
     applyFilters();
@@ -458,7 +458,7 @@ export function passesUserFilters(feature, plannedSet = null) {
     // 3-states : 'all' (pas de filtre) | 'hide' (cache ceux qui ont la prop) | 'only' (n'affiche que ceux qui ont la prop).
     if (f.verified === 'hide' && props.verified) return false;
     if (f.verified === 'only' && !props.verified) return false;
-    // P8 — « Existence à confirmer » (ex-« Introuvable sur la carte »). 'only' =
+    // P8 — « Caché aux visiteurs » (ex-« Introuvable sur la carte »). 'only' =
     // file de revue (n'affiche que ces lieux pour les retraiter).
     if (isHiddenUnconfirmed(feature)) return false;
     if (f.introuvableCarte === 'only' && !props.introuvableCarte) return false;

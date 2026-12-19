@@ -405,11 +405,11 @@ const FICHE_FILTERS = [
     { key: 'verified',         label: 'Lieux vérifiés'          },
     // Réunif C1 : « à curer » = candidats Scout, admin uniquement (les users
     // n'ont pas de candidats ; libellé sans sens pour eux). P8 (renommé
-    // 15/08/2026) : « Existence à confirmer » = file de revue admin (lieux
+    // 15/08/2026) : « Caché aux visiteurs » = file de revue admin (lieux
     // dont l'existence n'est pas certaine). Masqué par défaut pour un
     // non-admin (state.js) — pas de raison de lui montrer ce filtre non plus.
     { key: 'candidate',        label: 'Lieux à valider',        adminOnly: true },
-    { key: 'introuvableCarte', label: 'Existence à confirmer',  adminOnly: true },
+    { key: 'introuvableCarte', label: 'Caché aux visiteurs',    adminOnly: true },
     // Checklist de vérification (15/08/2026) : file de travail admin,
     // même logique que les deux au-dessus.
     { key: 'osmChecked',       label: 'OSM vérifié',            adminOnly: true },
@@ -425,7 +425,7 @@ const FICHE_FILTERS = [
 
 /**
  * Valeur « pas de filtre » d'une ligne — ce que vaut le filtre quand la section
- * est au repos. 'all' partout SAUF « Existence à confirmer » chez un visiteur :
+ * est au repos. 'all' partout SAUF « Caché aux visiteurs » chez un visiteur :
  * son défaut est 'hide' (décision #930, un visiteur n'est pas envoyé vers un
  * lieu qui pourrait ne plus exister), et le réinitialiser à 'all' le lui
  * montrerait. Même règle que `setIsAdmin` (state.js).
@@ -566,7 +566,7 @@ const STATE_WORD = { all: 'tous', hide: 'masqués', only: 'seulement' };
  * Jalel…), et toutes comptaient des SECTIONS, pas des filtres.
  *
  * « Actif » = différent du défaut de CHAQUE ligne, pas de 'all' en dur : chez
- * un visiteur, « Existence à confirmer » vaut 'hide' au repos (ficheFilterDefault)
+ * un visiteur, « Caché aux visiteurs » vaut 'hide' au repos (ficheFilterDefault)
  * — ce n'est pas un choix, donc pas une puce.
  */
 export function getActiveFilters() {
