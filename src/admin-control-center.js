@@ -1136,9 +1136,11 @@ async function publishChanges() {
                         .filter(Boolean);
 
                     // Nom automatique dont une extrémité a été renommée : le diff
-                    // propose le nouveau (« Nom » dans la liste) ; on le prend s'il
-                    // porte encore le nom publié.
-                    const name = (c.renameTo && oldEntry && local.name === oldEntry.name) ? c.renameTo : local.name;
+                    // propose le nouveau (« Nom » dans la liste) ; on le prend si le
+                    // circuit porte encore le nom que le diff a jugé (`renameFrom`,
+                    // depuis le 19/12/2026 ; avant, le nom publié seulement).
+                    const judged = c.renameFrom !== undefined ? c.renameFrom : oldEntry?.name;
+                    const name = (c.renameTo && judged !== undefined && local.name === judged) ? c.renameTo : local.name;
 
                     // Nom = fichier GPX : refusé s'il est déjà pris par un autre circuit
                     // (index publié ou circuit local), casse et accents ignorés. Sans ce

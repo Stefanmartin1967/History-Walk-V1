@@ -16,7 +16,7 @@ import { pendingRejectedCount } from './rejected.js';
 import { trackFingerprint, fingerprintPointCount, publishedTrackFingerprint, rememberPublishedTrack, parseGpxTrack } from './track-fingerprint.js';
 import {
     gpxStepsOf, parseGpxSteps, stepsFingerprint, describeStepChanges, publishedStepsFingerprint,
-    autoCircuitBaseName, isAutoCircuitName,
+    autoCircuitBaseName, isAutoCircuitName, isLooseAutoCircuitName,
 } from './gpx-steps.js';
 
 // --- MOTEUR DE DIFFÉRENCE (DIFF ENGINE) ---
@@ -187,16 +187,16 @@ export async function publishedTrackFor(remote) {
 /**
  * Étapes du GPX publié comparées à celles qu'on écrirait aujourd'hui (nom,
  * position, info GPX et lien de chaque fiche, gpx-steps.js). Ajoute les lignes
- * à `changes` et, si le nom du circuit était le nom automatique et que ses
- * extrémités ont été renommées, une ligne « Nom » : renvoie alors le nouveau nom.
+ * à `changes` et renvoie les extrémités du GPX publié quand il a fallu le
+ * lire (pour reconnaître un nom automatique, freshAutoName).
  *
  * Pourquoi (17/11/2026) : une fiche corrigée ne changeait ni le nom, ni la
  * liste des lieux, ni le tracé de ses circuits — leurs GPX n'étaient jamais
  * republiés (12 sur 24 périmés à Djerba). Le nom du circuit restait aussi
  * l'ancien (« un pansement, pas une vraie méthode », Stefan, 20/10/2026).
- * @returns {Promise<string|null>} nouveau nom proposé, ou null
+ * @returns {Promise<[string, string]|null>} extrémités publiées, ou null
  */
-async function checkPublishedSteps(local, remote, allCircuits, changes) {
+async function checkPublishedSteps(local, remote, changes) {
     const ids = local.poiIds || [];
     if (ids.length === 0) return null;
     const features = ids.map(pid => state.loadedFeatures.find(f => getPoiId(f) === pid));
@@ -234,18 +234,57 @@ async function checkPublishedSteps(local, remote, allCircuits, changes) {
         }
     }
 
-    // Nom automatique : seulement si le circuit porte encore, tel quel, le nom
-    // calculé avec les extrémités PUBLIÉES. Un nom tapé à la main, ou déjà
-    // changé sur ce poste, n'est jamais touché.
-    if (!published || published.length < 2 || steps.length < 2 || local.name !== remote.name) return null;
+    // Extrémités du GPX publié, pour reconnaître un nom automatique (freshAutoName).
+    if (!published || published.length < 2) return null;
+    return [published[0].name, published[published.length - 1].name];
+}
+
+/**
+ * Nom automatique à jour d'un circuit dont le nom est automatique mais calculé
+ * avec d'anciens noms d'extrémités ; null s'il est à jour, ou tapé à la main.
+ *
+ * Le nom est reconnu comme automatique s'il correspond (casse, accents, traits
+ * d'union et espaces ignorés, gpx-steps.js) aux extrémités du GPX publié, à
+ * celles des fiches publiées, ou aux extrémités actuelles. Avant le 19/12/2026,
+ * seules les extrémités du GPX publié comptaient : une extrémité renommée dans
+ * la même publication que le circuit retracé laissait l'ancien nom pour
+ * toujours (« Boucle autour de Cimetière français de belle motte » : le GPX
+ * publié portait déjà « Belle-Motte », le nom du circuit ne ressemblait plus à
+ * rien de connu).
+ * @param {object} local circuit local
+ * @param {{name: string}[]} steps étapes actuelles (gpxStepsOf)
+ * @param {Array<[string, string]|null>} formerEnds autres paires d'extrémités connues
+ * @param {object[]} allCircuits circuits de la destination (noms pris)
+ * @returns {string|null}
+ */
+function freshAutoName(local, steps, formerEnds, allCircuits) {
+    const ids = local.poiIds || [];
+    if (ids.length < 2 || steps.length < 2) return null;
     const isLoop = String(ids[0]) === String(ids[ids.length - 1]);
-    const first = published[0].name, last = published[published.length - 1].name;
-    if (!isAutoCircuitName(remote.name, first, last, isLoop)) return null;
-    const base = autoCircuitBaseName(steps[0].name, steps[steps.length - 1].name, isLoop);
+    const first = steps[0].name, last = steps[steps.length - 1].name;
+    // Déjà le nom automatique des extrémités actuelles, à la lettre (variantes
+    // « via … » et « (n) » d'un nom rendu unique comprises) : rien à proposer.
+    // Sans ce garde-fou, un nom rendu unique serait recalculé à chaque diff.
+    if (isAutoCircuitName(local.name, first, last, isLoop)) return null;
+    const ends = [...formerEnds, [first, last]].filter(e => e && e[0] && e[1]);
+    if (!ends.some(([f, l]) => isLooseAutoCircuitName(local.name, f, l, isLoop))) return null;
+    const base = autoCircuitBaseName(first, last, isLoop);
     const proposed = uniqueAutoCircuitName(base, steps.map(s => s.name), takenCircuitNames(allCircuits, local.id));
-    if (proposed === remote.name) return null;
-    changes.push({ key: 'Nom', old: remote.name, new: proposed });
-    return proposed;
+    return proposed === local.name ? null : proposed;
+}
+
+/**
+ * Extrémités d'un circuit telles que les fiches PUBLIÉES les nomment (une
+ * fiche renommée sur ce poste garde ici son ancien nom), ou null.
+ */
+function publishedEnds(local, originalFeatures) {
+    const ids = local.poiIds || [];
+    if (ids.length < 2) return null;
+    const name = (pid) => {
+        const f = originalFeatures.find(x => getPoiId(x) === pid);
+        return f ? getPoiName(f) : null;
+    };
+    return [name(ids[0]), name(ids[ids.length - 1])];
 }
 
 /**
@@ -597,6 +636,20 @@ export async function prepareDiffData(adminDraft) {
         .filter(r => !r.stepsHash && !publishedStepsFingerprint(r.id))
         .map(r => readPublishedGpx(r)));
 
+    // Nom automatique resté sur d'anciens noms d'extrémités (freshAutoName) :
+    // ligne « Nom » (ancienne ligne remplacée s'il y en a une), nouveau nom renvoyé.
+    const renameIfStale = (local, formerEnds, changes, publishedName = local.name) => {
+        const features = (local.poiIds || []).map(pid => state.loadedFeatures.find(f => getPoiId(f) === pid));
+        if (features.some(f => !f)) return null;
+        const ends = [...formerEnds, publishedEnds(local, originalFeatures)];
+        const proposed = freshAutoName(local, gpxStepsOf(features), ends, namedCircuits);
+        if (!proposed) return null;
+        const line = changes.find(ch => ch.key === 'Nom');
+        if (line) line.new = proposed;
+        else changes.push({ key: 'Nom', old: publishedName, new: proposed });
+        return proposed;
+    };
+
     for (const local of localCircuits) {
         // --- FILTRE STRICT : PAS DE PUBLICATION SANS TRACE RÉELLE NI POUR LES SUPPRIMÉS ---
         if (local.isDeleted) continue; // Ignorer la corbeille locale
@@ -611,9 +664,10 @@ export async function prepareDiffData(adminDraft) {
             // compare, et la publication reprendra le tracé du GPX publié.
             if (!remote) continue;
             const changes = [];
-            const renameTo = await checkPublishedSteps(local, remote, namedCircuits, changes);
+            const gpxEnds = await checkPublishedSteps(local, remote, changes);
+            const renameTo = renameIfStale(local, [gpxEnds], changes);
             if (changes.length > 0) {
-                diffData.circuits.push({ id: local.id, name: local.name, changes, renameTo: renameTo || undefined, fromSteps: true });
+                diffData.circuits.push({ id: local.id, name: local.name, changes, renameTo: renameTo || undefined, renameFrom: renameTo ? local.name : undefined, fromSteps: true });
             }
             continue;
         }
@@ -631,11 +685,14 @@ export async function prepareDiffData(adminDraft) {
             }
             // Cas : Nouveau Circuit (Validé avec trace réelle)
             const changes = [{ key: 'STATUT', old: 'Inexistant', new: 'NOUVEAU' }];
-            noteNameClash(changes, local, localCircuits, remoteCircuits);
+            const renameTo = renameIfStale(local, [], changes);
+            if (!renameTo) noteNameClash(changes, local, localCircuits, remoteCircuits);
             diffData.circuits.push({
                 id: local.id,
                 name: local.name,
                 changes,
+                renameTo: renameTo || undefined,
+                renameFrom: renameTo ? local.name : undefined,
                 isCreation: true
             });
         } else {
@@ -668,7 +725,7 @@ export async function prepareDiffData(adminDraft) {
             const localIds = (local.poiIds || []).join(',');
             const remoteIds = (remote.poiIds || []).join(',');
 
-            let renameTo = null;
+            let gpxEnds = null;
             if (localIds !== remoteIds) {
                 changes.push({
                     key: 'Étapes',
@@ -677,8 +734,9 @@ export async function prepareDiffData(adminDraft) {
                 });
             } else {
                 // Mêmes lieux : leurs fiches ont-elles changé depuis le GPX publié ?
-                renameTo = await checkPublishedSteps(local, remote, namedCircuits, changes);
+                gpxEnds = await checkPublishedSteps(local, remote, changes);
             }
+            const renameTo = renameIfStale(local, [gpxEnds], changes, remote.name);
 
             // Tracé : comparé par EMPREINTE à celui du GPX publié. L'index ne
             // contient aucun tracé ; l'ancienne comparaison attendait un
@@ -741,6 +799,7 @@ export async function prepareDiffData(adminDraft) {
                     name: local.name,
                     changes: changes,
                     renameTo: renameTo || undefined,
+                    renameFrom: renameTo ? local.name : undefined,
                     // Seulement des fiches corrigées depuis la publication : rien
                     // de local à annuler (admin-control-ui le dit sur la carte).
                     fromSteps: changes.every(ch => STEP_CHANGE_KEYS.has(ch.key) || (renameTo && ch.key === 'Nom')) || undefined,

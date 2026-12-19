@@ -1045,6 +1045,56 @@ describe('Admin Diff Engine', () => {
                 withRemote(indexed, null);
                 expect((await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits).toEqual([]);
             });
+
+            // 19/12/2026 : le départ renommé dans la même publication que le
+            // circuit retracé — le GPX publié porte déjà le nouveau nom, le nom
+            // du circuit garde l'ancien (« belle motte »).
+            it('GPX à jour mais nom resté sur l’ancienne écriture : nouveau nom proposé', async () => {
+                state.loadedFeatures = [feat('bm1', 'Cimetière français de Belle-Motte'), feat('bm2', 'Chapelle', 10.1)];
+                const entry = { id: 'bm', name: 'Boucle autour de Cimetière français de belle motte', file: 'charleroi/bm.gpx', poiIds: ['bm1', 'bm2', 'bm1'] };
+                state.officialCircuits = [{ ...entry, isOfficial: true }];
+                withRemote(entry, gpxWith([['Cimetière français de Belle-Motte'], ['Chapelle', 10.1], ['Cimetière français de Belle-Motte']]));
+
+                const c = (await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits.find(x => x.id === 'bm');
+                expect(c.changes).toEqual([{ key: 'Nom', old: entry.name, new: 'Boucle autour de Cimetière français de Belle-Motte' }]);
+                expect(c.renameTo).toBe('Boucle autour de Cimetière français de Belle-Motte');
+                expect(c.renameFrom).toBe(entry.name);
+                expect(c.fromSteps).toBe(true);
+            });
+
+            it('nom automatique rendu unique (« (2) ») et à jour : rien à publier', async () => {
+                state.loadedFeatures = [feat('u1', 'A'), feat('u2', 'B', 10.1)];
+                const entry = { id: 'u', name: 'Circuit de A à B (2)', file: 'djerba/u.gpx', poiIds: ['u1', 'u2'] };
+                state.officialCircuits = [{ ...entry, isOfficial: true }];
+                withRemote(entry, gpxWith([['A'], ['B', 10.1]]));
+                expect((await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits).toEqual([]);
+            });
+
+            it('nom tapé à la main, étapes à jour : rien à publier', async () => {
+                state.loadedFeatures = [feat('t1', 'A'), feat('t2', 'B', 10.1)];
+                const entry = { id: 't', name: 'Les chapelles d’Aiseau', file: 'djerba/t.gpx', poiIds: ['t1', 't2'] };
+                state.officialCircuits = [{ ...entry, isOfficial: true }];
+                withRemote(entry, gpxWith([['A'], ['B', 10.1]]));
+                expect((await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits).toEqual([]);
+            });
+
+            it('circuit retracé et départ renommé sur ce poste, pas encore publiés : nom à jour proposé', async () => {
+                const published = [feat('r1', 'Château de la Belle-Motte'), feat('r2', 'Chapelle', 10.1)];
+                state.loadedFeatures = [feat('r1', 'Ferme de la Belle-Motte'), feat('r2', 'Chapelle', 10.1), feat('r3', 'Église', 10.2)];
+                const entry = { id: 'rt', name: 'Boucle autour de Château de la Belle-Motte', file: 'charleroi/rt.gpx', poiIds: ['r1', 'r2', 'r1'], trackHash: trackFingerprint(makeTrack(10)) };
+                state.myCircuits = [{ ...entry, poiIds: ['r1', 'r2', 'r3', 'r1'], realTrack: makeTrack(10) }];
+                global.fetch.mockImplementation((url) => {
+                    if (url.includes('.geojson')) return Promise.resolve({ ok: true, json: async () => ({ features: published }) });
+                    if (url.includes('tested_')) return Promise.resolve({ ok: true, json: async () => ({}) });
+                    if (url.includes('.gpx')) return Promise.resolve({ ok: false, status: 404, text: async () => '' });
+                    if (url.includes('.json')) return Promise.resolve({ ok: true, json: async () => ([entry]) });
+                });
+
+                const c = (await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits.find(x => x.id === 'rt');
+                expect(c.changes).toContainEqual({ key: 'Nom', old: entry.name, new: 'Boucle autour de Ferme de la Belle-Motte' });
+                expect(c.renameTo).toBe('Boucle autour de Ferme de la Belle-Motte');
+                expect(c.renameFrom).toBe(entry.name);
+            });
         });
 
         it('circuit publié sans empreinte : compare au GPX publié relu sur le serveur', async () => {
