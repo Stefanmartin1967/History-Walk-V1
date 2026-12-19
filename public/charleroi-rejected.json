@@ -25,5 +25,14 @@
     "lng": 5.0528256,
     "lat": 50.4891369,
     "rejectedAt": 1794048658484
+  },
+  "way/1478616621": {
+    "osm_ref": "way/1478616621",
+    "name": "Château de la Belle-Motte",
+    "nameAr": "",
+    "category": "Château",
+    "lng": 4.5998048,
+    "lat": 50.4024378,
+    "rejectedAt": 1797691703362
   }
 }
