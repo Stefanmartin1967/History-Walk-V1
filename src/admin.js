@@ -2,12 +2,11 @@ import { state, setIsAdmin } from './state.js';
 import { eventBus } from './events.js';
 import { getPoiId } from './utils.js';
 import { showToast } from './toast.js';
-import { closeAllDropdowns } from './ui-utils.js';
 import { showAlert, showConfirm } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { uploadFileToGitHub, getStoredToken } from './github-sync.js';
 import { GITHUB_OWNER, GITHUB_REPO, RAW_BASE, GITHUB_PATHS } from './config.js';
-import { initAdminControlCenter, openControlCenter, addToDraft } from './admin-control-center.js';
+import { initAdminControlCenter, openControlCenter, addToDraft, updateButtonBadge } from './admin-control-center.js';
 
 // ─── Authentification admin ──────────────────────────────────────────────────
 // Hash SHA-256 du mot de passe admin. La valeur claire n'est PAS dans le
@@ -65,7 +64,6 @@ export function initAdminMode() {
         updateAdminLoginButton();
     });
 
-    setupAdminListeners();
     initAdminControlCenter(); // Setup the new Control Center logic
     updateAdminLoginButton(); // Setup/Update the login button
 }
@@ -181,91 +179,39 @@ export async function showAdminLoginModal() {
 }
 
 function toggleAdminUI(isAdmin) {
-    const adminContainer = document.getElementById('admin-tools-container');
-    if (adminContainer) {
-        adminContainer.classList.toggle('is-hidden', !isAdmin);
-    }
     // Expose le mode admin au CSS pour conditionner certains affichages
     // (ex: bouton "Modifier" sur circuits officiels/vérifiés — cf. panels.css).
     document.body.classList.toggle('admin-mode', isAdmin);
+    renderAdminButton(isAdmin);
 }
 
-function setupAdminListeners() {
-    const btnMenu = document.getElementById('btn-admin-menu');
-    const menuContent = document.getElementById('admin-menu-content');
-
-    if (btnMenu && menuContent) {
-        btnMenu.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isActive = menuContent.classList.contains('active');
-            closeAllDropdowns();
-            if (!isActive) {
-                // Ferme aussi les autres popups topbar (dest, theme, info-popover)
-                // qui n'écoutent pas closeAllDropdowns. Cf. fix #6 PR R3.
-                eventBus.emit('topbar:popup-opening', { id: 'god-mode' });
-                menuContent.classList.add('active');
-            }
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!btnMenu.contains(e.target) && !menuContent.contains(e.target)) {
-                menuContent.classList.remove('active');
-            }
-        });
+// Bouton « Admin » de la barre du haut (20/12/2026, décidé avec Stefan) : il
+// ouvre directement le Centre de Contrôle, et porte le nombre de modifications
+// en attente. Avant, « GOD MODE » ouvrait un menu qui ne contenait plus que
+// « Centre de Contrôle » (« Rangs & XP » parti dans le Carnet le 19/12), et le
+// compteur, dans ce menu, ne se voyait qu'en l'ouvrant. Le bouton n'est créé
+// qu'en mode admin : rien de lui dans la page d'un visiteur, même chargée sans
+// son style (vu par Stefan les 11 et 12/11/2026, « GOD MODE » visible).
+function renderAdminButton(isAdmin) {
+    const slot = document.getElementById('admin-slot');
+    if (!slot) return;
+    let btn = document.getElementById('btn-admin');
+    if (!isAdmin) {
+        if (btn) btn.remove();
+        return;
     }
-
-    // Boutons "Scout", "Data Manager", "Export Master GeoJSON" et
-    // "Importer Carte (GeoJSON)" retirés du menu admin God Mode 15/05/2026 :
-    // déplacés en cartes dans la section Outils du Centre de Contrôle (CC admin).
-    // Une seule porte d'entrée admin pour tous les outils. IDs purgés dans
-    // la liste de nettoyage migration plus bas pour les users avec ancienne
-    // version cachée.
-
-    // Le bouton « Rangs & XP » a quitté ce menu le 19/12/2026 : le tableau des
-    // rangs s'ouvre pour tous depuis « Mon Carnet de Voyage » (statistics.js).
-    if (menuContent) {
-        // --- CENTRE DE CONTRÔLE (Remplace les anciens boutons) ---
-        let btnControl = document.getElementById('btn-admin-control-center');
-        if (!btnControl) {
-            btnControl = document.createElement('button');
-            btnControl.id = 'btn-admin-control-center';
-            btnControl.className = 'tools-menu-item';
-            btnControl.style.color = 'var(--brand)';
-            btnControl.style.fontWeight = '600';
-            btnControl.innerHTML = `<i data-lucide="layout-dashboard"></i> Centre de Contrôle`;
-
-            // Add at the end
-            menuContent.appendChild(btnControl);
-            createIcons({ icons: appIcons, root: btnControl });
-        }
-
-        const newControlBtn = btnControl.cloneNode(true);
-        btnControl.parentNode.replaceChild(newControlBtn, btnControl);
-        newControlBtn.addEventListener('click', openControlCenter);
-
-        // Nettoyage des anciens boutons s'ils existent (Migration). IDs retirés
-        // historiquement pour limiter les boutons résiduels chez les users qui
-        // auraient l'ancienne version cachée par le SW PWA :
-        //   - btn-admin-config-github, btn-admin-publish-map (anciens, pré-CC)
-        //   - btn-admin-github-upload (PR #592 — doublon de "Publier un circuit")
-        //   - btn-admin-scout, btn-admin-export-master, btn-open-geojson,
-        //     btn-admin-datamanager (15/05/2026 — déplacés dans CC admin > Outils)
-        //   - btn-admin-show-ranks (19/12/2026 — tableau des rangs dans le Carnet)
-        [
-            'btn-admin-config-github',
-            'btn-admin-publish-map',
-            'btn-admin-github-upload',
-            'btn-admin-scout',
-            'btn-admin-export-master',
-            'btn-open-geojson',
-            'btn-admin-datamanager',
-            'btn-admin-show-ranks'
-        ].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        });
-    }
+    if (btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.id = 'btn-admin';
+    btn.title = 'Centre de Contrôle';
+    btn.setAttribute('aria-label', 'Admin : ouvrir le Centre de Contrôle');
+    btn.innerHTML = '<i data-lucide="shield-alert"></i><span class="admin-label">Admin</span><span class="admin-count" data-admin-count hidden></span>';
+    btn.addEventListener('click', openControlCenter);
+    slot.appendChild(btn);
+    createIcons({ icons: appIcons, root: btn });
+    updateButtonBadge();
 }
 
 // --- GITHUB UPLOAD UI ---

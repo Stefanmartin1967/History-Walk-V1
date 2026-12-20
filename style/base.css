@@ -70,10 +70,31 @@ body {
     font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     letter-spacing: 0.04em;
 }
-/* GOD MODE button (visuel danger pour distinguer admin) */
-#btn-admin-menu {
+/* Bouton « Admin » (visuel danger pour distinguer admin ; créé par admin.js) */
+.admin-slot {
+    display: contents;
+}
+#btn-admin {
+    position: relative;
     background-color: var(--danger);
     color: white;
+}
+/* Le nombre de modifications en attente (admin-control-center.js). */
+#btn-admin .admin-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-pill);
+    background: white;
+    color: var(--danger);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    line-height: 1;
+}
+#btn-admin .admin-count[hidden] {
+    display: none;
 }
 /* Bouton delete circuit actif (.header-btn → display:grid quand visible via .is-hidden) */
 #btn-delete-active-circuit {
@@ -3107,7 +3128,7 @@ input[type=range] {
    2. LARGEUR : paliers réglés sur la largeur de la barre (container query
       « topbar », posée sur .topbar) :
       - large, barre ≥ 1132 px (1920 × …) : barre complète ;
-      - moyen, 932–1131 px (1366, 1536) : « Filtres » et « GOD MODE » en icône ;
+      - moyen, 932–1131 px (1366, 1536) : « Filtres » et « Admin » en icône ;
       - étroit, < 932 px (1024, 1280) : la recherche devient une loupe qui
         ouvre un champ sur toute la barre, moment + langue des noms se rangent
         derrière le bouton « Lecture » (topbar-v2.js).
@@ -3162,7 +3183,7 @@ input[type=range] {
     .topbar .hw-dest-selector-name { font-size: 14px; }
     .topbar .hw-dest-selector-chevron svg { width: 14px; height: 14px; }
 
-    /* Boutons topbar (Filtres, info, GOD MODE, paramètres) : 32px */
+    /* Boutons topbar (Filtres, info, Admin, paramètres) : 32px */
     .topbar .btn,
     .topbar .header-btn {
         height: 32px;

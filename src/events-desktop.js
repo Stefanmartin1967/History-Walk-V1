@@ -26,10 +26,6 @@ export function setupDesktopUIListeners() {
             const tMenu = document.getElementById('tools-menu-content');
             if (tMenu) tMenu.classList.remove('active');
         }
-        if (!e.target.closest('#btn-admin-menu') && !e.target.closest('#admin-menu-content')) {
-            const aMenu = document.getElementById('admin-menu-content');
-            if (aMenu) aMenu.classList.remove('active');
-        }
     });
 
     if (DOM.searchInput) DOM.searchInput.addEventListener('input', setupSearch);
