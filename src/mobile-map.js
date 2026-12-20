@@ -149,7 +149,7 @@ import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
-import { createOffTrackAlarm, unlockAlarmSound, playAlarm } from './off-track-alarm.js';
+import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
 } from './follow-screen.js';
@@ -1315,7 +1315,7 @@ function showFollow() {
         onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
         onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
-    _fwAlarm = createOffTrackAlarm({ ring: playAlarm });
+    _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
@@ -1488,7 +1488,7 @@ function followGpsError(err) {
         removePuck();
         _fwLine.clear();
         _awaitingPermission = true;
-        _fwAlarm.set(false);
+        _fwAlarm.stop(); // pas le son du retour : on n'a pas rejoint le tracé
         _fw.setGps('blocked');
         return;
     }
@@ -1499,7 +1499,7 @@ function followGpsError(err) {
     _gpsErrStreak++;
     if (_gpsErrStreak >= GPS_LOSS_STREAK) {
         removePuck();
-        _fwAlarm.set(false); // plus de position : plus de rappel
+        _fwAlarm.stop(); // plus de position : plus de rappel, ni son du retour
         _fw.setGps('acquiring');
     }
 }

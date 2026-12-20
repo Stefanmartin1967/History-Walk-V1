@@ -6,6 +6,13 @@
 
 ---
 
+- LE SON DU RETOUR SUR LE TRACÉ (v3.7.633). Proposé après l'essai de Monceau (20/12/2026) ; Stefan a voulu un son « plus marqué », puis a choisi « B, trois notes ».
+  - Revenu sur le tracé après l'alarme, on entend trois notes douces qui montent (do, mi, sol), avec une vibration brève. C'est l'inverse de l'alarme : rond, court, une seule fois.
+  - Seulement si l'alarme a sonné pendant cet écart. Une position qui frôle le bord des 50 m sans déclencher l'alarme ne fait aucun bruit.
+  - Pas si le son a été coupé avec le haut-parleur : un détour voulu, on sait quand on le termine.
+  - Pas quand la position se perd, ni à la fin du suivi : on n'a pas rejoint le tracé.
+  - L'aide du suivi le dit.
+
 - LE BOUTON « ADMIN » (v3.7.632). Relevé par Stefan le 20/12/2026 (« Un bouton qui ouvre un menu à un seul bouton, il faudra y regarder ») ; décidé avec lui le même jour (« OK pour admin »).
   - « GOD MODE » devient « Admin », et ouvre directement le Centre de Contrôle. Le menu qu'il ouvrait ne contenait plus que « Centre de Contrôle », depuis le départ de « Rangs & XP » dans le Carnet (v3.7.629).
   - Le nombre de modifications en attente est sur le bouton, visible en permanence. Avant, il était sur « Centre de Contrôle », dans le menu : on ne le voyait qu'en l'ouvrant.
