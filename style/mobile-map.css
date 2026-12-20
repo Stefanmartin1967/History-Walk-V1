@@ -50,14 +50,14 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     body.mmap-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution) {
         display: none !important;
     }
-    /* Mention des sources : une ligne à gauche, 8 px au-dessus du dock
-       (planche 10), et du tiroir ou de l'aperçu qui couvrent le bas de la
-       carte (--mmap-covered, posé par mobile-map.js), sans passer sous
-       l'icône de position. Un toucher la montre en entier, un autre la
-       replie (mobile-map.js). */
+    /* Mention des sources : une ligne entre « Nouveau lieu » et l'icône de
+       position, au ras du tiroir (--mmap-attr-left/right/bottom, posés par
+       mobile-map.js, 20/12/2026) ; pendant le suivi, 8 px au-dessus de
+       « Nouveau lieu ». Un toucher la montre en entier, un autre la replie
+       (mobile-map.js). */
     body.mmap-active .leaflet-bottom.leaflet-left {
-        left: 8px;
-        right: calc(12px + var(--map-ctl-size) + 8px);
+        left: var(--mmap-attr-left, 8px);
+        right: var(--mmap-attr-right, calc(12px + var(--map-ctl-size) + 8px));
         bottom: var(--mmap-attr-bottom, calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px));
     }
     /* La fenêtre des filtres des circuits, ouverte depuis le tiroir, passe
@@ -78,6 +78,11 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
         overflow: hidden;
         text-overflow: ellipsis;
         cursor: pointer;
+    }
+    /* base.css pose 10 px de marge, !important, à gauche de tout contrôle :
+       la ligne débordait d'autant et touchait l'icône de position. */
+    body.mmap-active .leaflet-left .leaflet-control-attribution {
+        margin-left: 0 !important;
     }
     body.mmap-active .leaflet-control-attribution.is-open {
         white-space: normal;

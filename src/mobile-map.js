@@ -1872,14 +1872,31 @@ function placeAttribution() {
     const covered = Math.max(0, _bottom.offsetHeight - (row ? row.offsetHeight : 0));
     const box = map.getContainer();
     box.style.setProperty('--mmap-covered', `${covered}px`);
-    // « Nouveau lieu » est en bas à gauche : la mention passe 8 px au-dessus
-    // de lui (caché, par exemple sous l'aperçu d'un lieu pendant le suivi,
-    // elle reprend sa place).
     const add = _overlay && _overlay.querySelector('#mmap-add-place');
-    if (add && add.offsetParent) {
-        const above = box.getBoundingClientRect().bottom - add.getBoundingClientRect().top;
-        box.style.setProperty('--mmap-attr-bottom', `${Math.round(above + 8)}px`);
+    const pos = _overlay && _overlay.querySelector('#mmap-pos');
+    const note = _overlay && _overlay.querySelector('#mmap-fw-note');
+    const shown = (el) => !!(el && el.offsetParent);
+    const boxR = box.getBoundingClientRect();
+    box.style.removeProperty('--mmap-attr-left');
+    box.style.removeProperty('--mmap-attr-right');
+    if (shown(add) && shown(pos) && !shown(note)) {
+        // Entre « Nouveau lieu » et l'icône de position, sur leur ligne, au ras
+        // du tiroir (idée de Stefan, 20/12/2026). Avant, 8 px au-dessus de
+        // « Nouveau lieu » : sur l'écran d'un circuit, en plein sur le tracé
+        // (essai de Monceau, « vraiment perturbant »).
+        const a = add.getBoundingClientRect();
+        const b = pos.getBoundingClientRect();
+        const h = (_attrEl && !_attrEl.classList.contains('is-open') && _attrEl.offsetHeight) || 16;
+        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - a.bottom + (a.height - h) / 2)}px`);
+        box.style.setProperty('--mmap-attr-left', `${Math.round(a.right - boxR.left + 8)}px`);
+        box.style.setProperty('--mmap-attr-right', `${Math.round(boxR.right - b.left + 8)}px`);
+    } else if (shown(add)) {
+        // Pendant le suivi, « Note » est au milieu de la ligne : la mention
+        // passe 8 px au-dessus de « Nouveau lieu », tout en bas de l'écran.
+        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - add.getBoundingClientRect().top + 8)}px`);
     } else {
+        // « Nouveau lieu » caché (sous l'aperçu d'un lieu pendant le suivi) :
+        // la mention reprend sa place.
         box.style.removeProperty('--mmap-attr-bottom');
     }
 }
