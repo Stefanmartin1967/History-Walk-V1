@@ -213,9 +213,14 @@ describe('createWalkTracker, guideToStart', () => {
         expect(s.next).toBeNull();
         // Rejoint près du départ : la marche commence, sans rien demander.
         const n = createWalkTracker(LINE, linePlaces, { guideToStart: true });
-        const near = n.update([LAT + 0.0002, LON + 0.001]); // ~71 m du départ, le long du tracé
+        const near = n.update([LAT + 0.0002, LON + 0.0003]); // ~21 m du départ, le long du tracé
         expect(near.toStart).toBeNull();
         expect(near.canStartHere).toBe(false);
+        // À 71 m, plus maintenant (100 m jusqu'au 20/12/2026, « lancé trop tôt »).
+        const far = createWalkTracker(LINE, linePlaces, { guideToStart: true });
+        const s71 = far.update([LAT + 0.0002, LON + 0.001]);
+        expect(s71.toStart).not.toBeNull();
+        expect(s71.canStartHere).toBe(true);
         // Hors du tracé : plus de « Commencer ici ».
         expect(t.update([LAT - 0.0011, LON + 0.006]).canStartHere).toBe(false);
         expect(t.startHere()).toBe(false);
@@ -268,7 +273,7 @@ describe('createWalkTracker, guideToStart', () => {
 
     it('sorti du tracé ensuite : « hors du tracé », plus le départ', () => {
         const t = createWalkTracker(LINE, linePlaces, { guideToStart: true });
-        t.update([LAT, LON + 0.0005]); // ~35 m après le départ : commencé
+        t.update([LAT, LON + 0.0003]); // ~21 m après le départ : commencé
         t.update([LAT, LON + 0.002]);
         const s = t.update([LAT - 0.0011, LON + 0.002]);
         expect(s.off).toBe(true);
@@ -279,5 +284,56 @@ describe('createWalkTracker, guideToStart', () => {
         const t = createWalkTracker(LINE, linePlaces);
         expect(t.update([LAT, LON - 0.003]).toStart).toBeNull();
         expect(t.update([LAT + 0.0002, LON + 0.006]).done).toBeGreaterThan(400);
+    });
+});
+
+// Essai de Stefan à Monceau (20/12/2026) : le départ et l'arrivée d'une boucle
+// se touchent. Arrivé au départ par le tracé, puis revenu vers lui ; à la fin,
+// continué sur le début du tracé (vers la voiture).
+describe('createWalkTracker, départ et arrivée d’une boucle', () => {
+    const places = [[LAT, LON], [LAT + 0.004, LON + 0.004], [LAT, LON]];
+
+    it('revenu vers le départ par le tracé : pas « tous les lieux passés »', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        t.update([LAT, LON + 0.0015]);                  // ~107 m le long du 1er côté
+        const near = t.update([LAT, LON + 0.00134]);    // ~95 m : plus commencé ici (100 m avant)
+        expect(near.toStart).not.toBeNull();
+        // Revenu au départ (GPS espacé, d'un coup) : on commence là, au lieu n° 1,
+        // et pas à la fin de la boucle (« 4,1 km faits · tous les lieux passés »).
+        const back = t.update([LAT + 0.00005, LON]);
+        expect(back.toStart).toBeNull();
+        expect(back.done).toBeLessThan(10);
+        expect(back.left).toBeGreaterThan(t.total - 10);
+        expect(back.next.index).toBe(0);
+        // Puis la marche, normalement.
+        const s = t.update([LAT, LON + 0.002]);
+        expect(s.done).toBeGreaterThan(100);
+        expect(s.done).toBeLessThan(150);
+        expect(s.next.index).toBe(1);
+    });
+
+    it('un grand recul n’est pas suivi : la progression attend', () => {
+        const t = createWalkTracker(LOOP, places);
+        t.update([LAT, LON + 0.001]);
+        const ahead = t.update([LAT, LON + 0.003]);   // ~213 m
+        const back = t.update([LAT, LON + 0.0015]);   // ~107 m : 106 m en arrière d'un coup
+        expect(back.done).toBeCloseTo(ahead.done, 6);
+        expect(back.off).toBe(false);
+        const again = t.update([LAT, LON + 0.0035]);  // revenu, et plus loin
+        expect(again.done).toBeGreaterThan(ahead.done);
+    });
+
+    it('à l’arrivée, continué sur le début du tracé : la marche ne recommence pas', () => {
+        const t = createWalkTracker(LOOP, places);
+        [[LAT, LON + 0.002], [LAT + 0.002, LON + 0.004], [LAT + 0.004, LON + 0.002], [LAT + 0.002, LON], [LAT + 0.0005, LON]]
+            .forEach(p => t.update(p));
+        const end = t.update([LAT + 0.0001, LON]);
+        expect(end.left).toBeLessThan(15);
+        // Vers la voiture, sur le 1er côté : 30 m, 70 m, 100 m après le départ.
+        for (const lon of [LON + 0.0004, LON + 0.001, LON + 0.0014]) {
+            const s = t.update([LAT, lon]);
+            expect(s.done).toBeGreaterThan(t.total - 120);
+            expect(s.next).toBeNull();
+        }
     });
 });
