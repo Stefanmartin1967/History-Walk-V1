@@ -27,20 +27,32 @@
 // commencé (« ça aide pour reprendre la voiture ») ; un aller simple compte
 // depuis ce point jusqu'à l'arrivée. Avant, le tracé rejoint n'importe où
 // faisait commencer là, et une boucle finissait à son départ officiel.
+//
+// Le départ et l'arrivée d'une boucle se touchent (essai de Stefan à Monceau,
+// 20/12/2026) : à 13h22, juste après le départ, « 4,1 km faits · Tous les lieux
+// sont passés » ; à 14h28, à l'arrivée, « 70 m faits · reste 4,2 km ». Arrivé
+// au départ par le tracé, la marche commençait 100 m avant lui ; en revenant
+// vers le château, on reculait de plus de 60 m, et la règle ne gardait que les
+// passages devant soi : la fin de la boucle. À l'arrivée, l'inverse : la fin du
+// tracé n'était plus assez proche pour compter, il ne restait que le début.
+// Maintenant : le passage le plus proche de la marche, un grand recul n'est pas
+// suivi (la progression attend qu'on revienne), et la marche commence à 30 m
+// du départ.
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
 export const OFF_TRACK_BACK_M = 35;
 // Une position peut reculer d'autant sur le tracé (GPS qui flotte, demi-tour
-// court) sans qu'on la croie revenue en arrière.
+// court) ; au-delà, la progression ne recule pas : elle attend qu'on revienne.
 const BACKTRACK_M = 60;
 // Écart toléré entre la projection la plus proche et une projection qui
 // prolonge la marche (chemins parallèles d'un aller-retour).
 const AMBIGUITY_M = 25;
 // Un lieu est « passé » quand on l'a dépassé d'autant le long du tracé.
 const PASSED_M = 15;
-// Le tracé rejoint à moins de tant de son départ : la marche commence.
-const START_NEAR_M = 100;
+// Le tracé rejoint à moins de tant de son départ : la marche commence. 100 m
+// jusqu'au 20/12/2026 : à Monceau, « ça s'est lancé trop tôt » (Stefan).
+const START_NEAR_M = 30;
 // Une boucle : l'arrivée du tracé à moins de tant de son départ.
 const LOOP_M = 100;
 
@@ -114,14 +126,18 @@ function projectOn(prep, i, p) {
 export function locateOnTrack(p, prep, prevAlong = null) {
     const cands = [];
     for (let i = 0; i < prep.pts.length - 1; i++) cands.push(projectOn(prep, i, p));
-    const nearest = cands.reduce((m, c) => (c.distM < m.distM ? c : m));
     const ps = passages(cands);
     // 1er fix : le premier passage (le départ d'une boucle, pas sa fin).
     if (prevAlong == null) return ps[0];
-    // Ensuite : le passage qui prolonge la marche, sans grand retour arrière.
-    const ahead = ps.filter(c => c.along >= prevAlong - BACKTRACK_M);
-    if (ahead.length === 0) return nearest;
-    return ahead.reduce((m, c) => (Math.abs(c.along - prevAlong) < Math.abs(m.along - prevAlong) ? c : m));
+    // Ensuite : le passage le plus proche de la marche. Avant le 20/12/2026, on
+    // ne gardait que ceux devant soi : au départ d'une boucle, un recul de plus
+    // de 60 m ne laissait que sa fin (Monceau, « 4,1 km faits » au départ).
+    const best = ps.reduce((m, c) => (Math.abs(c.along - prevAlong) < Math.abs(m.along - prevAlong) ? c : m));
+    if (best.along >= prevAlong - BACKTRACK_M) return best;
+    // Un grand recul n'est pas suivi : la progression reste où elle était.
+    // Avant, on repartait du passage le plus proche : à l'arrivée d'une boucle,
+    // en continuant sur le début du tracé, la marche recommençait à zéro.
+    return { i: best.i, along: prevAlong, distM: best.distM, point: best.point };
 }
 
 /**

@@ -6,6 +6,14 @@
 
 ---
 
+- LE DÉPART ET L'ARRIVÉE D'UNE BOUCLE, AU SUIVI (v3.7.630). Essai de Stefan le 20/12/2026, sur le S25, sur la « Boucle autour de Château de Monceau » ; correction validée avec lui le même jour (« On commence par la correction du départ/arrivée, c'est le plus gênant »).
+  - Le départ et l'arrivée d'une boucle se touchent, et le suivi les confondait.
+    - À 13h22, juste après le départ, le tableau affichait « 4,1 km faits · Tous les lieux sont passés ». Arrivé par le tracé, la marche avait commencé 100 m avant le départ ; en revenant vers le château, on reculait de plus de 60 m, et la règle ne gardait que les passages du tracé devant soi : la fin de la boucle.
+    - À 14h28, à l'arrivée, il était retombé à « 70 m faits · reste 4,2 km ». En continuant sur le début du tracé, la fin n'était plus assez proche pour compter, et la marche recommençait au début.
+  - Le suivi retient maintenant le passage du tracé le plus proche de la marche. Un grand recul d'un coup (plus de 60 m) n'est plus suivi : la progression reste où elle était, et repart quand on avance de nouveau. Un petit recul est suivi, comme avant.
+  - La marche commence à 30 m du départ, et non plus à 100 m (« ça s'est lancé trop tôt », Stefan). Plus loin sur le tracé, le tableau vise toujours le départ et propose « Commencer ici ».
+  - Rejoué sur le tracé de Monceau : le départ et l'arrivée ne sautent plus, ni la marche vers la voiture après l'arrivée.
+
 - MON CARNET DE VOYAGE : TOUS LES RANGS, POUR TOUT LE MONDE (v3.7.629). Refonte décidée avec Stefan le 19/12/2026, PR 3 sur 3, d'après la maquette Claude Design (version « onglets »).
   - « Voir tous les rangs », sous le titre du Carnet, ou un toucher sur le médaillon, ouvre le tableau ; la flèche en haut à gauche revient au Carnet.
   - En tête, ton médaillon et ton rang ; puis deux onglets, « Marcheur · km » et « Explorateur · lieux ». Chaque rang : son médaillon, son seuil (« dès 75 km », « au 1er lieu »), sa phrase ; une coche pour ceux atteints, « Ton rang » encadré, « encore 18 km » sur le suivant.

@@ -2230,7 +2230,7 @@ describe('l\'écran d\'un circuit', () => {
 describe('le suivi sur la même carte (PR 5)', () => {
     const WEST_OF_START = { latitude: 33.80, longitude: 10.88 }; // ~1,9 km à l'ouest du départ
     const ON_TRACE = { latitude: 33.775, longitude: 10.875 };    // au milieu du premier tronçon
-    const NEAR_START = { latitude: 33.7995, longitude: 10.8995 }; // sur le tracé, ~70 m après le départ
+    const NEAR_START = { latitude: 33.79985, longitude: 10.89985 }; // sur le tracé, ~22 m après le départ (la marche commence à 30 m)
     const OFF_NEAR_START = { latitude: 33.7985, longitude: 10.9005 }; // ~140 m à côté du tracé
     const board = () => $('.mmap-follow [data-board]');
     const inBoard = (sel) => $(`.mmap-follow ${sel}`);
