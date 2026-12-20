@@ -101,6 +101,7 @@ const h = vi.hoisted(() => {
         pendingNotes: vi.fn(async () => 0),
         // Le son hors du tracé (décidé le 18/12/2026)
         playAlarm: vi.fn(),
+        playBack: vi.fn(),
         unlockAlarm: vi.fn(),
     };
 });
@@ -317,6 +318,7 @@ vi.mock('../src/geo-permission.js', () => ({
 vi.mock('../src/off-track-alarm.js', async (importOriginal) => ({
     ...(await importOriginal()),
     playAlarm: h.playAlarm,
+    playBackOnTrack: h.playBack,
     unlockAlarmSound: h.unlockAlarm,
 }));
 
@@ -2643,6 +2645,30 @@ describe('le suivi sur la même carte (PR 5)', () => {
         fix(NEAR_START);
         expect(mute.classList.contains('is-muted')).toBe(false);
         expect(mute.disabled).toBe(false);
+    });
+
+    it('de retour sur le tracé après l\'alarme : les trois notes ; le son coupé : rien', async () => {
+        h.playBack.mockClear();
+        await startFollowing();
+        fix(NEAR_START);
+        fix(OFF_NEAR_START);
+        expect(h.playBack).not.toHaveBeenCalled();
+        fix(NEAR_START);
+        expect(h.playBack).toHaveBeenCalledTimes(1);
+        fix(NEAR_START);
+        expect(h.playBack).toHaveBeenCalledTimes(1);
+        const later = Date.now() + 15000; // passé le délai entre deux alarmes
+        const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+        try {
+            h.playAlarm.mockClear();
+            fix(OFF_NEAR_START);
+            expect(h.playAlarm).toHaveBeenCalledTimes(1);
+            inBoard('[data-mute]').click();
+            fix(NEAR_START);
+            expect(h.playBack).toHaveBeenCalledTimes(1);
+        } finally {
+            clock.mockRestore();
+        }
     });
 
     it('en allant au départ, pas de son, même loin du tracé', async () => {

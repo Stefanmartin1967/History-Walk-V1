@@ -7,6 +7,11 @@
 // Heripia est une page web : l'alarme ne sonne que l'écran allumé, Heripia
 // devant (le suivi garde l'écran allumé). Le son suit le volume multimédia du
 // téléphone ; sur iPhone, pas de vibration, et le mode silencieux coupe le son.
+//
+// Le retour sur le tracé (20/12/2026, après l'essai de Monceau) : trois notes
+// qui montent et une vibration brève, choisies par Stefan (« B, trois notes »).
+// Seulement si l'alarme a sonné pendant cet écart, et pas si le son a été
+// coupé : un détour voulu, on sait quand on le termine.
 
 /** Le rappel, tant qu'on reste hors du tracé. */
 export const ALARM_EVERY_MS = 30000;
@@ -15,32 +20,42 @@ export const ALARM_EVERY_MS = 30000;
 export const ALARM_MIN_GAP_MS = 10000;
 
 const VIBRATION = [400, 150, 400, 150, 400];
+const BACK_VIBRATION = [120];
 
 /**
  * Le rythme de l'alarme : quand sonner, sans le son lui-même.
  * @param {object} o
  * @param {() => void} o.ring sonne (le son et la vibration)
+ * @param {() => void} [o.back] le retour sur le tracé, après une alarme
  * @param {() => number} [o.now]
  * @returns {{set: (off: boolean) => void, mute: () => void, stop: () => void, readonly muted: boolean}}
  */
-export function createOffTrackAlarm({ ring, now = () => Date.now() }) {
+export function createOffTrackAlarm({ ring, back = () => {}, now = () => Date.now() }) {
     let off = false;
     let muted = false;
+    let rang = false; // l'alarme a sonné pendant cet écart
     let last = -Infinity;
     let timer = null;
-    const fire = () => { last = now(); ring(); };
+    const fire = () => { last = now(); rang = true; ring(); };
+    /** Sans le son du retour : la fin du suivi, la position perdue. */
     function stop() {
         clearInterval(timer);
         timer = null;
         off = false;
         muted = false;
+        rang = false;
     }
     return {
         get muted() { return muted; },
         /** @param {boolean} isOff hors du tracé (pas pendant le guidage vers le départ) */
         set(isOff) {
             if (isOff === off) return;
-            if (!isOff) { stop(); return; }
+            if (!isOff) {
+                const chime = rang && !muted;
+                stop();
+                if (chime) back();
+                return;
+            }
             off = true;
             if (now() - last >= ALARM_MIN_GAP_MS) fire();
             timer = setInterval(() => { if (!muted) fire(); }, ALARM_EVERY_MS);
@@ -99,5 +114,35 @@ export function playAlarm() {
             osc.start(t);
             osc.stop(t + 0.2);
         }
+    } catch { /* pas de son : la vibration a eu lieu */ }
+}
+
+/** De retour sur le tracé : trois notes douces qui montent (do, mi, sol), et
+ *  une vibration brève. L'inverse de l'alarme : rond, court, une seule fois. */
+export function playBackOnTrack() {
+    try { navigator.vibrate?.(BACK_VIBRATION); } catch { /* refusée */ }
+    if (!ctx) return;
+    try {
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
+        const t0 = ctx.currentTime + 0.05;
+        const out = ctx.createGain();
+        out.gain.value = 0.9;
+        out.connect(ctx.destination);
+        [1046.5, 1318.5, 1568].forEach((freq, i) => {
+            const t = t0 + i * 0.16;
+            const len = i === 2 ? 0.7 : 0.35;
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            env.gain.setValueAtTime(0, t);
+            env.gain.linearRampToValueAtTime(1, t + 0.012);
+            env.gain.setValueAtTime(1, t + len * 0.35);
+            env.gain.exponentialRampToValueAtTime(0.001, t + len);
+            osc.connect(env);
+            env.connect(out);
+            osc.start(t);
+            osc.stop(t + len + 0.05);
+        });
     } catch { /* pas de son : la vibration a eu lieu */ }
 }

@@ -840,8 +840,9 @@ export const GUIDE_MES_CIRCUITS = {
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
                 son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez
                 dehors ; un pointillé vous relie au point le plus proche du tracé, et la
-                progression reprend quand vous le rejoignez. Un détour voulu ? L'icône de
-                haut-parleur coupe le son jusqu'au retour sur le tracé. Le son suit le
+                progression reprend quand vous le rejoignez, avec trois notes douces et une
+                vibration brève. Un détour voulu ? L'icône de haut-parleur coupe le son
+                jusqu'au retour sur le tracé, sans les trois notes. Le son suit le
                 <strong>volume multimédia</strong> du téléphone, et ne sonne que l'écran allumé,
                 Heripia devant <span class="help-muted">(sur iPhone, pas de vibration, et le mode
                 silencieux coupe le son)</span>. Heripia n'enregistre pas votre marche : ni vitesse, ni
