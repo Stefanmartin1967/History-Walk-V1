@@ -361,14 +361,14 @@ export function setupLectureMenu() {
 // Quand un popup s'ouvre, il émet `topbar:popup-opening` avec son id. Tous
 // les autres popups écoutent et se ferment s'ils ne sont pas l'émetteur.
 // Couvre : sélecteur destination, dropdown thème, popover Légende, menus
-// Outils / GOD MODE. Le panneau Filtres et Mon Espace ne sont PAS gérés ici
+// Outils. Le panneau Filtres et Mon Espace ne sont PAS gérés ici
 // (Filtres = panel large, Mon Espace = modale exclusive plein écran).
 
 function setupTopbarPopupCoordination() {
     eventBus.on('topbar:popup-opening', ({ id }) => {
         if (id !== 'dest' && isDestMenuOpen()) setDestMenuOpen(false);
         // (le thème est désormais un segmenté persistant `.hw-moment-toggle`, pas un popup)
-        // Les autres popups (info-popover, tools, god-mode) gèrent leur propre
+        // Les autres popups (info-popover, tools) gèrent leur propre
         // listener — voir info-popover.js et events-desktop.js.
     });
 }

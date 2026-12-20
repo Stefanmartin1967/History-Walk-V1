@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.631'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.632'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -93,7 +93,7 @@ export const state = {
     ghostMarker: null, // Marqueur temporaire pour la recherche de coordonnées
     draggingMarkerId: null, // Marqueur en cours de déplacement (pour ignorer le clic)
     hasUnexportedChanges: false,
-    isAdmin: false, // Activation du "God Mode"
+    isAdmin: false, // Mode admin (bouton « Admin » de la barre du haut)
     // Liste blacklist : circuits cachés du listing (officiels + perso confondus).
     // [] (défaut) = tous visibles. Cohérence : la blacklist filtre la sidebar
     // Mes Circuits, le compteur planifié des POIs et le calcul du Carnet de voyage.

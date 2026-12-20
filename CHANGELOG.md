@@ -6,6 +6,13 @@
 
 ---
 
+- LE BOUTON « ADMIN » (v3.7.632). Relevé par Stefan le 20/12/2026 (« Un bouton qui ouvre un menu à un seul bouton, il faudra y regarder ») ; décidé avec lui le même jour (« OK pour admin »).
+  - « GOD MODE » devient « Admin », et ouvre directement le Centre de Contrôle. Le menu qu'il ouvrait ne contenait plus que « Centre de Contrôle », depuis le départ de « Rangs & XP » dans le Carnet (v3.7.629).
+  - Le nombre de modifications en attente est sur le bouton, visible en permanence. Avant, il était sur « Centre de Contrôle », dans le menu : on ne le voyait qu'en l'ouvrant.
+  - Le bouton n'est créé qu'en mode admin. Avant, « GOD MODE » était dans la page de tous, masqué ; une page chargée sans son style le montrait (vu par Stefan les 11 et 12/11/2026). Le point était noté depuis le 26/05, avant l'ouverture au public.
+  - Même couleur rouge, même bouclier. Dans une barre moyenne (1366, 1536), l'icône seule, le compteur sur son coin, comme celui des Filtres.
+  - Rien ne change sur le téléphone : « Centre de Contrôle » est une ligne du Menu.
+
 - LA MENTION DES SOURCES, ENTRE LES DEUX BOUTONS (v3.7.631). Essai de Stefan le 20/12/2026 à Monceau : sur l'écran du circuit, « il faut revoir le positionnement des mentions leaflet » ; « c'est vraiment perturbant ». Placement B choisi par Stefan le même jour, parmi trois, sur une idée à lui.
   - Sur la carte d'ouverture et l'écran d'un circuit, la mention (« Leaflet | © OpenStreetMap… », « Powered by Esri » en Satellite) passe sur la ligne de « Nouveau lieu » et de l'icône de position, entre les deux, au ras du tiroir. Avant, elle se posait 8 px au-dessus de « Nouveau lieu » : avec le tiroir à mi-hauteur, au milieu de la carte, en plein sur le tracé.
   - Pendant le suivi, « Note » occupe le milieu de cette ligne : la mention reste au-dessus de « Nouveau lieu », tout en bas de l'écran, comme avant.

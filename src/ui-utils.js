@@ -5,7 +5,7 @@ import { getAllPoiPhotosForMap } from './database.js';
 
 export function closeAllDropdowns() {
     // PR 3 (refonte topbar) : 'zonesMenu' / 'categoriesMenu' retirés.
-    const ids = ['tools-menu-content', 'admin-menu-content'];
+    const ids = ['tools-menu-content'];
     ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) {

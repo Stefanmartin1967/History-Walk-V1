@@ -725,7 +725,7 @@ export function renderTab(tab, diffData, callbacks) {
 
         // — Outils (cards, secondaires) —
         // Refactor 15/05/2026 : section élargie pour centraliser les outils admin
-        // dans le CC admin (remplace le menu admin God Mode qui devient minimal).
+        // dans le CC admin (remplace l'ancien menu admin, devenu le bouton « Admin »).
         // MODÈLE C — cartes d'une destination NON publiée (brouillon GitHub) :
         // « Rendre publique » (bascule status:draft → published) et « Supprimer »
         // (deleteDraftGhCardHtml, plus bas). Plus de carte legacy « brouillon local »
