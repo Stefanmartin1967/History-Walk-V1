@@ -263,11 +263,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument aux morts (Monceau-sur-Sambre)",
         "Catégorie": "Monument",
         "osm_ref": "node/2702960978",
-        "candidate": true,
         "HW_ID": "HW-01M616BMYKCNWPMKKRQ5CD5022",
+        "Sous-type": "Aux morts",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument aux morts de Monceau-sur-Sambre, à une centaine de mètres de l'église Saint-Louis-de-Gonzague.\nLes photos déposées sur Wikimedia Commons le décrivent comme un mémorial aux victimes militaires et civiles de la Première Guerre mondiale, et attribuent au sculpteur Ernest Patris son lion belge, blessé mais vainqueur de l'aigle allemand.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikimedia Commons, « Monument aux morts à Monceau-sur-Sambre » | https://commons.wikimedia.org/wiki/Category:Monument_aux_morts_%C3%A0_Monceau-sur-Sambre",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -2150,6 +2163,9 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
+        "Sous-type": "Château résidentiel",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -3729,8 +3745,21 @@
         "Nom du site FR": "Chapelle du Ruau",
         "Catégorie": "Chapelle",
         "osm_ref": "way/854575763",
-        "candidate": true,
         "HW_ID": "HW-01M616BRYTSVRAB9F7ETB4GND2",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle du lieu-dit le Ruau, au nord-est de Monceau-sur-Sambre, vers Roux.\nOpenStreetMap la nomme chapelle du Ruau. Selon Wikipédia, le nom du lieu-dit vient du roman « rode », équivalent de « sart ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
+        "maps_ref": "https://maps.app.goo.gl/Migx5ot64Un3aF9e6",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -46331,11 +46360,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Chapelle du Saint-Sang (Monceau-sur-Sambre)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/854575844",
-        "candidate": true,
         "HW_ID": "HW-01M6PM2GAPF6Q9GNB4AM725NFY",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de Monceau-sur-Sambre, dédiée au Saint-Sang de Notre-Seigneur Jésus-Christ.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Sur place : photographier la plaque « AU SAINT-SANG DE N.S.J.C. » de près (date ou autre inscription ?) ; porte ou grille.\nPourquoi : dédicace lue le 20 décembre 2026 sur Street View, plaque au-dessus de l'entrée : « AU SAINT-SANG DE N.S.J.C. » (Notre-Seigneur Jésus-Christ).",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -46551,7 +46593,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Ancienne église Saint-Louis-de-Gonzague",
+        "Nom du site FR": "Église Saint-Louis-de-Gonzague",
         "Catégorie": "Église",
         "osm_ref": "relation/16766850",
         "HW_ID": "HW-01M6PM2HGDM896T171X65MFQSG",
@@ -46565,6 +46607,11 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
+        "Sous-type": "Catholique",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Église du centre de Monceau-sur-Sambre, dédiée à saint Louis de Gonzague, patron de la localité.\nL'inventaire du patrimoine de Wallonie la décrit comme un édifice d'inspiration néo-classique en brique, à la façade encadrée de pilastres et couronnée d'un fronton triangulaire. La nef et les bas-côtés de sept travées sont l'œuvre de l'architecte J. Kuyper (1836-1838), le chevet et le transept celle de l'architecte J. Bruyenne (1872) ; la tour latérale, coiffée d'une terminaison bulbeuse, date de 1914. À gauche de l'église, la cure néo-classique remonte au 19ᵉ siècle.\nSelon Wikipédia, le terrain a été donné par la comtesse d'Egger, alors propriétaire du château de Monceau. La première pierre est posée le 9 août 1836 et l'église est réceptionnée le 8 octobre 1838. Elle n'est plus ouverte au culte depuis mai 2000 ; les offices sont célébrés à Marchienne-au-Pont.\nToujours selon Wikipédia, une marche en l'honneur de saint Louis de Gonzague a lieu chaque année le premier dimanche de juillet, depuis 1993.",
+        "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 154 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/154.pdf\nWikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
         "Zone": "Monceau-sur-Sambre"
       }
     },
