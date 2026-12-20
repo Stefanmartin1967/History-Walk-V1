@@ -6,6 +6,12 @@
 
 ---
 
+- LA MENTION DES SOURCES, ENTRE LES DEUX BOUTONS (v3.7.631). Essai de Stefan le 20/12/2026 à Monceau : sur l'écran du circuit, « il faut revoir le positionnement des mentions leaflet » ; « c'est vraiment perturbant ». Placement B choisi par Stefan le même jour, parmi trois, sur une idée à lui.
+  - Sur la carte d'ouverture et l'écran d'un circuit, la mention (« Leaflet | © OpenStreetMap… », « Powered by Esri » en Satellite) passe sur la ligne de « Nouveau lieu » et de l'icône de position, entre les deux, au ras du tiroir. Avant, elle se posait 8 px au-dessus de « Nouveau lieu » : avec le tiroir à mi-hauteur, au milieu de la carte, en plein sur le tracé.
+  - Pendant le suivi, « Note » occupe le milieu de cette ligne : la mention reste au-dessus de « Nouveau lieu », tout en bas de l'écran, comme avant.
+  - Trouvé en vérifiant : une règle ancienne posait 10 px de marge à gauche de la mention ; la ligne débordait d'autant et touchait l'icône de position. Retirée sur la carte du téléphone.
+  - Un toucher la déplie toujours, sur deux lignes, entre les mêmes boutons.
+
 - LE DÉPART ET L'ARRIVÉE D'UNE BOUCLE, AU SUIVI (v3.7.630). Essai de Stefan le 20/12/2026, sur le S25, sur la « Boucle autour de Château de Monceau » ; correction validée avec lui le même jour (« On commence par la correction du départ/arrivée, c'est le plus gênant »).
   - Le départ et l'arrivée d'une boucle se touchent, et le suivi les confondait.
     - À 13h22, juste après le départ, le tableau affichait « 4,1 km faits · Tous les lieux sont passés ». Arrivé par le tracé, la marche avait commencé 100 m avant le départ ; en revenant vers le château, on reculait de plus de 60 m, et la règle ne gardait que les passages du tracé devant soi : la fin de la boucle.
