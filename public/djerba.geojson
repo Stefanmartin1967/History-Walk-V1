@@ -153,14 +153,14 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ibn Abbas",
+        "Nom du site FR": "Mosquée Ibn El Abbas",
         "Nom du site arabe": "جامع ابن العباس",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
         "État": "En activité",
         "Accès": "Non visitable",
         "Zone": "Arkou",
-        "Source": "Répertoire J. Fathallah, n° 321 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nPlaque de la mosquée et panneau d'information, relevés sur place le 2 mars 2025\nTémoignage écrit de Nadhoor Bikes, commentaire du 19 décembre 2026, utilisation acceptée par message privé le 20 décembre 2026",
+        "Source": "Répertoire J. Fathallah, n° 321 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nPlaque de la mosquée et panneau d'information, relevés sur place le 2 mars 2025\nPanneau de la mosquée, photographie de Mohatatou, 22 août 2017 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_Ibn_Abbas,_Djerba_Midoun,_2017-2.jpg\nTémoignage écrit de Nadhoor Bikes, commentaire du 19 décembre 2026, utilisation acceptée par message privé le 20 décembre 2026",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Téléphone": "",
@@ -176,7 +176,7 @@
           "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759582843.jpg",
           "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759584904.jpg"
         ],
-        "description": "Mosquée du quartier de Taguermess, à Arkou.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 321 sous le nom de Ben Abbes, anciennement Boumeliane : mosquée récente, construite sur le site d'une ancienne.\nSelon Nadhoor Bikes, loueur de vélos de Djerba, elle a été bâtie par un membre de la famille Maamar, et on l'appelle aujourd'hui « Ibn Abbess Maamar ».\nSur place, une plaque porte le nom « جامع ابن العباس » ; un panneau près de la porte la dédie à Abdallah Ibn Abbas, « حبر الأمة » (le savant de la communauté), et porte la date du 12 rajab 1433 de l'hégire, soit juin 2012.",
+        "description": "Mosquée du quartier de Taguermess, à Arkou.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 321 sous le nom de Ben Abbes, anciennement Boumeliane : mosquée récente, construite sur le site d'une ancienne.\nSelon Nadhoor Bikes, loueur de vélos de Djerba, elle a été bâtie par un membre de la famille Maamar, et on l'appelle aujourd'hui « Ibn Abbess Maamar ».\nSur place, une plaque porte le nom « جامع ابن العباس ». Un panneau près de la porte explique qu'elle porte le nom d'Abdallah Ibn El Abbas, « حبر الأمة » (le savant de la communauté), et date son inauguration du 12 rajab 1433 de l'hégire, soit juin 2012.\nAppelée aussi El Ababsa sur OSM.",
         "Facebook": "",
         "info_gpx": "",
         "accessPoint": [
