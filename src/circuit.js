@@ -23,7 +23,7 @@ import { schedulePushTestedToGitHub, rememberTestedSteps } from './tested-sync.j
 // microtask, APRÈS notifyCircuitChanged (rendu des drapeaux) → snapshot cadenas
 // trop tard, drapeaux des POI préexistants non verrouillés (fix v3.7.308).
 import { markEditingStart, getDirtyCount } from './circuit-flags.js';
-import { getActiveCircuit, findCircuitById, getAllCircuits } from './circuit-lookup.js';
+import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlace } from './circuit-lookup.js';
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
 import { autoCircuitBaseName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
@@ -637,6 +637,7 @@ export function updateCircuitMetadata(updateTitle = true) {
         // V2
         zoneName,
         description,
+        canEditDescription: canEditCircuitInPlace(state.activeCircuitId),
         isRealTrack,
         ascend,
     });
