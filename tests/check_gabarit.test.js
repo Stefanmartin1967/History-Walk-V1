@@ -141,6 +141,28 @@ describe('check-gabarit — description', () => {
         expect(regles({ description: 'Jalel n° 312 — « Mosquée Hadada. Hadada. Midoun. Mosquée malékite. Ancienne. »' })).toContain('transcription-jalel');
     });
 
+    // Jeddi Amara Balbali (Robbana), 09/12/2026 : l'ancienne transcription restée
+    // en tête, la nouvelle description collée derrière. Le contrôle disait « Aucun écart ».
+    const RESTE_BALBALI = '166 Mosquée Jeddi Amara Balbali. Robbana. Mosquée malékite à origine ibadite nokkarite. '
+        + '4ᵉ siècle de l\'hégire / 10ᵉ siècle ap. J.-C.Mosquée de Robbana.';
+
+    it('reste d\'une ancienne transcription de Jalel en tête (Balbali, 09/12/2026)', () => {
+        expect(regles({ description: RESTE_BALBALI }).sort()).toEqual(['ancienne-transcription-jalel', 'phrase-collee']);
+        expect(regles({ description: `${RESTE_BALBALI}\nMosquée du quartier de Robbana.` }).sort())
+            .toEqual(['ancienne-transcription-jalel', 'phrase-collee']);
+        expect(regles({ description: '312 Sidi Ali. Hadada. Mausolée.' })).toEqual(['ancienne-transcription-jalel']);
+        expect(regles({ description: '12 Mausolée Sidi Zitouni. Houmt Souk.' })).toEqual(['ancienne-transcription-jalel']);
+    });
+
+    it('description réécrite conforme : pas de reste signalé', () => {
+        const d = 'Mosquée de Robbana.\n'
+            + 'Le répertoire des mosquées de Djerba de Jalel Fathallah l\'inscrit au n° 166 : mosquée malékite à origine ibadite nokkarite, '
+            + 'datée du 4ᵉ siècle de l\'hégire (10ᵉ siècle de notre ère).';
+        expect(regles({ description: d })).toEqual([]);
+        // Une année en tête (quatre chiffres) n'est pas un numéro du répertoire.
+        expect(regles({ description: '1548 Construction de la mosquée selon la plaque.' })).toEqual([]);
+    });
+
     it('lecture de satellite', () => {
         expect(regles({ description: 'La vue satellite montre une parcelle plantée.' })).toEqual(['lecture-satellite']);
     });
@@ -153,6 +175,14 @@ describe('check-gabarit — description', () => {
         expect(regles({ description: 'Mosquée ibadite de 1548.Sur place, une plaque porte son nom.' })).toEqual(['phrase-collee']);
         expect(regles({ description: 'Mosquée ibadite de 1548. Sur place, une plaque porte son nom.' })).toEqual([]);
         expect(regles({ description: 'Il date de la fin du 3ᵉ siècle av. J.-C. selon Wikipédia.' })).toEqual([]);
+    });
+
+    it('phrase collée après une abréviation en majuscule : « J.-C.Mosquée » (Balbali, 09/12/2026)', () => {
+        expect(regles({ description: 'Du 10ᵉ siècle ap. J.-C.Mosquée de Robbana.' })).toEqual(['phrase-collee']);
+        expect(regles({ description: 'Du 10ᵉ siècle ap. J.-C. Mosquée de Robbana.' })).toEqual([]);
+        expect(regles({ description: 'Du 3ᵉ siècle av. J.-C., selon Wikipédia.' })).toEqual([]);
+        // Un sigle n'est pas une phrase collée.
+        expect(regles({ description: 'Horaires selon l\'A.M.V.P.P.C. de Djerba.' })).toEqual([]);
     });
 
     it('ligne en double (Amghar, 23/10/2026)', () => {
