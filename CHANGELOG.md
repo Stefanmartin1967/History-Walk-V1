@@ -6,6 +6,12 @@
 
 ---
 
+- LA DESCRIPTION D'UN CIRCUIT, SANS TOUCHER AU TRACÉ (v3.7.634). Relevé par Stefan le 23/12/2026, en renommant « Mosquée Ouelhi » : « Je n'ai plus de terminer ».
+  - Depuis l'entrée unique « Itinéraire » (v3.7.536), la description modifiée d'un circuit restait dans le brouillon : seul l'enregistrement d'un tracé la faisait entrer dans le circuit. Corriger deux phrases obligeait à remplacer le tracé.
+  - Un clic sur la description l'ouvre maintenant dès la consultation, sans passer par « Modifier » ; elle s'enregistre en sortant du champ. Tracé, étapes, points de passage et nom ne bougent pas. Même chose pendant l'édition.
+  - Pour ses propres circuits, et pour les officiels en mode admin. Sans description, « Ajouter une description… » le propose. Échap annule la saisie.
+  - Le Centre de Contrôle propose le circuit avec la seule ligne « Description ».
+
 - LE SON DU RETOUR SUR LE TRACÉ (v3.7.633). Proposé après l'essai de Monceau (20/12/2026) ; Stefan a voulu un son « plus marqué », puis a choisi « B, trois notes ».
   - Revenu sur le tracé après l'alarme, on entend trois notes douces qui montent (do, mi, sol), avec une vibration brève. C'est l'inverse de l'alarme : rond, court, une seule fois.
   - Seulement si l'alarme a sonné pendant cet écart. Une position qui frôle le bord des 50 m sans déclencher l'alarme ne fait aucun bruit.

@@ -2537,7 +2537,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-#circuit-panel[data-mode="create"] .circuit-desc .desc-text {
+.circuit-desc.is-editable .desc-text {
     cursor: text;
     border-radius: 6px;
     padding: 4px 6px;
@@ -2545,11 +2545,11 @@
     margin-right: -6px;
     transition: background 0.15s;
 }
-#circuit-panel[data-mode="create"] .circuit-desc .desc-text:hover {
+.circuit-desc.is-editable .desc-text:hover {
     background: var(--surface-muted);
 }
 
-/* Description placeholder (création, vide) */
+/* Description placeholder (vide, pour qui peut l'écrire) */
 .circuit-desc .desc-placeholder {
     display: inline-flex;
     align-items: center;

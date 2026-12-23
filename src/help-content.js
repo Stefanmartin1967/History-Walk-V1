@@ -813,6 +813,9 @@ export const GUIDE_MES_CIRCUITS = {
                         description. Sur un <strong>officiel</strong>, Heripia crée une
                         copie « (modifié) » dans vos circuits <span class="help-muted">(l'officiel
                         reste intact)</span>.</li>
+                    <li><strong>Description de vos propres circuits</strong> : cliquez dessus,
+                        écrivez ; enregistrée dès que vous <strong>sortez du champ</strong>, sans
+                        toucher au tracé. <strong>Échap</strong> annule la saisie.</li>
                     <li><strong>Supprimer</strong> <span class="help-muted">(poubelle)</span> :
                         pour <strong>vos propres circuits</strong>, envoie le circuit en
                         Corbeille.</li>
