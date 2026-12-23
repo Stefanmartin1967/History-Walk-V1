@@ -6,6 +6,12 @@
 
 ---
 
+- UN CIRCUIT TRACÉ EN UNE SEULE DEMANDE, LE CALCUL (v3.7.636). Première étape de « créer un circuit sur le téléphone », décidée avec Stefan le 23/12/2026 (« Oui, on part »). Rien ne change encore à l'écran.
+  - brouter.de refuse les rafales : une demande par passage, toutes ensemble, en perd une partie, remplacée par des lignes droites. Le circuit entier en une demande a abouti 12 fois sur 12 lors des essais.
+  - Tous les refus passagers de brouter.de sont réessayés. Si un passage n'a pas de chemin, les passages sont repris un par un et lui seul reste en ligne droite.
+  - Serveur saturé ou réseau coupé : une erreur, pas de lignes droites qui feraient croire qu'il n'y a pas de chemin.
+  - Le panneau « Itinéraire » du PC calcule comme avant ; il sera repris ensuite.
+
 - LE CONTRÔLE DU GABARIT REPÈRE UN RESTE D'ANCIENNE TRANSCRIPTION DE JALEL (v3.7.635). Vu à la relecture le 09/12/2026, sur la fiche « Mosquée Jeddi Amara Balbali » (Robbana) : la nouvelle description avait été collée derrière l'ancienne transcription du répertoire de Jalel Fathallah, restée en tête (« 166 Mosquée Jeddi Amara Balbali. Robbana. Mosquée malékite… 10ᵉ siècle ap. J.-C.Mosquée de Robbana. »), et `npm run gabarit` répondait « Aucun écart ». Deux changements dans scripts/check-gabarit.mjs. Une règle nouvelle, `ancienne-transcription-jalel` (Gabarit §2) : une ligne de la description qui commence par un numéro (trois chiffres au plus ; une année en a quatre) suivi d'un mot en majuscule, la forme des entrées du répertoire (« 166 Mosquée… », « 312 Sidi… », « 12 Mausolée… »). Et `phrase-collee` prend aussi le point collé après une abréviation en majuscule (« J.-C.Mosquée ») : la règle ne regardait que les points précédés d'une minuscule, d'un chiffre, d'un guillemet ou d'une parenthèse ; les sigles (A.M.V.P.P.C.) restent admis. Passé sur toutes les fiches de Djerba, de Wallonie et de Hammamet, publiques et brouillons : aucun nouveau signalement. Rien ne change dans l'app.
 
 - LA DESCRIPTION D'UN CIRCUIT, SANS TOUCHER AU TRACÉ (v3.7.634). Relevé par Stefan le 23/12/2026, en renommant « Mosquée Ouelhi » : « Je n'ai plus de terminer ».

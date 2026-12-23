@@ -8,7 +8,7 @@
 //
 // BRouter (serveur public brouter.de) est interrogeable directement depuis le
 // navigateur (CORS ouvert), sans clé ni backend — adapté au paradigme PWA
-// statique d'Heripia. Online-only : la création de circuit se fait sur PC, le
+// statique d'Heripia. Online-only : le
 // vol d'oiseau reste le repli hors-ligne / si BRouter est indisponible.
 //
 // Moteur (12/11/2026, chantier comparateur de tracé) : BRouter peut aussi
@@ -248,6 +248,8 @@ function toLonLats(points) {
  *   ([[lat, lon], …]), pris en compte si la variante a « éviter de repasser ».
  * @property {Object} [waypointsBySeg]  routeChangedSegments : points de passage
  *   ({ [passage]: [{lat, lng}] }) des passages recalculés (circuit-waypoints.js).
+ * @property {boolean} [patient]  routePoints : réessaie tous les refus passagers et
+ *   attend la réponse plus longtemps (routeWholeCircuit).
  */
 
 // brouter.de limite le débit (« Please, retry later! ») : jusqu'à 3 nouvelles
@@ -258,6 +260,24 @@ const RETRY_DELAYS_MS = [3000, 6000, 9000];
 const PUBLIC_SPACING_MS = 1200;
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
+// Tout le circuit en une demande (routeWholeCircuit) : brouter.de a mis jusqu'à
+// 14 s à répondre lors des essais du 23/12/2026, on lui laisse plus de temps.
+const TIMEOUT_MS = 20000;
+const PATIENT_TIMEOUT_MS = 40000;
+
+// Refus passager de brouter.de : le même calcul, redemandé plus tard, aboutit.
+// Outre « Please, retry later! », il arrête parfois un calcul faute de place
+// (« operation killed by thread-priority-watchdog », constaté le 23/12/2026).
+function isTemporaryRefusal(status, body) {
+    return [429, 502, 503, 504].includes(status) || /retry later|operation killed/i.test(body);
+}
+
+// `kind` dit à l'appelant s'il sert d'insister : 'network' (injoignable),
+// 'busy' (refus passager qui dure), 'refused' (pas de chemin pour ces points).
+function routingError(message, kind) {
+    return Object.assign(new Error(message), { kind });
+}
+
 /**
  * Route une séquence de points [lon, lat] via BRouter.
  * @param {number[][]} points  Liste ordonnée de [lon, lat] (≥ 2).
@@ -266,7 +286,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
  *   `realTrack` au format [[lat, lon], …], prêt à être posé sur `circuit.realTrack`.
  * @throws {Error} message lisible si réseau KO ou tracé absent.
  */
-export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null } = {}) {
+export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false } = {}) {
     if (!Array.isArray(points) || points.length < 2) {
         throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
     }
@@ -282,22 +302,23 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
         try {
             // 20 s : un routage long (nombreux points) peut être plus lent qu'une API
             // classique, mais ne doit pas pendre indéfiniment sur un serveur muet.
-            resp = await fetchWithTimeout(url, {}, 20000);
+            resp = await fetchWithTimeout(url, {}, patient ? PATIENT_TIMEOUT_MS : TIMEOUT_MS);
         } catch (e) {
             if (local) {
                 forgetEngine(); // éteint en cours de route : le prochain calcul ressonde
-                throw new Error('BRouter de ce PC ne répond pas.');
+                throw routingError('BRouter de ce PC ne répond pas.', 'network');
             }
-            throw new Error('BRouter est injoignable — vérifiez la connexion internet.');
+            throw routingError('BRouter est injoignable — vérifiez la connexion internet.', 'network');
         }
         if (resp.ok) break;
         // brouter.de limite le débit : il répond « Please, retry later! ».
         let body = '';
         try { body = typeof resp.text === 'function' ? await resp.text() : ''; } catch (e) { /* corps illisible */ }
-        if (!/retry later/i.test(body)) {
-            throw new Error(`BRouter n'a pas pu calculer l'itinéraire (erreur ${resp.status}).`);
+        const retryable = patient ? isTemporaryRefusal(resp.status, body) : /retry later/i.test(body);
+        if (!retryable) {
+            throw routingError(`BRouter n'a pas pu calculer l'itinéraire (erreur ${resp.status}).`, 'refused');
         }
-        if (attempt >= RETRY_DELAYS_MS.length) throw new Error('brouter.de limite les demandes.');
+        if (attempt >= RETRY_DELAYS_MS.length) throw routingError('brouter.de limite les demandes.', 'busy');
         await wait(RETRY_DELAYS_MS[attempt]);
     }
 
@@ -345,7 +366,7 @@ async function routeSegment(vias, opts = {}) {
         // Repli ligne droite : on garde la séquence des vias telle quelle.
         // `error` : le motif, pour le comparateur (« BRouter de ce PC ne répond pas. »).
         const coords = vias.map(([lon, lat]) => [lat, lon]);
-        return { ok: false, coords, distanceKm: polylineKm(coords), durationMin: 0, ascend: null, error: e && e.message };
+        return { ok: false, coords, distanceKm: polylineKm(coords), durationMin: 0, ascend: null, error: e && e.message, kind: e && e.kind };
     }
 }
 
@@ -425,6 +446,64 @@ export async function routeCircuit(features, waypointsBySeg = {}, opts = {}) {
         segments = await Promise.all(Array.from({ length: total }, (_, i) =>
             routeSegment(segmentVias(anchors, waypointsBySeg, i), opts).then(progress)));
     }
+    return assembleRoute(segments);
+}
+
+/**
+ * Route TOUT le circuit en une seule demande. brouter.de refuse les rafales :
+ * une demande par passage, toutes ensemble (routeCircuit), en perd une partie,
+ * remplacée par des lignes droites ; une seule demande aboutit (essais du
+ * 23/12/2026). Prévu pour créer un circuit sur le téléphone.
+ *
+ * Si BRouter n'a pas de chemin pour l'ensemble, le circuit est repris passage
+ * par passage, l'un après l'autre : seul le passage impossible reste en ligne
+ * droite. Un réseau coupé ou un serveur saturé fait échouer le tout (erreur avec
+ * `kind` 'network' ou 'busy') : une ligne droite ferait croire qu'il n'y a pas
+ * de chemin, alors qu'il suffit de redemander plus tard.
+ *
+ * « Éviter de repasser » se calcule passage par passage : routeCircuit s'en charge.
+ * @public Pas encore appelé : l'écran du téléphone arrive dans une PR à part.
+ * @param {Object[]} features  Features POI dans l'ordre du circuit.
+ * @param {Object} [waypointsBySeg]  { [indexSegment]: [{lat, lng}] } — points de passage.
+ * @param {RouteOptions} [opts]
+ * @returns {Promise<Object>} Même forme que routeCircuit. En une demande, les
+ *   totaux (km, D+, voies) sont ceux de BRouter ; un passage n'a que son tracé
+ *   et sa distance.
+ */
+export async function routeWholeCircuit(features, waypointsBySeg = {}, opts = {}) {
+    if (normalizeRouting(opts.routing).avoid) return routeCircuit(features, waypointsBySeg, opts);
+    const usable = (features || []).filter(f => isValidLonLat(anchorOf(f)));
+    const anchors = usable.map(anchorOf);
+    if (anchors.length < 2) {
+        throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
+    }
+    const total = anchors.length - 1;
+    const patientOpts = { ...opts, patient: true };
+    const vias = [anchors[0]];
+    for (let i = 0; i < total; i++) vias.push(...segmentVias(anchors, waypointsBySeg, i).slice(1));
+
+    try {
+        const { realTrack, distanceKm, durationMin, ascend, ways } = await routePoints(vias, patientOpts);
+        return {
+            realTrack, distanceKm, durationMin, ascend, ways,
+            segments: splitTrackByAnchors(realTrack, usable),
+            failedSegments: [],
+        };
+    } catch (e) {
+        // Avec deux lieux, la reprise referait la même demande.
+        if (e.kind !== 'refused' || total < 2) throw e;
+    }
+
+    const segments = [];
+    for (let i = 0; i < total; i++) {
+        if (opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS);
+        const seg = await routeSegment(segmentVias(anchors, waypointsBySeg, i), patientOpts);
+        if (!seg.ok && seg.kind !== 'refused') throw routingError(seg.error, seg.kind);
+        segments.push(seg);
+        if (typeof opts.onProgress === 'function') opts.onProgress(i + 1, total);
+    }
+    // Aucun passage possible : pas de tracé, plutôt qu'un circuit en lignes droites.
+    if (segments.every(s => !s.ok)) throw routingError(segments[0].error, 'refused');
     return assembleRoute(segments);
 }
 
