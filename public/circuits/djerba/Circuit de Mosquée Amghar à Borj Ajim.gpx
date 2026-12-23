@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.634" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Amghar à Borj Ajim</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,7 +8,7 @@
     </metadata>
     <wpt lat="33.74086" lon="10.735">
       <name>Mosquée Amghar</name>
-      <desc>Ancienne mosquée servant aujourd&apos;hui d&apos;abri poour les pêcheurs. A servi de décor dans la saga Star Wars. Fresque Invader sur un de ses murs</desc>
+      <desc>Ancienne mosquée servant aujourd&apos;hui d&apos;abri pour les pêcheurs. A servi de décor dans la saga Star Wars. Fresque Invader sur un de ses murs.</desc>
     </wpt>
     <wpt lat="33.7358968" lon="10.7461277">
       <name>Mosquée El Faqia Amor</name>
