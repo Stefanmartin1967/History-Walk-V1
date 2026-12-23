@@ -6,6 +6,13 @@
 
 ---
 
+- BROUTER SUR PC : RETROUVÉ SANS RAFRAÎCHIR, ET MOINS DE LIGNES DROITES (v3.7.637). Demandé par Stefan le 23/12/2026.
+  - BRouter de ce PC oublié, puis lancé : il est repris sans rafraîchir Heripia. Le panneau « Itinéraire » ouvert le cherche toutes les 5 secondes et recalcule les deux variantes sur lui ; les points de passage et les drapeaux glissés restent. Avant, l'app gardait brouter.de une minute, et le panneau ouvert ne changeait qu'après un échec.
+  - Avec brouter.de (tous les visiteurs), le panneau demande chaque variante en une seule fois, au lieu d'une demande par passage, toutes ensemble : il en perdait une partie, remplacée par des lignes droites.
+  - Le re-tracé partiel demande ses passages l'un après l'autre. brouter.de saturé ou réseau coupé : un message, et l'ancien tracé reste.
+  - En une seule demande, le D+ peut différer de quelques mètres (11 m au plus sur 14 circuits) : BRouter le lisse sur tout le tracé, et non plus passage par passage.
+  - Avec BRouter de ce PC, le calcul ne change pas.
+
 - UN CIRCUIT TRACÉ EN UNE SEULE DEMANDE, LE CALCUL (v3.7.636). Première étape de « créer un circuit sur le téléphone », décidée avec Stefan le 23/12/2026 (« Oui, on part »). Rien ne change encore à l'écran.
   - brouter.de refuse les rafales : une demande par passage, toutes ensemble, en perd une partie, remplacée par des lignes droites. Le circuit entier en une demande a abouti 12 fois sur 12 lors des essais.
   - Tous les refus passagers de brouter.de sont réessayés. Si un passage n'a pas de chemin, les passages sont repris un par un et lui seul reste en ligne droite.

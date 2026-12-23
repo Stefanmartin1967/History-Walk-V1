@@ -151,8 +151,9 @@ export function engineLabel(key) {
     return key === 'local' ? ENGINES.local.label : ENGINES.public.label;
 }
 
-// Résultat de la dernière sonde, gardé une minute : l'édition d'un passage
-// route souvent, inutile de sonder à chaque fois.
+// BRouter de ce PC trouvé : gardé une minute. Son absence, elle, n'est jamais
+// gardée : lancé après coup, il doit être repris sans rafraîchir Heripia
+// (Stefan, 23/12/2026).
 const ENGINE_TTL_MS = 60000;
 const PROBE_TIMEOUT_MS = 1500;
 let engineCache = null; // { engine, at }
@@ -175,15 +176,15 @@ export function forgetEngine() { engineCache = null; }
 export async function resolveEngine({ local = true } = {}) {
     if (!local) return ENGINES.public;
     if (engineCache && Date.now() - engineCache.at < ENGINE_TTL_MS) return engineCache.engine;
-    let engine = ENGINES.public;
     try {
         await fetchWithTimeout(`${LOCAL_BROUTER_URL}?lonlats=0,0|0.001,0&profile=${DEFAULT_PROFILE}&format=geojson`, {}, PROBE_TIMEOUT_MS);
-        engine = ENGINES.local;
     } catch (e) {
         // Serveur local éteint ou injoignable : brouter.de.
+        engineCache = null;
+        return ENGINES.public;
     }
-    engineCache = { engine, at: Date.now() };
-    return engine;
+    engineCache = { engine: ENGINES.local, at: Date.now() };
+    return ENGINES.local;
 }
 
 // Ancre de routage d'un POI : point d'accès au tracé si défini/valide, sinon
@@ -453,7 +454,7 @@ export async function routeCircuit(features, waypointsBySeg = {}, opts = {}) {
  * Route TOUT le circuit en une seule demande. brouter.de refuse les rafales :
  * une demande par passage, toutes ensemble (routeCircuit), en perd une partie,
  * remplacée par des lignes droites ; une seule demande aboutit (essais du
- * 23/12/2026). Prévu pour créer un circuit sur le téléphone.
+ * 23/12/2026).
  *
  * Si BRouter n'a pas de chemin pour l'ensemble, le circuit est repris passage
  * par passage, l'un après l'autre : seul le passage impossible reste en ligne
@@ -462,23 +463,22 @@ export async function routeCircuit(features, waypointsBySeg = {}, opts = {}) {
  * de chemin, alors qu'il suffit de redemander plus tard.
  *
  * « Éviter de repasser » se calcule passage par passage : routeCircuit s'en charge.
- * @public Pas encore appelé : l'écran du téléphone arrive dans une PR à part.
  * @param {Object[]} features  Features POI dans l'ordre du circuit.
  * @param {Object} [waypointsBySeg]  { [indexSegment]: [{lat, lng}] } — points de passage.
  * @param {RouteOptions} [opts]
- * @returns {Promise<Object>} Même forme que routeCircuit. En une demande, les
- *   totaux (km, D+, voies) sont ceux de BRouter ; un passage n'a que son tracé
- *   et sa distance.
+ * @returns {Promise<Object>} Même forme que routeCircuit. En une demande
+ *   (`whole: true`), les totaux (km, D+, voies) sont ceux de BRouter ; un passage
+ *   n'a que son tracé et sa distance : en changer un demande de tout recalculer.
  */
 export async function routeWholeCircuit(features, waypointsBySeg = {}, opts = {}) {
-    if (normalizeRouting(opts.routing).avoid) return routeCircuit(features, waypointsBySeg, opts);
-    const usable = (features || []).filter(f => isValidLonLat(anchorOf(f)));
-    const anchors = usable.map(anchorOf);
+    const patientOpts = { ...opts, patient: true };
+    if (normalizeRouting(opts.routing).avoid) return routeCircuit(features, waypointsBySeg, patientOpts);
+    const overrides = opts.anchorOverrides || {};
+    const anchors = (features || []).map((f, idx) => overrides[idx] || anchorOf(f)).filter(isValidLonLat);
     if (anchors.length < 2) {
         throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
     }
     const total = anchors.length - 1;
-    const patientOpts = { ...opts, patient: true };
     const vias = [anchors[0]];
     for (let i = 0; i < total; i++) vias.push(...segmentVias(anchors, waypointsBySeg, i).slice(1));
 
@@ -486,8 +486,9 @@ export async function routeWholeCircuit(features, waypointsBySeg = {}, opts = {}
         const { realTrack, distanceKm, durationMin, ascend, ways } = await routePoints(vias, patientOpts);
         return {
             realTrack, distanceKm, durationMin, ascend, ways,
-            segments: splitTrackByAnchors(realTrack, usable),
+            segments: splitByAnchors(realTrack, anchors),
             failedSegments: [],
+            whole: true,
         };
     } catch (e) {
         // Avec deux lieux, la reprise referait la même demande.
@@ -497,14 +498,31 @@ export async function routeWholeCircuit(features, waypointsBySeg = {}, opts = {}
     const segments = [];
     for (let i = 0; i < total; i++) {
         if (opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS);
-        const seg = await routeSegment(segmentVias(anchors, waypointsBySeg, i), patientOpts);
-        if (!seg.ok && seg.kind !== 'refused') throw routingError(seg.error, seg.kind);
-        segments.push(seg);
+        segments.push(await routeSegmentOrStop(segmentVias(anchors, waypointsBySeg, i), opts));
         if (typeof opts.onProgress === 'function') opts.onProgress(i + 1, total);
     }
     // Aucun passage possible : pas de tracé, plutôt qu'un circuit en lignes droites.
     if (segments.every(s => !s.ok)) throw routingError(segments[0].error, 'refused');
     return assembleRoute(segments);
+}
+
+// Un passage demandé à brouter.de : en ligne droite s'il n'a pas de chemin ;
+// réseau coupé ou serveur saturé, une erreur (cf. routeWholeCircuit).
+async function routeSegmentOrStop(vias, opts) {
+    const seg = await routeSegment(vias, { ...opts, patient: true });
+    if (!seg.ok && seg.kind !== 'refused') throw routingError(seg.error, seg.kind);
+    return seg;
+}
+
+/**
+ * Tout le circuit, de la façon qui convient au moteur : BRouter de ce PC, sans
+ * limite, passage par passage ; brouter.de en une seule demande.
+ * Mêmes paramètres et même retour que routeCircuit.
+ */
+export function routeFor(features, waypointsBySeg = {}, opts = {}) {
+    return opts.base === LOCAL_BROUTER_URL
+        ? routeCircuit(features, waypointsBySeg, opts)
+        : routeWholeCircuit(features, waypointsBySeg, opts);
 }
 
 /**
@@ -600,7 +618,10 @@ function cutIndices(track, anchors) {
  * @returns {{coords:number[][], ok:boolean, distanceKm:number}[]} (length = nPOIs - 1)
  */
 export function splitTrackByAnchors(realTrack, features) {
-    const anchors = (features || []).map(anchorOf).filter(isValidLonLat);
+    return splitByAnchors(realTrack, (features || []).map(anchorOf).filter(isValidLonLat));
+}
+
+function splitByAnchors(realTrack, anchors) {
     const n = anchors.length;
     if (n < 2 || !Array.isArray(realTrack) || realTrack.length < 2) return [];
 
@@ -650,7 +671,7 @@ function segmentsMatchTrack(segments, realTrack, nAnchors) {
 export async function routeChangedSegments(features, ids, prev, opts = {}) {
     const anchors = (features || []).map(anchorOf);
     if (anchors.length < 2 || !anchors.every(isValidLonLat) || !Array.isArray(ids) || ids.length !== anchors.length) {
-        const full = await routeCircuit(features, opts.waypointsBySeg || {}, opts);
+        const full = await routeFor(features, opts.waypointsBySeg || {}, opts);
         return { ...full, keptCount: 0, reroutedCount: full.segments.length };
     }
 
@@ -675,15 +696,19 @@ export async function routeChangedSegments(features, ids, prev, opts = {}) {
         && metersTo(seg.coords[0], anchors[i]) <= KEEP_MAX_M
         && metersTo(seg.coords[seg.coords.length - 1], anchors[i + 1]) <= KEEP_MAX_M;
 
+    // brouter.de refuse les rafales : un passage après l'autre. BRouter de ce PC :
+    // tous ensemble.
+    const local = opts.base === LOCAL_BROUTER_URL;
     const tasks = [];
     let keptCount = 0;
     for (let i = 0; i < anchors.length - 1; i++) {
         const seg = (pool.get(`${ids[i]}|${ids[i + 1]}`) || []).shift();
         if (reusable(seg, i)) {
             keptCount++;
-            tasks.push(Promise.resolve({ ...seg }));
+            tasks.push({ ...seg });
         } else {
-            tasks.push(routeSegment(segmentVias(anchors, opts.waypointsBySeg || {}, i), opts));
+            const vias = segmentVias(anchors, opts.waypointsBySeg || {}, i);
+            tasks.push(local ? routeSegment(vias, opts) : await routeSegmentOrStop(vias, opts));
         }
     }
     const segments = await Promise.all(tasks);

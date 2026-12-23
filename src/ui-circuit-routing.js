@@ -19,7 +19,7 @@
 // Handoff Claude Design 04/06/2026 + modèle cycle de vie du tracé 05/06/2026 ;
 // panneau unique 13/11/2026 (la barre « Édition du tracé » est retirée).
 import { state } from './state.js';
-import { routeCircuit, routeChangedSegments, normalizeRouting, resolveEngine, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
+import { routeFor, routeChangedSegments, normalizeRouting, resolveEngine, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
 import { refreshFailOverlay, clearFailOverlay } from './route-fail-overlay.js';
 import { revertDraggedFlags, resyncFlags } from './circuit-flags.js';
 import { openRouteCompare, isComparing, cancelRouteCompare } from './circuit-compare.js';
@@ -417,7 +417,7 @@ async function runTrace({ keepUnchanged = false } = {}) {
         const prev = previousRoute(ctx.prevTrack);
         const result = prev
             ? await routeChangedSegments(state.currentCircuit, state.currentCircuit.map(getPoiId), prev, opts)
-            : await routeCircuit(state.currentCircuit, ctx.waypoints.bySeg, opts);
+            : await routeFor(state.currentCircuit, ctx.waypoints.bySeg, opts);
         await applyTraceResult(ctx, { result, routing, engine, prev });
     } catch (e) {
         traceFailed(e);
