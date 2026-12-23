@@ -114,6 +114,13 @@ describe('resolveEngine', () => {
         expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     });
 
+    it('PC lancé après coup : repris aussitôt, sans rafraîchir ni attendre', async () => {
+        globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+        expect((await resolveEngine()).key).toBe('brouter.de');
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+        expect((await resolveEngine()).key).toBe('local');
+    });
+
     it('un échec du PC en cours de calcul fait ressonder', async () => {
         globalThis.fetch = vi.fn().mockResolvedValue({ ok: true });
         await resolveEngine();

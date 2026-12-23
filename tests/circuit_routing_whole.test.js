@@ -2,7 +2,7 @@
 // Tout le circuit en une seule demande à BRouter (routeWholeCircuit) —
 // src/circuit-routing.js, 23/12/2026. fetch mocké : aucun appel réseau.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { routeWholeCircuit, routeCircuit, LOCAL_BROUTER_URL } from '../src/circuit-routing.js';
+import { routeWholeCircuit, routeFor, routeChangedSegments, LOCAL_BROUTER_URL, PUBLIC_BROUTER_URL } from '../src/circuit-routing.js';
 
 const poi = (lon, lat) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lon, lat] } });
 const FEATURES = [poi(10.1, 33.8), poi(10.2, 33.8), poi(10.3, 33.8), poi(10.4, 33.8)];
@@ -42,6 +42,13 @@ describe('routeWholeCircuit', () => {
         expect(value.failedSegments).toEqual([]);
         expect(value.segments).toHaveLength(3);
         expect(value.segments[1].coords).toEqual([[33.8, 10.2], [33.8, 10.3]]);
+    });
+
+    it('un drapeau glissé, pas encore enregistré, prime sur le lieu', async () => {
+        globalThis.fetch = vi.fn(async (url) => route(url));
+        const { value } = await run(routeWholeCircuit(FEATURES, {}, { anchorOverrides: { 1: [10.21, 33.81] } }));
+        expect(lonlatsOf(fetch.mock.calls[0][0])[1]).toEqual([10.21, 33.81]);
+        expect(value.segments[0].coords.at(-1)).toEqual([33.81, 10.21]);
     });
 
     it('les points de passage sont à leur place dans la demande', async () => {
@@ -116,12 +123,37 @@ describe('routeWholeCircuit', () => {
     });
 });
 
-describe('routeCircuit (PC) : inchangé', () => {
-    afterEach(() => { vi.restoreAllMocks(); });
-    it('un calcul arrêté par brouter.de donne toujours une ligne droite, sans nouvel essai', async () => {
-        globalThis.fetch = vi.fn(async () => refusal(400, 'operation killed by thread-priority-watchdog after 0 seconds'));
-        const result = await routeCircuit(FEATURES);
+describe('selon le moteur', () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+    it('routeFor : brouter.de en une demande, BRouter de ce PC passage par passage', async () => {
+        globalThis.fetch = vi.fn(async (url) => route(url));
+        await run(routeFor(FEATURES, {}, { base: PUBLIC_BROUTER_URL }));
+        expect(fetch).toHaveBeenCalledTimes(1);
+        fetch.mockClear();
+        await run(routeFor(FEATURES, {}, { base: LOCAL_BROUTER_URL }));
         expect(fetch).toHaveBeenCalledTimes(3);
-        expect(result.failedSegments).toEqual([0, 1, 2]);
+    });
+
+    const IDS = ['a', 'b', 'c', 'd'];
+
+    it('re-tracé partiel sur brouter.de : un passage après l’autre', async () => {
+        let inFlight = 0, most = 0;
+        globalThis.fetch = vi.fn(async (url) => {
+            most = Math.max(most, ++inFlight);
+            await new Promise(r => setTimeout(r, 500));
+            inFlight--;
+            return route(url);
+        });
+        const { value } = await run(routeChangedSegments(FEATURES, IDS, null, { base: PUBLIC_BROUTER_URL }));
+        expect(value.reroutedCount).toBe(3);
+        expect(most).toBe(1);
+    });
+
+    it('re-tracé partiel, brouter.de saturé : erreur, l’ancien tracé reste', async () => {
+        globalThis.fetch = vi.fn(async () => refusal(403, 'Please, retry later!'));
+        const { error } = await run(routeChangedSegments(FEATURES, IDS, null, { base: PUBLIC_BROUTER_URL }));
+        expect(error.kind).toBe('busy');
     });
 });

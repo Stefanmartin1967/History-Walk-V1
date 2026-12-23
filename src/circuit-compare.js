@@ -20,7 +20,11 @@
 // variante choisie ; pour l'autre, en arrière-plan avec BRouter de ce PC, à la
 // demande avec brouter.de (« Pas à jour » · Recalculer). Avec « éviter de
 // repasser », toute la variante est recalculée (chaque passage évite les
-// précédents).
+// précédents) ; avec brouter.de aussi, en une seule demande (il refuse les
+// rafales, 23/12/2026).
+//
+// BRouter de ce PC lancé après coup : le panneau ouvert le cherche et passe sur
+// lui tout seul (watchEngine).
 //
 // Les DRAPEAUX D'ACCÈS se glissent pendant que le panneau est ouvert
 // (circuit-flags.js les déverrouille tant que state.routePanelOpen) : glisser un
@@ -43,7 +47,7 @@ import { getPoiId } from './utils.js';
 import { getDraggedAnchors } from './circuit-flags.js';
 import { showConfirm } from './modal.js';
 import {
-    routeCircuit, routeOneSegment, assembleRoute, resolveEngine, normalizeRouting,
+    routeFor, routeOneSegment, assembleRoute, resolveEngine, normalizeRouting,
     ROUTING_VARIANTS, DEFAULT_FORCE, FORCE_MAX, AVOID_WEIGHTS, DEFAULT_AVOID_WEIGHT,
 } from './circuit-routing.js';
 import { WAY_KEYS, repassedMeters, compareToDirect, WAY_BETTER, formatKmDelta } from './route-stats.js';
@@ -60,6 +64,8 @@ const KM_THRESHOLD_M = 50;
 const ASCEND_THRESHOLD_M = 5;
 // « Non classé » montré seulement au-delà de 100 m (décision de Stefan, 12/11/2026).
 const NON_CLASSE_MIN_M = 100;
+// Panneau ouvert sur brouter.de : BRouter de ce PC est cherché à ce rythme.
+const ENGINE_WATCH_MS = 5000;
 
 let cv = null; // session en cours (une à la fois)
 // « Voies » affichées ou non : gardé d'une ouverture à l'autre (session).
@@ -154,6 +160,7 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
     if (!cv) return; // annulé pendant la sonde
     renderEngine();
     VARIANTS.forEach(v => compute(v));
+    watchEngine();
 }
 
 /** Ferme sans rien changer ni rien demander (changement de lieux, sortie de la création). */
@@ -274,14 +281,22 @@ function pointsChanged(segs) {
     drawMarkers();
     drawHandles();
     const other = VARIANTS.find(v => v !== cv.selected);
-    segs.forEach(seg => updatePassage(cv.selected, seg));
+    updatePassages(cv.selected, segs);
     const o = cv.runs[other];
     // Un calcul complet en cours de l'autre reprendra ces points à son arrivée.
     if (o.result && o.status !== 'pending' && o.status !== 'failed') {
-        if (cv.engine && cv.engine.key === 'local') segs.forEach(seg => updatePassage(other, seg));
+        if (cv.engine && cv.engine.key === 'local') updatePassages(other, segs);
         else o.stale = true;
     }
     render();
+}
+
+// Les passages changés d'une variante. Calculée en une seule demande, elle se
+// recalcule en une seule demande : ses passages n'ont ni D+ ni voies à eux.
+function updatePassages(variant, segs) {
+    const run = cv.runs[variant];
+    if (run.result?.whole && run.status !== 'pending') compute(variant);
+    else segs.forEach(seg => updatePassage(variant, seg));
 }
 
 // Recalcule un passage d'une variante et remet son résultat à jour.
@@ -299,7 +314,7 @@ async function updatePassage(variant, seg) {
     let res = null;
     try {
         res = await routeOneSegment(session.features, seg, pointsBySeg(), {
-            routing: routingFor(variant), base: session.engine.base,
+            routing: routingFor(variant), base: session.engine.base, patient: session.engine.key !== 'local',
         }, anchorOverrides());
     } catch (e) {
         console.error('[itinéraire] passage', seg, e);
@@ -524,7 +539,7 @@ async function compute(variant) {
     const keys = session.features.slice(1).map((_, seg) => segKey(seg));
     let result;
     try {
-        result = await routeCircuit(session.features, pointsBySeg(), {
+        result = await routeFor(session.features, pointsBySeg(), {
             routing: routingFor(variant),
             base: session.engine.base,
             anchorOverrides: anchorOverrides(),
@@ -548,7 +563,8 @@ async function compute(variant) {
         run.status = 'ready';
         setResult(variant, result);
         if (!session.fitted) fitTo(result.realTrack);
-        keys.forEach((k, seg) => { if (segKey(seg) !== k) updatePassage(variant, seg); });
+        const late = keys.map((_, seg) => seg).filter(seg => segKey(seg) !== keys[seg]);
+        if (late.length) updatePassages(variant, late);
     }
     // La variante sélectionnée a échoué alors que l'autre tient : on passe à l'autre.
     if (run.status === 'failed' && session.selected === variant) {
@@ -587,6 +603,29 @@ function statsOf(result) {
     };
 }
 
+// Tant que le panneau calcule avec brouter.de, BRouter de ce PC est cherché :
+// Stefan l'oublie parfois, et devait rafraîchir Heripia après l'avoir lancé
+// (23/12/2026). Trouvé, les deux variantes sont recalculées sur lui ; les points
+// et les drapeaux restent. Admin seulement (cf. resolveEngine).
+function watchEngine() {
+    if (!state.isAdmin) return;
+    const session = cv;
+    let probing = false;
+    session.engineTimer = setInterval(async () => {
+        if (probing || session.engine.key === 'local' || session.applying || document.hidden) return;
+        probing = true;
+        const engine = await resolveEngine();
+        probing = false;
+        if (cv === session && !session.applying && engine.key !== session.engine.key) switchEngine(engine);
+    }, ENGINE_WATCH_MS);
+}
+
+function switchEngine(engine) {
+    cv.engine = engine;
+    renderEngine();
+    VARIANTS.forEach(v => compute(v));
+}
+
 // Réessayer une variante en échec. Si le moteur a changé entre-temps (BRouter de
 // ce PC relancé ou arrêté), les deux variantes sont recalculées sur le nouveau.
 async function retry(variant) {
@@ -594,9 +633,7 @@ async function retry(variant) {
     const engine = await resolveEngine({ local: state.isAdmin });
     if (cv !== session) return;
     if (engine.key !== session.engine.key) {
-        session.engine = engine;
-        renderEngine();
-        VARIANTS.forEach(v => compute(v));
+        switchEngine(engine);
     } else {
         compute(variant);
     }
@@ -759,6 +796,7 @@ function buildPanel() {
 
 function teardown() {
     if (!cv) return;
+    clearInterval(cv.engineTimer);
     VARIANTS.forEach(removeLine);
     map?.off('click', onMapClick);
     if (cv.dragCleanup) cv.dragCleanup();
@@ -880,7 +918,7 @@ function renderEngine() {
         ? '<i data-lucide="monitor"></i><span>Calculé par <b>BRouter de ce PC</b></span>'
         // « BRouter de ce PC indisponible » : seulement pour l'admin, le seul à
         // pouvoir en avoir un (les users ne le cherchent pas, cf. resolveEngine).
-        : `<i data-lucide="globe"></i><span>Calculé par <b>brouter.de</b>${state.isAdmin ? ' · BRouter de ce PC indisponible' : ''}</span>`;
+        : `<i data-lucide="globe"></i><span>Calculé par <b>brouter.de</b>${state.isAdmin ? ' · BRouter de ce PC indisponible, repris dès son lancement' : ''}</span>`;
     createIcons({ icons: appIcons, root: p });
     syncAdjust(); // la note « plus lent avec brouter.de » dépend du moteur
 }

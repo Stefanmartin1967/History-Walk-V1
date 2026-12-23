@@ -225,7 +225,7 @@ Distance / D+ / Repassé · Route / Rue / Piste / Sentier (+ « Non classé » a
 « Écarts avec Direct : mieux / moins bien » · « Ajuster » / « Force de Chemins » / « Éviter de
 repasser » / « Poids » (Léger 5 · Net 100 · Fort 1000) / « Plus lent avec brouter.de : chaque
 passage est demandé à part. » · « Calculé par
-BRouter de ce PC » ou « brouter.de · BRouter de ce PC indisponible » · « Réessayer » · « Annuler » ·
+BRouter de ce PC » ou « brouter.de · BRouter de ce PC indisponible, repris dès son lancement » · « Réessayer » · « Annuler » ·
 « Enregistrer avec Direct / Chemins » · rouvert sur un circuit tracé : « Enregistré : » (variante · force · N points · km), « Rien à enregistrer » / « Fermer » tant que rien n'a changé · « Abandonner les changements ? » (points ou drapeaux touchés). Carte d'état pendant la comparaison : « Itinéraire en
 cours » / « 2 variantes » / « Posez vos points, comparez, puis enregistrez. »
 
