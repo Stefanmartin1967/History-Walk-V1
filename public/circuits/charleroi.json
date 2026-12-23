@@ -118,5 +118,116 @@
       "avoid": true,
       "weight": 100
     }
+  },
+  {
+    "id": "HW-01MA475VE9N9F4E2966BCW4JF3",
+    "name": "Boucle autour de Cimetière français de Belle-Motte",
+    "file": "charleroi/Boucle autour de Cimetière français de Belle-Motte.gpx",
+    "description": "",
+    "distance": "6.9 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Aiseau-Presles",
+    "poiIds": [
+      "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+      "HW-01MA4P7AA1JTA93WPE228XWJXS",
+      "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
+      "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+      "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+      "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
+      "HW-01M6EV510SFM3R6MVHB11MRPF6",
+      "HW-01MA4MPQGFYDCQ388BMV0VZ357"
+    ],
+    "trackHash": "198-a7147189",
+    "stepsHash": "8-bf18d76b",
+    "ascend": 120,
+    "routing": {
+      "variant": "chemins",
+      "force": 0,
+      "avoid": true,
+      "weight": 100
+    },
+    "waypoints": {
+      "ids": [
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+        "HW-01MA4P7AA1JTA93WPE228XWJXS",
+        "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
+        "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+        "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+        "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
+        "HW-01M6EV510SFM3R6MVHB11MRPF6",
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357"
+      ],
+      "passages": {
+        "HW-01MA4MPQGFYDCQ388BMV0VZ357>HW-01MA4P7AA1JTA93WPE228XWJXS#0": [
+          [
+            50.403553,
+            4.600847
+          ],
+          [
+            50.405441,
+            4.598315
+          ],
+          [
+            50.405837,
+            4.594839
+          ],
+          [
+            50.406666,
+            4.592539
+          ]
+        ],
+        "HW-01M6EV510SFM3R6MVHB11MRPF6>HW-01MA4MPQGFYDCQ388BMV0VZ357#0": [
+          [
+            50.418912,
+            4.590825
+          ],
+          [
+            50.415286,
+            4.591341
+          ],
+          [
+            50.412839,
+            4.59707
+          ],
+          [
+            50.407937,
+            4.598918
+          ],
+          [
+            50.407921,
+            4.603776
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "HW-01MA95EHJQZ80T9HYE9D20BNBC",
+    "name": "Boucle autour de Château de Monceau",
+    "file": "charleroi/Boucle autour de Château de Monceau.gpx",
+    "description": "",
+    "distance": "4.3 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Monceau-sur-Sambre",
+    "poiIds": [
+      "HW-01M616BPRY9600BW5DYDB6CMMH",
+      "HW-01M6PM2HGDM896T171X65MFQSG",
+      "HW-01M616BMYKCNWPMKKRQ5CD5022",
+      "HW-01M616BN4SQX38SGZ10QJAVGVG",
+      "HW-01M616BRYTSVRAB9F7ETB4GND2",
+      "HW-01M6PM2GAPF6Q9GNB4AM725NFY",
+      "HW-01M616BPRY9600BW5DYDB6CMMH"
+    ],
+    "trackHash": "112-bb8411e9",
+    "stepsHash": "7-7550e072",
+    "ascend": 41,
+    "routing": {
+      "variant": "chemins",
+      "force": 1,
+      "avoid": true,
+      "weight": 1000
+    }
   }
 ]

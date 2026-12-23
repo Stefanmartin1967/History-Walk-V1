@@ -2,6 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
+vi.mock('../src/a-traiter.js', () => ({
+    countATraiter: async () => ({ places: 0, toJoin: 0, notes: 0 }),
+    summaryText: () => '',
+}));
+
 // ============================================================================
 // Publication d'un circuit : nom = fichier GPX (12/11/2026).
 //
@@ -221,6 +227,36 @@ describe('publishChanges — nom automatique proposé par le diff', () => {
         expect(deletedPaths()).toContain(GPX(OLD));
         expect(h.renameCircuitCopies).toHaveBeenCalledWith('KH', NEW, `djerba/${NEW}.gpx`);
         expect(h.emit).toHaveBeenCalledWith('circuit:list-updated');
+    });
+
+    // 19/12/2026 : le diff dit sur quel nom il a jugé (`renameFrom`).
+    it('nouveau circuit au nom périmé : publié directement sous le nom à jour', async () => {
+        setup({
+            index: [],
+            locals: [{ id: 'NV', name: OLD, poiIds: ['R', 'L'], realTrack: TRACK }],
+            toPublish: ['NV'],
+        });
+        Object.assign(diffData.circuits[0], { renameTo: NEW, renameFrom: OLD });
+
+        await publishChanges();
+
+        expect(uploadedPaths()).toContain(GPX(NEW));
+        expect(uploadedPaths()).not.toContain(GPX(OLD));
+        expect(h.renameCircuitCopies).toHaveBeenCalledWith('NV', NEW, `djerba/${NEW}.gpx`);
+    });
+
+    it('nom changé sur ce poste depuis le diff : le nom proposé n’est pas pris', async () => {
+        setup({
+            index: [{ id: 'KH2', name: OLD, file: `djerba/${OLD}.gpx`, poiIds: ['R', 'L'] }],
+            locals: [{ id: 'KH2', name: 'Mon nom à moi', poiIds: ['R', 'L'], realTrack: TRACK }],
+            toPublish: ['KH2'],
+        });
+        Object.assign(diffData.circuits[0], { renameTo: NEW, renameFrom: OLD });
+
+        await publishChanges();
+
+        expect(uploadedPaths()).toContain(GPX('Mon nom à moi'));
+        expect(uploadedPaths()).not.toContain(GPX(NEW));
     });
 
     it('officiel sans tracé en mémoire : republié avec le tracé du GPX publié', async () => {

@@ -18,7 +18,10 @@ vi.mock('../src/net.js', () => ({ fetchWithTimeout: vi.fn() }));
 import { getStoredToken, uploadFileToGitHub, deleteFileFromGitHub } from '../src/github-sync.js';
 import { fetchWithTimeout } from '../src/net.js';
 import { GITHUB_REPO, GITHUB_WORK_REPO } from '../src/config.js';
-import { readNoteFile, listNoteFiles, writeNoteFile, removeNoteFile } from '../src/private-notes.js';
+import {
+    readNoteFile, listNoteFiles, writeNoteFile, removeNoteFile,
+    listWalkNoteFiles, readWalkNoteFile, removeWalkNoteFile,
+} from '../src/private-notes.js';
 
 const b64 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
 const resp = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
@@ -102,5 +105,50 @@ describe('listNoteFiles', () => {
         expect((await listNoteFiles('charleroi')).size).toBe(0);
         vi.mocked(fetchWithTimeout).mockResolvedValue(resp(503, {}));
         await expect(listNoteFiles('charleroi')).rejects.toThrow();
+    });
+});
+
+// « À traiter » (PR C1, 19/12/2026) : les notes de balade du dépôt de travail.
+describe('notes de balade : liste, lecture, « Traitée »', () => {
+    it('la liste : les fichiers .json du dossier balades, avec leur version', async () => {
+        vi.mocked(fetchWithTimeout).mockResolvedValue(resp(200, [
+            { type: 'file', name: 'bn_1.json', sha: 's1' },
+            { type: 'file', name: 'note_HW-1.txt', sha: 'x' },
+            { type: 'dir', name: 'autre', sha: 'y' },
+        ]));
+        expect(await listWalkNoteFiles('djerba')).toEqual([{ id: 'bn_1', sha: 's1' }]);
+        const [url] = vi.mocked(fetchWithTimeout).mock.calls[0];
+        expect(url).toContain(`/${GITHUB_WORK_REPO}/contents/djerba/balades`);
+    });
+
+    it('pas encore de dossier : aucune note ; autre refus : l\'erreur remonte', async () => {
+        vi.mocked(fetchWithTimeout).mockResolvedValueOnce(resp(404, {}));
+        expect(await listWalkNoteFiles('djerba')).toEqual([]);
+        vi.mocked(fetchWithTimeout).mockResolvedValueOnce(resp(500, {}));
+        await expect(listWalkNoteFiles('djerba')).rejects.toThrow('HTTP 500');
+    });
+
+    it('la lecture : le JSON de la note ; partie entre-temps : null', async () => {
+        const note = { id: 'bn_1', text: 'Passage barré, accents éè', at: '2026-12-19T10:00:00Z' };
+        vi.mocked(fetchWithTimeout).mockResolvedValueOnce(resp(200, { content: b64(JSON.stringify(note)) }));
+        expect(await readWalkNoteFile('djerba', 'bn_1')).toEqual(note);
+        vi.mocked(fetchWithTimeout).mockResolvedValueOnce(resp(404, {}));
+        expect(await readWalkNoteFile('djerba', 'bn_1')).toBeNull();
+    });
+
+    it('« Traitée » : supprime CETTE version, dans le dépôt de travail', async () => {
+        await removeWalkNoteFile('djerba', 'bn_1', 's1');
+        const [, , repo, path, , opts] = vi.mocked(deleteFileFromGitHub).mock.calls[0];
+        expect(repo).toBe(GITHUB_WORK_REPO);
+        expect(path).toBe('djerba/balades/bn_1.json');
+        expect(opts).toEqual({ expectedSha: 's1' });
+    });
+
+    it('sans jeton : rien n\'est demandé à GitHub', async () => {
+        vi.mocked(getStoredToken).mockReturnValue(null);
+        await expect(listWalkNoteFiles('djerba')).rejects.toThrow('Jeton');
+        await expect(removeWalkNoteFile('djerba', 'bn_1', 's1')).rejects.toThrow('Jeton');
+        expect(fetchWithTimeout).not.toHaveBeenCalled();
+        expect(deleteFileFromGitHub).not.toHaveBeenCalled();
     });
 });

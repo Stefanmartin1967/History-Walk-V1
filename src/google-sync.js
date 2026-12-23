@@ -28,6 +28,10 @@
 // (circuit-merge.js) ; Corbeille et « fait » suivent ; suppressions définitives
 // gardées pour toujours dans le fichier (`deletedCircuits`). Pas encore : les
 // doublons de lieux (PR 8). Les photos ne suivent jamais (seules leurs références).
+//
+// Notes de balade (« Saisie sur le terrain », PR B2, 19/12/2026) : `walkNotes`
+// et `deletedWalkNotes` dans le même fichier ; réunies sans question
+// (walk-notes.js, mergeWalkNotes).
 
 import { state, removeMyCircuit, setHiddenPoiIds, setHiddenCircuitIds, setHiddenCircuitIdsUpdatedAt, setOfficialCircuitsStatus, setOfficialCircuitsStatusUpdatedAt } from './state.js';
 import { replacePoiData, saveAppState, getAppState, saveCircuit, deleteCircuitById } from './database.js';
@@ -38,6 +42,7 @@ import { mergeCircuitLists, takePart } from './circuit-merge.js';
 import { FIELD_DATES_KEY, FIELD_FROM_KEY, PART_DATES_KEY, PART_FROM_KEY, CIRCUIT_PARTS, circuitPart, circuitPartDate, isDatedKey } from './field-dates.js';
 import { generateHWID } from './utils.js';
 import { listAppFileIds, readAppFile, writeAppFile, getLinkedAccount } from './google-account.js';
+import { walkNotesForSync, mergeWalkNotes, applySyncedWalkNotes } from './walk-notes.js';
 
 const FORMAT = 1;
 const KEEP_DISCARDED_MS = 30 * 24 * 3600 * 1000;
@@ -214,19 +219,14 @@ function applyPlacesInMemory(places) {
             state.loadedFeatures.push(feature);
         }
     }
-    // Lieux supprimés ailleurs : retirés de la carte (sauf un lieu « en attente »,
-    // créé ici et pas encore enregistré).
+    // Lieux supprimés ailleurs : retirés de la carte.
     const kept = new Set(places.map(p => p?.properties?.HW_ID));
-    const gone = (state.customFeatures || []).filter(f => !f?.properties?._pending && !kept.has(f?.properties?.HW_ID));
+    const gone = (state.customFeatures || []).filter(f => !kept.has(f?.properties?.HW_ID));
     if (gone.length) {
         const goneIds = new Set(gone.map(f => f.properties.HW_ID));
         state.loadedFeatures = (state.loadedFeatures || []).filter(f => !goneIds.has(f?.properties?.HW_ID));
     }
-    const pendingHere = (state.customFeatures || []).filter(f => f?.properties?._pending && !kept.has(f?.properties?.HW_ID));
-    state.customFeatures = [
-        ...places.map(p => (state.loadedFeatures || []).find(f => f?.properties?.HW_ID === p?.properties?.HW_ID) || p),
-        ...pendingHere,
-    ];
+    state.customFeatures = places.map(p => (state.loadedFeatures || []).find(f => f?.properties?.HW_ID === p?.properties?.HW_ID) || p);
 }
 
 /**
@@ -373,15 +373,18 @@ export async function syncMap(mapId, { files, email = getLinkedAccount()?.email 
     const pendingDiscards = (await getAppState(discardsKey(mapId))) || [];
     const localDeletions = (await getAppState(deletedKey(mapId))) || {};
     const localPlaceDeletions = (await getAppState(deletedPlacesKey(mapId))) || {};
+    const walk = await walkNotesForSync(mapId);
 
     if (!fileId) {
         // Compte encore vide pour cette destination : l'appareil y est copié.
-        if (!hasData(here) && !Object.keys(localDeletions).length && !Object.keys(localPlaceDeletions).length) {
+        if (!hasData(here) && !Object.keys(localDeletions).length && !Object.keys(localPlaceDeletions).length
+            && !walk.notes.length && !Object.keys(walk.deletions).length) {
             return { mapId, created: false, summary: null, sent: null, conflicts: [], changed: false };
         }
         const id = await writeAppFile(null, name, {
             v: FORMAT, mapId, savedAt: Date.now(), state: here,
             discarded: mergeDiscarded([], pendingDiscards), deletedCircuits: localDeletions, deletedPlaces: localPlaceDeletions,
+            walkNotes: walk.notes, deletedWalkNotes: walk.deletions,
         });
         ids[name] = id;
         await saveAppState(discardsKey(mapId), []);
@@ -410,6 +413,10 @@ export async function syncMap(mapId, { files, email = getLinkedAccount()?.email 
     result.circuitsToDelete = circ.toDelete;
     result.summary.circuits = circ.added.map(c => c.name);
     await applyToDevice(mapId, result);
+    // Notes de balade : réunies, sans question.
+    const walkDeletions = unionDeletions(walk.deletions, file?.deletedWalkNotes);
+    const walkNotes = mergeWalkNotes(walk.notes, file?.walkNotes, walkDeletions).list;
+    await applySyncedWalkNotes(mapId, walkNotes, walkDeletions);
     const changed = Object.keys(result.userData).length > 0 || result.placesChanged
         || circ.toSave.length > 0 || circ.toDelete.length > 0;
 
@@ -429,6 +436,8 @@ export async function syncMap(mapId, { files, email = getLinkedAccount()?.email 
         discarded: mergeDiscarded(file?.discarded, pendingDiscards),
         deletedCircuits: deletions,
         deletedPlaces: placeDeletions,
+        walkNotes,
+        deletedWalkNotes: walkDeletions,
     });
     await saveAppState(discardsKey(mapId), []);
     await saveAppState(deletedKey(mapId), deletions);

@@ -147,12 +147,18 @@ import { loadCircuitById } from './circuit.js';
 import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
+import { END as TERRAIN_END } from './terrain-mark.js';
+import { openDirections } from './directions.js';
+import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
 } from './follow-screen.js';
-import { showNewPlaceModal, createPlaceAt } from './mobile-new-place.js';
+import { showNewPlaceModal } from './mobile-new-place.js';
+import { RichEditor } from './richEditor.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { markAttention } from './attention.js';
+import { openWalkNoteSheet, closeWalkNoteSheet } from './walk-note-sheet.js';
+import { newWalkNote, addWalkNote, pendingWalkNotes } from './walk-notes.js';
 
 // Message « loin » (décision du 06/12/2026, valable pour toutes les
 // destinations) : la position est à plus de 10 km du cadre des lieux.
@@ -181,7 +187,7 @@ let _attrHandler = null;
 let _toastTimer = null;
 let _resume = false;       // 'fiche' | 'view' : une fiche, ou le Menu, posés sur la carte ; le Back la rouvre
 let _rewinding = false;    // ce Back est demandé (goHomeMap), la carte revient
-let _afterResume = null;   // la suite, une fois la carte revenue : 'filters', 'add', { circuit }, { place }
+let _afterResume = null;   // la suite, une fois la carte revenue : 'filters', 'note', { circuit }, { place }
 let _sheetCtx = null;      // l'aperçu ouvert : { kind: 'place'|'step', feature, index }
 let _sheetBack = null;     // la fiche ouverte depuis l'aperçu : { base, poiId, ctx } (PR 6)
 let _readLatLng = null;    // la position lue une fois, sans rien demander (déjà autorisée)
@@ -198,6 +204,9 @@ let _drawerHeight = 'mid'; // sa hauteur, gardée pour le retour d'un circuit ou
 let _listLevel = false;    // l'entrée #liste est là (tiroir remonté)
 let _filtersLevel = false; // l'entrée #filtres est là (la fenêtre « Filtres », PR 7)
 let _filtersBase = '';     // l'entrée sur laquelle elle s'est posée
+let _noteLevel = false;    // l'entrée #note est là (la feuille « Nouvelle note », 19/12/2026)
+let _noteBase = '';        // l'entrée sur laquelle elle s'est posée
+let _onNotesChanged = null; // abonnement 'walknotes:changed' (le compte des notes en attente)
 let _placeCount = 0;       // les lieux sur la carte : « Voir 312 lieux »
 let _starts = null;        // les drapeaux (circuit-starts.js)
 let _circuits = [];        // les circuits qui passent les filtres : les drapeaux
@@ -226,6 +235,8 @@ let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitt
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
 let _fwWake = null;        // l'écran maintenu allumé
+let _fwAlarm = null;       // le son hors du tracé, et son rappel
+let _stopConfirmed = false; // la croix ou « Arrêter » : le Back qui suit arrête le suivi sans question
 
 // Position. L'état reste tant que Heripia reste ouvert (décision du 05/12/2026,
 // option A) ; la recherche de la position s'arrête quand la carte se ferme et
@@ -234,6 +245,8 @@ let _posState = 'off';     // 'off' | 'on' (la carte suit) | 'free' (carte libre
 let _watchId = null;
 let _puck = null;
 let _lastLatLng = null;
+let _lastAcc = null;       // sa précision (m), pour « Endroit noté (± 6 m) »
+let _lastFixAt = 0;        // son heure : une note ne prend qu'une position fraîche
 let _hadFix = false;
 let _gpsErrStreak = 0;
 let _onFix = null;         // au prochain fix : 'recenter' (allumage) ou 'go' (aller à la position)
@@ -249,8 +262,7 @@ export function isMobileMapActive() {
 }
 
 /**
- * 'fiche' : une fiche est posée sur la carte (l'aperçu, « Ajout », « Nouveau
- * lieu » du suivi) ; 'view' : le Menu. Le Back qui revient sur l'entrée de la
+ * 'fiche' : une fiche est posée sur la carte (l'aperçu, « Nouveau lieu ») ; 'view' : le Menu. Le Back qui revient sur l'entrée de la
  * carte la rouvre (mobile-nav).
  * @returns {false|'fiche'|'view'}
  */
@@ -302,11 +314,9 @@ function buildOverlay() {
         </div>
         <div class="mmap-bottom" id="mmap-bottom">
             <div class="mmap-ctl-row">
-                <div class="mmap-fw-ctl">
-                    <button type="button" class="mmap-ctl" id="mmap-zoom-in" aria-label="Zoomer"><i data-lucide="plus"></i></button>
-                    <button type="button" class="mmap-ctl" id="mmap-zoom-out" aria-label="Dézoomer"><i data-lucide="minus"></i></button>
-                    <button type="button" class="mmap-ctl mmap-fw-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
-                </div>
+                <button type="button" class="mmap-ctl mmap-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
+                <button type="button" class="mmap-ctl mmap-fw-note" id="mmap-fw-note" aria-label="Prendre une note"><i data-lucide="notebook-pen"></i><span>Note</span><span class="mmap-note-badge" data-note-badge hidden></span></button>
+                <div class="mmap-fw-ctl" id="mmap-fw-ctl"></div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>
         </div>
@@ -317,8 +327,8 @@ function buildOverlay() {
             <button type="button" class="mmap-dock-btn" id="mmap-dock-filter">
                 <i data-lucide="list-filter"></i><span>Filtre</span><span class="mmap-dock-dot" hidden></span>
             </button>
-            <button type="button" class="mmap-dock-btn" id="mmap-dock-add">
-                <i data-lucide="plus-circle"></i><span>Ajout</span>
+            <button type="button" class="mmap-dock-btn" id="mmap-dock-note" aria-label="Prendre une note">
+                <i data-lucide="notebook-pen"></i><span>Note</span><span class="mmap-note-badge" data-note-badge hidden></span>
             </button>
             <button type="button" class="mmap-dock-btn" id="mmap-dock-menu">
                 <i data-lucide="settings"></i><span>Menu</span>
@@ -350,11 +360,12 @@ function buildOverlay() {
     img.addEventListener('error', () => { img.hidden = true; });
     overlay.querySelector('#mmap-layer').addEventListener('click', toggleBaseLayer);
     overlay.querySelector('#mmap-pos').addEventListener('click', onPosTap);
-    // Pendant le suivi (planche 08) : un niveau de zoom entier par toucher,
-    // comme le suivi d'aujourd'hui, et « Nouveau lieu ».
-    overlay.querySelector('#mmap-zoom-in').addEventListener('click', () => map.zoomIn(1));
-    overlay.querySelector('#mmap-zoom-out').addEventListener('click', () => map.zoomOut(1));
+    // « Nouveau lieu », seul en bas à gauche : pendant le suivi (essai de
+    // terrain du 18/12/2026) et sur la carte (décidé par Stefan le 19/12 : un
+    // lieu découvert en voiture, sans circuit, se crée au même endroit).
     overlay.querySelector('#mmap-add-place').addEventListener('click', addPlace);
+    // « Note » : au centre du bas pendant le suivi, dans le dock sinon.
+    overlay.querySelector('#mmap-fw-note').addEventListener('click', takeNote);
     // « ‹ Carte », et « Carte » du dock sur l'écran d'un circuit : la carte
     // comme on l'avait laissée.
     overlay.querySelector('#mmap-cs-back').addEventListener('click', leaveCircuit);
@@ -372,9 +383,9 @@ function buildOverlay() {
     });
     // Filtre : la fenêtre « Filtres », sur l'onglet Lieux (PR 7).
     overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => openFilters('places'));
-    // Ajout : « Nouveau lieu », sans quitter la carte. Menu : il se pose sur la
-    // carte, comme une fiche (PR 8).
-    overlay.querySelector('#mmap-dock-add').addEventListener('click', addPlace);
+    // Note (« Ajout » jusqu'au 19/12/2026 ; « Nouveau lieu » est passé en bas à
+    // gauche). Menu : il se pose sur la carte, comme une fiche (PR 8).
+    overlay.querySelector('#mmap-dock-note').addEventListener('click', takeNote);
     overlay.querySelector('#mmap-dock-menu').addEventListener('click', () => leaveMapFor('view'));
     return overlay;
 }
@@ -525,8 +536,15 @@ function fitDestination() {
  */
 export function mobileMapBack() {
     const hash = location.hash || '#carte';
+    // La feuille « Nouvelle note » : le Back l'annule ; ses boutons passent
+    // aussi par ici (history.back), comme la fenêtre « Filtres ».
+    if (_noteLevel) {
+        _noteLevel = false;
+        closeWalkNoteSheet();
+        if (hash === _noteBase) return;
+    }
     // La fenêtre « Filtres » se ferme ; revenu sur l'entrée où elle s'est
-    // posée, rien d'autre ne bouge. Plus bas (Ajout, Menu), la suite aussi.
+    // posée, rien d'autre ne bouge. Plus bas (Note, Menu), la suite aussi.
     if (_filtersLevel) {
         _filtersLevel = false;
         closeMapFilters();
@@ -538,7 +556,18 @@ export function mobileMapBack() {
             closeSheet();
             return;
         }
-        // Sous #suivi : le suivi s'arrête, l'écran du circuit revient.
+        // Sous #suivi, sans la croix ni « Arrêter » : la question d'abord
+        // (essai du 18/12/2026, un geste Retour involontaire coupait la
+        // marche). L'entrée du suivi revient ; un second Back referme la
+        // question, et le suivi continue.
+        if (!_stopConfirmed) {
+            pushMobileLevel('suivi');
+            if (_fw.isAsking()) _fw.closeAsk();
+            else askStopFollow();
+            return;
+        }
+        // Le suivi s'arrête, l'écran du circuit revient.
+        _stopConfirmed = false;
         endFollow();
         if (hash === '#circuit' || hash === '#circuit-fiche') return;
     }
@@ -598,6 +627,9 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     // le retour d'un circuit ouvert depuis lui (resumeMobileMap).
     if (_filtersLevel) closeMapFilters();
     _filtersLevel = false;
+    closeWalkNoteSheet();
+    _noteLevel = false;
+    if (_onNotesChanged) { eventBus.off('walknotes:changed', _onNotesChanged); _onNotesChanged = null; }
     _listLevel = false;
     if (_onCircuitsChanged) { eventBus.off('circuit:list-updated', _onCircuitsChanged); _onCircuitsChanged = null; }
     if (_starts) { _starts.remove(); _starts = null; }
@@ -652,9 +684,9 @@ export function resumeMobileMap() {
  * elle : le Back qui les défait, puis la suite. Ouverte : la suite tout de
  * suite. Sinon (le démarrage) : elle s'ouvre, son entrée remplaçant celle où
  * l'on est.
- * @param {'filters'|'add'|{circuit: string}|{place: object}} [action] la suite :
- *   la fenêtre « Filtres », « Nouveau lieu », l'écran d'un circuit, un lieu et
- *   son aperçu
+ * @param {'filters'|'note'|{circuit: string}|{place: object}|{walkNote: object}} [action] la suite :
+ *   la fenêtre « Filtres », « Nouvelle note », l'écran d'un circuit, un lieu et
+ *   son aperçu, une note de balade (« Mes notes de balade », PR B2)
  */
 export function goHomeMap(action) {
     if (_active) { runHomeAction(action); return; }
@@ -663,16 +695,32 @@ export function goHomeMap(action) {
         rewindToMap();
         return;
     }
-    openMobileMap({ home: true, framed: !!(action?.circuit || action?.place) });
+    openMobileMap({ home: true, framed: !!(action?.circuit || action?.place || action?.walkNote) });
     runHomeAction(action);
 }
 
 function runHomeAction(action) {
     if (!action || !_active) return;
     if (action === 'filters') openFilters('places');
-    else if (action === 'add') addPlace();
+    else if (action === 'note') void takeNote();
     else if (action.circuit) openCircuit(action.circuit, { fromLink: true });
     else if (action.place) showPlaceOnMap(action.place);
+    else if (action.walkNote) showWalkNoteOnMap(action.walkNote);
+}
+
+// « Voir sur la carte » d'une note de balade (PR B2) : la carte va à l'endroit
+// noté, la note dans une bulle ; sur l'écran d'un circuit, le tiroir se baisse.
+function showWalkNoteOnMap(note) {
+    if (!map || !Number.isFinite(note?.lat) || !Number.isFinite(note?.lng)) return;
+    if (_cs) requestCircuitHeight('low');
+    const ll = [note.lat, note.lng];
+    map.setView(ll, Math.max(map.getZoom() || 0, 17));
+    const when = new Date(note.at);
+    const time = Number.isNaN(when.getTime()) ? '' : when.toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    L.popup({ className: 'mmap-note-pop', maxWidth: 260, autoPanPaddingBottomRight: [20, drawerCover('low') + 20] })
+        .setLatLng(ll)
+        .setContent(`<div class="mmap-note-pop-in"><strong>Note de balade</strong>${time ? `<small>${escapeHtml(time)}</small>` : ''}<p dir="auto">${escapeHtml(note.text)}</p></div>`)
+        .openOn(map);
 }
 
 // Le Back qui revient sur l'entrée de la carte (onHwBack la rouvre), une fois.
@@ -730,6 +778,10 @@ function buildPlaces() {
         refreshCircuits();
     };
     eventBus.on('data:filtered', _onFiltered);
+    // Les notes de balade en attente de réseau : leur compte sur « Note ».
+    _onNotesChanged = () => { void refreshNoteBadge(); };
+    eventBus.on('walknotes:changed', _onNotesChanged);
+    void refreshNoteBadge();
 }
 
 function showPlaces(features) {
@@ -1026,6 +1078,7 @@ function showCircuit({ fit }) {
             eventBus.emit('circuit:list-updated');
             leaveCircuit();
         },
+        onSeeNote: showWalkNoteOnMap,
     });
     _cs.setHeight(_csHeight, { animate: false });
     _csLayer = createCircuitLayer(map, openStep);
@@ -1201,7 +1254,7 @@ async function geoAlreadyGranted() {
 
 function readPositionOnce() {
     return new Promise((resolve) => {
-        if (!navigator.geolocation?.getCurrentPosition) { resolve(null); return; }
+        if (!navigator.geolocation) { resolve(null); return; }
         navigator.geolocation.getCurrentPosition(
             (pos) => resolve([pos.coords.latitude, pos.coords.longitude]),
             () => resolve(null),
@@ -1218,6 +1271,8 @@ function readPositionOnce() {
 function followCircuit() {
     const circuit = getActiveCircuit();
     if (!_cs || _fw || !circuitHasTrace(circuit)) return;
+    // Dans le geste : sans lui, le navigateur ne laisserait pas sonner l'alarme.
+    unlockAlarmSound();
     const track = Array.isArray(circuit.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
     const steps = (state.currentCircuit || []).filter(f => f?.geometry?.coordinates);
     // Les lieux sur le tracé : leur point d'accès s'il y en a un (là où le tracé
@@ -1228,6 +1283,7 @@ function followCircuit() {
     });
     _fwRun = {
         track,
+        steps,          // les étapes du tableau (l'index de `next`)
         tracker: track ? createWalkTracker(track, places, { guideToStart: true }) : null,
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
@@ -1252,18 +1308,49 @@ function showFollow() {
     _fw = mountFollowScreen(_overlay, {
         name: circuit?.name,
         zone: first ? getZoneFromCoords(first[0], first[1]) || '' : '',
-        onClose: () => history.back(),
+        onClose: stopFollow,
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
+        onStartHere: startFollowHere,
+        onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
+        onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
+    _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
     _fwWake.start();
     _fw.setGps('acquiring');
     if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
-    // Le bouton des fonds est caché (planche 08) : le Plan ou le Satellite
-    // choisi reste.
+    // Le bouton des fonds passe en tête de la colonne de droite : sa place
+    // habituelle, en haut à droite, est sous la carte du titre (essai de
+    // terrain du 18/12/2026 ; la planche 08 le cachait).
+    _overlay.querySelector('#mmap-fw-ctl').appendChild(_overlay.querySelector('#mmap-layer'));
+    placeAttribution();
+}
+
+// La croix, ou « Arrêter » : le suivi s'arrête sans rien demander, par le
+// Back de l'entrée du suivi (mobileMapBack).
+function stopFollow() {
+    _stopConfirmed = true;
+    _fw?.closeAsk();
+    history.back();
+}
+
+// « Commencer ici » : sur le tracé loin du départ, la marche part de là (une
+// boucle fait le tour et revient ici ; décidé par Stefan le 18/12/2026).
+function startFollowHere() {
+    if (!_fwRun?.tracker?.startHere() || !_lastLatLng) return;
+    followPosition(_lastLatLng);
+}
+
+// « Arrêter le suivi ? », posée par un Back qui arrêterait le suivi.
+function askStopFollow() {
+    _fw.askStop({
+        done: _fwRun?.last?.done || 0,
+        onContinue: () => _fw.closeAsk(),
+        onStop: stopFollow,
+    });
 }
 
 function stepName(index) {
@@ -1276,6 +1363,7 @@ function stepName(index) {
 function closeFollowScreen() {
     if (!_fw) return;
     _fwWake.stop();
+    _fwAlarm.stop();
     _fw.remove();
     _fwArrows.remove();
     _fwLine.remove();
@@ -1283,7 +1371,13 @@ function closeFollowScreen() {
     _fwArrows = null;
     _fwLine = null;
     _fwWake = null;
-    if (_overlay) _overlay.classList.remove('is-follow');
+    _fwAlarm = null;
+    if (_overlay) {
+        _overlay.classList.remove('is-follow');
+        // Le bouton des fonds retrouve sa place, en haut à droite.
+        _overlay.querySelector('.mmap-top').appendChild(_overlay.querySelector('#mmap-layer'));
+        placeAttribution();
+    }
 }
 
 // La croix, ou le Back : l'écran du circuit revient comme on l'a laissé, la
@@ -1300,6 +1394,7 @@ function endFollowRun() {
     if (!_fwRun) return;
     const prev = _fwRun.prevPos;
     _fwRun = null;
+    _stopConfirmed = false;
     setFollowActive(false);
     _onFix = null;
     if (prev === 'off') turnOff();
@@ -1315,6 +1410,10 @@ function followPosition(ll) {
     const s = run.tracker ? run.tracker.update(ll) : null;
     run.last = s;
     _fw.setBoard(s, stepName);
+    // Hors du tracé (pas en allant au départ) : le son, puis son rappel.
+    const off = !!(s?.off && !s.toStart);
+    _fwAlarm.set(off);
+    if (!off) _fw.setMuted(false);
     const far = isFarFromDestination(ll);
     // Pas de pointillé de l'autre bout du monde : la carte reste sur la
     // destination (planche 09).
@@ -1389,6 +1488,7 @@ function followGpsError(err) {
         removePuck();
         _fwLine.clear();
         _awaitingPermission = true;
+        _fwAlarm.stop(); // pas le son du retour : on n'a pas rejoint le tracé
         _fw.setGps('blocked');
         return;
     }
@@ -1399,6 +1499,7 @@ function followGpsError(err) {
     _gpsErrStreak++;
     if (_gpsErrStreak >= GPS_LOSS_STREAK) {
         removePuck();
+        _fwAlarm.stop(); // plus de position : plus de rappel, ni son du retour
         _fw.setGps('acquiring');
     }
 }
@@ -1412,13 +1513,13 @@ function retryPosition() {
     startWatch();
 }
 
-// « Nouveau lieu » pendant le suivi (le dock est caché), comme le suivi
-// d'aujourd'hui : la fenêtre de l'Ajout, puis la fiche du nouveau lieu pour le
-// nommer. La fiche quitte la carte sans arrêter le suivi ; le Back y revient.
-// « Ajout » du dock, et « Nouveau lieu » pendant le suivi : la fenêtre
-// « Nouveau lieu » sur la carte, sans la quitter. Annulée, on reste sur la
-// carte ; le lieu créé ouvre sa fiche, posée sur la carte comme celle de
-// l'aperçu (le suivi continue dessous).
+// « Nouveau lieu », en bas à gauche, sur la carte comme pendant le suivi
+// (« Ajout » du dock jusqu'au 19/12/2026) : la fenêtre « Nouveau lieu » sur la carte, sans la quitter, puis
+// l'éditeur du lieu, celui du PC, le nom vide (essai de la Belle-Motte,
+// 18/12/2026 : « Nouveau Lieu » à effacer, puis « Éditer » à toucher pour
+// compléter la fiche). Annulé, on reste sur la carte, sans lieu créé ;
+// enregistré, le lieu ouvre sa fiche, posée sur la carte comme celle de
+// l'aperçu (le suivi continue dessous ; le Back y revient).
 async function addPlace() {
     if (!_active) return;
     const position = await showNewPlaceModal();
@@ -1430,9 +1531,101 @@ async function addPlace() {
         leaveMapFor('fiche');
         return;
     }
-    const index = createPlaceAt(position);
-    leaveMapFor('fiche');
-    openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+    // Lieu de terrain (admin) : caché aux visiteurs, à valider, avec le circuit
+    // suivi s'il y en a un (terrain-mark.js ; sans effet pour un visiteur).
+    const followed = _fwRun ? getActiveCircuit() : null;
+    RichEditor.openForCreate(position.latitude, position.longitude, [], {
+        terrain: { circuit: followed ? { id: followed.id, name: followed.name, nextStep: nextStepNow() } : null },
+        onCreated: (index) => {
+            if (!_active) return;
+            leaveMapFor('fiche');
+            openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+        },
+    });
+}
+
+// La prochaine étape du suivi, pour le lieu créé maintenant (« À traiter » le
+// placera avant elle dans le circuit, PR C2 du 19/12/2026) ; TERRAIN_END s'il
+// les a toutes passées. Rien hors du tracé ou avant le départ : le PC calcule.
+function nextStepNow() {
+    const s = _fwRun?.last;
+    if (!s || s.off || s.toStart) return null;
+    if (!s.next) return TERRAIN_END;
+    const step = _fwRun.steps?.[s.next.index];
+    return step ? String(getPoiId(step)) : null;
+}
+
+// ─── NOTE DE BALADE ───────────────────────────────────────────────────────────
+// « Saisie sur le terrain », PR B1 (validée par Stefan le 19/12/2026) : un
+// texte, avec l'endroit, l'heure et le circuit suivi ajoutés tout seuls.
+// Feuille : walk-note-sheet.js ; enregistrement et envoi : walk-notes.js.
+
+const NOTE_FRESH_MS = 60000; // au-delà, la dernière position ne vaut plus pour l'endroit
+
+async function takeNote() {
+    if (!_active || _noteLevel) return;
+    const followed = _fwRun ? getActiveCircuit() : null;
+    const fresh = _lastLatLng && Date.now() - _lastFixAt < NOTE_FRESH_MS;
+    _noteBase = location.hash;
+    pushMobileLevel('note');
+    _noteLevel = true;
+    const result = await openWalkNoteSheet(_overlay, {
+        circuitName: followed?.name || null,
+        position: fresh ? { latLng: _lastLatLng, accuracy: _lastAcc } : null,
+        locate: locateOnce,
+    });
+    // Fermée par ses boutons : son entrée d'historique s'en va par le Back
+    // (mobileMapBack), qui ne trouve plus rien à fermer.
+    if (_noteLevel) history.back();
+    if (!result || !_active) return;
+    const note = newWalkNote({
+        text: result.text,
+        mapId: state.currentMapId,
+        latLng: result.position?.latLng || null,
+        accuracy: result.position?.accuracy ?? null,
+        circuit: followed ? { id: followed.id, name: followed.name } : null,
+    });
+    let how;
+    try {
+        how = await addWalkNote(note);
+    } catch (e) {
+        console.error('[WalkNotes] note non enregistrée :', e);
+        showMapToast({ icon: 'alert-triangle', title: 'Note non enregistrée', text: 'Réessayez.' });
+        return;
+    }
+    if (!_active) return;
+    if (how === 'sent') {
+        showMapToast({ icon: 'check', title: 'Note enregistrée', text: 'Envoyée vers le PC.' });
+    } else if (how === 'pending') {
+        showMapToast({ icon: 'cloud-off', title: 'Note gardée sur le téléphone', text: 'Elle partira dès qu\'il y aura du réseau.' });
+    } else {
+        showMapToast({ icon: 'check', title: 'Note enregistrée', text: 'Gardée sur ce téléphone.' });
+    }
+}
+
+// La position pour une note, quand la carte n'en a pas de fraîche : une
+// lecture, sans rien demander de plus que la carte (null si refusée ou trop longue).
+function locateOnce() {
+    return new Promise((resolve) => {
+        if (!navigator.geolocation?.getCurrentPosition) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ latLng: [pos.coords.latitude, pos.coords.longitude], accuracy: pos.coords.accuracy }),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+        );
+    });
+}
+
+// Le compte des notes qui attendent le réseau (admin), sur les deux boutons « Note ».
+async function refreshNoteBadge() {
+    const n = await pendingWalkNotes().catch(() => 0);
+    if (!_overlay) return;
+    _overlay.querySelectorAll('[data-note-badge]').forEach((b) => {
+        b.hidden = !n;
+        b.textContent = n ? String(n) : '';
+    });
+    const label = n ? `Prendre une note (${n} en attente de réseau)` : 'Prendre une note';
+    _overlay.querySelectorAll('#mmap-fw-note, #mmap-dock-note').forEach((btn) => btn.setAttribute('aria-label', label));
 }
 
 // ─── FILTRES ──────────────────────────────────────────────────────────────────
@@ -1677,7 +1870,35 @@ function placeAttribution() {
     if (!_bottom || !map) return;
     const row = _bottom.querySelector('.mmap-ctl-row');
     const covered = Math.max(0, _bottom.offsetHeight - (row ? row.offsetHeight : 0));
-    map.getContainer().style.setProperty('--mmap-covered', `${covered}px`);
+    const box = map.getContainer();
+    box.style.setProperty('--mmap-covered', `${covered}px`);
+    const add = _overlay && _overlay.querySelector('#mmap-add-place');
+    const pos = _overlay && _overlay.querySelector('#mmap-pos');
+    const note = _overlay && _overlay.querySelector('#mmap-fw-note');
+    const shown = (el) => !!(el && el.offsetParent);
+    const boxR = box.getBoundingClientRect();
+    box.style.removeProperty('--mmap-attr-left');
+    box.style.removeProperty('--mmap-attr-right');
+    if (shown(add) && shown(pos) && !shown(note)) {
+        // Entre « Nouveau lieu » et l'icône de position, sur leur ligne, au ras
+        // du tiroir (idée de Stefan, 20/12/2026). Avant, 8 px au-dessus de
+        // « Nouveau lieu » : sur l'écran d'un circuit, en plein sur le tracé
+        // (essai de Monceau, « vraiment perturbant »).
+        const a = add.getBoundingClientRect();
+        const b = pos.getBoundingClientRect();
+        const h = (_attrEl && !_attrEl.classList.contains('is-open') && _attrEl.offsetHeight) || 16;
+        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - a.bottom + (a.height - h) / 2)}px`);
+        box.style.setProperty('--mmap-attr-left', `${Math.round(a.right - boxR.left + 8)}px`);
+        box.style.setProperty('--mmap-attr-right', `${Math.round(boxR.right - b.left + 8)}px`);
+    } else if (shown(add)) {
+        // Pendant le suivi, « Note » est au milieu de la ligne : la mention
+        // passe 8 px au-dessus de « Nouveau lieu », tout en bas de l'écran.
+        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - add.getBoundingClientRect().top + 8)}px`);
+    } else {
+        // « Nouveau lieu » caché (sous l'aperçu d'un lieu pendant le suivi) :
+        // la mention reprend sa place.
+        box.style.removeProperty('--mmap-attr-bottom');
+    }
 }
 
 // ─── FONDS DE CARTE ───────────────────────────────────────────────────────────
@@ -1870,6 +2091,8 @@ function onPosition(pos) {
     _quietErrors = false;
     const ll = [pos.coords.latitude, pos.coords.longitude];
     _lastLatLng = ll;
+    _lastAcc = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : null;
+    _lastFixAt = Date.now();
     updatePuck(ll);
     if (firstFix && !_fw) refreshSheetAction();
     if (_fw) { followPosition(ll); return; }

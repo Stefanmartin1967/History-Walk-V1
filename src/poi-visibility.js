@@ -18,7 +18,7 @@ export function isDeletedPoi(feature) {
 }
 
 /**
- * Lieu « Existence à confirmer » masqué par le filtre du même nom : toujours
+ * Lieu « Caché aux visiteurs » masqué par le filtre du même nom : toujours
  * pour un visiteur (défaut 'hide', resynchronisé par setIsAdmin — state.js),
  * pour l'admin seulement s'il choisit « Masquer ». 'only' (« Afficher ») ne
  * concerne que la carte — la recherche continue de tout trouver (note de test

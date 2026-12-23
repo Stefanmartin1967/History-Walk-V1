@@ -2,13 +2,11 @@ import { state, setIsAdmin } from './state.js';
 import { eventBus } from './events.js';
 import { getPoiId } from './utils.js';
 import { showToast } from './toast.js';
-import { closeAllDropdowns } from './ui-utils.js';
-import { showAlert, showConfirm, openHwModal } from './modal.js';
-import { ANIMAL_RANKS, MATERIAL_RANKS, GLOBAL_RANKS } from './statistics.js';
+import { showAlert, showConfirm } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { uploadFileToGitHub, getStoredToken } from './github-sync.js';
 import { GITHUB_OWNER, GITHUB_REPO, RAW_BASE, GITHUB_PATHS } from './config.js';
-import { initAdminControlCenter, openControlCenter, addToDraft } from './admin-control-center.js';
+import { initAdminControlCenter, openControlCenter, addToDraft, updateButtonBadge } from './admin-control-center.js';
 
 // ─── Authentification admin ──────────────────────────────────────────────────
 // Hash SHA-256 du mot de passe admin. La valeur claire n'est PAS dans le
@@ -66,7 +64,6 @@ export function initAdminMode() {
         updateAdminLoginButton();
     });
 
-    setupAdminListeners();
     initAdminControlCenter(); // Setup the new Control Center logic
     updateAdminLoginButton(); // Setup/Update the login button
 }
@@ -182,217 +179,39 @@ export async function showAdminLoginModal() {
 }
 
 function toggleAdminUI(isAdmin) {
-    const adminContainer = document.getElementById('admin-tools-container');
-    if (adminContainer) {
-        adminContainer.classList.toggle('is-hidden', !isAdmin);
-    }
     // Expose le mode admin au CSS pour conditionner certains affichages
     // (ex: bouton "Modifier" sur circuits officiels/vérifiés — cf. panels.css).
     document.body.classList.toggle('admin-mode', isAdmin);
+    renderAdminButton(isAdmin);
 }
 
-function setupAdminListeners() {
-    const btnMenu = document.getElementById('btn-admin-menu');
-    const menuContent = document.getElementById('admin-menu-content');
-
-    if (btnMenu && menuContent) {
-        btnMenu.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isActive = menuContent.classList.contains('active');
-            closeAllDropdowns();
-            if (!isActive) {
-                // Ferme aussi les autres popups topbar (dest, theme, info-popover)
-                // qui n'écoutent pas closeAllDropdowns. Cf. fix #6 PR R3.
-                eventBus.emit('topbar:popup-opening', { id: 'god-mode' });
-                menuContent.classList.add('active');
-            }
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!btnMenu.contains(e.target) && !menuContent.contains(e.target)) {
-                menuContent.classList.remove('active');
-            }
-        });
+// Bouton « Admin » de la barre du haut (20/12/2026, décidé avec Stefan) : il
+// ouvre directement le Centre de Contrôle, et porte le nombre de modifications
+// en attente. Avant, « GOD MODE » ouvrait un menu qui ne contenait plus que
+// « Centre de Contrôle » (« Rangs & XP » parti dans le Carnet le 19/12), et le
+// compteur, dans ce menu, ne se voyait qu'en l'ouvrant. Le bouton n'est créé
+// qu'en mode admin : rien de lui dans la page d'un visiteur, même chargée sans
+// son style (vu par Stefan les 11 et 12/11/2026, « GOD MODE » visible).
+function renderAdminButton(isAdmin) {
+    const slot = document.getElementById('admin-slot');
+    if (!slot) return;
+    let btn = document.getElementById('btn-admin');
+    if (!isAdmin) {
+        if (btn) btn.remove();
+        return;
     }
-
-    // Boutons "Scout", "Data Manager", "Export Master GeoJSON" et
-    // "Importer Carte (GeoJSON)" retirés du menu admin God Mode 15/05/2026 :
-    // déplacés en cartes dans la section Outils du Centre de Contrôle (CC admin).
-    // Une seule porte d'entrée admin pour tous les outils. IDs purgés dans
-    // la liste de nettoyage migration plus bas pour les users avec ancienne
-    // version cachée.
-
-    // --- Ajout Dynamique du Bouton RANGS dans le Menu Admin ---
-    // menuContent est déjà déclaré plus haut dans la fonction
-    if (menuContent) {
-        // On vérifie si le bouton existe déjà (pour éviter les doublons lors des HMR)
-        let btnRanks = document.getElementById('btn-admin-show-ranks');
-        if (!btnRanks) {
-            btnRanks = document.createElement('button');
-            btnRanks.id = 'btn-admin-show-ranks';
-            btnRanks.className = 'tools-menu-item';
-            btnRanks.innerHTML = `<i data-lucide="award"></i> Rangs & XP`;
-            // Insérer avant le premier séparateur ou à la fin
-            const separator = menuContent.querySelector('div[style*="height:1px"]');
-            if (separator) {
-                menuContent.insertBefore(btnRanks, separator);
-            } else {
-                menuContent.appendChild(btnRanks);
-            }
-            // Refresh icons
-            createIcons({ icons: appIcons, root: btnRanks });
-        }
-
-        // Listener (on remplace l'ancien pour éviter les doublons d'écouteurs)
-        const newBtn = btnRanks.cloneNode(true);
-        btnRanks.parentNode.replaceChild(newBtn, btnRanks);
-        newBtn.addEventListener('click', showRankTable);
-
-        // --- CENTRE DE CONTRÔLE (Remplace les anciens boutons) ---
-        let btnControl = document.getElementById('btn-admin-control-center');
-        if (!btnControl) {
-            btnControl = document.createElement('button');
-            btnControl.id = 'btn-admin-control-center';
-            btnControl.className = 'tools-menu-item';
-            btnControl.style.color = 'var(--brand)';
-            btnControl.style.fontWeight = '600';
-            btnControl.innerHTML = `<i data-lucide="layout-dashboard"></i> Centre de Contrôle`;
-
-            // Add at the end
-            menuContent.appendChild(btnControl);
-            createIcons({ icons: appIcons, root: btnControl });
-        }
-
-        const newControlBtn = btnControl.cloneNode(true);
-        btnControl.parentNode.replaceChild(newControlBtn, btnControl);
-        newControlBtn.addEventListener('click', openControlCenter);
-
-        // Nettoyage des anciens boutons s'ils existent (Migration). IDs retirés
-        // historiquement pour limiter les boutons résiduels chez les users qui
-        // auraient l'ancienne version cachée par le SW PWA :
-        //   - btn-admin-config-github, btn-admin-publish-map (anciens, pré-CC)
-        //   - btn-admin-github-upload (PR #592 — doublon de "Publier un circuit")
-        //   - btn-admin-scout, btn-admin-export-master, btn-open-geojson,
-        //     btn-admin-datamanager (15/05/2026 — déplacés dans CC admin > Outils)
-        [
-            'btn-admin-config-github',
-            'btn-admin-publish-map',
-            'btn-admin-github-upload',
-            'btn-admin-scout',
-            'btn-admin-export-master',
-            'btn-open-geojson',
-            'btn-admin-datamanager'
-        ].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        });
-    }
-}
-
-function showRankTable() {
-    // --- Lignes Animaux (% Distance officielle) ---
-    const animalRows = ANIMAL_RANKS.map(r => `
-        <tr>
-            <td><i data-lucide="${r.icon}"></i></td>
-            <td>${r.title}</td>
-            <td>${r.min}%</td>
-        </tr>
-    `).join('');
-
-    // --- Lignes Matières (% POIs visités) ---
-    // Couleur dynamique via data-color : appliquée au CSSOM post-render (CSP sans 'unsafe-inline')
-    const materialRows = MATERIAL_RANKS.map(r => `
-        <tr>
-            <td><span class="rank-dot" data-color="${r.color}"></span></td>
-            <td>${r.title}</td>
-            <td>${r.min}%</td>
-        </tr>
-    `).join('');
-
-    // --- Lignes Global (Distance% × POI% / 100) ---
-    const globalRows = GLOBAL_RANKS.map(r => `
-        <tr>
-            <td><i data-lucide="star"></i></td>
-            <td>${r.title}</td>
-            <td>${r.min}%</td>
-        </tr>
-    `).join('');
-
-    // Migration V2 : openHwModal md avec subheader (tabs) + body (panels).
-    // Pattern Mon Espace : footer false (croix uniquement) — c'est une modale
-    // info-only, le bouton "Fermer" en footer ne sert à rien.
-    const subheader = `
-        <div class="ue-tabs">
-            <button class="ue-tab is-active" type="button" data-rank-tab="animals">🐾 Animaux</button>
-            <button class="ue-tab" type="button" data-rank-tab="materials">💎 Matières</button>
-            <button class="ue-tab" type="button" data-rank-tab="global">⭐ Global</button>
-        </div>
-    `;
-
-    const body = `
-        <div class="rank-tabs-wrapper">
-            <div class="rank-tab-panel is-active" id="rank-panel-animals">
-                <p class="rank-tab-hint">Basé sur le % de distance officielle parcourue</p>
-                <table class="rank-table">
-                    <thead><tr><th>Badge</th><th>Titre</th><th>Requis</th></tr></thead>
-                    <tbody>${animalRows}</tbody>
-                </table>
-            </div>
-
-            <div class="rank-tab-panel" id="rank-panel-materials">
-                <p class="rank-tab-hint">Basé sur le % de lieux visités</p>
-                <table class="rank-table">
-                    <thead><tr><th>Couleur</th><th>Titre</th><th>Requis</th></tr></thead>
-                    <tbody>${materialRows}</tbody>
-                </table>
-            </div>
-
-            <div class="rank-tab-panel" id="rank-panel-global">
-                <p class="rank-tab-hint">Distance% × Lieux% ÷ 100 — exceller sur les deux axes est nécessaire</p>
-                <table class="rank-table">
-                    <thead><tr><th></th><th>Titre</th><th>Requis</th></tr></thead>
-                    <tbody>${globalRows}</tbody>
-                </table>
-            </div>
-        </div>
-    `;
-
-    openHwModal({
-        size: 'md',
-        icon: 'award',
-        title: 'Tableau des Rangs',
-        subheader,
-        body,
-        footer: false,
-    });
-
-    // Bind après ouverture (DOM prêt)
-    setTimeout(() => {
-        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
-        if (!modalEl) return;
-
-        // 1. Icônes Lucide
-        createIcons({ icons: appIcons, root: modalEl });
-
-        // 2. Couleur des rank-dot via CSSOM (CSP-safe)
-        modalEl.querySelectorAll('.rank-dot[data-color]').forEach(dot => {
-            dot.style.backgroundColor = dot.dataset.color;
-        });
-
-        // 3. Logique des onglets
-        const tabs = modalEl.querySelectorAll('.ue-tab[data-rank-tab]');
-        const panels = modalEl.querySelectorAll('.rank-tab-panel');
-        tabs.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.rankTab;
-                tabs.forEach(b => b.classList.remove('is-active'));
-                panels.forEach(p => p.classList.remove('is-active'));
-                btn.classList.add('is-active');
-                modalEl.querySelector(`#rank-panel-${target}`)?.classList.add('is-active');
-            });
-        });
-    }, 30);
+    if (btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.id = 'btn-admin';
+    btn.title = 'Centre de Contrôle';
+    btn.setAttribute('aria-label', 'Admin : ouvrir le Centre de Contrôle');
+    btn.innerHTML = '<i data-lucide="shield-alert"></i><span class="admin-label">Admin</span><span class="admin-count" data-admin-count hidden></span>';
+    btn.addEventListener('click', openControlCenter);
+    slot.appendChild(btn);
+    createIcons({ icons: appIcons, root: btn });
+    updateButtonBadge();
 }
 
 // --- GITHUB UPLOAD UI ---

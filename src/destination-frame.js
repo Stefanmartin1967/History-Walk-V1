@@ -15,7 +15,7 @@
 //
 // Lieux comptés : ceux qu'un visiteur voit, c'est-à-dire ceux du fichier de la
 // destination, sauf :
-//   - les lieux « Existence à confirmer », qui lui sont masqués ;
+//   - les lieux « Caché aux visiteurs », qui lui sont masqués ;
 //   - les lieux du Scout à valider : la publication d'une destination publiée les
 //     écarte (admin-geojson.js) et un brouillon n'est ouvert qu'à l'admin, donc un
 //     visiteur ne les voit jamais. En Wallonie (brouillon), 2 606 lieux sur 2 702
@@ -40,7 +40,7 @@ function isFramePlace(feature) {
 
 /**
  * Cadre [[sud, ouest], [nord, est]] des lieux donnés, ou null s'il n'y en a
- * aucun. Ne compte que les points, sans les lieux « Existence à confirmer » ni
+ * aucun. Ne compte que les points, sans les lieux « Caché aux visiteurs » ni
  * les lieux du Scout à valider (valeurs du fichier : ce que voit un visiteur).
  * @param {Array<object>} features
  * @returns {[[number, number], [number, number]] | null}

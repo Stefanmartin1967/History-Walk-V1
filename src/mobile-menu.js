@@ -29,6 +29,7 @@ import { syncConflictCount, openSyncConflictsList } from './google-sync-ui.js';
 import { backupMenuHint } from './sync-reminders.js';
 import { installEntryVisible, installEntrySub, startInstallFromMenu } from './install-pwa-banner.js';
 import { peekBackupState } from './backup-auto-local.js';
+import { walkNoteCount } from './walk-notes.js';
 
 // ─── Sous-titres dynamiques ──────────────────────────────────────────────────
 // Compteurs réels lus de state pour donner du contexte à chaque action.
@@ -56,6 +57,8 @@ function computeSubtitles() {
         destSwitch: `Active : ${activeDestName}`,
         officialCount: listOfficialUpdates().length,
         chooseCount: syncConflictCount(),
+        // Notes de balade d'un visiteur (PR B2) ; l'admin lit les siennes dans « À traiter ».
+        walkNotes: state.isAdmin ? 0 : walkNoteCount(state.currentMapId),
     };
 }
 
@@ -66,6 +69,11 @@ function buildSections(subs) {
             label: 'Mon parcours',
             items: [
                 { id: 'mob-action-stats', ico: 'trophy', label: 'Mon Carnet de Voyage', sub: subs.carnet },
+                // Notes de balade (« Saisie sur le terrain », PR B2, 19/12/2026) :
+                // seulement s'il y en a.
+                ...(subs.walkNotes > 0
+                    ? [{ id: 'mob-action-walk-notes', ico: 'notebook-pen', label: 'Mes notes de balade', sub: `${subs.walkNotes} note${subs.walkNotes > 1 ? 's' : ''}` }]
+                    : []),
                 // Fiches officielles mises à jour depuis une modification du user
                 // (20/11/2026, maquette écran 25) : seulement s'il en reste à revoir.
                 ...(subs.officialCount > 0
@@ -197,6 +205,10 @@ export function renderMobileMenu() {
     document.getElementById('mob-action-backup')?.addEventListener('click', () => openSaveModal());
     document.getElementById('mob-action-install')?.addEventListener('click', () => startInstallFromMenu());
     document.getElementById('mob-action-official-updates')?.addEventListener('click', () => openOfficialUpdatesList());
+    document.getElementById('mob-action-walk-notes')?.addEventListener('click', async () => {
+        const [{ openWalkNotesList }, { goHomeMap }] = await Promise.all([import('./walk-notes-ui.js'), import('./mobile-map.js')]);
+        void openWalkNotesList({ onSee: (note) => goHomeMap({ walkNote: note }) });
+    });
     document.getElementById('mob-action-sync-conflicts')?.addEventListener('click', () => openSyncConflictsList());
     document.getElementById('mob-action-scan')?.addEventListener('click', () => startGenericScanner());
     document.getElementById('mob-action-reset')?.addEventListener('click', async () => {

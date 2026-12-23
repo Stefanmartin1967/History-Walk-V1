@@ -2,6 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+// « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
+vi.mock('../src/a-traiter.js', () => ({
+    countATraiter: async () => ({ places: 0, toJoin: 0, notes: 0 }),
+    summaryText: () => '',
+}));
+
 // Conflits à la publication (18/11/2026), écrans de la maquette validée :
 // liste (section « Conflit », « Tout publier » bloqué), écran « Résoudre »
 // (champ simple, position, texte en trois zones), téléphone (texte → PC).

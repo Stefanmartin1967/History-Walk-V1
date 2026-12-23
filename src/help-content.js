@@ -592,7 +592,20 @@ export const GUIDE_LIEU = {
                 </ul>
                 <p class="help-muted">Deux autres entrées mènent à la même fiche : des
                 <strong>coordonnées GPS</strong> collées dans la recherche (puis Entrée), et
-                « Créer un lieu » à l'import photo.</p>`,
+                « Créer un lieu » à l'import photo.</p>
+                <p><strong>Sur téléphone</strong> : le bouton <strong>« Nouveau lieu »</strong>,
+                en bas à gauche de la carte <span class="help-muted">(aussi pendant le suivi d'un
+                circuit)</span>, capture votre position, puis la même fiche <strong>« Nouveau
+                lieu »</strong> s'ouvre : tapez le nom, choisissez la catégorie, enregistrez.</p>
+                <p class="help-muted">Pour l'administrateur, un lieu créé ainsi est un
+                <strong>lieu de terrain à valider</strong> : il est <strong>« Caché aux
+                visiteurs »</strong>, et sa fiche dit quand il a été créé et pendant quel
+                circuit. Une fois relu, <strong>« Valider &amp; enregistrer »</strong> le
+                rend visible. Sur PC, <strong>Centre de contrôle → Outils → « À traiter »</strong>
+                réunit, balade par balade, ces lieux et les notes prises en marchant. Un lieu
+                validé, né pendant un circuit, y dit où il irait (« entre l'étape 4 et
+                l'étape 5 ») : <strong>« Ajouter ici »</strong> l'y met, sans retracer ;
+                « Tout publier » envoie ensuite le circuit.</p>`,
         },
         {
             heading: `2 · Éditer un lieu`,
@@ -735,6 +748,15 @@ export const GUIDE_MES_CIRCUITS = {
                     <li><strong>Filtre « Mon parcours »</strong> : laissez <strong>Tout</strong>,
                         ou affichez seulement ce qui vous reste <strong>À faire</strong>, ou ce
                         que vous avez déjà <strong>Fait</strong>.</li>
+                    <li><strong>Mon Carnet de Voyage</strong>
+                        <span class="help-muted">(Outils sur PC, Menu sur téléphone)</span> : deux
+                        rangs, comptés pour la destination ouverte. <strong>Marcheur</strong> : les km
+                        de vos circuits faits, officiels et les vôtres, du Colibri au Phénix.
+                        <strong>Explorateur</strong> : les lieux visités, du Bois au Diamant, puis un
+                        carat tous les 300 lieux. Les deux font votre médaillon
+                        <span class="help-muted">(« Loup d'Argent »)</span>. Le Carnet montre aussi
+                        vos zones et leur %. <strong>Voir tous les rangs</strong> ouvre le tableau.
+                        Le rang suit vos coches : décocher un circuit peut le faire baisser.</li>
                 </ul>`,
         },
         {
@@ -791,6 +813,9 @@ export const GUIDE_MES_CIRCUITS = {
                         description. Sur un <strong>officiel</strong>, Heripia crée une
                         copie « (modifié) » dans vos circuits <span class="help-muted">(l'officiel
                         reste intact)</span>.</li>
+                    <li><strong>Description de vos propres circuits</strong> : cliquez dessus,
+                        écrivez ; enregistrée dès que vous <strong>sortez du champ</strong>, sans
+                        toucher au tracé. <strong>Échap</strong> annule la saisie.</li>
                     <li><strong>Supprimer</strong> <span class="help-muted">(poubelle)</span> :
                         pour <strong>vos propres circuits</strong>, envoie le circuit en
                         Corbeille.</li>
@@ -805,14 +830,25 @@ export const GUIDE_MES_CIRCUITS = {
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
-                votre position. Tant que vous n'avez pas rejoint le tracé, le <strong>tableau de
-                marche</strong> vous guide vers le départ : <strong>« Départ à 2,1 km, vers
-                l'est »</strong>. Ensuite, il dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
+                votre position. Tant que vous n'êtes pas au départ, le <strong>tableau de
+                marche</strong> vous y guide : <strong>« Départ à 2,1 km, vers
+                l'est »</strong>. Loin du départ, <strong>« Itinéraire »</strong> l'ouvre dans
+                votre appli de navigation, pour y aller en voiture <span class="help-muted">(aussi
+                depuis l'écran du circuit, icône de voiture)</span>. Déjà sur le tracé, mais loin
+                du départ ? <strong>« Commencer ici »</strong> fait partir la marche de là : une
+                boucle se fait alors en entier et se termine où vous avez commencé. Ensuite, le
+                tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
                 distance pour y arriver, le long du tracé)</span>. À plus de 50 m du tracé, il
-                l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, et un
-                pointillé vous relie au point le plus proche du tracé ; la progression reprend
-                quand vous le rejoignez. Heripia n'enregistre pas votre marche : ni vitesse, ni
+                l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
+                son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez
+                dehors ; un pointillé vous relie au point le plus proche du tracé, et la
+                progression reprend quand vous le rejoignez, avec trois notes douces et une
+                vibration brève. Un détour voulu ? L'icône de haut-parleur coupe le son
+                jusqu'au retour sur le tracé, sans les trois notes. Le son suit le
+                <strong>volume multimédia</strong> du téléphone, et ne sonne que l'écran allumé,
+                Heripia devant <span class="help-muted">(sur iPhone, pas de vibration, et le mode
+                silencieux coupe le son)</span>. Heripia n'enregistre pas votre marche : ni vitesse, ni
                 dénivelé parcouru.</p>
                 <p><strong>⚠️ Encore en test.</strong> Le suivi fonctionne, mais nous n'avons
                 pas terminé toutes les vérifications terrain. <strong>Gardez votre application
@@ -821,6 +857,19 @@ export const GUIDE_MES_CIRCUITS = {
                 <p><strong>Sans circuit</strong> : touchez l'<strong>icône de position</strong>
                 sur la carte. Elle se centre sur vous, avec les lieux Heripia des environs.
                 Touchez un lieu : son aperçu dit à quelle distance il se trouve.</p>
+                <p><strong>Une note en marchant</strong> : <strong>« Note »</strong>, dans le dock
+                de la carte, ou au centre du bas pendant le suivi. Écrivez (ou dictez) un mot :
+                un passage barré, un lieu à ajouter au circuit… Heripia y ajoute l'endroit,
+                l'heure et le circuit suivi. La note est gardée sur ce téléphone, et suit votre
+                compte Google s'il est relié. Relisez-la sous les étapes du circuit
+                (<strong>« Mes notes de cette balade »</strong>) ou dans le Menu
+                (<strong>« Mes notes de balade »</strong>), avec « Voir sur la carte » et
+                « Supprimer »
+                <span class="help-muted">(pour l'administrateur, elle part vers le PC, tout de
+                suite ou dès le retour du réseau ; son compte s'affiche sur « Note » en
+                attendant)</span>.</p>
+                <p><strong>Un lieu découvert</strong> : <strong>« Nouveau lieu »</strong>, en bas à
+                gauche, sur la carte comme pendant le suivi.</p>
                 <p><strong>À activer côté téléphone</strong> : la <strong>localisation</strong>.
                 Sans elle, pas de point bleu pendant le suivi — et vos photos prises pendant la
                 marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>

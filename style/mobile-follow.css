@@ -304,6 +304,17 @@
     background: var(--warn-soft); color: var(--warn-fg); font-size: 13px;
 }
 .wb-off svg { width: 16px; height: 16px; flex-shrink: 0; }
+/* Couper le son hors du tracé, jusqu'au retour sur le tracé (un détour voulu). */
+.wb-mute {
+    margin-left: auto; flex-shrink: 0; display: grid; place-items: center;
+    width: 36px; height: 36px; margin-top: -6px; margin-bottom: -6px; margin-right: -4px;
+    border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer;
+}
+.wb-mute svg { width: 18px; height: 18px; }
+.wb-mute svg + svg,
+.wb-mute.is-muted svg:first-child { display: none; }
+.wb-mute.is-muted svg + svg { display: block; }
+.wb-mute.is-muted { cursor: default; opacity: .7; }
 /* Hors du tracé : la progression est figée → atténuée. */
 .walk-board.is-off .wb-done,
 .walk-board.is-off .wb-left b { color: var(--ink-soft); }

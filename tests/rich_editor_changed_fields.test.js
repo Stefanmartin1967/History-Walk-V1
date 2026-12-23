@@ -33,7 +33,6 @@ vi.mock('../src/utils.js', async (importOriginal) => ({
 }));
 vi.mock('../src/data.js', () => ({
     getPoiId: (f) => f?.properties?.HW_ID,
-    commitPendingPoiIfNeeded: vi.fn(() => Promise.resolve()),
     updatePoiCoordinates: vi.fn(() => Promise.resolve()),
     updatePoiData: vi.fn(),
     addPoiFeature: vi.fn(),
@@ -45,6 +44,7 @@ vi.mock('../src/database.js', () => ({
     saveAppState: vi.fn(() => Promise.resolve()),
     savePoiData: vi.fn(() => Promise.resolve()),
     deletePoiData: vi.fn(() => Promise.resolve()),
+    replacePoiData: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../src/gist-sync.js', () => ({ schedulePush: vi.fn() }));
 vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
@@ -282,5 +282,135 @@ describe('lieu local (custom) : enregistrement complet, inchangé', () => {
         // Seuls les champs perso (notes…) vont dans l'overlay d'un lieu local.
         expect(state.userData[ID]?.Horaires).toBeUndefined();
         expect(state.userData[ID]?.Source).toBeUndefined();
+    });
+});
+
+// 19/12/2026 — le téléphone crée un lieu avec l'éditeur du PC (essai de la
+// Belle-Motte : « Nouveau Lieu » était à effacer, puis « Éditer » à toucher).
+// La carte du téléphone pose elle-même la fiche du lieu créé (onCreated).
+function pick(id, value) {
+    const el = field(id);
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('création d\'un lieu', () => {
+    let addPoiFeature;
+    let openDetailsPanel;
+    beforeEach(async () => {
+        ({ addPoiFeature } = await import('../src/data.js'));
+        ({ openDetailsPanel } = await import('../src/ui-details.js'));
+        addPoiFeature.mockImplementation(async (f) => { state.loadedFeatures.push(f); });
+    });
+
+    it('le nom vide ; enregistré, onCreated reçoit le lieu, à la place de sa fiche', async () => {
+        const onCreated = vi.fn();
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated });
+        expect(field('rich-poi-name-fr').value).toBe('');
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée'); // la catégorie est demandée, comme sur PC
+        await save();
+        expect(addPoiFeature).toHaveBeenCalledTimes(1);
+        const created = addPoiFeature.mock.calls[0][0];
+        expect(created.properties['Nom du site FR']).toBe('Puits du chemin');
+        expect(created.geometry.coordinates).toEqual([10.9, 33.8]);
+        expect(onCreated).toHaveBeenCalledWith(state.loadedFeatures.indexOf(created));
+        expect(openDetailsPanel).not.toHaveBeenCalled();
+    });
+
+    it('lieu de terrain (admin) : caché aux visiteurs d\'office, avec la date et le circuit suivi', async () => {
+        state.isAdmin = true;
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated: vi.fn(), terrain: { circuit: { id: 'c1', name: 'Boucle du phare' } } });
+        expect(field('rich-poi-mapmissing').getAttribute('aria-checked')).toBe('true');
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée');
+        await save();
+        const p = addPoiFeature.mock.calls[0][0].properties;
+        const d = new Date();
+        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        expect(p.introuvableCarte).toBe(true);
+        expect(p.terrainDate).toBe(today);
+        expect(p.terrainCircuitId).toBe('c1');
+        expect(p.terrainCircuit).toBe('Boucle du phare');
+    });
+
+    it('lieu de terrain sans suivi : la date seule', async () => {
+        state.isAdmin = true;
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated: vi.fn(), terrain: { circuit: null } });
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée');
+        await save();
+        const p = addPoiFeature.mock.calls[0][0].properties;
+        expect(p.terrainDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect('terrainCircuitId' in p).toBe(false);
+    });
+
+    it('un visiteur : pas de lieu de terrain, son lieu n\'est pas caché', async () => {
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated: vi.fn(), terrain: { circuit: null } });
+        expect(field('rich-poi-mapmissing').getAttribute('aria-checked')).toBe('false');
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée');
+        await save();
+        const p = addPoiFeature.mock.calls[0][0].properties;
+        expect(p.introuvableCarte).toBeFalsy();
+        expect('terrainDate' in p).toBe(false);
+    });
+
+    it('sans onCreated (le PC) : la fiche du lieu créé s\'ouvre', async () => {
+        RichEditor.openForCreate(33.8, 10.9, [], { onCreated: vi.fn() });
+        RichEditor.openForCreate(33.8, 10.9);
+        type('rich-poi-name-fr', 'Puits du chemin');
+        pick('rich-poi-category', 'Mosquée'); // la catégorie est demandée, comme sur PC
+        await save();
+        expect(openDetailsPanel).toHaveBeenCalledWith(0);
+    });
+});
+
+// 19/12/2026 — un lieu créé sur le terrain se valide comme un candidat Scout
+// (note de conception « Saisie sur le terrain »).
+describe('lieu de terrain : « Valider & enregistrer »', () => {
+    const terrain = { introuvableCarte: true, terrainDate: '2026-12-19', terrainCircuitId: 'c1', terrainCircuit: 'Boucle du phare' };
+
+    it('la ligne « Lieu de terrain à valider » dit quand et pendant quel circuit ; le bouton est là', async () => {
+        state.isAdmin = true;
+        state.loadedFeatures = [publishedCafe(terrain)];
+        await RichEditor.openForEdit(ID);
+        expect(field('rich-poi-terrain-row').hidden).toBe(false);
+        expect(field('rich-poi-terrain-text').textContent).toContain('Créé sur le terrain le 19/12/2026, pendant « Boucle du phare »');
+        expect(field('btn-validate-save-rich-poi').hidden).toBe(false);
+    });
+
+    it('lieu publié : validé, l\'overlay le rend visible et retire la date ; le circuit reste', async () => {
+        state.isAdmin = true;
+        state.loadedFeatures = [publishedCafe(terrain)];
+        await RichEditor.openForEdit(ID);
+        field('btn-validate-save-rich-poi').click();
+        await vi.waitFor(() => expect(closeHwModal).toHaveBeenCalled());
+        const f = state.loadedFeatures[0];
+        expect(getPoiProp(f, 'introuvableCarte')).toBe(false);
+        expect(getPoiProp(f, 'terrainDate')).toBeNull();
+        // Le circuit reste : « À traiter » proposera de l'y ajouter (PR C2).
+        expect(getPoiProp(f, 'terrainCircuit')).toBe('Boucle du phare');
+    });
+
+    it('lieu local (créé sur ce téléphone) : validé, la date part du lieu ; le circuit reste', async () => {
+        state.isAdmin = true;
+        const f = publishedCafe(terrain);
+        state.loadedFeatures = [f];
+        state.customFeatures = [f];
+        await RichEditor.openForEdit(ID);
+        field('btn-validate-save-rich-poi').click();
+        await vi.waitFor(() => expect(closeHwModal).toHaveBeenCalled());
+        expect(f.properties.introuvableCarte).toBe(false);
+        expect('terrainDate' in f.properties).toBe(false);
+        expect(f.properties.terrainCircuitId).toBe('c1');
+    });
+
+    it('un lieu caché sans marque (disparu) : ni ligne, ni « Valider »', async () => {
+        state.isAdmin = true;
+        state.loadedFeatures = [publishedCafe({ introuvableCarte: true })];
+        await RichEditor.openForEdit(ID);
+        expect(field('rich-poi-terrain-row').hidden).toBe(true);
+        expect(field('btn-validate-save-rich-poi').hidden).toBe(true);
     });
 });

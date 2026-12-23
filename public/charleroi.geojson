@@ -263,11 +263,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument aux morts (Monceau-sur-Sambre)",
         "Catégorie": "Monument",
         "osm_ref": "node/2702960978",
-        "candidate": true,
         "HW_ID": "HW-01M616BMYKCNWPMKKRQ5CD5022",
+        "Sous-type": "Aux morts",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument aux morts de Monceau-sur-Sambre, à une centaine de mètres de l'église Saint-Louis-de-Gonzague.\nLes photos déposées sur Wikimedia Commons le décrivent comme un mémorial aux victimes militaires et civiles de la Première Guerre mondiale, et attribuent au sculpteur Ernest Patris son lion belge, blessé mais vainqueur de l'aigle allemand.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikimedia Commons, « Monument aux morts à Monceau-sur-Sambre » | https://commons.wikimedia.org/wiki/Category:Monument_aux_morts_%C3%A0_Monceau-sur-Sambre",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -571,11 +584,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Yvonne Vieslet",
+        "Nom du site FR": "Monument à Yvonne Vieslet",
         "Catégorie": "Monument",
         "osm_ref": "node/4843262675",
-        "candidate": true,
         "HW_ID": "HW-01M616BN4SQX38SGZ10QJAVGVG",
+        "Sous-type": "Statue",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument à Yvonne Vieslet, rue Albert Camus, à Monceau-sur-Sambre.\nSelon la notice que lui consacre « Connaître la Wallonie », site de la Région wallonne, Yvonne Vieslet, née à Monceau-sur-Sambre le 8 juin 1908, est tuée à Marchienne-au-Pont le 12 octobre 1918, à dix ans : elle tend sa couque à un prisonnier de guerre français, près d'un camp de passage de prisonniers, et la sentinelle allemande tire. Le drame a un retentissement international ; en 1919, le président français Raymond Poincaré lui décerne à titre posthume la médaille de la Reconnaissance française. La même notice signale une plaque posée dès 1919 dans la cour de l'école de Monceau-sur-Sambre, et un second monument élevé en 1956 à Monceau, devant l'école qu'elle fréquentait, après un premier à Marchienne-au-Pont, à l'endroit du drame.\nSelon Wikipédia, ce monument de Monceau est l'œuvre du sculpteur Patris, originaire de Marchienne, et a été inauguré le 29 juillet 1956. Il représente la fillette tendant sa couque vers les prisonniers, sous le regard d'une femme qui figure le Destin. La plaque de 1919 a été détruite par l'armée allemande en 1940. Yvonne Vieslet est inhumée au cimetière de Monceau, à l'entrée du carré d'honneur.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Connaître la Wallonie, « Vieslet Yvonne » | https://connaitrelawallonie.wallonie.be/wallons-marquants/dictionnaire-des-wallons/vieslet-yvonne\nWikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -2124,8 +2150,22 @@
         "Nom du site FR": "Château de Monceau",
         "Catégorie": "Château",
         "osm_ref": "way/217337810",
-        "candidate": true,
         "HW_ID": "HW-01M616BPRY9600BW5DYDB6CMMH",
+        "description": "Château dans un vaste parc à l'anglaise, à Monceau-sur-Sambre.\nL'inventaire du patrimoine de Wallonie le décrit comme une haute bâtisse en U, flanquée de tours circulaires aux angles, qui remonte pour l'essentiel aux 17ᵉ et 18ᵉ siècles et mêle briques, moellons calcaires et pierre de taille. Un corps d'entrée, seul vestige de l'ancienne ferme castrale, la précède.\nL'inventaire en retrace aussi l'histoire. Mentionné comme forteresse dès le 14ᵉ siècle, le château passe à la famille de Hamal au 15ᵉ siècle : Jean de Hamal modernise le logis vers 1510, et Guillaume de Hamal l'aurait fait rebâtir en 1607. Au milieu du 17ᵉ siècle, il échoit aux Gavre, marquis d'Aiseau, qui le gardent jusqu'en 1832 ; vers 1766, François-Joseph de Gavre fait bâtir l'aile ouest, qui lui donne son plan en U. Racheté plus tard par l'industriel Jules Houtart, qui le fait restaurer par l'architecte Bruyenne, il est vendu avec le parc à la commune de Monceau en 1938. Depuis la fusion des communes de 1977, il appartient à la Ville de Charleroi.\nSelon Wikipédia, le parc offre 67 hectares de nature, accessibles depuis la place Albert Iᵉʳ, par l'entrée grillagée du château, ou depuis la rue de Goutroux.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 155 à 159 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/155.pdf\nWikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
+        "maps_ref": "https://maps.app.goo.gl/nULkdibmwLZJ1Foe9",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "Sous-type": "Château résidentiel",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -3705,8 +3745,21 @@
         "Nom du site FR": "Chapelle du Ruau",
         "Catégorie": "Chapelle",
         "osm_ref": "way/854575763",
-        "candidate": true,
         "HW_ID": "HW-01M616BRYTSVRAB9F7ETB4GND2",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle du lieu-dit le Ruau, au nord-est de Monceau-sur-Sambre, vers Roux.\nOpenStreetMap la nomme chapelle du Ruau. Selon Wikipédia, le nom du lieu-dit vient du roman « rode », équivalent de « sart ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
+        "maps_ref": "https://maps.app.goo.gl/Migx5ot64Un3aF9e6",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -13134,19 +13187,24 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/YCgqkSLYqWQuyqBDA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "description": "Église paroissiale d'Aiseau, à Aiseau-Presles.\nSelon l'article Wikipédia consacré à Aiseau, le culte se tenait d'abord dans une chapelle dédiée à saint Martin, bâtie dans la cour du château ; démolie en 1729, elle a été remplacée par une église élevée en face du château et inaugurée en 1732, aux frais du prieuré et de la communauté.\nFermée au culte en novembre 1954, cette église a été entièrement démolie après l'effondrement de son clocher en octobre 1970. L'église actuelle, en brique, béton et bois, a été construite en 1991 par l'architecte H. Moonen.",
-        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau",
+        "description": "Église paroissiale d'Aiseau, à Aiseau-Presles.\nSelon l'article Wikipédia consacré à Aiseau, le culte se tenait d'abord dans une chapelle dédiée à saint Martin, bâtie dans la cour du château ; démolie en 1729, elle a été remplacée par une église élevée en face du château et inaugurée en 1732, aux frais du prieuré et de la communauté. Fermée au culte en novembre 1954, cette église a été entièrement démolie après l'effondrement de son clocher en octobre 1970. L'église actuelle, en brique, béton et bois, a été construite en 1991 par l'architecte H. Moonen.\nL'article Wikipédia consacré à Marie d'Oignies signale qu'elle conserve un buste-reliquaire de la sainte, attribué à Henri Libert (1622).",
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nWikipédia, « Marie d'Oignies » | https://fr.wikipedia.org/wiki/Marie_d%27Oignies",
         "Sous-type": "Catholique",
         "État": "En activité",
         "Accès": "Intérieur visitable",
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV4T3EPAA1TAW1TQCH7DYN_1797692964680.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV4T3EPAA1TAW1TQCH7DYN_1797692966874.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV4T3EPAA1TAW1TQCH7DYN_1797692968666.jpg"
+        ]
       }
     },
     {
@@ -15686,17 +15744,24 @@
         "HW_ID": "HW-01M6EV510SFM3R6MVHB11MRPF6",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue du Centre, à Aiseau-Presles.\nGoogle Maps la nomme chapelle Saint-Roch ; OpenStreetMap y indique un oratoire de bord de chemin, sans nom. La dédicace reste à confirmer sur place.",
+        "description": "Chapelle de la rue du Centre, à Aiseau-Presles.\nGoogle Maps la nomme chapelle Saint-Roch ; OpenStreetMap y indique un oratoire de bord de chemin, sans nom.\nSur place, aucune dédicace n'est inscrite ; une plaque indique que sa restauration a obtenu le Prix du patrimoine 2012 de la Société royale d'Archéologie, d'Histoire et de Paléontologie de Charleroi.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Aiseau-Presles"
+        "Zone": "Aiseau-Presles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694837382.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694839145.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV510SFM3R6MVHB11MRPF6_1797694840989.jpg"
+        ],
+        "État": "En activité",
+        "Source": "Plaque de la chapelle et observation sur place, le 18 décembre 2026"
       }
     },
     {
@@ -15997,24 +16062,6 @@
         "osm_ref": "way/1478601178",
         "candidate": true,
         "HW_ID": "HW-01M6EV51Y1GG9Q725BPWV3XVJZ",
-        "Zone": "Fosses-la-Ville"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          4.5998048,
-          50.4024378
-        ]
-      },
-      "properties": {
-        "Nom du site FR": "Château de la Belle-Motte",
-        "Catégorie": "Château",
-        "osm_ref": "way/1478616621",
-        "candidate": true,
-        "HW_ID": "HW-01M6EV51ZMJ4TWNN4R4C3VRXHF",
         "Zone": "Fosses-la-Ville"
       }
     },
@@ -46313,11 +46360,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Chapelle du Saint-Sang (Monceau-sur-Sambre)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/854575844",
-        "candidate": true,
         "HW_ID": "HW-01M6PM2GAPF6Q9GNB4AM725NFY",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de Monceau-sur-Sambre, dédiée au Saint-Sang de Notre-Seigneur Jésus-Christ.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -46533,11 +46593,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Ancienne église Saint-Louis-de-Gonzague",
+        "Nom du site FR": "Église Saint-Louis-de-Gonzague",
         "Catégorie": "Église",
         "osm_ref": "relation/16766850",
-        "candidate": true,
         "HW_ID": "HW-01M6PM2HGDM896T171X65MFQSG",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "maps_ref": "https://maps.app.goo.gl/yygSTWgZ6RsKv1EcA",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "Sous-type": "Catholique",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Église du centre de Monceau-sur-Sambre, dédiée à saint Louis de Gonzague, patron de la localité.\nL'inventaire du patrimoine de Wallonie la décrit comme un édifice d'inspiration néo-classique en brique, à la façade encadrée de pilastres et couronnée d'un fronton triangulaire. La nef et les bas-côtés de sept travées sont l'œuvre de l'architecte J. Kuyper (1836-1838), le chevet et le transept celle de l'architecte J. Bruyenne (1872) ; la tour latérale, coiffée d'une terminaison bulbeuse, date de 1914. À gauche de l'église, la cure néo-classique remonte au 19ᵉ siècle.\nSelon Wikipédia, le terrain a été donné par la comtesse d'Egger, alors propriétaire du château de Monceau. La première pierre est posée le 9 août 1836 et l'église est réceptionnée le 8 octobre 1838. Elle n'est plus ouverte au culte depuis mai 2000 ; les offices sont célébrés à Marchienne-au-Pont.\nToujours selon Wikipédia, une marche en l'honneur de saint Louis de Gonzague a lieu chaque année le premier dimanche de juillet, depuis 1993.",
+        "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 154 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/154.pdf\nWikipédia, « Monceau-sur-Sambre » | https://fr.wikipedia.org/wiki/Monceau-sur-Sambre",
         "Zone": "Monceau-sur-Sambre"
       }
     },
@@ -50040,6 +50114,224 @@
         "candidate": true,
         "HW_ID": "HW-01M79QQE77W4YQ1C8W0241MH2M",
         "Zone": "Ham-sur-Heure-Nalinnes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.6034907,
+          50.4035074
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Cimetière français de Belle-Motte",
+        "Catégorie": "Site funéraire",
+        "HW_ID": "HW-01MA4MPQGFYDCQ388BMV0VZ357",
+        "created_at": "2026-12-18T13:15:47.599Z",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles",
+        "description": "Cimetière militaire français du lieu-dit de la Belle-Motte, à Aiseau (Aiseau-Presles).\nSelon l'article Wikipédia consacré à Aiseau, qui s'appuie sur « Mémoire et Souvenirs d'Aiseau » de Marie-Rose Piefort, il rassemble des soldats tombés lors de la bataille de Charleroi, du 21 au 23 août 1914, notamment autour de la ferme de la Belle-Motte, qui brûla pendant les combats. 4 057 soldats français y sont inhumés : 1 182 dans des tombes, 2 875 dans deux ossuaires. Les soldats allemands, d'abord enterrés là aussi, ont ensuite été transférés au cimetière de Vladslo.\nL'article le dit construit après la guerre ; la Wallonie indique qu'il a été créé en 1917 par les Allemands. Les datations varient selon les sources.\nIl est l'un des 16 sites wallons inscrits le 20 septembre 2023 sur la Liste du patrimoine mondial de l'UNESCO, dans le bien « Sites funéraires et mémoriels de la Première Guerre mondiale (Front Ouest) ».\nSur place, les piliers de l'entrée portent l'inscription « Cimetière français de Belle-Motte » et les dates 1914 et 1918.",
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nWallonie, « 16 sites funéraires de la Première guerre mondiale reconnus par l'UNESCO » | https://wallonie.be/fr/actualites/16-sites-funeraires-de-la-premiere-guerre-mondiale-reconnus-par-lunesco\nInscription des piliers de l'entrée et observation sur place, le 18 décembre 2026",
+        "osm_ref": "way/136416425",
+        "maps_ref": "https://maps.app.goo.gl/G8SHjQEapHntycsJ9",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692097097.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692099608.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4MPQGFYDCQ388BMV0VZ357_1797692101589.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5871737,
+          50.4095722
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle Sainte-Marie d'Oignies (Aiseau)",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4P7AA1JTA93WPE228XWJXS",
+        "created_at": "2026-12-18T13:42:19.708Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle du centre d'Aiseau, près de l'église Saint-Martin.\nSelon l'article Wikipédia qui lui est consacré, Marie d'Oignies, mystique née à Nivelles en 1177, rejoignit vers 1207 une communauté de béguines installée près du prieuré d'Oignies, où elle mourut en 1213. Le même article signale un buste-reliquaire de la sainte, attribué à Henri Libert (1622), conservé dans l'église Saint-Martin d'Aiseau.\nSur place, la plaque au-dessus de la porte porte l'inscription « Ste Marie d'Ongnies, priez pour nous ».",
+        "Source": "Wikipédia, « Marie d'Oignies » | https://fr.wikipedia.org/wiki/Marie_d%27Oignies\nPlaque de la chapelle, relevée sur place le 18 décembre 2026",
+        "osm_ref": "way/1396810354",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4P7AA1JTA93WPE228XWJXS_1797692833246.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5861476,
+          50.4098908
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle (Rue du Centre)",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4PPB1CDDQHPTA4EQDWMP69",
+        "created_at": "2026-12-18T13:50:31.979Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles",
+        "Sous-type": "À porte",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de la rue du Centre, à Aiseau, près de l'église Saint-Martin.\nL'article Wikipédia consacré à Aiseau signale, près de cette église, un caveau édifié par la comtesse d'Egger. Aucun nom ni aucune inscription ne figure sur l'édifice : rien n'indique sur place s'il s'agit de ce caveau.",
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nObservation sur place, le 18 décembre 2026",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4PPB1CDDQHPTA4EQDWMP69_1797693350496.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5840633,
+          50.4103409
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle (Rue Joseph Martin)",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4Q46FSJMF9DB4FYS6Y369T",
+        "created_at": "2026-12-18T13:58:06.073Z",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "Zone": "Aiseau-Presles",
+        "description": "Chapelle de la rue Joseph Martin, à Aiseau.\nSur place, aucune plaque ne donne sa dédicace ; à l'intérieur, une bannière représente Notre-Dame de Fátima.",
+        "Source": "Observation sur place, le 18 décembre 2026",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4Q46FSJMF9DB4FYS6Y369T_1797693881547.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5800459,
+          50.4120232
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle Notre-Dame des Sept Douleurs (Aiseau)",
+        "Catégorie": "Chapelle",
+        "HW_ID": "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
+        "created_at": "2026-12-18T14:06:40.485Z",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "Zone": "Aiseau-Presles",
+        "description": "Chapelle Notre-Dame des Sept Douleurs, à Aiseau.\nSur place, le fronton porte l'inscription « N-D des 7 douleurs ».",
+        "Source": "Inscription du fronton, relevée sur place le 18 décembre 2026",
+        "maps_ref": "https://maps.app.goo.gl/92tr6NQBJ5b3zxxB7",
+        "osmCheckedDate": "2026-12-19",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA4QKWV8F16ER8FN79Q63Z3X_1797694835435.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.585784399722222,
+          50.409546899999995
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Monument de la Marche Saint-Martin",
+        "Catégorie": "Monument",
+        "Sous-type": "Statue",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument de la Marche Saint-Martin, au centre d'Aiseau, près de l'église Saint-Martin.\nSelon l'article Wikipédia consacré à Aiseau, la Marche Saint-Martin est la plus connue des marches folkloriques du village, et ses origines remontent à plusieurs siècles. La marche d'Aiseau, dissoute dans les années 1950, a été reconstituée au début des années 1970.\nSur place, la pierre porte l'inscription « Honneur aux anciens, vive la Marche St Martin, Aiseau, mai 2006, 35ème anniversaire » ; la plaque de la statue indique « Sculpteur Angelo Pellegrino ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nInscriptions du monument, relevées sur place le 18 décembre 2026",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-19",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MA7ESZTA504G38VBTV07E0E7",
+        "accessPoint": [
+          4.5856371,
+          50.4094956
+        ],
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MA7ESZTA504G38VBTV07E0E7_1797694263696.jpg"
+        ],
+        "Zone": "Aiseau-Presles"
       }
     }
   ]

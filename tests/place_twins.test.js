@@ -51,10 +51,9 @@ describe('nearbyPlaces (avant de créer, écran 47)', () => {
     it('rien au-delà de 50 m', () => {
         expect(nearbyPlaces(33.82, 10.9)).toEqual([]);
     });
-    it('un lieu masqué ou en attente ne compte pas', () => {
+    it('un lieu masqué ne compte pas', () => {
         state.hiddenPoiIds = ['OFF'];
-        state.loadedFeatures[2].properties._pending = true;
-        expect(nearbyPlaces(33.80005, 10.90000)).toEqual([]);
+        expect(nearbyPlaces(33.80005, 10.90000).map(n => n.id)).toEqual(['MINE']);
     });
 });
 

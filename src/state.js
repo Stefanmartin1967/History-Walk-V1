@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.617'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.635'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -93,7 +93,7 @@ export const state = {
     ghostMarker: null, // Marqueur temporaire pour la recherche de coordonnées
     draggingMarkerId: null, // Marqueur en cours de déplacement (pour ignorer le clic)
     hasUnexportedChanges: false,
-    isAdmin: false, // Activation du "God Mode"
+    isAdmin: false, // Mode admin (bouton « Admin » de la barre du haut)
     // Liste blacklist : circuits cachés du listing (officiels + perso confondus).
     // [] (défaut) = tous visibles. Cohérence : la blacklist filtre la sidebar
     // Mes Circuits, le compteur planifié des POIs et le calcul du Carnet de voyage.
@@ -119,7 +119,7 @@ export const state = {
         planifies: 'all',
         verified: 'all',
         candidate: 'all',
-        // Existence à confirmer (ex-« introuvable sur la carte ») : masqué par
+        // Caché aux visiteurs (ex-« introuvable sur la carte ») : masqué par
         // défaut — un visiteur non admin ne doit pas se voir proposer un lieu
         // dont l'existence n'est pas confirmée. setIsAdmin() resynchronise
         // cette valeur à chaque connexion/déconnexion admin.
@@ -383,7 +383,7 @@ export function setDraggingMarkerId(id) {
 export function setIsAdmin(isAdmin) {
     if (state.isAdmin === isAdmin) return;
     state.isAdmin = isAdmin;
-    // « Existence à confirmer » : visible pour l'admin (doit pouvoir les
+    // « Caché aux visiteurs » : visible pour l'admin (doit pouvoir les
     // retrouver pour aller les vérifier sur le terrain), masqué par défaut
     // dès qu'on repasse non-admin (logout = aperçu fidèle de ce que voit un
     // visiteur). Ne touche pas un choix manuel fait PENDANT la session admin

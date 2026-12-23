@@ -26,7 +26,8 @@ import { generateAndDownloadGPX } from './gpx.js';
 import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { eventBus } from './events.js';
-import { getActiveCircuit, findCircuitById } from './circuit-lookup.js';
+import { getActiveCircuit, findCircuitById, canEditCircuitInPlace } from './circuit-lookup.js';
+import { stripCircuitSignature } from './circuit-description.js';
 
 let inited = false;
 
@@ -381,16 +382,47 @@ function initTitleEdit() {
    7. ÉDITION INLINE DESCRIPTION
    ============================================================ */
 
+// Enregistre la description d'un circuit EXISTANT, seule : tracé, étapes, points
+// de passage et nom restent tels quels. Avant le 23/12/2026, elle n'entrait dans
+// le circuit qu'en enregistrant un tracé (saveAndExportCircuit n'est appelé que
+// par le panneau « Itinéraire ») : corriger deux phrases obligeait à re-tracer.
+async function saveLoadedDescription(id, text) {
+    const circuit = findCircuitById(id);
+    if (!circuit) return;
+    const description = stripCircuitSignature(text);
+    if (description === stripCircuitSignature(circuit.description)) return;
+    try {
+        await persistCircuit({ ...circuit, description });
+    } catch (e) {
+        console.error('[circuit] description non enregistrée :', e);
+        showToast("La description n'a pas pu être enregistrée.", 'error');
+        return;
+    }
+    eventBus.emit('circuit:list-updated');
+    showToast('Description enregistrée.', 'success', 1500);
+}
+
 function initDescriptionEdit() {
     const placeholder = document.getElementById('circuit-desc-placeholder');
     const display = document.getElementById('circuit-description-display');
     const textarea = document.getElementById('circuit-description');
     if (!textarea) return;
 
+    // Circuit enregistré dont on modifie la description (null : brouillon d'un
+    // nouveau circuit). Retenu à l'ouverture : la sortie du champ peut suivre un
+    // changement de circuit.
+    let editedId = null;
+    let initialText = '';
+
     const enterEdit = (e) => {
         if (e) e.preventDefault();
         const panel = document.getElementById('circuit-panel');
-        if (panel?.getAttribute('data-mode') !== 'create') return;
+        const isCreate = panel?.getAttribute('data-mode') === 'create';
+        editedId = canEditCircuitInPlace(state.activeCircuitId) ? state.activeCircuitId : null;
+        if (!isCreate && editedId === null) return;
+        // En consultation, le champ n'est pas tenu à jour par l'affichage.
+        if (!isCreate) textarea.value = stripCircuitSignature(findCircuitById(editedId)?.description);
+        initialText = textarea.value;
 
         if (placeholder) placeholder.hidden = true;
         if (display) display.hidden = true;
@@ -412,20 +444,24 @@ function initDescriptionEdit() {
             if (placeholder) placeholder.hidden = false;
         }
         saveCircuitDraft();
+        if (editedId !== null) saveLoadedDescription(editedId, value);
+        editedId = null;
     };
 
     if (placeholder) placeholder.addEventListener('click', enterEdit);
     if (display) {
         display.addEventListener('dblclick', enterEdit);
         // Bug 3 (07/06/2026) : sur mobile, le dblclick n'est pas un geste
-        // naturel → on ajoute aussi un simple click. enterEdit teste de toute
-        // façon `data-mode === 'create'` donc pas d'effet en consultation.
+        // naturel → on ajoute aussi un simple click. enterEdit vérifie que le
+        // circuit est modifiable : sans effet sur l'officiel d'un non-admin.
         display.addEventListener('click', enterEdit);
     }
 
     textarea.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             e.preventDefault();
+            // Circuit enregistré : Échap abandonne la saisie, comme pour le titre.
+            if (editedId !== null) textarea.value = initialText;
             textarea.blur();
         }
     });

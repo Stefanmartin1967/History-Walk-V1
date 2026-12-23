@@ -12,6 +12,7 @@ import { isDescriptionVisible } from './description-visibility.js';
 import { officialBannerHtml } from './official-updates.js';
 import { twinBannerHtml } from './place-twins.js';
 import { publishedPhotos } from './place-photo.js';
+import { terrainMark, terrainMarkText } from './terrain-mark.js';
 
 export const ICONS = {
     mosque: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4v-7a8 8 0 0 1 16 0z"/><path d="M12 5V2"/><circle cx="12" cy="8" r="2"/></svg>`,
@@ -324,7 +325,14 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
         // ici. Ce badge ne sert donc plus qu'à l'admin (défaut 'all') et à un
         // visiteur qui aurait basculé le filtre — d'où « Existence », pas
         // « Localisation » : c'est l'existence même du lieu qui est incertaine.
-        allProps.introuvableCarte ? `<span class="cartel-status-item cartel-status-item--warn"><i data-lucide="map-pin-off"></i>Existence à confirmer</span>` : '',
+        // 19/12/2026 : renommé « Caché aux visiteurs », d'après son effet.
+        allProps.introuvableCarte ? `<span class="cartel-status-item cartel-status-item--warn"><i data-lucide="eye-off"></i>Caché aux visiteurs</span>` : '',
+        // Admin : lieu créé sur le terrain, à valider (terrain-mark.js).
+        (() => {
+            if (!state.isAdmin) return '';
+            const mark = terrainMark(feature);
+            return mark ? `<span class="cartel-status-item cartel-status-item--warn"><i data-lucide="footprints"></i>${escapeXml(terrainMarkText(mark))}</span>` : '';
+        })(),
         // Admin only : « À évaluer » UNIQUEMENT quand le point d'accès a échoué
         // (status='failed') → signal d'action. Pas pour un point d'accès normal
         // (osm/moved) : quasi tous en ont un, c'était du bruit (retour Stefan

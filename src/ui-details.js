@@ -1,5 +1,5 @@
 import { state, setCurrentFeatureId, setCurrentCircuitIndex, setPoiFilterFromSearch } from './state.js';
-import { getPoiId, getPatrimonialName, updatePoiData, updatePoiCoordinates, isPendingPoi, discardPendingPoi } from './data.js';
+import { getPoiId, getPatrimonialName, updatePoiData, updatePoiCoordinates } from './data.js';
 import { eventBus } from './events.js';
 import { speakText } from './tts.js';
 import { isMobileView, pushMobileLevel, animateContainer, setMobileHeaderSlot, setMobileViewFooter } from './mobile-state.js';
@@ -40,9 +40,8 @@ export function initUiDetailsListeners() {
     // au-dessus d'une carte/liste qui ne contient plus ce POI est incohérent. Test
     // générique (couvre TOUS les filtres) : le POI consulté est-il encore dans les
     // features émises ? closeDetailsPanel() couvre desktop ET mobile (il branche
-    // en interne). Garde-fous : rien si aucun POI consulté ; on NE ferme PAS un POI en
-    // cours de création (pending) — un changement de filtre ne doit pas annuler la
-    // création. Un POI de circuit actif reste visible (court-circuit passesUserFilters)
+    // en interne). Garde-fou : rien si aucun POI consulté. Un POI de circuit actif
+    // reste visible (court-circuit passesUserFilters)
     // → naturellement non fermé. (Listener ici plutôt que dans events-bus pour éviter
     // un import events-bus → ui-details → modal qui casserait les tests events-bus.)
     eventBus.on('data:filtered', (visibleFeatures) => {
@@ -51,7 +50,6 @@ export function initUiDetailsListeners() {
         const current = state.loadedFeatures[idx];
         if (!current) return;
         const poiId = getPoiId(current);
-        if (isPendingPoi(poiId)) return;
         if (!visibleFeatures.some(f => getPoiId(f) === poiId)) closeDetailsPanel();
     });
 }
@@ -835,18 +833,6 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
 export function closeDetailsPanel() {
     eventBus.emit('map:clear-highlights');
     if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
-
-    // Rollback POI fantôme
-    if (state.currentFeatureId !== null && state.currentFeatureId !== undefined) {
-        const pendingFeature = state.loadedFeatures[state.currentFeatureId];
-        if (pendingFeature) {
-            const pendingId = getPoiId(pendingFeature);
-            if (isPendingPoi(pendingId)) {
-                discardPendingPoi(pendingId);
-                showToast('Lieu non validé : création annulée.', 'info', 2500);
-            }
-        }
-    }
 
     setCurrentFeatureId(null);
     if (mobileClose) {

@@ -153,14 +153,14 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ibn Abbas",
+        "Nom du site FR": "Mosquée Ibn El Abbas",
         "Nom du site arabe": "جامع ابن العباس",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
         "État": "En activité",
         "Accès": "Non visitable",
         "Zone": "Arkou",
-        "Source": "Répertoire J. Fathallah, n° 321 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nPlaque de la mosquée et panneau d'information, relevés sur place le 2 mars 2025",
+        "Source": "Répertoire J. Fathallah, n° 321 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nPlaque de la mosquée et panneau d'information, relevés sur place le 2 mars 2025\nPanneau de la mosquée, photographie de Mohatatou, 22 août 2017 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_Ibn_Abbas,_Djerba_Midoun,_2017-2.jpg\nTémoignage écrit de Nadhoor Bikes, commentaire du 19 décembre 2026, utilisation acceptée par message privé le 20 décembre 2026",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Téléphone": "",
@@ -169,9 +169,14 @@
         "HW_ID": "HW-01K77WPE671G6V27VYYNMJV2NC",
         "photos": [
           "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1779896245496.jpg",
-          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1779896247537.jpg"
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1779896247537.jpg",
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759576320.jpg",
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759578750.jpg",
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759580799.jpg",
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759582843.jpg",
+          "photos/poi_HW-01K77WPE671G6V27VYYNMJV2NC_1797759584904.jpg"
         ],
-        "description": "Mosquée du quartier de Taguermess, à Arkou.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 321 sous le nom de Ben Abbes, anciennement Boumeliane : mosquée récente, construite sur le site d'une ancienne.\nSur place, une plaque porte le nom « جامع ابن العباس » ; un panneau près de la porte la dédie à Abdallah Ibn Abbas, « حبر الأمة » (le savant de la communauté), et porte la date du 12 rajab 1433 de l'hégire, soit juin 2012.",
+        "description": "Mosquée du quartier de Taguermess, à Arkou.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 321 sous le nom de Ben Abbes, anciennement Boumeliane : mosquée récente, construite sur le site d'une ancienne.\nSelon Nadhoor Bikes, loueur de vélos de Djerba, elle a été bâtie par un membre de la famille Maamar, et on l'appelle aujourd'hui « Ibn Abbess Maamar ».\nSur place, une plaque porte le nom « جامع ابن العباس ». Un panneau près de la porte explique qu'elle porte le nom d'Abdallah Ibn El Abbas, « حبر الأمة » (le savant de la communauté), et date son inauguration du 12 rajab 1433 de l'hégire, soit juin 2012.\nAppelée aussi El Ababsa sur OSM.",
         "Facebook": "",
         "info_gpx": "",
         "accessPoint": [
@@ -5084,13 +5089,13 @@
         "Nom du site arabe": "كنيس الغريبة",
         "Catégorie": "Synagogue",
         "Zone": "Erriadh",
-        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-017 | https://whc.unesco.org/fr/list/1640/cartes/\nWikipédia, « Synagogue de la Ghriba (Djerba) » | https://fr.wikipedia.org/wiki/Synagogue_de_la_Ghriba_%28Djerba%29\nPanneau et plaque de la synagogue, relevés sur place le 17 novembre 2025",
+        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-017 | https://whc.unesco.org/fr/list/1640/cartes/\nWikipédia, « Synagogue de la Ghriba (Djerba) » | https://fr.wikipedia.org/wiki/Synagogue_de_la_Ghriba_%28Djerba%29\nCenter for Jewish Art, « El Garibah (El Ghriba) Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3528\nPanneau et plaque de la synagogue, relevés sur place le 17 novembre 2025",
         "HW_ID": "HW-01K77WPE6GA20S9G7CF10EAFSW",
         "Sous-type": "",
         "État": "En activité",
         "Accès": "Intérieur visitable",
         "info_gpx": "",
-        "description": "Synagogue d'Erriadh (Hara Sghira), lieu de pèlerinage juif.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nSelon l'article Wikipédia qui lui est consacré, c'est la plus ancienne synagogue en activité de Tunisie et d'Afrique, et l'un des principaux repères des Juifs de Djerba. La tradition la fait remonter à des prêtres (cohanim) venus de Jérusalem après la destruction du Temple en 586 av. J.-C., sans que rien ne l'établisse. Chaque année, à la fête de Lag Ba'omer, un pèlerinage y rassemble plusieurs milliers de personnes.\nSur place, un panneau reprend cette tradition (« date de l'an 586 avant l'ère vulgaire ») et présente le lieu comme un centre d'étude de la Torah ; une plaque porte une bénédiction pour le président Habib Bourguiba.",
+        "description": "Synagogue d'Erriadh (Hara Sghira), lieu de pèlerinage juif.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nSelon l'article Wikipédia qui lui est consacré, c'est la plus ancienne synagogue en activité de Tunisie et d'Afrique, et l'un des principaux repères des Juifs de Djerba. La tradition la fait remonter à des prêtres (cohanim) venus de Jérusalem après la destruction du Temple en 586 av. J.-C., sans que rien ne l'établisse. Chaque année, à la fête de Lag Ba'omer, un pèlerinage y rassemble plusieurs milliers de personnes.\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010), décrit un ensemble formé de la synagogue, d'un cimetière et d'une hôtellerie pour les pèlerins, l'oukala, dont la cour intérieure est entourée de galeries couvertes ; une seconde oukala a été bâtie en 1967.\nSelon la même source, le bâtiment lui-même ne semble pas ancien : une lettre du rabbin Makhlouf Aydan date son inauguration de 1647, et il aurait été reconstruit vers 1840-1850, puis restauré ou rebâti dans les années 1920 et remanié dans les années 1930.\nSelon elle encore, les pèlerines déposent des œufs portant leurs vœux dans une « grotte » sous l'armoire de la Torah, où elles allument des bougies.\nSur place, un panneau reprend cette tradition (« date de l'an 586 avant l'ère vulgaire ») et présente le lieu comme un centre d'étude de la Torah ; une plaque porte une bénédiction pour le président Habib Bourguiba.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Téléphone": "",
@@ -5100,7 +5105,23 @@
         "osm_ref": "node/297765095",
         "maps_ref": "https://maps.app.goo.gl/C4AQayDXL2Xv1ntd9",
         "introuvableCarte": false,
-        "descriptionPublic": true
+        "descriptionPublic": true,
+        "photos": [
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267049173.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267051800.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267054061.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267056723.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267059117.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267061569.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267064000.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267065976.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267068814.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267071476.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267073876.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267076455.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267078678.jpg",
+          "photos/poi_HW-01K77WPE6GA20S9G7CF10EAFSW_1797267080726.jpg"
+        ]
       }
     },
     {
@@ -7313,9 +7334,9 @@
         "Nom du site arabe": "جامع سيدي ياتي",
         "Catégorie": "Mosquée",
         "Zone": "Guellala",
-        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-025 | https://whc.unesco.org/fr/list/1640/cartes/\nRépertoire J. Fathallah, n° 208 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Mosquée Sidi Yati » | https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Sidi_Yati\n« Sidi Yati, Berdaoui et Louta, les 3 mosquées restaurées à Djerba » (tunisie.co, 15 décembre 2019) | https://tunisie.co/article/12865/decouverte/musees-et-monuments/sidi-yati-541321\nHouda Ben Younes (ASSIDJE), « La restauration des mosquées ibadites : Louta, Bardaoui et Ammi Yathi à l'île de Djerba » (Panorama Solutions, 8 mai 2025) | https://panorama.solutions/en/solution/la-restauration-des-mosquees-ibadites-louta-bardaoui-et-ammi-yathi-lile-de-djerba",
+        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-025 | https://whc.unesco.org/fr/list/1640/cartes/\nRépertoire J. Fathallah, n° 208 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Mosquée Sidi Yati » | https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Sidi_Yati\n« Sidi Yati, Berdaoui et Louta, les 3 mosquées restaurées à Djerba » (tunisie.co, 15 décembre 2019 ; reproduit le panneau d'information de la mosquée) | https://tunisie.co/article/12865/decouverte/musees-et-monuments/sidi-yati-541321\nHouda Ben Younes (ASSIDJE), « La restauration des mosquées ibadites : Louta, Bardaoui et Ammi Yathi à l'île de Djerba » (Panorama Solutions, 8 mai 2025) | https://panorama.solutions/en/solution/la-restauration-des-mosquees-ibadites-louta-bardaoui-et-ammi-yathi-lile-de-djerba\nObservation sur place, le 4 mars 2025",
         "HW_ID": "HW-01K77WPE6M06HKCT56J0P2HVZZ",
-        "description": "Mosquée-sanctuaire de la côte sud-ouest, près d'El Fahmine, à Guellala.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 208 sous le nom de Sidi Yati : mosquée ibadite wahbite abandonnée, restaurée en 2019, de datation « ancienne ».\nSelon l'article Wikipédia qui lui est consacré, d'après Virginie Prevost et Naima Benkari-Boudidah, ce sanctuaire probablement fondé au 10ᵉ siècle est l'un des principaux lieux de pèlerinage ibadites de l'île : la tradition y place la tombe de Khalaf ibn Ahmad, dit Sidi Yati, chef des nukkarites de Djerba. Autour d'une esplanade, il réunit une salle de prière couverte de quatre coupoles, une qoubba funéraire et des pièces annexes.\nElle fait partie des trois mosquées ibadites (avec Louta et Bardaoui) restaurées par l'Association pour la sauvegarde de l'île de Djerba (ASSIDJE), avec la fondation Swiss Contact et sous la supervision de l'Institut national du patrimoine ; une visite des monuments restaurés a eu lieu le 14 décembre 2019.",
+        "description": "Mosquée-sanctuaire de la côte sud-ouest, près d'El Fahmine, à Guellala.\nElle est, sous le nom de « Sidi Yeti », l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 208 sous le nom de Sidi Yati : mosquée ibadite wahbite abandonnée, restaurée en 2019, de datation « ancienne ».\nSelon l'article Wikipédia qui lui est consacré, d'après Virginie Prevost et Naima Benkari-Boudidah, ce sanctuaire probablement fondé au 10ᵉ siècle est l'un des principaux lieux de pèlerinage ibadites de l'île : la tradition y place la tombe de Khalaf ibn Ahmad, dit Sidi Yati, chef des nukkarites de Djerba. Autour d'une esplanade, il réunit une salle de prière couverte de quatre coupoles, une qoubba funéraire et des pièces annexes.\nSelon le panneau d'information installé lors de la restauration (reproduit par tunisie.co), elle a été fondée au 4ᵉ siècle de l'hégire, soit le 10ᵉ siècle, par Yati Ibn Khalef El Mistawi, oncle d'Abou Miswar ; pendant des siècles, les ibadites y ont surveillé la côte sud de l'île. Il situe sa tombe dans la cour, ceinte d'un muret, près d'un édifice à coupole destiné à entreposer des vivres. Son texte arabe précise que Yati, vaincu par l'imam rostémide Aflah, s'était réfugié à Djerba, où il prit la tête du mouvement nukkarite.\nElle fait partie des trois mosquées ibadites (avec Louta et Bardaoui) restaurées par l'Association pour la sauvegarde de l'île de Djerba (ASSIDJE), avec la fondation Swiss Contact et sous la supervision de l'Institut national du patrimoine ; une visite des monuments restaurés a eu lieu le 14 décembre 2019.",
         "Sous-type": "À coupoles",
         "État": "Désaffecté",
         "Accès": "Extérieur seulement",
@@ -7334,7 +7355,11 @@
         "osmCheckedDate": "2026-08-22",
         "mapsChecked": true,
         "mapsHasPhoto": true,
-        "jalelChecked": true
+        "jalelChecked": true,
+        "photos": [
+          "photos/poi_HW-01K77WPE6M06HKCT56J0P2HVZZ_1798042792254.jpg",
+          "photos/poi_HW-01K77WPE6M06HKCT56J0P2HVZZ_1798042794479.jpg"
+        ]
       }
     },
     {
@@ -7554,8 +7579,8 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ouilihi",
-        "Nom du site arabe": "جامع وليحي",
+        "Nom du site FR": "Mosquée Ouelhi",
+        "Nom du site arabe": "جامع ولحي",
         "Catégorie": "Mosquée",
         "Zone": "Oued Ezzebib",
         "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-019 | https://whc.unesco.org/fr/list/1640/cartes/\nJournal officiel de la République tunisienne, n° 45 du 22 avril 2022, arrêté du 15 mars 2022 relatif à la protection des monuments historiques et archéologiques, n° 37 | https://lake.jort.tn/journal-officiel/fr/2022/045.pdf\nRépertoire J. Fathallah, n° 99 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Mosquée Ouelhi » | https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Ouelhi\nKapitalis, « La mosquée Ouelhi, à Djerba, vandalisée par des « chercheurs de trésors » », 19 août 2020 | https://kapitalis.com/tunisie/2020/08/19/patrimoine-la-mosquee-ouelhi-a-djerba-vandalisee-par-des-chercheurs-de-tresor/\nVirginie Prevost, « Les mosquées ibadites du Maghreb » (Revue des mondes musulmans et de la Méditerranée, 2009) | https://journals.openedition.org/remmm/6253\nObservation sur place, le 7 novembre 2025",
@@ -7573,7 +7598,7 @@
           "photos/poi_HW-01K77WPE6MXA1DKNG7R2XWZQGJ_1780463675621.jpg",
           "photos/poi_HW-01K77WPE6MXA1DKNG7R2XWZQGJ_1780463677378.jpg"
         ],
-        "description": "Mosquée d'Oued Ezzebib.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 99 sous le nom de Ouelhi, à Jaabira : mosquée et médersa coranique à l'état d'abandon, restaurée récemment, du 8ᵉ siècle de l'hégire, soit le 14ᵉ siècle.\nSelon l'article Wikipédia qui lui est consacré, la tradition attribue sa création, sans doute entre la fin du 13ᵉ et le début du 14ᵉ siècle, à un maître ibadite, Yaʿīsh ibn Mūsā ; la salle de prière est transformée en 1661 (inscription de rajab 1071) et le portique aménagé en 1758. Après l'effondrement du portique en 1996-1997, une première restauration est conduite en 1998 par l'Institut national du patrimoine et l'Association pour la sauvegarde de l'île de Djerba (Assidje).\nD'après Kapitalis (19 août 2020), une nouvelle restauration avait été menée en 2018 avec l'Association des architectes de Jerba ; le site est vandalisé par des chercheurs de trésors en août 2020, puis nettoyé et réparé par l'Assidje en 2020 et 2022.\nSur place, l'édifice est en bon état et une partie souterraine est accessible ; Wikipédia la rattache au groupe des mosquées souterraines de Djerba, avec une salle de prière excavée.\nSelon Virginie Prevost, la mosquée compte parmi celles de Djerba dotées de deux mihrabs côte à côte dans la salle de prière, signe d'un agrandissement : l'ancien mihrab a été conservé et un nouveau percé au centre de la salle agrandie.",
+        "description": "Mosquée d'Oued Ezzebib.\nElle est, sous le nom de « Welhi », l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 99 sous le nom de Ouelhi, à Jaabira : mosquée et médersa coranique à l'état d'abandon, restaurée récemment, du 8ᵉ siècle de l'hégire, soit le 14ᵉ siècle.\nSelon l'article Wikipédia qui lui est consacré, elle est aussi appelée mosquée d'Oued Zbib, et son nom de Ouelhi, ou Wilhī, vient d'une famille liée à la mosquée. La tradition attribue sa création, sans doute entre la fin du 13ᵉ et le début du 14ᵉ siècle, à un maître ibadite, Yaʿīsh ibn Mūsā ; la salle de prière est transformée en 1661 (inscription de rajab 1071) et le portique aménagé en 1758. Après l'effondrement du portique en 1996-1997, une première restauration est conduite en 1998 par l'Institut national du patrimoine et l'Association pour la sauvegarde de l'île de Djerba (Assidje).\nD'après Kapitalis (19 août 2020), une nouvelle restauration avait été menée en 2018 avec l'Association des architectes de Jerba ; le site est vandalisé par des chercheurs de trésors en août 2020. L'article Wikipédia signale ensuite des nettoyages et des réparations par l'Assidje, en 2020 et 2022.\nSur place, l'édifice est en bon état et une partie souterraine est accessible ; Wikipédia la rattache au groupe des mosquées souterraines de Djerba, avec une salle de prière excavée.\nSelon Virginie Prevost, la mosquée compte parmi celles de Djerba dotées de deux mihrabs côte à côte dans la salle de prière, signe d'un agrandissement : l'ancien mihrab a été conservé et un nouveau percé au centre de la salle agrandie.",
         "accessPoint": [
           10.8055248,
           33.7901335
@@ -7668,7 +7693,7 @@
           10.7982967,
           33.7895453
         ],
-        "Sous-type": "À coupoles",
+        "Sous-type": "",
         "État": "Désaffecté",
         "Accès": "Intérieur visitable",
         "info_gpx": "",
@@ -8525,12 +8550,12 @@
       },
       "properties": {
         "Nom du site FR": "Mosquée Ben Abbas",
-        "Nom du site arabe": "مسجد بن عباس",
+        "Nom du site arabe": "جامع بن عبّاس",
         "Catégorie": "Mosquée",
         "Zone": "Ajim",
-        "Source": "Répertoire J. Fathallah, n° 267 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba\nHouda Ben Younes, « Bin ʿAbbās », The North-African Ibadite Mosques' Collection (iDAI.objects) | https://arachne.dainst.org/entity/7043417",
+        "Source": "Répertoire J. Fathallah, n° 267 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba\nHouda Ben Younes, « Bin ʿAbbās », The North-African Ibadite Mosques' Collection (iDAI.objects) | https://arachne.dainst.org/entity/7043417\nPlaque de la mosquée, photographie de Rais67, 28 octobre 2026 (Wikimedia Commons, CC BY 4.0) | https://commons.wikimedia.org/wiki/File:Ben_Abbes_Mosque_Ajim_01.jpg",
         "HW_ID": "HW-01K77WPE6PKFFHK53AA0880TBZ",
-        "description": "Mosquée du quartier d'El Trifa, au sud de Houmet Ajim.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 267 sous le nom de Ben Abbes : mosquée ibadite wahbite de 1046 de l'hégire, soit 1636-1637. La liste Wikipédia des mosquées de Djerba la situe à El Trifa.\nSelon la fiche de Houda Ben Younes dans la collection « The North-African Ibadite Mosques' Collection » (iDAI.objects), c'est une mosquée urbaine du 17ᵉ siècle, sur un terrain irrégulier de 2 500 m² entouré d'un muret. On accède à la cour par plusieurs entrées ; elle compte deux puits (majel) et une citerne, la salle de prière occupe le centre de l'esplanade, le portique se trouve au sud-est avec une salle d'ablutions voisine, et l'école coranique est à l'est. L'auteure note que l'ensemble est déformé par de nouvelles extensions.",
+        "description": "Mosquée du quartier d'El Trifa, au sud de Houmet Ajim.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 267 sous le nom de Ben Abbes : mosquée ibadite wahbite de 1046 de l'hégire, soit 1636-1637. La liste Wikipédia des mosquées de Djerba la situe à El Trifa.\nLa plaque de la mosquée, d'après une photographie publiée sur Commons, porte le nom « جامع بن عبّاس ».\nSelon la fiche de Houda Ben Younes dans la collection « The North-African Ibadite Mosques' Collection » (iDAI.objects), c'est une mosquée urbaine du 17ᵉ siècle, sur un terrain irrégulier de 2 500 m² entouré d'un muret. On accède à la cour par plusieurs entrées ; elle compte deux puits (majel) et une citerne, la salle de prière occupe le centre de l'esplanade, le portique se trouve au sud-est avec une salle d'ablutions voisine, et l'école coranique est à l'est. L'auteure note que l'ensemble est déformé par de nouvelles extensions.",
         "info_gpx": "",
         "accessPoint": [
           10.7560444,
@@ -10440,7 +10465,17 @@
           11.0378186,
           33.7733675
         ],
-        "description": "Petit restaurant de bord de mer"
+        "description": "Restaurant du bord de mer d'Aghir, à Arkou, à une cinquantaine de mètres du mausolée Sidi Ali.\nOpenStreetMap le nomme Restaurant Sidi Ali Chez Adel, et Google Maps Chez Ali (Adel).",
+        "osm_ref": "node/4271404389",
+        "maps_ref": "https://maps.app.goo.gl/7qEgFe926agApFvR7",
+        "Facebook": "https://www.facebook.com/profile.php?id=100057359923957",
+        "verified": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "Téléphone": "+216 21 805 506"
       }
     },
     {
@@ -12855,14 +12890,14 @@
         "Sous-type": "À coupoles",
         "État": "Désaffecté",
         "Accès": "Intérieur visitable",
-        "description": "Mosquée souterraine de Sedouikech, dans la houma de Guaza.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 184 sous le nom d'Okra dite Louta : mosquée ibadite wahbite souterraine, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la situe dans la houma de Guaza ; l'article Wikipédia sur Sedouikech précise que les ibadites s'y réfugiaient pour pratiquer leur culte.\nElle fait partie des trois mosquées ibadites (avec Bardaoui et Sidi Yati) restaurées par l'Association pour la sauvegarde de l'île de Djerba (ASSIDJE), avec la fondation Swiss Contact et sous la supervision de l'Institut national du patrimoine ; une visite des monuments restaurés a eu lieu le 14 décembre 2019.\nSur place, la salle de prière souterraine compte deux mihrabs.\nAppelée Jamaa Ofra (Louta Sedouikech) sur OSM, qui la décrit comme une mosquée souterraine médiévale.",
+        "description": "Mosquée souterraine de Sedouikech, dans la houma de Guaza.\nElle est l'une des composantes du bien « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l'UNESCO.\nLe répertoire des mosquées de Djerba de Jalel Fathallah l'inscrit au n° 184 sous le nom d'Okra dite Louta : mosquée ibadite wahbite souterraine, de datation « ancienne ».\nElle fait partie des trois mosquées ibadites (avec Bardaoui et Sidi Yati) restaurées par l'Association pour la sauvegarde de l'île de Djerba (ASSIDJE), avec la fondation Swiss Contact et sous la supervision de l'Institut national du patrimoine ; une visite des monuments restaurés a eu lieu le 14 décembre 2019.\nSon panneau d'information existe en deux versions : l'une, reproduite par tunisie.co en 2019, date la construction de la seconde moitié du 5ᵉ siècle de l'hégire, soit le 11ᵉ siècle ; l'autre, d'après une photographie publiée sur Google Maps, de la seconde moitié du 7ᵉ siècle de l'hégire, soit le 13ᵉ siècle.\nLes deux expliquent la salle creusée dans la roche par la fraîcheur : environ 20° été comme hiver. Le texte arabe de la seconde ajoute que son nom, « جامع الوطى », vient de là, et que les habitants se cachaient ainsi des attaques des croisés.\nSur place, la salle de prière souterraine compte deux mihrabs.\nAppelée aussi El Hofra, Ben Moez ou Telmaaiz sur OSM, qui la décrit comme une mosquée souterraine médiévale.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-015 | https://whc.unesco.org/fr/list/1640/cartes/\nRépertoire J. Fathallah, n° 184 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba\nWikipédia, « Sedouikech » | https://fr.wikipedia.org/wiki/Sedouikech\n« Sidi Yati, Berdaoui et Louta, les 3 mosquées restaurées à Djerba » (tunisie.co, 15 décembre 2019) | https://tunisie.co/article/12865/decouverte/musees-et-monuments/sidi-yati-541321\nHouda Ben Younes (ASSIDJE), « La restauration des mosquées ibadites : Louta, Bardaoui et Ammi Yathi à l'île de Djerba » (Panorama Solutions, 8 mai 2025) | https://panorama.solutions/en/solution/la-restauration-des-mosquees-ibadites-louta-bardaoui-et-ammi-yathi-lile-de-djerba\nObservation sur place, le 4 mars 2025",
+        "Source": "UNESCO, « Djerba : témoignage d'un mode d'occupation d'un territoire insulaire », composante 1640-015 | https://whc.unesco.org/fr/list/1640/cartes/\nRépertoire J. Fathallah, n° 184 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba\n« Sidi Yati, Berdaoui et Louta, les 3 mosquées restaurées à Djerba » (tunisie.co, 15 décembre 2019 ; reproduit le panneau d'information de la mosquée) | https://tunisie.co/article/12865/decouverte/musees-et-monuments/sidi-yati-541321\nHouda Ben Younes (ASSIDJE), « La restauration des mosquées ibadites : Louta, Bardaoui et Ammi Yathi à l'île de Djerba » (Panorama Solutions, 8 mai 2025) | https://panorama.solutions/en/solution/la-restauration-des-mosquees-ibadites-louta-bardaoui-et-ammi-yathi-lile-de-djerba\nPanneau d'information de la mosquée (autre version), d'après une photographie publiée sur Google Maps, consultée le 23 décembre 2026\nObservation sur place, le 4 mars 2025",
         "maps_ref": "https://maps.app.goo.gl/x2y6qUudwER8XP6J8",
         "verified": true,
         "introuvableCarte": false,
-        "Nom du site arabe": "جامع الحفرة",
+        "Nom du site arabe": "جامع الوطى",
         "info_gpx": "",
         "Téléphone": "",
         "Horaires": "",
@@ -14303,34 +14338,34 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mausolée Ouled Amor El Qadima",
+        "Nom du site FR": "Mausolée (Ouled Amor)",
         "Catégorie": "Mausolée",
         "osm_ref": "way/1431208662",
         "HW_ID": "HW-01KZH0VHFXC3ZQ3X20CDR88MRR",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
-        "introuvableCarte": true,
+        "verified": true,
+        "introuvableCarte": false,
         "Zone": "Midoun",
         "Nom du site arabe": "",
         "Sous-type": "",
         "État": "",
         "Accès": "",
         "info_gpx": "",
-        "description": "Mausolée du quartier Ouled Amor, à Midoun.\nOpenStreetMap y indique un mausolée, sans nom, dans un cimetière.\nSa nature et son nom restent à confirmer sur place.",
+        "description": "Mausolée du quartier Ouled Amor, à Midoun.\nOpenStreetMap y indique un mausolée, sans nom, dans un cimetière, et place à environ 500 m le lieu-dit Ouled Amor el Qadima.\nSa nature et son nom restent à confirmer sur place.",
         "Source": "",
         "maps_ref": "",
         "Téléphone": "",
         "Horaires": "",
         "Facebook": "",
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "accessPoint": [
           10.9742805,
           33.8371082
         ],
         "osmChecked": true,
         "osmCheckedDate": null,
-        "mapsChecked": false,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "commons_ref": ""
@@ -14823,22 +14858,26 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Jedi Bou Amor",
-        "Catégorie": "Site archéologique",
+        "Nom du site FR": "Mosquée Bouamor",
+        "Catégorie": "Mosquée",
         "osm_ref": "node/13431619309",
         "HW_ID": "HW-01KZH0VFPVFEXSGAQDC73MMSV8",
-        "description": "Jedi Bou Amor (Guellala, Jerba Ajim, Médenine) est un site archéologique. Jedi Bou Amor se trouve à proximité du cimetière d'El Mouhechi, ainsi que de la petite ville de Sedouikech.",
+        "description": "Mosquée de Sedouikech.\nLe répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 186 une mosquée Bouamor, à Ouersighen : mosquée ibadite wahbite en quasi-ruines, de datation « ancienne ».\nLa liste Wikipédia des mosquées de Djerba place à cet endroit la mosquée Bouamor, dans le quartier de Guaza : wahbite, de datation « ancienne », et ruinée. Les deux sources ne donnent pas le même quartier.\nOpenStreetMap y signale un site archéologique nommé Jedi Bou Amor.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://mapcarta.com/fr/N13431619309",
-        "verified": false,
+        "Source": "Répertoire J. Fathallah, n° 186 | http://palaisbenayed.com/wp-content/uploads/2021/03/r%C3%A9pertoire-des-mosqu%C3%A9es-de-Djerba.pdf\nWikipédia, « Liste de mosquées de Djerba » | https://fr.wikipedia.org/wiki/Liste_de_mosqu%C3%A9es_de_Djerba",
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Sedouikech",
         "accessPoint": [
           10.8971011,
           33.724263
-        ]
+        ],
+        "mapsChecked": true,
+        "jalelChecked": true,
+        "État": "Ruine",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -14857,14 +14896,14 @@
         "HW_ID": "HW-01KZH0VEAZYHW78XB98XA92QY3",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Voir la seconde source pour écrire la description",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Pinhas et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, la date des environs de 1725. Selon lui, elle a d'abord porté le nom du rabbin Pinhas Jana, puis a été appelée HaKetanah, « la Petite », parce qu'elle fut la deuxième synagogue bâtie après la Grande Synagogue.\nSelon la même source, on sait peu de chose de ce rabbin : un manuscrit du rabbin Rahamim Houri, actif à la fin du 18ᵉ siècle, le décrit comme un juge sage et fidèle.\nSelon elle encore, la synagogue a été rénovée à plusieurs reprises. Elle partage sa ruelle avec la synagogue Trabelsiya ; ses entrées, une porte cintrée qui ouvre sur la salle de prière et une porte simple qui mène à la cour, ressemblent à celles des maisons voisines.\nOpenStreetMap la nomme Rabbi Pinhas Synagogue.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://en.wikipedia.org/wiki/List_of_synagogues_in_Tunisia\nhttps://cja.huji.ac.il/sch/browser.php?mode=set&id=3449",
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Ha-ktanah Synagogue (Rabbi Pinchas Jana Synagogue) in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3449",
         "maps_ref": "https://maps.app.goo.gl/SrfK9iCQsX9XraxdA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Essouani"
       }
     },
@@ -14878,7 +14917,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Slat Hizkiya Perez",
+        "Nom du site FR": "Synagogue Hizkiya Perez",
         "Catégorie": "Synagogue",
         "osm_ref": "node/13161972803",
         "HW_ID": "HW-01KZH0VEC9RTBB6QSMNABMKH6D",
@@ -14887,15 +14926,16 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/eWFubEbWAL138uQn6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "Source": "https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "descriptionPublic": true,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
         "Zone": "Essouani",
         "accessPoint": [
           10.869018,
           33.8653238
-        ]
+        ],
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Hizkiya Perez et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010)."
       }
     },
     {
@@ -14916,16 +14956,17 @@
         "Accès": "Extérieur seulement",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
         "maps_ref": "https://maps.app.goo.gl/Dd9J8YRGp5N7zBoS6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Essouani",
         "accessPoint": [
           10.8687426,
           33.8648261
-        ]
+        ],
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Oratoire Sabban et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nOpenStreetMap la nomme Sabban Synagogue."
       }
     },
     {
@@ -14945,15 +14986,18 @@
         "HW_ID": "HW-01KZH0VEEPCWQYFYHV9EQ862K0",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
-        "verified": false,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nWikipédia, « Synagogue des Cohanim de Djirt » | https://fr.wikipedia.org/wiki/Synagogue_des_Cohanim_de_Djirt",
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "Zone": "Essouani",
         "accessPoint": [
           10.8681467,
           33.8638885
-        ]
+        ],
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat haCohanim et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nL'article Wikipédia qui lui est consacré, sans citer de source, lui donne le nom hébreu de Beit Knesset Kohanim HaDintreisa et la rattache au rite séfarade. Selon lui, elle porte le nom de Djirt, l'ancien village juif devenu Erriadh (Hara Sghira) ; la tradition y place l'installation des premiers Juifs de l'île, des prêtres (cohanim) exilés de Jérusalem après la destruction du Temple de Salomon."
       }
     },
     {
@@ -16940,7 +16984,7 @@
       "properties": {
         "Nom du site FR": "Puits (Taguermess)",
         "Catégorie": "Puits",
-        "description": "Puits situé en face du phare de Taguermess, à Midoun.\nUne plaque apposée sur le puits indique, en arabe et en français, qu'il a été rénové par le Syndicat d'initiative de Midoun en juin 2003.",
+        "description": "Puits situé en face du phare de Taguermess, à Midoun.\nSelon Nadhoor Bikes, loueur de vélos de Djerba, le puits appartient à une famille originaire de Taguermess.\nUne plaque apposée sur le puits indique, en arabe et en français, qu'il a été rénové par le Syndicat d'initiative de Midoun en juin 2003.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": true,
@@ -16964,7 +17008,7 @@
         "État": "",
         "Accès": "",
         "info_gpx": "",
-        "Source": "Plaque du puits, relevée sur place lors de deux visites : 10 mars 2025 et 3 novembre 2025",
+        "Source": "Plaque du puits, relevée sur place lors de deux visites : 10 mars 2025 et 3 novembre 2025\nTémoignage écrit de Nadhoor Bikes, commentaire du 19 décembre 2026, utilisation acceptée par message privé le 20 décembre 2026",
         "osm_ref": "way/1557409640",
         "maps_ref": "",
         "Téléphone": "",
@@ -17575,13 +17619,13 @@
         "Catégorie": "Mausolée",
         "osm_ref": "way/1559267299",
         "HW_ID": "HW-01M2NBWCT90JGZPY88WY2X3KXP",
-        "description": "Petite tombe sans nom signalée sur OpenStreetMap. Aucune autre source trouvée.",
+        "description": "Tombe d'El Mahboubine.\nOpenStreetMap y indique une tombe, sans nom ; le chemin Bou Chwouat, qu'il nomme, passe à environ 200 m.\nSa nature et son nom restent à confirmer sur place.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": false,
@@ -18841,6 +18885,570 @@
           33.8466663
         ],
         "Zone": "Oualeg"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.869758,
+          33.86469
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Eliezer",
+        "Catégorie": "Synagogue",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Eliezer et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997 et en 2011, la décrit comme un bâtiment isolé d'une douzaine de mètres de côté, doté de son propre petit cimetière. Selon lui, on ignore qui était Eliezer, et même s'il était rabbin.\nSelon la même source, des récits lui prêtent une origine bien plus ancienne, mais sa structure indique qu'elle a été construite, ou largement reconstruite, à la fin du 19ᵉ siècle ou au début du 20ᵉ siècle. Un incendie, dans la première moitié du 20ᵉ siècle, y a brûlé cinq rouleaux de la Torah, et ses murs, ses sols et son lanterneau ont été restaurés à partir de 2007.\nSelon elle encore, on y entre depuis la ruelle par une porte en arc, qui ouvre sur une cour.\nEn 2018, Diarna la présentait, avec son cimetière, comme un lieu de culte toujours en usage, d'aspect modeste vu de l'extérieur.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Eliezer Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=942\nDiarna, « Slat Ribi Eliezer and Cemetery » | http://archive.diarna.org/site/detail/public/1650/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9JZA3V2SBXSYZ5V9AN1CPBP",
+        "accessPoint": [
+          10.8697299,
+          33.8648443
+        ],
+        "Accès": "Extérieur seulement",
+        "Zone": "Essouani",
+        "État": "En activité"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.86918,
+          33.86654
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Kebira",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Sla Kebira et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, l'appelle HaGedolah, « la Grande », et la date de 1700 à 1730. Selon lui, ce fut la première synagogue de la Hara Kebira, et elle en devint la principale.\nSelon la même source, d'autres équipements collectifs furent bâtis autour d'elle, dont un four public et un bain rituel, ainsi qu'un cimetière contre son mur ouest, où furent enterrés plusieurs rabbins, dont Isaac Haddad, mort en 1750.\nSelon elle encore, des inscriptions indiquent qu'en 1835 le ministre Khalifa Perez finança son agrandissement et sa rénovation ; une petite salle de prière, un vestibule et un mur la séparant du cimetière furent ajoutés au début du 20ᵉ siècle.\nToujours selon le Center for Jewish Art, elle se dresse seule au centre d'une grande cour ; sur sa façade ouest, une grande porte en arc, encadrée de deux fenêtres, ouvre sur le vestibule.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Hagdolah Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3542",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9JZG56J3Z05Q1D2D0ME6D1E",
+        "accessPoint": [
+          10.8693027,
+          33.8661896
+        ],
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.866058,
+          33.863558
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Rebbi Bezalel",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, le grand quartier juif de Djerba, aujourd'hui appelé Essouani, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Bezalel et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997 et en 2011, la date du milieu du 18ᵉ siècle d'après ce même ouvrage. Selon lui, elle porte probablement le nom de son fondateur, Bezalel Nemni, un rabbin d'origine tripolitaine.\nSelon Diarna et le Center for Jewish Art, un incendie volontaire l'a endommagée en 1979 ; restaurée, elle a rouvert en décembre 1980, pour Hanoucca.\nSelon le Center for Jewish Art, une cour pavée en damier précède la salle de prière, dont la partie centrale, surélevée, s'éclaire par douze fenêtres, une pour chacune des tribus d'Israël.\nAppelée Slat Rabbi Bezalel Synagogue sur Maps.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Bezalel Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/sch/browser.php?mode=set&id=3524\nDiarna, « Slat Rabbi Bezalel » | http://archive.diarna.org/site/detail/public/1668/",
+        "maps_ref": "https://maps.app.goo.gl/9S4dh7hpjwz9AJcu7",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9JZMA5GVBXQEEADPECQTYVS",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868161,
+          33.867587
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Rebbi Brahem",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Brahem et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem a documenté en 1997, sous le nom de Rabbi Abraham Synagogue, une synagogue de la Hara Kebira accolée à l'oratoire Maatouk Haddad ; c'est probablement celle-ci.\nSelon lui, elle a été bâtie par le rabbin Abraham Haddad, fils aîné du rabbin Isaac Haddad, mort en 1750, dont les livres furent les premiers de l'île à être imprimés. Il la date du début du 18ᵉ siècle, en la rapprochant de la Grande Synagogue, bâtie dans les années 1710.\nSelon la même source, elle se trouve dans la « rue des Hadad », ainsi nommée parce que la plupart de ses habitants appartenaient à cette famille, dont beaucoup étaient orfèvres.\nSelon elle encore, Abraham Haddad a bâti au nord, pour son père, une maison d'étude, attribuée plus tard au rabbin Maatouk Haddad, juge au 19ᵉ siècle : c'est l'oratoire voisin. Un même mur entoure les deux, avec une cour, une citerne et un verger.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Abraham Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3469",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K04X9A5159567HWG75WTKV",
+        "Zone": "Essouani",
+        "osmCheckedDate": "2026-12-14"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868489,
+          33.867383
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Oratoire Maatouk Haddad",
+        "Catégorie": "Synagogue",
+        "État": "Désaffecté",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Oratoire Maatouk Haddad et le donne pour abandonné, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documenté en 1997, le décrit comme la partie nord d'un ensemble qu'il partage, dans un même enclos, avec la synagogue qu'il appelle Rabbi Abraham Synagogue, probablement la synagogue Rebbi Brahem de la liste.\nSelon lui, le rabbin Abraham Haddad l'a bâti au 18ᵉ siècle comme maison d'étude pour son père, le rabbin Isaac Haddad, mort en 1750, qui y étudiait et y rendait la justice. Le lieu n'aurait pris qu'au début du 20ᵉ siècle le nom du rabbin Maatouk Haddad, juge au tribunal rabbinique de la Hara Kebira, mort en 1876.\nSelon la même source, il a servi de synagogue jusqu'aux années 1950, quand la plupart des Juifs de la communauté sont partis pour Israël. En 1997, son armoire de la Torah avait disparu ; il n'en subsistait probablement qu'un fragment sculpté.\nAppelé Maatouk Haddad Synagogue sur Maps.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Abraham Synagogue in Djerba - Ma'atuk Hadad Synagogue » | https://cja.huji.ac.il/browser.php?mode=set&id=58849",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K0CYRRMHFXTZ54ZS6Q03AE",
+        "accessPoint": [
+          10.8685216,
+          33.8672741
+        ],
+        "Accès": "Extérieur seulement",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.86767,
+          33.865454
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Rebbi Chalom",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Rebbi Chalom et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, s'appuie sur ce même ouvrage : elle a été construite par Shalom Haddad, l'un des fils du rabbin Aaron Haddad, connu pour avoir représenté la Hara Kebira lors du conflit avec les Cohanim en 1805, probablement dans la seconde moitié du 19ᵉ siècle.\nSelon la même source, l'ensemble s'organise autour d'une cour : une grande salle de prière et les salles de classe d'une yechiva, ajoutées probablement dans les années 1960 ou plus tard. Un cimetière juif le borde à l'ouest.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Shalom Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3517",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K0K4B6SBMGAYPCGB30D21V",
+        "accessPoint": [
+          10.8679279,
+          33.8652386
+        ],
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.866425,
+          33.864854
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Alyat Ishaq Houri",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Alyat Ishaq Houri et le donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documenté en 1997, le date du 19ᵉ siècle, avec un point d'interrogation. Selon lui, c'était à l'origine la maison du rabbin Houri : la salle de prière occupe l'étage, où l'on accède par un escalier depuis la ruelle, et le bâtiment ne porte aucun signe distinctif.\nLa même source présente les Houri comme une famille de rabbins réputée, active surtout à Djerba au 19ᵉ siècle, qui compta quatre générations de commentateurs de la Torah, dont le rabbin Isaac (Itzhak) Houri.\nSelon une tradition locale qu'elle rapporte, l'étage du rabbin Houri fut le premier élevé sur une maison juive de la Hara Kebira, à une époque où les Juifs n'avaient pas le droit de bâtir en hauteur ; devant la colère du dirigeant musulman local, une solution aurait été trouvée grâce à l'intervention de Pariente, le consul juif d'Italie.\nDiarna le décrivait encore en usage en 2018.\nAppelé Rabbi Yitzhak Hori Synagogue sur Maps.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Yitzhak Huri Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3538\nDiarna, « (Aliyat) Rabbi Yitzhak Hori Synagogue » | http://archive.diarna.org/site/detail/public/1652/",
+        "maps_ref": "https://maps.app.goo.gl/fMZZyEkTyACqTBkV7",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-11",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K0TD6H08G1GGQ82QXSZXRE",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868146,
+          33.866753
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Alyat Rebbi Sassi",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Alyat Rebbi Sassi et le donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documenté en 1997, le date du 19ᵉ siècle. Selon lui, c'était d'abord une maison d'habitation, où siégeait le tribunal rabbinique présidé par le rabbin Sassi HaCohen ; la salle n'est devenue un lieu de prière qu'après sa mort, en 1905.\nSelon la même source, Sassi HaCohen (1832-1905), juge au tribunal rabbinique de l'île et auteur de plusieurs livres, comptait parmi les savants importants de Djerba dans la seconde moitié du 19ᵉ siècle. Il avait étudié à la yeshiva du rabbin Isaac Houri, dont il épousa la fille.\nSelon elle encore, le lieu de prière occupe l'étage : au centre de la façade, qui donne sur la ruelle, une porte en arc outrepassé ouvre sur l'escalier qui y monte. Diarna rattache d'ailleurs le mot « alyat » à cette montée.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Rabbi Sassi Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3520\nDiarna, « Stairs of (Aliyat) Rabbi Sassi » | http://archive.diarna.org/site/detail/public/1571/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9K13C0MN4BA41RBWZGH7AQS",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.869648,
+          33.865138
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Oratoire Menahem Houri",
+        "Catégorie": "Synagogue",
+        "description": "Lieu de prière de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie le nomme Oratoire Menahem Houri et le donne pour partiellement en ruine, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-12",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9NCEWBSYBYFF8CSPKX0Z57J",
+        "accessPoint": [
+          10.8698207,
+          33.865261
+        ],
+        "Accès": "Extérieur seulement",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.868252,
+          33.865819
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Trabelsiya (Hara Kebira)",
+        "Catégorie": "Synagogue",
+        "description": "Synagogue de la Hara Kebira, à Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Trabelsiya et la donne pour reconstruite en 2006, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem n'en a pas fait de relevé, mais la mentionne dans ses pages sur deux synagogues voisines : selon lui, des familles venues de Tripolitaine fondèrent une synagogue appelée Trabelsiya, où l'on suivait un rite libyen, à côté de la synagogue HaKetanah, aujourd'hui appelée Rabbi Pinhas, dont elle partage la ruelle. C'est probablement celle-ci.\nÀ ne pas confondre avec la synagogue Trabelsiya d'Erriadh, que le même centre dit également fondée par des Juifs venus de Libye.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Ha-ktanah Synagogue (Rabbi Pinchas Jana Synagogue) in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3449\nCenter for Jewish Art, « Rabbi Abraham Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=3469",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-12",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9ND5XJKWV01THMWJ6CH7WTM",
+        "accessPoint": [
+          10.8683669,
+          33.8657488
+        ],
+        "Accès": "Extérieur seulement",
+        "Zone": "Essouani"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.850783,
+          33.87875
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Pariente",
+        "Catégorie": "Synagogue",
+        "description": "Synagogue de Houmt Souk.\nLa liste Wikipédia des synagogues de Tunisie la nomme Synagogue Pariente et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nL'article Wikipédia « Histoire des Juifs à Djerba », qui s'appuie sur les travaux de Lucette Valensi et Abraham Udovitch (1984), indique qu'elle porte le nom de ses fondateurs, les Pariente, une famille de Juifs granas venue d'Italie.\nDiarna précise que la famille, originaire de Livourne, s'est installée à Houmt Souk à la fin du 19ᵉ siècle ou au début du 20ᵉ, et qu'une dédicace aux fondateurs, rédigée en italien, figure sur les murs de la synagogue. En 2018, Diarna la présentait comme la seule synagogue encore en activité de Houmt Souk.\nSelon la même source, cette origine italienne lui a valu des contestations : elle a même failli être vendue à un acquéreur non juif.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nWikipédia, « Histoire des Juifs à Djerba » | https://fr.wikipedia.org/wiki/Histoire_des_Juifs_%C3%A0_Djerba\nDiarna, « Slat Pariente » | http://archive.diarna.org/site/detail/public/1961/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-12",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9NDDC3PB26TZ9DM989K3ZQ4",
+        "Accès": "Extérieur seulement",
+        "Zone": "Bou Melel",
+        "État": "En activité"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.854362,
+          33.821839
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Trabelsiya (Erriadh)",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "description": "Synagogue de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Trabelsiya et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, la date du 19ᵉ siècle. Selon lui, des Juifs venus de Libye l'ont fondée et lui ont donné le nom de leur région d'origine, la Tripolitaine.\nSelon une tradition orale rapportée par la même source, les Juifs de Djerba s'opposaient à une synagogue distincte pour les Libyens et détruisaient chaque construction commencée ; ceux-ci l'auraient finalement bâtie en une seule nuit, et elle n'aurait plus été détruite.\nSelon Diarna, pendant le pèlerinage de la Ghriba, la menara portée en procession depuis la Ghriba fait halte dans cette synagogue, comme dans deux autres du village.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Trabelsia Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=1832\nDiarna, « Slat Trabelsiya (Tripoli) » | http://archive.diarna.org/site/detail/public/364/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-12",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9NDNW3QA06FE4HT3B2HR6X3",
+        "Accès": "Extérieur seulement",
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.853021,
+          33.821719
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Yechiva Dighet",
+        "Catégorie": "Synagogue",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Ancienne yechiva de la Hara Sghira, à Erriadh.\nL'article Wikipédia qui lui est consacré la date des années 1930, bâtie par les fidèles eux-mêmes, et la situe rue Moktar-Attia, au nord de la place de l'Indépendance.\nDerrière sa façade, une cour carrée bordée d'arcades dessert des salles de cours ; au fond, la salle de prière, carrée, est coiffée d'un lanterneau.\nAbandonnée avec le déclin de la communauté juive du village, elle est aujourd'hui dans un état de dégradation avancé.\nLa liste Wikipédia des synagogues de Tunisie la nomme Yechivat Dighet, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010). Google Maps y indique une « Vieille École Juive ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Yechiva Dighet » | https://fr.wikipedia.org/wiki/Yechiva_Dighet\nWikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-12",
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9NEK89E4PVPZS3577GV18H7",
+        "accessPoint": [
+          10.8530934,
+          33.8215689
+        ],
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.854531,
+          33.820982
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Yechivat hCohanim",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Yechiva de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Yechivat hCohanim ou Yechivat Rebbi Abraham et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a photographiée en 1997 sous le nom de Yeshivat Avraham Cohen, la date du 19ᵉ siècle, avec un point d'interrogation.\nDiarna, citant ce même ouvrage, décrit sa partie la plus ancienne : trois petites travées d'arcs en plein cintre qui descendent de la voûte basse jusqu'au sol, sans chapiteau ni base. Les colonnes et les arcs de la cour sont plus récents.\nSelon la même source, une plaque commémorative placée à gauche de l'arche sainte rappelle les noms des grands rabbins depuis Shaul HaCohen, auteur du « Lechem Habikurim », qui vécut dans la seconde moitié du 18ᵉ siècle. Pendant le pèlerinage de la Ghriba, la menara portée en procession entre dans sa cour.\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie\nCenter for Jewish Art, « Yeshivat Avraham Cohen Synagogue in Djerba, Tunisia » | https://cja.huji.ac.il/browser.php?mode=set&id=944\nDiarna, « Yeshivat HaCohanim (Slat Rabbi Abraham) » | http://archive.diarna.org/site/detail/public/366/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9QEA5QJB2RG6P0HS1GT8J1P",
+        "osmCheckedDate": "2026-12-13",
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.853622,
+          33.820164
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Yechiva Jdida",
+        "Catégorie": "Synagogue",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Ancienne yechiva de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Yechiva Jdida et la donne pour abandonnée, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-13",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9QEJN8JWTD7SH809BNQGWF3",
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.85452,
+          33.821432
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Synagogue Amram",
+        "Catégorie": "Synagogue",
+        "Accès": "Extérieur seulement",
+        "description": "Synagogue de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Amram et la donne pour partiellement en ruine, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-13",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9QEQSJYFFR15DXTE36W4AA7",
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.854464,
+          33.821093
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Yechivat Klifa Cohen",
+        "Catégorie": "Synagogue",
+        "État": "Désaffecté",
+        "Accès": "Extérieur seulement",
+        "description": "Ancienne yechiva de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Yechivat Klifa Cohen et la donne pour abandonnée, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-13",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9QEXSVV8MYX7ZYFG0HW4HP7",
+        "Zone": "Erriadh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.85459,
+          33.820876
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Alyat Rebbi Zakine Mazouz",
+        "Catégorie": "Synagogue",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Lieu de prière de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie le nomme Alyat Rebbi Zakine Mazouz et le donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nSon emplacement exact reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Liste de synagogues de Tunisie » | https://fr.wikipedia.org/wiki/Liste_de_synagogues_de_Tunisie",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-13",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01M9QF3GJX5N8XKJQYSCGVF9G0",
+        "Zone": "Erriadh"
       }
     }
   ]

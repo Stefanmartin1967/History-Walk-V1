@@ -52,7 +52,7 @@
          Georgia → Spectral au premier affichage d'une fiche. Le sous-ensemble
          latin-ext ne se charge que si une page en a besoin. -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/spectral/spectral-latin-700-normal.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=8.88">
+    <link rel="stylesheet" href="style.css?v=9.02">
     <!-- Mon Espace user (refonte V3 23/05/2026 : 2 onglets Sauvegarde+Corbeille).
          Lien direct car les @imports CSS dans style.css sont cachés par Vite en
          dev — voir note historique sur le boot splash en bas de style.css. -->
@@ -217,21 +217,8 @@
                  06/06/2026 : la Sauvegarde a migré dans le menu Outils ci-dessous,
                  la Corbeille dans « Mes circuits ». PR3 supprimera la modale.) -->
 
-            <!-- GOD MODE TOOLS -->
-            <div class="tools-dropdown-container is-hidden" id="admin-tools-container">
-                <button class="btn" id="btn-admin-menu" title="God Mode Tools" aria-label="God Mode Tools">
-                    <i data-lucide="shield-alert"></i>
-                    <span>GOD MODE</span>
-                </button>
-                <div class="tools-menu" id="admin-menu-content">
-                    <!-- Section vide au boot : les boutons "Rangs & XP" et
-                         "Centre de Contrôle" sont ajoutés dynamiquement par
-                         admin.js. Les autres outils (Scout, Data Manager,
-                         Export Master, Importer GeoJSON) ont été déplacés en
-                         cartes dans CC admin > Outils (15/05/2026) pour
-                         centraliser tout l'admin sous un seul point d'entrée. -->
-                </div>
-            </div>
+            <!-- Emplacement d'un bouton créé par admin.js (20/12/2026). -->
+            <div class="admin-slot" id="admin-slot"></div>
 
             <div class="tools-dropdown-container">
                 <button class="btn" id="btn-tools-menu" title="Menu Outils" aria-label="Menu Outils"><i
@@ -502,9 +489,9 @@
                         <span>Filtre</span>
                     </button>
 
-                    <button class="mobile-nav-btn" data-view="add-poi" aria-label="Ajouter un lieu">
-                        <i data-lucide="plus-circle"></i>
-                        <span>Ajout</span>
+                    <button class="mobile-nav-btn" data-view="note" aria-label="Prendre une note">
+                        <i data-lucide="notebook-pen"></i>
+                        <span>Note</span>
                     </button>
 
                     <button class="mobile-nav-btn" data-view="actions" aria-label="Menu">

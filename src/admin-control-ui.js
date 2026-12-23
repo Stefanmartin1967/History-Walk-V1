@@ -16,6 +16,7 @@ import { mergeTexts } from './text-merge.js';
 import { renderSentences, syncSentenceBoxes, applySentenceBox } from './sentence-picker.js';
 import { syncAllNotes, notesInConflict } from './note-sync.js';
 import { listPhotosToMove, movePhotosToRepo } from './photos-move.js';
+import { countATraiter, summaryText } from './a-traiter.js';
 
 // Ce fichier gère l'affichage (HTML, CSS, Interactions UI) du panneau d'administration
 
@@ -724,7 +725,7 @@ export function renderTab(tab, diffData, callbacks) {
 
         // — Outils (cards, secondaires) —
         // Refactor 15/05/2026 : section élargie pour centraliser les outils admin
-        // dans le CC admin (remplace le menu admin God Mode qui devient minimal).
+        // dans le CC admin (remplace l'ancien menu admin, devenu le bouton « Admin »).
         // MODÈLE C — cartes d'une destination NON publiée (brouillon GitHub) :
         // « Rendre publique » (bascule status:draft → published) et « Supprimer »
         // (deleteDraftGhCardHtml, plus bas). Plus de carte legacy « brouillon local »
@@ -777,6 +778,15 @@ export function renderTab(tab, diffData, callbacks) {
         // retirés (plus d'utilité ; l'import datait d'avant les destinations).
         // Corbeille des rejets : sous-onglet « Lieux rejetés » de Nettoyage (écran 64).
         const toolsHtml = `
+            <h4 class="cc-section-title">Terrain</h4>
+            <div class="cc-card cc-card--row" role="button" tabindex="0" id="btn-cc-tool-a-traiter" aria-label="À traiter : notes de balade et lieux créés sur le terrain">
+                <div class="cc-card-ico"><i data-lucide="notebook-pen"></i></div>
+                <div class="cc-card-text">
+                    <div class="cc-card-title">À traiter</div>
+                    <div class="cc-card-sub">Notes de balade et lieux créés sur le terrain</div>
+                </div>
+                <div class="cc-card-meta"><span class="cc-at-count" data-at-count hidden></span><i data-lucide="chevron-right"></i></div>
+            </div>
             <h4 class="cc-section-title">Lieux</h4>
             <div class="cc-card cc-card--row" role="button" tabindex="0" id="btn-cc-tool-mode-donnees" aria-label="Mode Données — éditer les lieux sur la vraie carte">
                 <div class="cc-card-ico"><i data-lucide="sliders-horizontal"></i></div>
@@ -862,7 +872,7 @@ export function renderTab(tab, diffData, callbacks) {
             </div>`;
         container.innerHTML = tab === 'tools'
             ? toolsHtml
-            : notesHtml + heroHtml + (totalCount > 0 ? statsHtml : '') + verifyHtml;
+            : notesHtml + heroHtml + (totalCount > 0 ? statsHtml : '') + '<div id="cc-a-traiter-slot"></div>' + verifyHtml;
 
         setTimeout(() => {
             // Hero CTA — uniquement no-token (variant pending n'a plus de bouton
@@ -900,6 +910,40 @@ export function renderTab(tab, diffData, callbacks) {
                     }
                 });
             };
+
+            // « À traiter » (« Saisie sur le terrain », PR C1, 19/12/2026) : sa
+            // carte dans Outils ; sur le tableau de bord, une carte quand il y a
+            // quelque chose (les notes après une lecture du dépôt privé).
+            // Chargé à la demande (comme le Scout) : l'écran tire la carte.
+            const aTraiter = () => import('./a-traiter-ui.js');
+            const openATraiter = async (origin) => (await aTraiter()).renderATraiterPanel(container, {
+                backLabel: origin === 'tools' ? 'Outils' : 'Tableau de bord',
+                // Un lieu ajouté à son circuit : « Modifications » le montre au retour.
+                onBack: async (changed) => {
+                    const data = changed && callbacks?.refreshChanges ? await callbacks.refreshChanges() : diffData;
+                    renderTab(origin, data, callbacks);
+                },
+                close: closeCCModal,
+            });
+            bindCardAction('btn-cc-tool-a-traiter', () => { void openATraiter('tools'); });
+            void countATraiter().then(({ places, toJoin, notes }) => {
+                const total = places + toJoin + (notes || 0);
+                const count = container.querySelector('[data-at-count]');
+                if (count) { count.hidden = !total; count.textContent = total ? String(total) : ''; }
+                const slot = container.querySelector('#cc-a-traiter-slot');
+                if (!slot || !total) return;
+                slot.innerHTML = `
+                    <div class="cc-card cc-card--row cc-card--todo" role="button" tabindex="0" id="btn-cc-a-traiter" aria-label="À traiter, de retour du terrain">
+                        <div class="cc-card-ico"><i data-lucide="notebook-pen"></i></div>
+                        <div class="cc-card-text">
+                            <div class="cc-card-title">À traiter · de retour du terrain</div>
+                            <div class="cc-card-sub">${escapeXml(summaryText(places, notes || 0, toJoin))}</div>
+                        </div>
+                        <div class="cc-card-meta">Voir <i data-lucide="chevron-right"></i></div>
+                    </div>`;
+                createIcons({ icons: appIcons, root: slot });
+                bindCardAction('btn-cc-a-traiter', () => { void openATraiter('dashboard'); });
+            }).catch((e) => console.warn('[À traiter] compte indisponible :', e));
 
             // « N lieux à vérifier » → la carte n'affiche que ces lieux.
             bindCardAction('btn-cc-to-verify', async () => {

@@ -154,12 +154,13 @@ function updateUnpublishedFlag() {
     }
 }
 
-function updateButtonBadge() {
-    const btn = document.getElementById('btn-admin-control-center');
-    if (!btn) return;
+/** Le nombre de modifications en attente, sur le bouton « Admin » (admin.js). */
+export function updateButtonBadge() {
+    const count = document.querySelector('#btn-admin [data-admin-count]');
+    if (!count) return;
     const total = Object.keys(adminDraft.pendingPois).length + Object.keys(adminDraft.pendingCircuits).length;
-    btn.innerHTML = `<i data-lucide="layout-dashboard"></i> Centre de Contrôle ${total > 0 ? `<span class="cc-badge">${total}</span>` : ''}`;
-    createIcons({ icons: appIcons, root: btn });
+    count.textContent = total > 0 ? String(total) : '';
+    count.hidden = total === 0;
 }
 
 function saveDraft(newDraft) {
@@ -215,7 +216,14 @@ export async function openControlCenter(initialTab = 'dashboard') {
         togglePhotoSkip: togglePhotoSkip,
         removeAdminPhoto: removeAdminPhoto,
         bulkSetPhotoSkip: bulkSetPhotoSkip,
-        resolveConflicts: resolveConflicts
+        resolveConflicts: resolveConflicts,
+        // « À traiter » a modifié un circuit ou un lieu (PR C2, 19/12/2026) : le
+        // diff est recalculé avant de réafficher l'onglet.
+        refreshChanges: async () => {
+            reconcileLocalChanges(adminDraft, saveDraft, updateButtonBadge);
+            await prepareDiffAndPurge();
+            return diffData;
+        },
     };
 
     openControlCenterModal(diffData, callbacks);
@@ -1129,9 +1137,11 @@ async function publishChanges() {
                         .filter(Boolean);
 
                     // Nom automatique dont une extrémité a été renommée : le diff
-                    // propose le nouveau (« Nom » dans la liste) ; on le prend s'il
-                    // porte encore le nom publié.
-                    const name = (c.renameTo && oldEntry && local.name === oldEntry.name) ? c.renameTo : local.name;
+                    // propose le nouveau (« Nom » dans la liste) ; on le prend si le
+                    // circuit porte encore le nom que le diff a jugé (`renameFrom`,
+                    // depuis le 19/12/2026 ; avant, le nom publié seulement).
+                    const judged = c.renameFrom !== undefined ? c.renameFrom : oldEntry?.name;
+                    const name = (c.renameTo && judged !== undefined && local.name === judged) ? c.renameTo : local.name;
 
                     // Nom = fichier GPX : refusé s'il est déjà pris par un autre circuit
                     // (index publié ou circuit local), casse et accents ignorés. Sans ce

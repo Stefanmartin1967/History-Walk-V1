@@ -52,6 +52,17 @@ export function getActiveCircuit() {
 }
 
 /**
+ * Ce circuit enregistré se modifie-t-il en place ? Le sien, ou un officiel pour
+ * l'admin (un user qui modifie un officiel en fait une copie, cf. convertToDraft).
+ * @param {string|number|null|undefined} id
+ * @returns {boolean} false aussi pour un circuit introuvable ou un brouillon.
+ */
+export function canEditCircuitInPlace(id) {
+    if (!findCircuitById(id)) return false;
+    return !!state.isAdmin || !(state.officialCircuits || []).some(c => String(c.id) === String(id));
+}
+
+/**
  * Fusionne l'entrée d'index d'un circuit officiel avec sa copie locale (IDB).
  *
  * Le local prime — c'est ainsi qu'une édition admin pas encore publiée reste

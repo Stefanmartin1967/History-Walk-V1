@@ -65,7 +65,6 @@ vi.mock('../src/data.js', () => ({
     getPoiId: vi.fn(),
     getPoiName: vi.fn(),
     addPoiFeature: vi.fn(),
-    addPendingPoiFeature: vi.fn()
 }));
 
 vi.mock('../src/lucide-icons.js', () => ({
@@ -224,10 +223,10 @@ describe('onHwBack (bouton Back Android)', () => {
             expect(pushMobileLevel).not.toHaveBeenCalled();
         });
 
-        it('« Ajout » : la carte, puis « Nouveau lieu » sur elle (PR 8)', () => {
-            switchMobileView('add-poi');
+        it('« Note » : la carte, puis la feuille « Nouvelle note » sur elle', () => {
+            switchMobileView('note');
 
-            expect(goHomeMap).toHaveBeenCalledWith('add');
+            expect(goHomeMap).toHaveBeenCalledWith('note');
             expect(pushMobileLevel).not.toHaveBeenCalled();
         });
 

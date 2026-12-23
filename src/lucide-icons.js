@@ -29,7 +29,7 @@ import {
     GitMerge, // fusion d'un candidat Scout dans le lieu qu'il double (poi-duplicate.js)
 
     // Carte & circuit
-    Map, MapPin, MapPinOff, MapPinPlus, Route, Split, Globe, Compass, Navigation,
+    Map, MapPin, MapPinOff, MapPinPlus, NotebookPen, Route, Split, Globe, Compass, Navigation,
     Waypoints, // points de passage (routing in-app niveau 2)
     Layers,    // calque de référence (routing in-app PR3)
     Settings2, Monitor, // comparateur d'itinéraire : « Ajuster », moteur BRouter de ce PC
@@ -52,9 +52,10 @@ import {
 
     // Catégories POI (map.js iconMap)
     CircleHelp, Hotel, CarTaxiFront,
+    Car, // « Itinéraire » vers le départ d'un circuit (suivi, écran du circuit)
 
-    // Suivi GPS mobile (wake lock chip)
-    Sun,
+    // Suivi GPS mobile (wake lock chip ; le son hors du tracé coupé)
+    Sun, VolumeX,
 
     // UI & layout
     Pencil, Edit3, Printer, Palette, Languages, Paperclip, BookOpen,
@@ -104,7 +105,7 @@ export const appIcons = {
     Archive,
     GitMerge, // fusion d'un candidat Scout dans le lieu qu'il double (poi-duplicate.js)
 
-    Map, MapPin, MapPinOff, MapPinPlus, Route, Split, Globe, Compass, Navigation, Waypoints, Layers, Settings2, Monitor,
+    Map, MapPin, MapPinOff, MapPinPlus, NotebookPen, Route, Split, Globe, Compass, Navigation, Waypoints, Layers, Settings2, Monitor,
 
     Camera, Image, ImageOff, ImagePlus, ImageDown, ImageUp,
     Mic, MicOff, Volume2, Play,
@@ -118,9 +119,9 @@ export const appIcons = {
     Award, Trophy, Star, StarOff, Rocket, Sparkles, Zap, Crown,
     Bird, Flame, Snowflake, PawPrint, Mountain, Dog, Sprout, Feather, Footprints,
 
-    CircleHelp, Hotel, CarTaxiFront,
+    CircleHelp, Hotel, CarTaxiFront, Car,
 
-    Sun,
+    Sun, VolumeX,
 
     Pencil, Edit3, Printer, Palette, Languages, Paperclip, BookOpen,
     Clock, Calendar, CalendarCheck, CalendarOff, CalendarArrowUp, CalendarArrowDown,

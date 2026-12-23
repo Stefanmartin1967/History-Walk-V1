@@ -413,7 +413,7 @@
    moins panneau latéral), pas celle de la fenêtre. Une container query mesure
    la largeur UTILE (sans les 2 × 16 px de marge de .topbar) :
      large  ≥ 1100 px utiles (barre ≥ 1132) : barre complète (1920 × …)
-     moyen  900–1099 px utiles (barre 932–1131) : « Filtres » et « GOD MODE »
+     moyen  900–1099 px utiles (barre 932–1131) : « Filtres » et « Admin »
             en icône (1366 → 924 utiles, 1536 → 1043)
      étroit < 900 px utiles (barre < 932) : loupe + bouton « Lecture »
             (1280 → 864, 1024 → 612)
@@ -474,8 +474,18 @@
         margin-left: 0;
     }
     #hw-topbar-filters-label,
-    #btn-admin-menu span {
+    #btn-admin .admin-label {
         display: none;
+    }
+    .topbar #btn-admin {
+        width: var(--control-h-md);
+        padding: 0;
+    }
+    /* Le compteur se pose sur le coin de l'icône, comme celui des Filtres. */
+    .topbar #btn-admin .admin-count {
+        position: absolute;
+        top: var(--space-2xs);
+        right: var(--space-2xs);
     }
     .topbar .btn.hw-topbar-filters-btn {
         width: var(--control-h-md);

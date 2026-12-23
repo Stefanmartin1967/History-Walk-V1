@@ -1,160 +1,95 @@
-import { state } from './state.js';
-import { getRealDistance, getOrthodromicDistance, isCandidate } from './utils.js';
+import { state, getActiveDestinationName } from './state.js';
+import { getRealDistance, getOrthodromicDistance, isCandidate, getDerivedZone, escapeHtml } from './utils.js';
 import { getPoiId } from './data.js';
 import { isShownToUser } from './poi-visibility.js';
 import { openHwModal } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
+import { renderMedal, ensureMedalDefs, medalDefsMarkup } from './carnet-medal.js';
 import explorerCardCssUrl from '../style/explorer-card.css?url';
 
-// --- 0. RANGS GLOBAUX (Basé sur % Global = Distance% × POI% / 100) ---
-// pctGlobal = (distancePercent * poiPercent) / 100  → 0-100%
-// Système "hardcore" : il faut exceller sur BOTH axes pour atteindre les hauts rangs
-export const GLOBAL_RANKS = [
-    { min: 90, title: "Lueur d'Éternité" },
-    { min: 80, title: "Souffle Céleste" },
-    { min: 70, title: "Sagesse des Sables" },
-    { min: 60, title: "Regard d'Horizon" },
-    { min: 50, title: "Sillage d'Argent" },
-    { min: 40, title: "Âme Vagabonde" },
-    { min: 30, title: "Cœur Vaillant" },
-    { min: 20, title: "Esprit Curieux" },
-    { min: 10, title: "Petite Étincelle" },
-    { min: 0, title: "Premier Souffle" }
+// --- MON CARNET DE VOYAGE : LES RANGS (refonte du 19/12/2026) ---
+// Décisions dans « Mon Carnet de Voyage - note de conception.md » (Documentation).
+// - Tout se compte PAR DESTINATION (les circuits et les lieux chargés sont ceux
+//   de la destination ouverte).
+// - Plus de pourcentage de km ni de rang global : chaque circuit publié faisait
+//   baisser le rang de tout le monde. Deux rangs sur des PALIERS FIXES, les
+//   mêmes pour toutes les destinations.
+// - Le rang se recalcule à chaque ouverture, sans mémoire du meilleur rang :
+//   il peut baisser (circuit décoché, fiche supprimée), c'est voulu.
+
+// Rang de marcheur : km des circuits marqués « faits ». Le premier rang
+// s'obtient au premier circuit fait, quelle que soit sa longueur (min: 0).
+export const WALKER_RANKS = [
+    { min: 0, key: 'colibri', title: 'Colibri', the: 'le ', phrase: 'Le plus petit, mais déjà en route.' },
+    { min: 10, key: 'herisson', title: 'Hérisson', the: 'le ', phrase: 'Pas après pas, sans te presser.' },
+    { min: 20, key: 'renard', title: 'Renard', the: 'le ', phrase: 'Tu connais déjà les bons raccourcis.' },
+    { min: 35, key: 'lynx', title: 'Lynx', the: 'le ', phrase: "Rien n'échappe à ton regard." },
+    { min: 50, key: 'chamois', title: 'Chamois', the: 'le ', phrase: 'Les montées ne te font plus peur.' },
+    { min: 75, key: 'loup', title: 'Loup', the: 'le ', phrase: 'Tu marches loin et tu tiens la distance.' },
+    { min: 100, key: 'cerf', title: 'Grand Cerf', the: 'le ', phrase: 'Cent kilomètres : la forêt te salue.' },
+    { min: 150, key: 'ours', title: 'Ours', the: "l'", phrase: 'Une force tranquille, des journées entières à pied.' },
+    { min: 200, key: 'aigle', title: 'Aigle Royal', the: "l'", phrase: 'Tu vois le pays de très haut.' },
+    { min: 300, key: 'phenix', title: 'Phénix', the: 'le ', phrase: 'Trois cents kilomètres. Tu renais à chaque départ.' },
 ];
 
-// --- 1. LES ANIMAUX (Basé sur % Distance Officielle) ---
-// 10 Paliers de 10%
-export const ANIMAL_RANKS = [
-    { min: 90, title: "Phénix", icon: "flame", description: "Légendaire" },
-    { min: 80, title: "Aigle Royal", icon: "bird", description: "Vue d'ensemble sur l'île" },
-    { min: 70, title: "Ours Polaire", icon: "snowflake", description: "Un marcheur confirmé" },
-    { min: 60, title: "Grand Cerf", icon: "crown", description: "Majestueux" },
-    { min: 50, title: "Loup", icon: "paw-print", description: "L'endurance s'installe" },
-    { min: 40, title: "Chamois", icon: "mountain", description: "On grimpe en compétence" },
-    { min: 30, title: "Lynx", icon: "eye", description: "L'agilité augmente" },
-    { min: 20, title: "Renard", icon: "dog", description: "On sort des sentiers battus" },
-    { min: 10, title: "Hérisson", icon: "sprout", description: "On commence à explorer" },
-    { min: 0, title: "Colibri", icon: "feather", description: "Les premiers pas" }
+// Rang d'explorateur : nombre de lieux vus.
+export const EXPLORER_RANKS = [
+    { min: 1, key: 'bois', title: 'Bois', the: 'le ', phrase: 'Ton premier lieu, ta première trace.' },
+    { min: 10, key: 'pierre', title: 'Pierre', the: 'la ', phrase: 'Tes visites prennent racine.' },
+    { min: 20, key: 'cuivre', title: 'Cuivre', the: 'le ', phrase: 'Le métal commence à briller.' },
+    { min: 35, key: 'bronze', title: 'Bronze', the: 'le ', phrase: 'Tu sais où poser les yeux.' },
+    { min: 50, key: 'acier', title: 'Acier', the: "l'", phrase: 'Solide, curieux, infatigable.' },
+    { min: 75, key: 'argent', title: 'Argent', the: "l'", phrase: 'Ta collection prend de la valeur.' },
+    { min: 100, key: 'or', title: 'Or', the: "l'", phrase: 'Cent lieux : un vrai trésor.' },
+    { min: 150, key: 'emeraude', title: 'Émeraude', the: "l'", phrase: "Tu vois ce que d'autres ne voient pas." },
+    { min: 200, key: 'saphir', title: 'Saphir', the: 'le ', phrase: "Un regard d'une rare profondeur." },
+    { min: 300, key: 'diamant', title: 'Diamant', the: 'le ', phrase: "Le patrimoine n'a plus de secret pour toi." },
 ];
 
-// --- 2. LES MATIÈRES (Basé sur % POIs Visités) ---
-// 10 Paliers de 10%
-export const MATERIAL_RANKS = [
-    { min: 90, title: "Diamant", color: "#b9f2ff", cssClass: "rank-diamond" },
-    { min: 80, title: "Saphir", color: "#0F52BA", cssClass: "rank-sapphire" },
-    { min: 70, title: "Cristal", color: "#e6e6fa", cssClass: "rank-crystal" },
-    { min: 60, title: "Or", color: "#FFD700", cssClass: "rank-gold" },
-    { min: 50, title: "Argent", color: "#C0C0C0", cssClass: "rank-silver" },
-    { min: 40, title: "Acier", color: "#434B4D", cssClass: "rank-steel" },
-    { min: 30, title: "Bronze", color: "#CD7F32", cssClass: "rank-bronze" },
-    { min: 20, title: "Cuivre", color: "#B87333", cssClass: "rank-copper" },
-    { min: 10, title: "Pierre", color: "#888888", cssClass: "rank-stone" },
-    { min: 0, title: "Bois", color: "#8B4513", cssClass: "rank-wood" }
-];
+// Au-delà du Diamant (300 lieux), un carat de plus tous les 300 lieux :
+// « Diamant · 2 carats » à 600, 3 à 900… Même règle partout : Djerba (≈ 450
+// lieux) ne l'atteint simplement jamais.
+const CARAT_STEP = 300;
 
-export function calculateStats() {
-    // 1. POIs Visités (Base de référence pour la Gamification)
-    // Sur les lieux MONTRÉS à l'utilisateur (isShownToUser) : ni supprimés, ni
-    // « Existence à confirmer » masqués — avant le 18/10/2026, un visiteur avait
-    // 16 lieux invisibles dans son total et ne pouvait jamais atteindre 100 %.
-    // Les visités sont pris dans le même ensemble (jamais plus que le total).
-    // Les captures Scout à curer (candidats) n'y entrent pas non plus : ce ne
-    // sont pas encore des lieux d'Heripia (23/11/2026 : PC admin à 483 lieux,
-    // téléphone à 453, l'écart = 30 captures Djerba gardées sur le PC).
-    const shownFeatures = state.loadedFeatures.filter((f) => isShownToUser(f) && !isCandidate(f));
-    const totalPois = shownFeatures.length;
+// Destinations où « x % de l'île » a un sens. En Wallonie (≈ 2 700 lieux), un
+// pourcentage global resterait minuscule et découragerait.
+const ISLAND_MAP_IDS = new Set(['djerba']);
+const NOT_A_ZONE = new Set(['Hors zone', 'A définir']);
 
-    // Visité = coché « vu », rien d'autre (même chiffre que le menu du téléphone).
-    // Cocher « fait » sur un circuit coche déjà « vu » sur ses lieux du moment
-    // (visitedByCircuits, 09/2026). Jusqu'au 23/11/2026, le carnet comptait EN
-    // PLUS tous les lieux ACTUELS des circuits faits : un lieu ajouté au circuit
-    // après coup passait pour visité (carnet 86, menu 78 chez Stefan).
-    const visitedPois = shownFeatures
-        .filter((f) => state.userData[getPoiId(f)]?.vu)
-        .length;
+const round1 = (n) => Math.round(n * 10) / 10;
 
-    // Refonte Mon Espace V2 (14/05/2026) : un circuit caché (`hiddenCircuitIds`)
-    // n'entre pas dans le total des km objectifs.
-    const hiddenIds = state.hiddenCircuitIds || [];
-    const officialCircuits = (state.officialCircuits || [])
-        .filter(c => !hiddenIds.includes(String(c.id)));
-    const poiPercent = totalPois > 0 ? Math.round((visitedPois / totalPois) * 100) : 0;
+/** « de Bois », « d'Argent », « d'Émeraude » (titre du rang combiné). */
+function withDe(rank) {
+    return rank.the === "l'" ? `d'${rank.title}` : `de ${rank.title}`;
+}
 
-    // 2. Calculs Officiels (Distance)
-    // On réutilise la variable 'officialCircuits' déjà déclarée plus haut
-    let totalOfficialCircuitsAvailable = officialCircuits.length;
-    let totalOfficialDistanceAvailable = 0;
+/** « pour le Loup », « pour l'Ours », « pour la Pierre ». */
+function forRank(rank) {
+    return `pour ${rank.the || ''}${rank.title}`;
+}
 
-    officialCircuits.forEach(c => {
-        totalOfficialDistanceAvailable += getCircuitDistance(c);
-    });
-
-    // Convertir en KM pour affichage, mais garder mètres pour calcul précis
-    const totalOfficialKmAvailable = parseFloat((totalOfficialDistanceAvailable / 1000).toFixed(1));
-
-    // 3. Performance Joueur (Sur contenu officiel uniquement)
-    let userOfficialCircuits = 0;
-    let userOfficialDistance = 0;
-
-    officialCircuits.forEach(c => {
-        // Circuit terminé ?
-        if (state.officialCircuitsStatus[String(c.id)]) {
-            userOfficialCircuits++;
-            userOfficialDistance += getCircuitDistance(c);
-        }
-    });
-
-    const userOfficialKm = parseFloat((userOfficialDistance / 1000).toFixed(1));
-
-    // 4. Calculs XP (Pondération Dynamique - LEGACY SUPPORT)
-    let xpDistance = 0;
-    if (totalOfficialDistanceAvailable > 0) {
-        xpDistance = (userOfficialDistance / totalOfficialDistanceAvailable) * 10000;
+/** Rang atteint pour une valeur, ou null sous le premier palier. */
+function rankFor(list, value) {
+    let found = null;
+    for (const r of list) {
+        if (value >= r.min) found = r;
+        else break;
     }
+    return found;
+}
 
-    // On garde xpCircuits pour le "XP Total" legacy, même si on change l'affichage "Matière"
-    let xpCircuits = 0;
-    if (totalOfficialCircuitsAvailable > 0) {
-        xpCircuits = (userOfficialCircuits / totalOfficialCircuitsAvailable) * 10000;
-    }
-
-    const totalXP = Math.round(xpDistance + xpCircuits);
-
-    // 5. Détermination des Rangs
-    const distancePercent = totalOfficialDistanceAvailable > 0
-        ? (userOfficialDistance / totalOfficialDistanceAvailable) * 100
-        : 0;
-
-    const circuitPercent = totalOfficialCircuitsAvailable > 0
-        ? (userOfficialCircuits / totalOfficialCircuitsAvailable) * 100
-        : 0;
-
-    const animalRank = getRank(ANIMAL_RANKS, distancePercent);
-    // CHANGEMENT ICI : Le rang Matière dépend désormais du % de POIs visités
-    const materialRank = getRank(MATERIAL_RANKS, poiPercent);
-    // Rang global basé sur le score combiné (même formule que la modale)
-    const pctGlobal = (distancePercent * poiPercent) / 100;
-    const globalRank = getRank(GLOBAL_RANKS, pctGlobal);
-
-    return {
-        visitedPois,
-        totalPois,
-        poiPercent,
-
-        // Données Brutes
-        userOfficialCircuits,
-        totalOfficialCircuitsAvailable,
-        userOfficialKm,
-        totalOfficialKmAvailable,
-
-        // XP & Rangs (Legacy)
-        totalXP,
-        globalRank,
-        animalRank,
-        materialRank,
-        distancePercent,
-        circuitPercent
-    };
+/**
+ * Progression vers le palier suivant : rang atteint, palier suivant, ce qui
+ * manque, et la part du chemin faite entre les deux paliers (0–100).
+ */
+function stepProgress(list, value, rank) {
+    const idx = rank ? list.indexOf(rank) : -1;
+    const next = list[idx + 1] || null;
+    if (!next) return { next: null, remaining: 0, progress: 100 };
+    const from = rank ? rank.min : 0;
+    const span = next.min - from;
+    const progress = span > 0 ? Math.max(0, Math.min(100, ((value - from) / span) * 100)) : 0;
+    return { next, remaining: round1(Math.max(0, next.min - value)), progress };
 }
 
 function getCircuitDistance(circuit) {
@@ -173,210 +108,450 @@ function getCircuitDistance(circuit) {
     return getOrthodromicDistance(circuitFeatures);
 }
 
-function getRank(rankList, value) {
-    // Liste triée par min décroissant
-    return rankList.find(r => value >= r.min) || rankList[rankList.length - 1];
+/** Km des circuits faits de la destination ouverte, officiels et perso. */
+function computeWalker() {
+    let officialM = 0;
+    let ownM = 0;
+    let circuitsDone = 0;
+
+    // Un circuit fait compte pour sa longueur entière, une seule fois. Les
+    // circuits cachés (« Cacher un circuit ») comptent aussi : on les a
+    // parcourus (décision du 19/12/2026, la fonction reste hors du Carnet).
+    for (const c of state.officialCircuits || []) {
+        if (state.officialCircuitsStatus?.[String(c.id)] === true) {
+            circuitsDone++;
+            officialM += getCircuitDistance(c);
+        }
+    }
+    // Circuits perso : un circuit créé dans Heripia est un circuit Heripia ;
+    // le « fait » est sur l'honneur dans les deux cas (décision du 19/12/2026).
+    // state.myCircuits ne contient plus les officiels (filtrés au démarrage).
+    for (const c of state.myCircuits || []) {
+        if (c.isDeleted || c.isOfficial || c.isCompleted !== true) continue;
+        circuitsDone++;
+        ownM += getCircuitDistance(c);
+    }
+
+    const km = round1((officialM + ownM) / 1000);
+    const ownKm = round1(ownM / 1000);
+    const rank = circuitsDone > 0 ? rankFor(WALKER_RANKS, km) : null;
+    return { km, ownKm, circuitsDone, rank, ...stepProgress(WALKER_RANKS, km, rank) };
 }
 
-// --- AFFICHAGE MODALE ---
+/** Lieux vus de la destination ouverte, rang, carats et zones. */
+function computeExplorer() {
+    // Les lieux MONTRÉS à l'utilisateur (isShownToUser) : ni supprimés, ni
+    // « Caché aux visiteurs » masqués (avant le 18/10/2026, un visiteur avait
+    // 16 lieux invisibles dans son total). Les captures Scout à curer
+    // (candidats) n'y entrent pas : ce ne sont pas encore des lieux d'Heripia.
+    const shown = state.loadedFeatures.filter((f) => isShownToUser(f) && !isCandidate(f));
+
+    // Vu = coché « vu », rien d'autre (même chiffre que le menu du téléphone).
+    // Cocher « fait » sur un circuit coche déjà « vu » sur ses lieux du moment.
+    const byZone = new Map();
+    let seen = 0;
+    for (const f of shown) {
+        const isSeen = !!state.userData[getPoiId(f)]?.vu;
+        if (isSeen) seen++;
+        const zone = (getDerivedZone(f) || '').trim();
+        // « Hors zone » (lieu hors des quartiers) et « A définir » (quartiers
+        // pas chargés) ne sont pas des zones : le lieu compte, sans ligne de zone.
+        if (!zone || NOT_A_ZONE.has(zone)) continue;
+        const z = byZone.get(zone) || { name: zone, seen: 0, total: 0 };
+        z.total++;
+        if (isSeen) z.seen++;
+        byZone.set(zone, z);
+    }
+
+    // Les zones où l'on a vu au moins un lieu, chacune avec son %, calculé à
+    // l'affichage : une fiche ajoutée ne fait baisser que sa zone, et un
+    // redécoupage des zones (Namur) ne casse rien.
+    const zones = [...byZone.values()]
+        .filter((z) => z.seen > 0)
+        .map((z) => ({ ...z, percent: Math.floor((z.seen / z.total) * 100), complete: z.seen === z.total }))
+        .sort((a, b) => (b.percent - a.percent) || (b.seen - a.seen) || a.name.localeCompare(b.name, 'fr'));
+
+    const total = shown.length;
+    const rank = rankFor(EXPLORER_RANKS, seen);
+    const carats = seen >= 2 * CARAT_STEP ? Math.floor(seen / CARAT_STEP) : 0;
+
+    let progress = stepProgress(EXPLORER_RANKS, seen, rank);
+    if (!progress.next && rank) {
+        // Diamant atteint : le palier suivant est le carat suivant.
+        const reached = Math.max(1, Math.floor(seen / CARAT_STEP));
+        const nextMin = (reached + 1) * CARAT_STEP;
+        progress = {
+            next: { min: nextMin, title: `Diamant · ${reached + 1} carats`, the: 'le ' },
+            remaining: nextMin - seen,
+            progress: ((seen - reached * CARAT_STEP) / CARAT_STEP) * 100,
+        };
+    }
+
+    const mapId = state.currentMapId || state.destinations?.activeMapId;
+    const wholePercent = ISLAND_MAP_IDS.has(mapId) && total > 0
+        ? Math.floor((seen / total) * 100)
+        : null;
+
+    return {
+        seen,
+        total,
+        rank,
+        carats,
+        zones,
+        completeZones: zones.filter((z) => z.complete),
+        wholePercent,
+        ...progress,
+    };
+}
+
+/** « Loup d'Argent », « Colibri de Diamant · 2 carats », ou null au niveau zéro. */
+export function rankTitle(walkerRank, explorerRank, carats = 0) {
+    if (!walkerRank || !explorerRank) return null;
+    const suffix = carats > 0 ? ` · ${carats} carats` : '';
+    return `${walkerRank.title} ${withDe(explorerRank)}${suffix}`;
+}
+
+export function calculateStats() {
+    const walker = computeWalker();
+    const explorer = computeExplorer();
+    return {
+        walker,
+        explorer,
+        title: rankTitle(walker.rank, explorer.rank, explorer.carats),
+    };
+}
+
+// --- AFFICHAGE : MON CARNET DE VOYAGE ---
+// Maquette Claude Design du 19/12/2026, version « A · médaillon en tête » :
+// le médaillon et le titre, puis les km, puis les lieux et les zones.
+// Tout sur les jetons du thème (style/explorer-card.css) ; seules les teintes
+// des matières, DANS le médaillon, sont fixes.
+
+const ZONES_SHOWN = 5;
+
+const nf = (n) => n.toLocaleString('fr-FR');
+const plural = (n, one, many) => `${nf(n)} ${n > 1 ? many : one}`;
+
+function walkerGoal(w) {
+    if (!w.rank) return `Ton premier circuit te fera ${w.next.title}.`;
+    if (!w.next) return 'Tu as atteint le plus haut rang.';
+    return `Encore ${nf(w.remaining)} km ${forRank(w.next)}`;
+}
+
+function explorerGoal(e) {
+    if (!e.rank) return `Ton premier lieu vu te fera ${e.next.title}.`;
+    return `Encore ${plural(e.remaining, 'lieu', 'lieux')} ${forRank(e.next)}`;
+}
+
+/** Le titre et la ligne qui l'accompagne, y compris au niveau zéro. */
+function headings({ walker, explorer, title }) {
+    if (title) return { main: title, sub: '' };
+    if (walker.rank) return { main: walker.rank.title, sub: 'Ton premier lieu t\'attend' };
+    if (explorer.rank) return { main: explorer.rank.title, sub: 'Ton premier circuit t\'attend' };
+    return { main: 'Ton premier circuit t\'attend', sub: 'Ton premier lieu t\'attend' };
+}
+
+function medalFor({ walker, explorer, title }, size) {
+    return renderMedal({
+        animal: walker.rank?.key || null,
+        material: explorer.rank?.key || null,
+        carats: explorer.carats,
+        size,
+        label: title || 'Pas encore de rang',
+    });
+}
+
+function bar(progress, extraClass = '') {
+    const pct = Math.round(Math.max(0, Math.min(100, progress)));
+    return `<div class="carnet-bar${extraClass}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-width="${pct}"></i></div>`;
+}
+
+function zoneRow(z) {
+    return `<li class="carnet-zone">
+        <span class="carnet-zone-name">${escapeHtml(z.name)}</span>
+        ${bar(z.percent, ' is-thin')}
+        <span class="carnet-zone-pct">${z.percent} %</span>
+    </li>`;
+}
+
+function zonesSection(e) {
+    if (e.zones.length === 0) return '';
+    const complete = e.completeZones;
+    const completeBox = complete.length > 0 ? `
+        <div class="carnet-complete">
+            <i data-lucide="check"></i>
+            <div><strong>${plural(complete.length, 'zone complète', 'zones complètes')}</strong><br>
+            <span>${escapeHtml(complete.map(z => z.name).join(', '))}</span></div>
+        </div>` : '';
+    const head = e.zones.slice(0, ZONES_SHOWN);
+    const rest = e.zones.slice(ZONES_SHOWN);
+    const more = rest.length > 0 ? `
+        <ul class="carnet-zones" id="carnet-zones-more" hidden>${rest.map(zoneRow).join('')}</ul>
+        <button type="button" class="carnet-toggle" id="carnet-zones-toggle" aria-expanded="false" aria-controls="carnet-zones-more"
+            data-more="Voir ${rest.length > 1 ? `les ${rest.length} autres zones` : 'l\'autre zone'}">
+            <span>Voir ${rest.length > 1 ? `les ${rest.length} autres zones` : 'l\'autre zone'}</span><i data-lucide="chevron-down"></i>
+        </button>` : '';
+    return `
+        <div class="carnet-zones-block">
+            <div class="carnet-zones-head"><div class="carnet-zones-title">Tes zones</div><span>${plural(e.zones.length, 'visitée', 'visitées')}</span></div>
+            ${completeBox}
+            <ul class="carnet-zones">${head.map(zoneRow).join('')}</ul>
+            ${more}
+        </div>`;
+}
+
+function carnetHtml(stats) {
+    const { walker, explorer } = stats;
+    const h = headings(stats);
+    const isZero = !walker.rank && !explorer.rank;
+    const destination = getActiveDestinationName();
+    const furet = isZero
+        ? `<img class="carnet-furet" src="${import.meta.env?.BASE_URL || './'}icons/icon-192.png" alt="Le furet d'Heripia" width="72" height="72">`
+        : '';
+
+    const rankSection = `
+        <section class="carnet-rank" aria-label="Ton rang">
+            ${destination ? `<div class="carnet-meta">${escapeHtml(destination)}</div>` : ''}
+            <div class="carnet-medal-wrap"><button type="button" class="carnet-medal-btn" data-carnet-ranks aria-label="${escapeHtml(h.main)} — voir tous les rangs">${medalFor(stats, isZero ? 128 : 152)}</button>${furet}</div>
+            <h2 class="carnet-title${isZero ? ' is-zero' : ''}">${escapeHtml(h.main)}</h2>
+            ${h.sub ? `<div class="carnet-subtitle">${escapeHtml(h.sub)}</div>` : ''}
+            <button type="button" class="carnet-link" data-carnet-ranks>Voir tous les rangs<i data-lucide="chevron-right"></i></button>
+        </section>`;
+    if (isZero) return `<div class="carnet">${rankSection}</div>`;
+
+    const own = walker.ownKm > 0 ? `dont ${nf(walker.ownKm)} sur tes propres circuits` : '';
+    const wholeLine = explorer.wholePercent !== null ? `<div class="carnet-whole">${explorer.wholePercent} % de l'île</div>` : '';
+
+    return `<div class="carnet">
+        ${rankSection}
+        <section class="carnet-block">
+            <div class="carnet-block-head"><i data-lucide="footprints"></i><span class="carnet-meta">Marcheur</span></div>
+            <div class="carnet-figure"><span class="carnet-big">${nf(walker.km)} km</span>${own ? `<span class="carnet-detail">${own}</span>` : ''}</div>
+            ${bar(walker.rank ? walker.progress : 0)}
+            <div class="carnet-goal">${escapeHtml(walkerGoal(walker))}</div>
+        </section>
+        <section class="carnet-block">
+            <div class="carnet-block-head"><i data-lucide="map-pin"></i><span class="carnet-meta">Explorateur</span></div>
+            <div class="carnet-figure"><span class="carnet-big">${plural(explorer.seen, 'lieu', 'lieux')}</span><span class="carnet-detail">vus</span></div>
+            ${bar(explorer.rank ? explorer.progress : 0)}
+            <div class="carnet-goal">${escapeHtml(explorerGoal(explorer))}</div>
+            ${wholeLine}
+            ${zonesSection(explorer)}
+        </section>
+    </div>`;
+}
+
+/** La carte imprimée (A6, papier blanc), indépendante du thème choisi. */
+function printCardHtml(stats) {
+    const { walker, explorer } = stats;
+    const h = headings(stats);
+    const destination = getActiveDestinationName();
+    const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const lines = [];
+    if (walker.rank) {
+        const own = walker.ownKm > 0 ? `, dont ${nf(walker.ownKm)} sur mes propres circuits` : '';
+        lines.push(`<div><strong>${nf(walker.km)} km</strong>${own}</div>`);
+    }
+    if (explorer.rank) {
+        const where = explorer.zones.length > 0 ? ` vus dans ${plural(explorer.zones.length, 'zone', 'zones')}` : ' vus';
+        lines.push(`<div><strong>${plural(explorer.seen, 'lieu', 'lieux')}</strong>${where}</div>`);
+        if (explorer.completeZones.length > 0) {
+            lines.push(`<div>${plural(explorer.completeZones.length, 'zone complète', 'zones complètes')} : ${escapeHtml(explorer.completeZones.map(z => z.name).join(', '))}</div>`);
+        }
+    }
+    return `<div class="carnet-print">
+        <div class="carnet-print-medal">${medalFor(stats, 150)}<div class="carnet-print-meta">Marcheur · Explorateur</div></div>
+        <div class="carnet-print-text">
+            <div class="carnet-print-meta">Mon Carnet de Voyage</div>
+            ${destination ? `<div class="carnet-print-dest">${escapeHtml(destination)}</div>` : ''}
+            <div class="carnet-print-title">${escapeHtml(h.main)}</div>
+            ${h.sub ? `<div class="carnet-print-sub">${escapeHtml(h.sub)}</div>` : ''}
+            ${lines.length ? `<div class="carnet-print-lines">${lines.join('')}</div>` : ''}
+            <div class="carnet-print-foot">heripia.com · ${today}</div>
+        </div>
+    </div>`;
+}
 
 export async function showStatisticsModal() {
     const stats = calculateStats();
+    ensureMedalDefs();
 
-    // Configuration conforme à la demande utilisateur (ordre croissant)
-    const CONFIG = {
-        paliers: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
-        animaux: ["Colibri", "Hérisson", "Renard", "Lynx", "Chamois", "Loup", "Grand Cerf", "Ours Polaire", "Aigle Royal", "Phénix"],
-        matieres: ["Bois", "Pierre", "Cuivre", "Bronze", "Acier", "Argent", "Or", "Cristal", "Saphir", "Diamant"],
-        rangs: ["Premier Souffle", "Petite Étincelle", "Esprit Curieux", "Cœur Vaillant", "Âme Vagabonde", "Sillage d'Argent", "Regard d'Horizon", "Sagesse des Sables", "Souffle Céleste", "Lueur d'Éternité"]
-    };
-
-    // 1. Calculs Hardcore
-    const pctDist = Math.min(100, Math.max(0, stats.distancePercent));
-    // CHANGEMENT ICI : On utilise le pourcentage de POIs au lieu du pourcentage de Circuits
-    const pctPoi = Math.min(100, Math.max(0, stats.poiPercent));
-    const pctGlobal = (pctDist * pctPoi) / 100; // Système Hardcore : Distance * Exploration
-
-    // 2. Trouver les rangs (Logique utilisateur)
-    const getRankInfo = (pct, list) => {
-        let idx = -1;
-        for (let i = 0; i < CONFIG.paliers.length; i++) {
-            if (pct >= CONFIG.paliers[i]) {
-                idx = i;
-            } else {
-                break;
-            }
-        }
-        if (idx >= list.length) idx = list.length - 1;
-        if (idx < 0) idx = 0;
-
-        const nextGoal = (idx < list.length - 1) ? CONFIG.paliers[idx + 1] : 100;
-
-        return {
-            title: list[idx],
-            currentPct: pct,
-            nextGoalPct: nextGoal
-        };
-    };
-
-    const animal = getRankInfo(pctDist, CONFIG.animaux);
-    const matiere = getRankInfo(pctPoi, CONFIG.matieres);
-    const globalR = getRankInfo(pctGlobal, CONFIG.rangs);
-
-    // 3. Calculs des Barres de Progression (Objectif Prochain Palier)
-    // Si on est à 32% et le prochain palier est 40%, la barre doit être à (32/40)*100 = 80%
-    const pctDistBar = animal.nextGoalPct > 0 ? Math.min(100, (pctDist / animal.nextGoalPct) * 100) : 0;
-    const pctPoiBar = matiere.nextGoalPct > 0 ? Math.min(100, (pctPoi / matiere.nextGoalPct) * 100) : 0;
-
-    // Titre dynamique
-    const formatDe = (mot) => {
-        const voyelles = ['A', 'E', 'I', 'O', 'U', 'Y', 'É', 'È'];
-        if (voyelles.includes(mot.charAt(0).toUpperCase())) {
-            return `d'${mot}`;
-        }
-        return `de ${mot}`;
-    };
-    const finalTitle = `${animal.title} ${formatDe(matiere.title)}`;
-
-    // Avatar SVG (Inline)
-    const avatarSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-
-    // -- HTML --
-    // Styles de la carte explorateur : chargés globalement via style/explorer-card.css
-    const html = `
-    <div id="explorer-card-root">
-        <div class="explorer-card" id="explorer-card-print">
-            <div class="card-header">
-                <div class="avatar">
-                    ${avatarSvg}
-                </div>
-                <div class="title-area">
-                    <h2 id="dynamic-title">${finalTitle}</h2>
-                    <div id="global-rank-label" class="global-rank">Rang : ${globalR.title}</div>
-                </div>
-            </div>
-
-            <div class="stats-container">
-                <div class="stat-group">
-                    <div class="stat-label">
-                        <span id="label-animal">Distance (${animal.title})</span>
-                        <span id="val-distance">${stats.userOfficialKm} / ${stats.totalOfficialKmAvailable} km</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div id="bar-distance" class="progress-fill" data-width="${pctDistBar}"></div>
-                    </div>
-                    <div id="goal-distance" class="next-goal">Objectif : ${animal.nextGoalPct}%</div>
-                </div>
-
-                <div class="stat-group">
-                    <div class="stat-label">
-                        <span id="label-matiere">Lieux (${matiere.title})</span>
-                        <span id="val-circuits">${stats.visitedPois} / ${stats.totalPois}</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div id="bar-circuits" class="progress-fill" data-width="${pctPoiBar}"></div>
-                    </div>
-                    <div id="goal-circuits" class="next-goal">Objectif : ${matiere.nextGoalPct}%</div>
-                </div>
-            </div>
-
-            <div class="footer-stats">
-                <div>📍 <span id="footer-km">${(stats.totalOfficialKmAvailable - stats.userOfficialKm).toFixed(1)}</span> km à parcourir</div>
-                <div>🗺️ <span id="footer-circuits">${stats.totalPois - stats.visitedPois}</span> lieux à découvrir</div>
-            </div>
-        </div>
-
-        <div class="card-actions">
-            <button id="btn-print-card" class="action-btn-print">
-                <i data-lucide="printer"></i> Imprimer ma carte
-            </button>
-        </div>
-    </div>
-    `;
-
-    // Migration V2 : openHwModal md avec carte explorateur + bouton "Imprimer"
-    // dans le body. Footer = juste "Fermer". L'ancienne customClass
-    // 'gamification-modal' (max-width: 500px) devient inutile car size: 'md'
-    // donne 560px, suffisant pour la carte de 340px + paddings.
     const modalPromise = openHwModal({
-        size: 'md',
-        icon: 'award',
+        size: 'sm',
+        icon: 'book-open',
         title: 'Mon Carnet de Voyage',
-        body: html,
-        footer: null, // bouton "Fermer" générique
+        body: carnetHtml(stats),
+        footer: '<button type="button" class="btn btn-ghost carnet-print-btn" id="btn-print-card"><i data-lucide="printer"></i> Imprimer ma carte</button>',
     });
 
     // Bind après ouverture (DOM prêt)
     setTimeout(() => {
-        const bodyEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal-body');
-        if (bodyEl) {
-            // 1. Initialiser les icônes Lucide
-            createIcons({ icons: appIcons, root: bodyEl });
+        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
+        if (!modalEl) return;
+        createIcons({ icons: appIcons, root: modalEl });
 
-            // 2. Appliquer les largeurs des progress-fill via CSSOM (CSP-safe : data-width en template)
-            bodyEl.querySelectorAll('.progress-fill[data-width]').forEach(bar => {
-                bar.style.width = `${bar.dataset.width}%`;
+        // Largeurs des barres via le CSSOM (CSP sans 'unsafe-inline').
+        modalEl.querySelectorAll('.carnet-bar > i[data-width]').forEach(fill => {
+            fill.style.width = `${fill.dataset.width}%`;
+        });
+
+        const toggle = modalEl.querySelector('#carnet-zones-toggle');
+        const more = modalEl.querySelector('#carnet-zones-more');
+        if (toggle && more) {
+            toggle.addEventListener('click', () => {
+                const open = more.hidden;
+                more.hidden = !open;
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.querySelector('span').textContent = open ? 'Réduire' : toggle.dataset.more;
+                toggle.classList.toggle('is-open', open);
             });
-
-            // 3. Attacher l'événement d'impression
-            const btnPrint = bodyEl.querySelector('#btn-print-card');
-            if (btnPrint) {
-                btnPrint.addEventListener('click', () => {
-                    printCardElement();
-                });
-            }
         }
+
+        modalEl.querySelector('#btn-print-card')?.addEventListener('click', () => printCard(stats));
+        modalEl.querySelectorAll('[data-carnet-ranks]').forEach(el => {
+            el.addEventListener('click', () => showRankTable());
+        });
     }, 30);
 
     await modalPromise;
 }
 
-function printCardElement() {
-    const cardElement = document.getElementById('explorer-card-print');
-    if (!cardElement) return;
+// --- TOUS LES RANGS ---
+// Maquette Claude Design du 19/12/2026, « onglets » : le rang du moment en tête,
+// puis un onglet par échelle. Ouvert depuis le Carnet (lien ou médaillon), pour
+// tout le monde (avant : bouton « Rangs & XP » du menu admin seulement).
+// Côté marcheur, chaque animal est frappé dans TA matière ; côté explorateur,
+// chaque matière porte TON animal : on voit à quoi ressemblera ton médaillon.
 
+function rankRow(r, i, list, current, next, remaining, unit, medal) {
+    const idx = current ? list.indexOf(current) : -1;
+    let end = '';
+    if (i === idx) end = '<span class="ranks-pill">Ton rang</span>';
+    else if (i < idx) end = '<span class="ranks-done" aria-label="Atteint"><i data-lucide="check"></i></span>';
+    else if (list[i] === next && remaining > 0) end = `<span class="ranks-left">encore ${nf(remaining)} ${unit(remaining)}</span>`;
+    return `<li class="ranks-row${i === idx ? ' is-current' : ''}">
+        ${medal}
+        <div class="ranks-text">
+            <div class="ranks-line"><span class="ranks-name">${escapeHtml(r.title)}</span><span class="ranks-req">${escapeHtml(r.req)}</span></div>
+            <div class="ranks-phrase">${escapeHtml(r.phrase)}</div>
+        </div>
+        ${end}
+    </li>`;
+}
+
+function ranksHtml(stats) {
+    const { walker, explorer, title } = stats;
+    // Sans rang d'un côté, l'autre échelle se montre avec le premier rang.
+    const myMaterial = explorer.rank?.key || EXPLORER_RANKS[0].key;
+    const myAnimal = walker.rank?.key || WALKER_RANKS[0].key;
+    const destination = getActiveDestinationName();
+    const h = headings(stats);
+
+    const walkerRows = WALKER_RANKS.map((r, i) => rankRow(
+        { ...r, req: r.min === 0 ? 'au 1er circuit' : `dès ${r.min} km` }, i, WALKER_RANKS,
+        walker.rank, walker.next, walker.remaining, () => 'km',
+        renderMedal({ animal: r.key, material: myMaterial, size: 52, label: r.title }),
+    )).join('');
+    const explorerRows = EXPLORER_RANKS.map((r, i) => rankRow(
+        { ...r, req: r.min === 1 ? 'au 1er lieu' : `dès ${r.min} lieux` }, i, EXPLORER_RANKS,
+        explorer.rank, explorer.next, explorer.remaining, (n) => (n > 1 ? 'lieux' : 'lieu'),
+        renderMedal({ material: r.key, animal: myAnimal, size: 52, label: r.title }),
+    )).join('');
+
+    const carats = explorer.carats > 0
+        ? ` Tu en as ${plural(explorer.carats, 'carat', 'carats')} ; encore ${plural(explorer.remaining, 'lieu', 'lieux')} pour le suivant.`
+        : '';
+
+    return `<div class="ranks">
+        <div class="ranks-head">
+            ${medalFor(stats, 56)}
+            <div>
+                <div class="carnet-meta">${destination ? `${escapeHtml(destination)} · ` : ''}ton rang</div>
+                <div class="ranks-mine">${escapeHtml(title || h.main)}</div>
+            </div>
+        </div>
+        <div class="ranks-tabs" role="tablist" aria-label="Rangs">
+            <button type="button" role="tab" class="ranks-tab is-active" id="ranks-tab-w" aria-selected="true" aria-controls="ranks-panel-w" data-ranks-tab="w">Marcheur · km</button>
+            <button type="button" role="tab" class="ranks-tab" id="ranks-tab-e" aria-selected="false" aria-controls="ranks-panel-e" data-ranks-tab="e">Explorateur · lieux</button>
+        </div>
+        <div role="tabpanel" id="ranks-panel-w" aria-labelledby="ranks-tab-w">
+            <ul class="ranks-list">${walkerRows}</ul>
+        </div>
+        <div role="tabpanel" id="ranks-panel-e" aria-labelledby="ranks-tab-e" hidden>
+            <ul class="ranks-list">${explorerRows}</ul>
+            <div class="ranks-note">Au-delà de 300 lieux, le Diamant gagne un carat tous les 300 lieux : 2 carats à 600, 3 carats à 900…${carats}</div>
+        </div>
+    </div>`;
+}
+
+export function showRankTable() {
+    const stats = calculateStats();
+    ensureMedalDefs();
+
+    openHwModal({
+        size: 'sm',
+        title: 'Tous les rangs',
+        body: ranksHtml(stats),
+        footer: false,
+    });
+
+    setTimeout(() => {
+        const modalEl = document.querySelector('.hw-modal-overlay.is-active .hw-modal');
+        if (!modalEl) return;
+
+        // Retour au Carnet, à gauche du titre comme dans la maquette.
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'ranks-back';
+        back.setAttribute('aria-label', 'Retour au carnet');
+        back.innerHTML = '<i data-lucide="chevron-left"></i>';
+        back.addEventListener('click', () => showStatisticsModal());
+        modalEl.querySelector('.hw-modal-header')?.prepend(back);
+
+        createIcons({ icons: appIcons, root: modalEl });
+
+        const tabs = modalEl.querySelectorAll('[data-ranks-tab]');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    const on = t === tab;
+                    t.classList.toggle('is-active', on);
+                    t.setAttribute('aria-selected', String(on));
+                    modalEl.querySelector(`#ranks-panel-${t.dataset.ranksTab}`).hidden = !on;
+                });
+            });
+        });
+    }, 30);
+}
+
+function printCard(stats) {
     const iframe = document.createElement('iframe');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
+    iframe.className = 'carnet-print-frame';
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow.document;
 
-    // Write full HTML doc for correct rendering.
-    // Styles (card + print overrides + @page) chargés via explorer-card.css
-    // externe. La classe explorer-card-print-body sur <body> active les
-    // règles scopées @page/flex center/color-adjust pour ce contexte iframe.
-    // URL absolue via import.meta.env.BASE_URL → compatible GitHub Pages sub-path.
+    // Document complet : la feuille explorer-card.css (règles de la carte
+    // imprimée et @page), les définitions du médaillon, puis la carte.
+    // URL de la feuille via import ?url → compatible GitHub Pages sub-path.
     doc.open();
-    doc.write(`
-        <!DOCTYPE html>
-        <html>
+    doc.write(`<!DOCTYPE html>
+        <html lang="fr">
         <head>
-            <title>Impression Carte Explorateur</title>
+            <meta charset="utf-8">
+            <title>Mon Carnet de Voyage</title>
             <link rel="stylesheet" href="${explorerCardCssUrl}">
         </head>
-        <body class="explorer-card-print-body">
-            ${cardElement.outerHTML}
+        <body class="carnet-print-body">
+            ${medalDefsMarkup()}
+            ${printCardHtml(stats)}
         </body>
-        </html>
-    `);
+        </html>`);
     doc.close();
 
-    // Re-apply progress-fill widths via CSSOM : CSP style-src (sans 'unsafe-inline')
-    // strip les style="..." serialisés par outerHTML dans le HTML parsé. Les data-width
-    // attributs ne sont pas affectés, donc on reconstruit les largeurs inline post-parse.
-    doc.querySelectorAll('.progress-fill[data-width]').forEach(bar => {
-        bar.style.width = `${bar.dataset.width}%`;
-    });
-
-    // Image loading safety (if SVG relies on ext resources, which it doesn't, but good practice)
     setTimeout(() => {
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
-        setTimeout(() => document.body.removeChild(iframe), 2000); // Cleanup
+        setTimeout(() => iframe.remove(), 2000);
     }, 500);
 }

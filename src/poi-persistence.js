@@ -30,7 +30,7 @@ import { noteCandidateOriginals } from './candidate-edits.js';
 /**
  * Persiste `data` (paires champ→valeur) sur le POI `poiId`, en routant vers le
  * bon canal selon que le POI est custom ou de base. Ne fait QUE la persistance —
- * l'appelant garde ses effets propres (commitPendingPoi, log, toast, addToDraft,
+ * l'appelant garde ses effets propres (log, toast, addToDraft,
  * eventBus, applyFilters, refresh markers).
  *
  * @param {string} poiId

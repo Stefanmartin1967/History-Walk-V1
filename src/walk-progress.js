@@ -19,20 +19,42 @@
 // Le suivi de la nouvelle carte du téléphone (PR 5 du chantier « carte du
 // téléphone », plan validé par Stefan le 07/12/2026 : « Oui, on part ») passe
 // guideToStart : tant qu'on n'a pas rejoint le tracé, le tableau vise le départ
-// (« Départ à 2,1 km, vers l'est », décidé le 06/12) ; rejoint ailleurs qu'au
-// départ, il compte depuis ce point, et non la partie d'avant comme faite.
+// (« Départ à 2,1 km, vers l'est », décidé le 06/12).
+//
+// Rejoint loin du départ (essai de Stefan à la Belle-Motte, décidé le
+// 18/12/2026) : le tableau vise toujours le départ, et « Commencer ici » le
+// fait partir de là. Une boucle se fait alors en entier et finit où l'on a
+// commencé (« ça aide pour reprendre la voiture ») ; un aller simple compte
+// depuis ce point jusqu'à l'arrivée. Avant, le tracé rejoint n'importe où
+// faisait commencer là, et une boucle finissait à son départ officiel.
+//
+// Le départ et l'arrivée d'une boucle se touchent (essai de Stefan à Monceau,
+// 20/12/2026) : à 13h22, juste après le départ, « 4,1 km faits · Tous les lieux
+// sont passés » ; à 14h28, à l'arrivée, « 70 m faits · reste 4,2 km ». Arrivé
+// au départ par le tracé, la marche commençait 100 m avant lui ; en revenant
+// vers le château, on reculait de plus de 60 m, et la règle ne gardait que les
+// passages devant soi : la fin de la boucle. À l'arrivée, l'inverse : la fin du
+// tracé n'était plus assez proche pour compter, il ne restait que le début.
+// Maintenant : le passage le plus proche de la marche, un grand recul n'est pas
+// suivi (la progression attend qu'on revienne), et la marche commence à 30 m
+// du départ.
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
 export const OFF_TRACK_BACK_M = 35;
 // Une position peut reculer d'autant sur le tracé (GPS qui flotte, demi-tour
-// court) sans qu'on la croie revenue en arrière.
+// court) ; au-delà, la progression ne recule pas : elle attend qu'on revienne.
 const BACKTRACK_M = 60;
 // Écart toléré entre la projection la plus proche et une projection qui
 // prolonge la marche (chemins parallèles d'un aller-retour).
 const AMBIGUITY_M = 25;
 // Un lieu est « passé » quand on l'a dépassé d'autant le long du tracé.
 const PASSED_M = 15;
+// Le tracé rejoint à moins de tant de son départ : la marche commence. 100 m
+// jusqu'au 20/12/2026 : à Monceau, « ça s'est lancé trop tôt » (Stefan).
+const START_NEAR_M = 30;
+// Une boucle : l'arrivée du tracé à moins de tant de son départ.
+const LOOP_M = 100;
 
 const M_PER_DEG_LAT = 110540;
 const mPerDegLon = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
@@ -55,7 +77,34 @@ export function prepareTrack(track) {
     return { pts, cum, total: cum[cum.length - 1] };
 }
 
-// Projection d'un point sur le segment i : { along, distM, point }.
+// Les passages du tracé près d'un point, dans l'ordre du parcours, chacun par
+// son point le plus proche. Un passage = des segments qui se suivent, tous assez
+// proches (à AMBIGUITY_M près du plus proche de tout le tracé) : la boucle qui
+// revient à son départ, ou l'aller-retour par le même chemin, passent deux fois.
+// Avant le 18/12/2026, on choisissait parmi TOUS les segments assez proches ; or
+// en approchant d'un point, le tracé est déjà « assez proche » 25 m avant lui :
+// un lieu était posé trop tôt (la chapelle Saint-Roch d'Aiseau, 40 m ; 90 lieux
+// sur 258 dans les circuits publiés) et la marche restait jusqu'à 25 m derrière
+// la position (essai de Stefan à la Belle-Motte).
+// @param {Array<{i: number, along: number, distM: number}>} cands dans l'ordre des segments
+function passages(cands) {
+    const minD = Math.min(...cands.map(c => c.distM));
+    const out = [];
+    let run = null;
+    for (const c of cands) {
+        if (c.distM > minD + AMBIGUITY_M) { run = null; continue; }
+        if (run && c.i === run.last + 1) {
+            run.last = c.i;
+            if (c.distM < run.hit.distM) { run.hit = c; out[out.length - 1] = c; }
+        } else {
+            run = { hit: c, last: c.i };
+            out.push(c);
+        }
+    }
+    return out;
+}
+
+// Projection d'un point sur le segment i : { i, along, distM, point }.
 function projectOn(prep, i, p) {
     const a = prep.pts[i], b = prep.pts[i + 1];
     const kx = mPerDegLon(p[0]);
@@ -64,7 +113,7 @@ function projectOn(prep, i, p) {
     const len2 = dx * dx + dy * dy;
     const t = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
     const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    return { along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
+    return { i, along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
 }
 
 /**
@@ -77,16 +126,18 @@ function projectOn(prep, i, p) {
 export function locateOnTrack(p, prep, prevAlong = null) {
     const cands = [];
     for (let i = 0; i < prep.pts.length - 1; i++) cands.push(projectOn(prep, i, p));
-    const nearest = cands.reduce((m, c) => (c.distM < m.distM ? c : m));
-    const close = cands.filter(c => c.distM <= nearest.distM + AMBIGUITY_M);
-    if (prevAlong == null) {
-        // 1er fix : au plus tôt du parcours (le départ d'une boucle, pas sa fin).
-        return close.reduce((m, c) => (c.along < m.along ? c : m));
-    }
-    // Ensuite : la projection qui prolonge la marche, sans grand retour arrière.
-    const ahead = close.filter(c => c.along >= prevAlong - BACKTRACK_M);
-    if (ahead.length === 0) return nearest;
-    return ahead.reduce((m, c) => (Math.abs(c.along - prevAlong) < Math.abs(m.along - prevAlong) ? c : m));
+    const ps = passages(cands);
+    // 1er fix : le premier passage (le départ d'une boucle, pas sa fin).
+    if (prevAlong == null) return ps[0];
+    // Ensuite : le passage le plus proche de la marche. Avant le 20/12/2026, on
+    // ne gardait que ceux devant soi : au départ d'une boucle, un recul de plus
+    // de 60 m ne laissait que sa fin (Monceau, « 4,1 km faits » au départ).
+    const best = ps.reduce((m, c) => (Math.abs(c.along - prevAlong) < Math.abs(m.along - prevAlong) ? c : m));
+    if (best.along >= prevAlong - BACKTRACK_M) return best;
+    // Un grand recul n'est pas suivi : la progression reste où elle était.
+    // Avant, on repartait du passage le plus proche : à l'arrivée d'une boucle,
+    // en continuant sur le début du tracé, la marche recommençait à zéro.
+    return { i: best.i, along: prevAlong, distM: best.distM, point: best.point };
 }
 
 /**
@@ -104,21 +155,29 @@ export function placesAlong(places, prep) {
             if (c.along + 1e-6 >= from) cands.push(c);
         }
         if (cands.length === 0) return from;
-        // Le plus tôt parmi les passages les plus proches : le départ d'une
-        // boucle est au début ET à la fin du tracé — au début ici, à la fin
-        // quand il revient comme dernière étape (cherché après les autres).
-        const minD = Math.min(...cands.map(c => c.distM));
-        const along = cands.filter(c => c.distM <= minD + AMBIGUITY_M)
-            .reduce((m, c) => (c.along < m.along ? c : m)).along;
+        // Le premier passage près du lieu : le départ d'une boucle est au début
+        // ET à la fin du tracé — au début ici, à la fin quand il revient comme
+        // dernière étape (cherché après les autres).
+        const along = passages(cands)[0].along;
         from = along;
         return along;
     });
 }
 
-/** Le prochain lieu après `along`, ou null quand tous sont passés. */
-export function nextPlace(alongs, along) {
-    const i = (alongs || []).findIndex(a => a > along + PASSED_M);
-    return i < 0 ? null : { index: i, inM: alongs[i] - along };
+/**
+ * Le prochain lieu, ou null quand tous sont passés. Un lieu reste le prochain
+ * jusqu'à ce qu'on l'ait dépassé de PASSED_M (« dans 0 m » devant lui). Avant le
+ * 18/12/2026, le test était à l'envers : le lieu était compté passé 15 m AVANT
+ * d'y arriver (essai de Stefan à la chapelle Saint-Roch d'Aiseau). Un lieu au
+ * bout du tracé (l'arrivée d'une boucle) ne peut pas être dépassé : il est
+ * passé à PASSED_M de la fin.
+ * @param {number[]} alongs
+ * @param {number} along
+ * @param {number} [total] la longueur du tracé
+ */
+export function nextPlace(alongs, along, total = Infinity) {
+    const i = (alongs || []).findIndex(a => along <= Math.min(a + PASSED_M, total - PASSED_M));
+    return i < 0 ? null : { index: i, inM: Math.max(0, alongs[i] - along) };
 }
 
 const DIRECTIONS = ['le nord', 'le nord-est', "l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest'];
@@ -144,46 +203,93 @@ export function formatDistance(m) {
  * @param {number[][]} track
  * @param {number[][]} places points des lieux, dans l'ordre du circuit
  * @param {object} [opts]
- * @param {boolean} [opts.guideToStart] avant le tracé, viser le départ ; une
- *   fois dessus, compter depuis l'endroit où on l'a rejoint
+ * @param {boolean} [opts.guideToStart] avant le départ, le viser ; rejoint
+ *   loin de lui, « Commencer ici » (startHere) fait partir de là
  */
 export function createWalkTracker(track, places, { guideToStart = false } = {}) {
-    const prep = prepareTrack(track);
+    let prep = prepareTrack(track);
     if (!prep) return null;
-    const alongs = placesAlong(places, prep);
+    let alongs = placesAlong(places, prep);
+    let order = alongs.map((_, i) => i); // lieu du tableau → lieu du circuit
     const start = prep.pts[0];
     let along = null;   // progression retenue (gelée hors du tracé)
-    let joinedAt = 0;   // où l'on a rejoint le tracé (guideToStart) : on compte depuis là
+    let joinedAt = 0;   // où la marche a commencé : on compte depuis là
     let off = false;
     let passed = 0;     // lieux déjà dépassés : on ne les « dé-passe » pas en tournant autour
+    let here = null;    // sur le tracé loin du départ, pas encore commencé
+
+    // La marche commence à `hit` : les lieux d'avant ne comptent pas comme
+    // passés, le prochain est le premier après ce point.
+    function begin(hit) {
+        joinedAt = hit.along;
+        along = hit.along;
+        const first = nextPlace(alongs, hit.along, prep.total);
+        passed = first ? first.index : alongs.length;
+        here = null;
+    }
+
+    // Une boucle commencée ailleurs qu'à son départ : le tracé repart de ce
+    // point, fait le tour et y revient ; les lieux suivent, le départ officiel
+    // (premier et dernier lieu de la boucle) une seule fois.
+    function rotate(hit) {
+        const { pts, total } = prep;
+        const gap = dist(pts[pts.length - 1], pts[0]);
+        const rotated = [hit.point, ...pts.slice(hit.i + 1), ...pts.slice(0, hit.i + 1), hit.point];
+        const shift = (a) => (a >= hit.along ? a - hit.along : a + total - hit.along + gap);
+        const n = places.length;
+        const loopPlaces = n > 1 && dist(places[0], places[n - 1]) <= LOOP_M;
+        const kept = alongs
+            .map((a, i) => ({ a: shift(a), i }))
+            .filter(({ i }) => !(loopPlaces && i === n - 1))
+            .sort((x, y) => x.a - y.a);
+        prep = prepareTrack(rotated);
+        alongs = kept.map(k => k.a);
+        order = kept.map(k => k.i);
+        joinedAt = 0;
+        along = 0;
+        passed = 0;
+        here = null;
+    }
+
     return {
-        total: prep.total,
+        get total() { return prep.total; },
+        /**
+         * « Commencer ici » : la marche part du dernier point du tracé où l'on
+         * était, loin du départ.
+         * @returns {boolean} faux s'il n'y a pas de tel point
+         */
+        startHere() {
+            if (!here) return false;
+            const loop = dist(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
+            if (loop) rotate(here);
+            else begin(here);
+            return true;
+        },
         /**
          * @returns {{done: number, left: number, share: number, off: boolean,
          *   offM: number, nearest: number[], direction: string,
          *   next: {index: number, inM: number}|null,
-         *   toStart: {m: number, direction: string, point: number[]}|null}}
+         *   toStart: {m: number, direction: string, point: number[]}|null,
+         *   canStartHere: boolean}}
          */
         update(p) {
             const hit = locateOnTrack(p, prep, along);
             off = off ? hit.distM > OFF_TRACK_BACK_M : hit.distM > OFF_TRACK_M;
             if (!off) {
-                if (along == null && guideToStart) {
-                    joinedAt = hit.along;
-                    // Les lieux d'avant ne comptent pas comme passés : le
-                    // prochain est le premier après ce point.
-                    const first = nextPlace(alongs, hit.along);
-                    passed = first ? first.index : alongs.length;
-                }
-                along = hit.along;
+                if (along != null) along = hit.along;
+                else if (!guideToStart) along = hit.along;
+                else if (hit.along <= START_NEAR_M) begin(hit);
+                else here = hit; // loin du départ : on le vise toujours
+            } else if (along == null) {
+                here = null;
             }
             const done = along == null ? 0 : along - joinedAt;
             const length = prep.total - joinedAt;
-            let next = along == null ? null : nextPlace(alongs, along);
+            let next = along == null ? null : nextPlace(alongs, along, prep.total);
             if (next && next.index < passed) next = { index: passed, inM: Math.max(0, alongs[passed] - along) };
             if (next) passed = next.index;
             else if (along != null) passed = alongs.length;
-            // Pas encore sur le tracé : le départ, à vol d'oiseau (06/12/2026).
+            // Pas encore commencé : le départ, à vol d'oiseau (06/12/2026).
             const toStart = guideToStart && along == null
                 ? { m: dist(p, start), direction: directionWord(p, start), point: start }
                 : null;
@@ -195,8 +301,9 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
                 offM: hit.distM,
                 nearest: hit.point,
                 direction: directionWord(p, hit.point),
-                next: passed >= alongs.length ? null : next,
+                next: passed >= alongs.length || !next ? null : { index: order[next.index], inM: next.inM },
                 toStart,
+                canStartHere: !!here,
             };
         },
     };

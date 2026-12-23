@@ -50,15 +50,15 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     body.mmap-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution) {
         display: none !important;
     }
-    /* Mention des sources : une ligne à gauche, 8 px au-dessus du dock
-       (planche 10), et du tiroir ou de l'aperçu qui couvrent le bas de la
-       carte (--mmap-covered, posé par mobile-map.js), sans passer sous
-       l'icône de position. Un toucher la montre en entier, un autre la
-       replie (mobile-map.js). */
+    /* Mention des sources : une ligne entre « Nouveau lieu » et l'icône de
+       position, au ras du tiroir (--mmap-attr-left/right/bottom, posés par
+       mobile-map.js, 20/12/2026) ; pendant le suivi, 8 px au-dessus de
+       « Nouveau lieu ». Un toucher la montre en entier, un autre la replie
+       (mobile-map.js). */
     body.mmap-active .leaflet-bottom.leaflet-left {
-        left: 8px;
-        right: calc(12px + var(--map-ctl-size) + 8px);
-        bottom: calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px);
+        left: var(--mmap-attr-left, 8px);
+        right: var(--mmap-attr-right, calc(12px + var(--map-ctl-size) + 8px));
+        bottom: var(--mmap-attr-bottom, calc(var(--dock-h) + var(--mmap-safe-bottom) + var(--mmap-covered, 0px) + 8px));
     }
     /* La fenêtre des filtres des circuits, ouverte depuis le tiroir, passe
        au-dessus de la carte (même hauteur d'empilement sinon). */
@@ -78,6 +78,11 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
         overflow: hidden;
         text-overflow: ellipsis;
         cursor: pointer;
+    }
+    /* base.css pose 10 px de marge, !important, à gauche de tout contrôle :
+       la ligne débordait d'autant et touchait l'icône de position. */
+    body.mmap-active .leaflet-left .leaflet-control-attribution {
+        margin-left: 0 !important;
     }
     body.mmap-active .leaflet-control-attribution.is-open {
         white-space: normal;
@@ -136,7 +141,8 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 }
 .mmap-ctl-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: flex-end;
     padding: 0 12px 12px;
 }
 
@@ -1052,20 +1058,67 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     text-align: left;
 }
 
+/* Notes de balade d'un visiteur (« Saisie sur le terrain », PR B2) : sous les
+   étapes d'un circuit, et dans la fenêtre « Mes notes de balade » (menu). */
+.mmap-cs-notes { padding: 4px 16px 16px; }
+.wnl-group + .wnl-group { margin-top: 14px; }
+.wnl-group-title {
+    margin: 0 0 4px;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+.wnl-group-title::first-letter { text-transform: uppercase; }
+.wnl-notes { list-style: none; margin: 0; padding: 0; }
+.wnl-note {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+.wnl-when { color: var(--ink-soft); font-size: 12px; }
+.wnl-when::first-letter { text-transform: uppercase; }
+.wnl-text { color: var(--ink); font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wnl-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.wnl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.wnl-btn svg { width: 15px; height: 15px; }
+.mmap-note-pop-in strong { display: block; font-size: 13px; }
+.mmap-note-pop-in small { display: block; color: var(--ink-soft); font-size: 12px; }
+.mmap-note-pop-in p { margin: 6px 0 0; font-size: 13.5px; white-space: pre-wrap; }
+
 /* ============================================================
    3 quinquies. LE SUIVI
    ============================================================
    L'écran du suivi d'aujourd'hui garde sa forme (décidé le 05/12/2026) : la
    carte du titre et son tableau de marche viennent de mobile-follow.css
-   (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche, le
-   bouton des fonds et le dock s'effacent ; à droite, le zoom, « Nouveau lieu »
-   et l'icône de position (planche 08). */
-.mmap-fw-ctl {
+   (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche et
+   le dock s'effacent. Trois boutons (essai de terrain du 18/12/2026) : à
+   droite, le bouton des fonds (déplacé par mobile-map.js : sa place en haut
+   est sous la carte du titre) puis l'icône de position ; à gauche, seul,
+   « Nouveau lieu », qui n'est pas un geste du suivi. Pas de zoom : on zoome
+   au doigt, comme sur le reste de la carte. Au centre du bas, « Note »
+   (19/12/2026, Design 1A). Hors du suivi, « Nouveau lieu » reste en bas à
+   gauche, et « Note » est dans le dock. */
+.mmap-fw-ctl,
+.mmap-fw-note {
     display: none;
 }
 .mmap-ui.is-follow .mmap-cs-back,
 .mmap-ui.is-follow .mmap-head,
-.mmap-ui.is-follow .mmap-layer,
 .mmap-ui.is-follow .mmap-dock,
 .mmap-ui.is-follow .mmap-cs {
     display: none;
@@ -1074,25 +1127,43 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     bottom: var(--mmap-safe-bottom);
 }
 .mmap-ui.is-follow .mmap-ctl-row {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    row-gap: 18px;
     padding-bottom: 28px;
 }
 .mmap-ui.is-follow .mmap-fw-ctl {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
 }
-.mmap-fw-add {
-    margin-top: 12px;
+.mmap-ui.is-follow .mmap-add {
+    grid-column: 1;
+    grid-row: 2;
+}
+.mmap-ui.is-follow .mmap-fw-note {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+}
+.mmap-ui.is-follow .mmap-pos {
+    grid-column: 3;
+    grid-row: 2;
 }
 /* Sous l'aperçu d'un lieu, l'icône de position seule reste ; l'encadré sans
    position prend le bas de l'écran. */
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
-.mmap-ui.is-follow.has-invite .mmap-ctl-row {
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-add,
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-note,
+.mmap-ui.is-follow.has-invite .mmap-ctl-row,
+.mmap-ui.is-follow.has-ask .mmap-ctl-row {
     display: none;
+}
+/* « Arrêter le suivi ? » passe devant l'encadré de la position. */
+.mmap-ui .mmap-follow-ask {
+    z-index: 1201;
 }
 /* La carte du titre passe au-dessus de la carte, sous l'aperçu. L'écran
    laisse passer les gestes vers la carte (pointer-events: none) : la carte du
@@ -1118,6 +1189,49 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     height: 15px;
     flex-shrink: 0;
     color: var(--map-start-bg);
+}
+
+/* Sous « Départ à… » : « Commencer ici » sur le tracé loin du départ,
+   « Itinéraire » en voiture quand il est loin (essai du 18/12/2026). */
+.wb-start-acts {
+    display: flex;
+    gap: 8px;
+}
+.wb-start-acts[hidden],
+.wb-start-btn[hidden] {
+    display: none;
+}
+.wb-start-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.wb-start-btn.is-primary {
+    border-color: transparent;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+.wb-start-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+.wb-start-btn:active {
+    filter: brightness(0.95);
 }
 
 /* Le pointillé de la position au départ (planche 08), posé sur la carte. */
@@ -1377,4 +1491,169 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     font-size: 12px;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   NOTE DE BALADE (« Saisie sur le terrain », PR B1, 19/12/2026)
+   ============================================================
+   « Note » au centre du bas pendant le suivi (Design 1A), dans le dock
+   sinon ; la feuille « Nouvelle note » (Design 1C) monte du bas et grandit
+   avec le texte (walk-note-sheet.js). */
+.mmap-fw-note {
+    position: relative;
+    width: auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+}
+.mmap-fw-note svg {
+    width: 20px;
+    height: 20px;
+}
+/* Le compte des notes qui attendent le réseau (admin, Design 1F). */
+.mmap-note-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: var(--warn-fg);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--surface);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.mmap-note-badge[hidden] {
+    display: none;
+}
+.mmap-dock-btn .mmap-note-badge {
+    top: 4px;
+    right: auto;
+    left: calc(50% + 6px);
+}
+
+.wn-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1400;
+    pointer-events: auto;
+}
+.wn-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 12, 27, .18);
+}
+.wn-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100% - 12px);
+    box-sizing: border-box;
+    padding: 10px 16px calc(16px + var(--mmap-safe-bottom, 0px));
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 34px rgba(2, 12, 27, .22);
+    animation: pvSheetUp .22s cubic-bezier(.2, .7, .3, 1);
+}
+.wn-grip {
+    align-self: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+}
+.wn-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+}
+.wn-title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--brand);
+}
+/* Le champ grandit avec le texte (sa hauteur posée par le script) ; la
+   feuille bornée, il rétrécit et défile. */
+.wn-text {
+    flex: 0 1 auto;
+    min-height: 76px;
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    overflow-y: auto;
+    border: 2px solid var(--brand);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.wn-text:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.wn-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+.wn-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.wn-meta svg {
+    width: 14px;
+    height: 14px;
+}
+.wn-acts {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.wn-btn {
+    flex: 1;
+    height: 48px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.wn-btn.is-primary {
+    flex: 1.6;
+    border: 0;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+.wn-btn:disabled {
+    opacity: .45;
+    cursor: default;
 }

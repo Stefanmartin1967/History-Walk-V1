@@ -6,7 +6,130 @@
 
 ---
 
-- LE CONTRÔLE DU GABARIT REPÈRE UN RESTE D'ANCIENNE TRANSCRIPTION DE JALEL (v3.7.617). Vu à la relecture le 09/12/2026, sur la fiche « Mosquée Jeddi Amara Balbali » (Robbana) : la nouvelle description avait été collée derrière l'ancienne transcription du répertoire de Jalel Fathallah, restée en tête (« 166 Mosquée Jeddi Amara Balbali. Robbana. Mosquée malékite… 10ᵉ siècle ap. J.-C.Mosquée de Robbana. »), et `npm run gabarit` répondait « Aucun écart ». Deux changements dans scripts/check-gabarit.mjs. Une règle nouvelle, `ancienne-transcription-jalel` (Gabarit §2) : une ligne de la description qui commence par un numéro (trois chiffres au plus ; une année en a quatre) suivi d'un mot en majuscule, la forme des entrées du répertoire (« 166 Mosquée… », « 312 Sidi… », « 12 Mausolée… »). Et `phrase-collee` prend aussi le point collé après une abréviation en majuscule (« J.-C.Mosquée ») : la règle ne regardait que les points précédés d'une minuscule, d'un chiffre, d'un guillemet ou d'une parenthèse ; les sigles (A.M.V.P.P.C.) restent admis. Passé sur toutes les fiches de Djerba, de Wallonie et de Hammamet, publiques et brouillons : aucun nouveau signalement. Rien ne change dans l'app.
+- LE CONTRÔLE DU GABARIT REPÈRE UN RESTE D'ANCIENNE TRANSCRIPTION DE JALEL (v3.7.635). Vu à la relecture le 09/12/2026, sur la fiche « Mosquée Jeddi Amara Balbali » (Robbana) : la nouvelle description avait été collée derrière l'ancienne transcription du répertoire de Jalel Fathallah, restée en tête (« 166 Mosquée Jeddi Amara Balbali. Robbana. Mosquée malékite… 10ᵉ siècle ap. J.-C.Mosquée de Robbana. »), et `npm run gabarit` répondait « Aucun écart ». Deux changements dans scripts/check-gabarit.mjs. Une règle nouvelle, `ancienne-transcription-jalel` (Gabarit §2) : une ligne de la description qui commence par un numéro (trois chiffres au plus ; une année en a quatre) suivi d'un mot en majuscule, la forme des entrées du répertoire (« 166 Mosquée… », « 312 Sidi… », « 12 Mausolée… »). Et `phrase-collee` prend aussi le point collé après une abréviation en majuscule (« J.-C.Mosquée ») : la règle ne regardait que les points précédés d'une minuscule, d'un chiffre, d'un guillemet ou d'une parenthèse ; les sigles (A.M.V.P.P.C.) restent admis. Passé sur toutes les fiches de Djerba, de Wallonie et de Hammamet, publiques et brouillons : aucun nouveau signalement. Rien ne change dans l'app.
+
+- LA DESCRIPTION D'UN CIRCUIT, SANS TOUCHER AU TRACÉ (v3.7.634). Relevé par Stefan le 23/12/2026, en renommant « Mosquée Ouelhi » : « Je n'ai plus de terminer ».
+  - Depuis l'entrée unique « Itinéraire » (v3.7.536), la description modifiée d'un circuit restait dans le brouillon : seul l'enregistrement d'un tracé la faisait entrer dans le circuit. Corriger deux phrases obligeait à remplacer le tracé.
+  - Un clic sur la description l'ouvre maintenant dès la consultation, sans passer par « Modifier » ; elle s'enregistre en sortant du champ. Tracé, étapes, points de passage et nom ne bougent pas. Même chose pendant l'édition.
+  - Pour ses propres circuits, et pour les officiels en mode admin. Sans description, « Ajouter une description… » le propose. Échap annule la saisie.
+  - Le Centre de Contrôle propose le circuit avec la seule ligne « Description ».
+
+- LE SON DU RETOUR SUR LE TRACÉ (v3.7.633). Proposé après l'essai de Monceau (20/12/2026) ; Stefan a voulu un son « plus marqué », puis a choisi « B, trois notes ».
+  - Revenu sur le tracé après l'alarme, on entend trois notes douces qui montent (do, mi, sol), avec une vibration brève. C'est l'inverse de l'alarme : rond, court, une seule fois.
+  - Seulement si l'alarme a sonné pendant cet écart. Une position qui frôle le bord des 50 m sans déclencher l'alarme ne fait aucun bruit.
+  - Pas si le son a été coupé avec le haut-parleur : un détour voulu, on sait quand on le termine.
+  - Pas quand la position se perd, ni à la fin du suivi : on n'a pas rejoint le tracé.
+  - L'aide du suivi le dit.
+
+- LE BOUTON « ADMIN » (v3.7.632). Relevé par Stefan le 20/12/2026 (« Un bouton qui ouvre un menu à un seul bouton, il faudra y regarder ») ; décidé avec lui le même jour (« OK pour admin »).
+  - « GOD MODE » devient « Admin », et ouvre directement le Centre de Contrôle. Le menu qu'il ouvrait ne contenait plus que « Centre de Contrôle », depuis le départ de « Rangs & XP » dans le Carnet (v3.7.629).
+  - Le nombre de modifications en attente est sur le bouton, visible en permanence. Avant, il était sur « Centre de Contrôle », dans le menu : on ne le voyait qu'en l'ouvrant.
+  - Le bouton n'est créé qu'en mode admin. Avant, « GOD MODE » était dans la page de tous, masqué ; une page chargée sans son style le montrait (vu par Stefan les 11 et 12/11/2026). Le point était noté depuis le 26/05, avant l'ouverture au public.
+  - Même couleur rouge, même bouclier. Dans une barre moyenne (1366, 1536), l'icône seule, le compteur sur son coin, comme celui des Filtres.
+  - Rien ne change sur le téléphone : « Centre de Contrôle » est une ligne du Menu.
+
+- LA MENTION DES SOURCES, ENTRE LES DEUX BOUTONS (v3.7.631). Essai de Stefan le 20/12/2026 à Monceau : sur l'écran du circuit, « il faut revoir le positionnement des mentions leaflet » ; « c'est vraiment perturbant ». Placement B choisi par Stefan le même jour, parmi trois, sur une idée à lui.
+  - Sur la carte d'ouverture et l'écran d'un circuit, la mention (« Leaflet | © OpenStreetMap… », « Powered by Esri » en Satellite) passe sur la ligne de « Nouveau lieu » et de l'icône de position, entre les deux, au ras du tiroir. Avant, elle se posait 8 px au-dessus de « Nouveau lieu » : avec le tiroir à mi-hauteur, au milieu de la carte, en plein sur le tracé.
+  - Pendant le suivi, « Note » occupe le milieu de cette ligne : la mention reste au-dessus de « Nouveau lieu », tout en bas de l'écran, comme avant.
+  - Trouvé en vérifiant : une règle ancienne posait 10 px de marge à gauche de la mention ; la ligne débordait d'autant et touchait l'icône de position. Retirée sur la carte du téléphone.
+  - Un toucher la déplie toujours, sur deux lignes, entre les mêmes boutons.
+
+- LE DÉPART ET L'ARRIVÉE D'UNE BOUCLE, AU SUIVI (v3.7.630). Essai de Stefan le 20/12/2026, sur le S25, sur la « Boucle autour de Château de Monceau » ; correction validée avec lui le même jour (« On commence par la correction du départ/arrivée, c'est le plus gênant »).
+  - Le départ et l'arrivée d'une boucle se touchent, et le suivi les confondait.
+    - À 13h22, juste après le départ, le tableau affichait « 4,1 km faits · Tous les lieux sont passés ». Arrivé par le tracé, la marche avait commencé 100 m avant le départ ; en revenant vers le château, on reculait de plus de 60 m, et la règle ne gardait que les passages du tracé devant soi : la fin de la boucle.
+    - À 14h28, à l'arrivée, il était retombé à « 70 m faits · reste 4,2 km ». En continuant sur le début du tracé, la fin n'était plus assez proche pour compter, et la marche recommençait au début.
+  - Le suivi retient maintenant le passage du tracé le plus proche de la marche. Un grand recul d'un coup (plus de 60 m) n'est plus suivi : la progression reste où elle était, et repart quand on avance de nouveau. Un petit recul est suivi, comme avant.
+  - La marche commence à 30 m du départ, et non plus à 100 m (« ça s'est lancé trop tôt », Stefan). Plus loin sur le tracé, le tableau vise toujours le départ et propose « Commencer ici ».
+  - Rejoué sur le tracé de Monceau : le départ et l'arrivée ne sautent plus, ni la marche vers la voiture après l'arrivée.
+
+- MON CARNET DE VOYAGE : TOUS LES RANGS, POUR TOUT LE MONDE (v3.7.629). Refonte décidée avec Stefan le 19/12/2026, PR 3 sur 3, d'après la maquette Claude Design (version « onglets »).
+  - « Voir tous les rangs », sous le titre du Carnet, ou un toucher sur le médaillon, ouvre le tableau ; la flèche en haut à gauche revient au Carnet.
+  - En tête, ton médaillon et ton rang ; puis deux onglets, « Marcheur · km » et « Explorateur · lieux ». Chaque rang : son médaillon, son seuil (« dès 75 km », « au 1er lieu »), sa phrase ; une coche pour ceux atteints, « Ton rang » encadré, « encore 18 km » sur le suivant.
+  - Côté marcheur, chaque animal est frappé dans ta matière ; côté explorateur, chaque matière porte ton animal (sans rang, le premier de l'autre échelle).
+  - Sous l'échelle des matières, les carats au-delà du Diamant, et où tu en es si tu en as.
+  - Le bouton « Rangs & XP » quitte le menu admin, avec l'ancien tableau et ses styles.
+  - L'aide « Utiliser Mes circuits » › « Suivre votre parcours » présente le Carnet et ses deux rangs.
+
+- MON CARNET DE VOYAGE : LE MÉDAILLON ET LE NOUVEAU CARNET (v3.7.628). Refonte décidée avec Stefan le 19/12/2026, PR 2 sur 3, d'après la maquette Claude Design (version « A · médaillon en tête », médaillon « pièce frappée »).
+  - Un médaillon unique : l'animal du rang de marcheur frappé dans la matière du rang d'explorateur (10 silhouettes × 10 matières, bois veiné, pierre grenue, acier brossé, pierres taillées à facettes), et le nombre de carats sous le Diamant. Les dessins viennent tels quels de la maquette (`src/carnet-medal-art.js`) ; leurs couleurs ne valent que dans le médaillon, le reste de l'écran suit le thème.
+  - L'écran : la destination, le médaillon, le titre ; « Marcheur » (km, dont ceux des circuits perso, barre, « Encore 18 km pour le Grand Cerf ») ; « Explorateur » (lieux vus, barre, ce qui manque pour la matière suivante, « % de l'île » à Djerba) ; « Tes zones » (les zones complètes dans un encadré, 5 zones puis « Voir les N autres zones »).
+  - Niveau zéro : le disque en pointillés et son chemin, le furet (l'icône de l'appli dans un cadre rond), « Ton premier circuit t'attend » et « Ton premier lieu t'attend ».
+  - « Imprimer ma carte » : une carte A6 sur papier blanc (médaillon, destination, titre, km, lieux et zones, zones complètes, heripia.com et la date), la même dans tous les thèmes.
+  - « Hors zone » et « A définir » ne s'affichent plus comme des zones (leurs lieux comptent toujours).
+  - Le tableau des rangs pour tous (et « Voir tous les rangs » depuis le Carnet) vient à la PR 3.
+
+- MON CARNET DE VOYAGE : LE NOUVEAU CALCUL DES RANGS (v3.7.627). Refonte décidée avec Stefan le 19/12/2026, PR 1 sur 3 (voir « Mon Carnet de Voyage - note de conception.md »).
+  - Tout se compte par destination. Plus de pourcentage de km ni de rang global : publier un circuit faisait baisser le rang de tout le monde.
+  - Marcheur : km des circuits faits, officiels et perso, chacun pour sa longueur entière ; paliers fixes 1er circuit · 10 · 20 · 35 · 50 · 75 · 100 · 150 · 200 · 300 km (Colibri → Phénix ; « Ours » au lieu d'« Ours Polaire »). Un circuit caché mais fait compte.
+  - Explorateur : lieux vus, mêmes paliers (Bois → Diamant ; « Émeraude » au lieu de « Cristal »), puis un carat tous les 300 lieux ; les zones où un lieu est vu, chacune avec son %, et les zones complètes ; « % de l'île » à Djerba seulement.
+  - Titre combiné (« Loup d'Argent ») ; niveau zéro « Ton premier circuit t'attend » ; le rang se recalcule à chaque ouverture et peut baisser, c'est voulu.
+  - L'écran garde sa forme pour l'instant, avec les nouveaux chiffres et « Encore 8 km pour le Grand Cerf » ; le médaillon et le nouveau Carnet viennent à la PR 2, le tableau des rangs pour tous à la PR 3.
+
+- NOM AUTOMATIQUE D'UN CIRCUIT RESTÉ SUR UN ANCIEN NOM (v3.7.626). Demandée par Stefan le 19/12/2026 (« Boucle autour de Cimetière français de belle motte », le départ s'appelant désormais « Cimetière français de Belle-Motte »).
+  - Cause : le Centre de contrôle ne reconnaissait un nom automatique que d'après les noms du GPX publié. Retracé et renommé dans la même publication, le circuit avait un GPX déjà à jour et un nom calculé avant le renommage : plus rien ne le proposait.
+  - Le nom est désormais reconnu d'après les noms du GPX publié, des fiches publiées et des fiches actuelles, sans tenir compte de la casse, des accents, des traits d'union, des apostrophes ni des espaces. « Modifications » propose alors le nom à jour (ligne « Nom »), aussi pour un circuit jamais publié.
+  - Un nom tapé à la main n'est jamais touché ; un nom automatique déjà à jour, même rendu unique (« via … », « (2) »), non plus.
+  - À la publication, le nom proposé n'est pris que si le circuit porte encore le nom jugé par le Centre de contrôle.
+
+- LES NOTES DE BALADE DES VISITEURS (v3.7.625). « Saisie sur le terrain », PR B2, validée par Stefan le 19/12/2026.
+  - Les notes d'un visiteur suivent sa synchronisation Google (fichier de la destination : `walkNotes`, `deletedWalkNotes`) ; réunies sans question, une note ne se modifie pas ; une note supprimée ne revient pas d'un autre appareil.
+  - Sur l'écran d'un circuit (téléphone), « Mes notes de cette balade », sous les étapes, s'il y en a.
+  - Dans le Menu, « Mon parcours » › « Mes notes de balade » : toutes celles de la destination, par jour et par circuit.
+  - Chaque note : « Voir sur la carte » (la carte va à l'endroit noté, la note dans une bulle) et « Supprimer » (confirmé).
+  - L'admin n'a pas ces écrans : ses notes passent par le dépôt privé et se lisent dans « À traiter ».
+
+- AJOUTER AU CIRCUIT UN LIEU DE TERRAIN (v3.7.624). « Saisie sur le terrain », PR C2, validée par Stefan le 19/12/2026.
+  - Sur le téléphone, un lieu créé pendant un suivi retient la prochaine étape (rien hors du tracé ou avant le départ).
+  - « À traiter » : un lieu validé qui retient son circuit dit où il irait (« À ajouter entre l'étape 4 · … et l'étape 5 · … »).
+    - « Ajouter ici » l'y met, sans retracer : le circuit passe dans « Modifications », « Tout publier » l'envoie avec le tracé déjà publié.
+    - « Ne pas ajouter » : le lieu oublie son circuit.
+  - Sans étape retenue, sa place est calculée sur le tracé (sans tracé : le moindre détour). À plus de 50 m du tracé, la ligne le dit et propose « Ouvrir le circuit ».
+  - Circuit disparu ou lieu déjà dedans : la ligne le dit, un clic le retire de la liste.
+
+- À TRAITER, DE RETOUR DU TERRAIN (v3.7.623). « Saisie sur le terrain », PR C1, validée par Stefan le 19/12/2026 (Design 3B : balade par balade ; dans l'onglet Outils, pas d'onglet à lui).
+  - Centre de contrôle → Outils → « À traiter » (section Terrain), avec son compte ; sur le tableau de bord, une carte « À traiter · de retour du terrain » quand il y a quelque chose.
+  - Un bloc par balade (un circuit et un jour ; « Sans circuit » par jour), les plus récentes d'abord : ses notes de balade, lues dans le dépôt privé (« Voir sur la carte » : la carte va à l'endroit, la note dans une bulle ; « Traitée » : la note quitte le dépôt), et ses lieux de terrain à valider (« Ouvrir la fiche » : on valide dans l'éditeur, où l'on corrige le nom provisoire).
+  - Un lieu encore caché, dans un circuit, le dit : « à valider avant de l'ajouter au circuit ».
+  - « Valider & enregistrer » retire la date et le drapeau, mais garde le circuit : la PR C2 proposera d'y ajouter le lieu, à sa place.
+  - Sans jeton ou sans réseau, l'écran le dit (« Réessayer ») et montre quand même les lieux. Rien n'est publié depuis cet écran.
+
+- LA NOTE DE BALADE (v3.7.622). « Saisie sur le terrain », PR B1, validée par Stefan le 19/12/2026 (Design 1A et 1C) : ne rien oublier d'une balade, surtout à Djerba, où elle ne sera traitée qu'au retour.
+  - « Note » : au centre du bas pendant le suivi, et dans le dock de la carte (et du Menu), à la place de « Ajout ». Pour tous.
+  - « Nouveau lieu » passe en bas à gauche de la carte, comme pendant le suivi : un lieu découvert en voiture, sans circuit, se crée au même endroit.
+  - La feuille « Nouvelle note » monte du bas et grandit avec le texte, jusqu'en haut de l'écran si besoin ; elle remonte au-dessus du clavier. L'endroit (avec sa précision), l'heure et le circuit suivi s'ajoutent seuls. Le Back l'annule ; un toucher à côté ne jette pas un texte commencé.
+  - Les notes sont gardées sur le téléphone. Celles de l'administrateur partent vers le dépôt privé (un fichier par note, `<destination>/balades/`), tout de suite ou au retour du réseau ; leur compte s'affiche sur « Note » en attendant. Celles d'un visiteur restent sur son téléphone (sa synchronisation Google viendra avec la PR B2).
+  - La relecture viendra avec « À traiter » (PR C, sur PC) et, pour les visiteurs, avec la PR B2.
+
+- LE LIEU DE TERRAIN, À VALIDER (v3.7.621). Décidé par Stefan le 19/12/2026 (note de conception « Saisie sur le terrain ») : un lieu créé en balade reste « comme un candidat Scout qui reste à curer », pour ne rien oublier d'une balade faite à Djerba avant le retour en Belgique.
+  - « Existence à confirmer » devient « Caché aux visiteurs », d'après son effet, le même pour tous ses usages : existence douteuse, lieu disparu, et maintenant lieu créé sur le terrain. Éditeur, fiche (icône d'œil barré), filtre. Les lieux qui le portent ne changent pas.
+  - Un lieu que l'administrateur crée sur le téléphone est « Caché aux visiteurs » d'office et porte sa marque : « Créé sur le terrain le 19/12/2026, pendant « Boucle … » » (le circuit suivi, s'il y en a un). La marque est sur sa fiche, pour l'administrateur.
+  - Publié depuis le téléphone, il part avec le reste, caché, et le PC le reçoit avec sa marque : c'est ainsi qu'il passe du téléphone au PC. Un candidat Scout, lui, reste sur l'appareil où il est né.
+  - Sur PC, l'éditeur montre « Lieu de terrain à valider » et le bouton « Valider & enregistrer », comme pour un candidat Scout : il enlève la marque et rend le lieu visible. Un lieu caché sans marque (un lieu disparu) n'a pas ce bouton.
+  - Un visiteur qui crée un lieu ne change pas : son lieu n'est pas caché.
+  - L'aide (« Créer un lieu ») le dit.
+
+- UN NOUVEAU LIEU, SUR LE TÉLÉPHONE (v3.7.620). Demandé par Stefan après l'essai de la Belle-Motte (18/12/2026) : il fallait effacer « Nouveau Lieu » pour taper le nom, puis toucher « Éditer » pour compléter la fiche du lieu créé.
+  - « Ajout », ou « Nouveau lieu » pendant le suivi : après « Capturer », c'est la fiche « Nouveau lieu » du PC qui s'ouvre, le nom vide, prêt à taper. Comme sur PC, le nom et la catégorie sont demandés pour enregistrer. Enregistré, le lieu ouvre sa fiche, posée sur la carte (le suivi continue dessous).
+  - En admin, « Statut de la fiche » et « Vérifications » passent devant le nom : à la création, la fiche s'ouvre sur la ligne du nom (sur un téléphone, il tombait sous l'écran). L'édition d'un lieu existant ne change pas.
+  - Annulé, rien n'est créé. Avant, le lieu existait déjà « en attente » et n'était jeté qu'en refermant sa fiche sans rien y toucher : ce mécanisme est retiré.
+  - Comme sur PC, un visiteur qui crée un lieu se voit proposer de le suggérer par e-mail.
+  - L'aide (« Créer un lieu ») le dit.
+
+- LE SON HORS DU TRACÉ (v3.7.619). Décidé par Stefan le 18/12/2026, après l'essai de la Belle-Motte (« la vibration me semble légère, Wikiloc fait un son assez strident, ça m'a déjà évité pas mal de fois de quitter un circuit » ; puis « un rappel »).
+  - Pendant le suivi, quand « Hors du tracé » apparaît (à plus de 50 m), un son aigu (six bips) et une vibration ; puis un rappel toutes les 30 secondes tant qu'on reste dehors. Pas de son en allant au départ. Ressorti du tracé moins de 10 secondes après la dernière alarme (la position qui hésite au bord), pas de nouvelle alarme tout de suite : le rappel suit.
+  - Un détour voulu : l'icône de haut-parleur, au bout de la ligne « Hors du tracé », coupe le son jusqu'au retour sur le tracé.
+  - Limites, Heripia étant une page web : l'alarme ne sonne que l'écran allumé, Heripia devant (le suivi garde l'écran allumé) ; le son suit le volume multimédia ; sur iPhone, pas de vibration, et le mode silencieux coupe le son.
+  - L'aide le dit.
+
+- LE DÉPART D'UN CIRCUIT, AU SUIVI (v3.7.618). Décidé par Stefan le 18/12/2026, après l'essai de la Belle-Motte.
+  - Sur le tracé, mais loin du départ : le tableau vise toujours le départ (« Départ à 1,2 km, vers le nord »), et « Commencer ici » fait partir la marche de là. Une boucle se fait alors en entier et se termine où l'on a commencé (« ça aide pour reprendre la voiture ») ; un aller simple compte depuis ce point jusqu'à l'arrivée. Avant, rejoindre le tracé n'importe où faisait commencer là, sans proposer le départ, et une boucle s'arrêtait à son départ officiel. À moins de 100 m du départ, le long du tracé, la marche commence comme avant, sans rien demander.
+  - « Itinéraire » : rejoindre le départ en voiture. Dans le suivi, quand le départ est à plus d'un kilomètre, et sur l'écran du circuit (icône de voiture, en tête des actions). Sur Android, le téléphone propose l'appli (Maps, OsmAnd, Waze…), comme l'appli des marches ADEPS ; sur iPhone, Plans d'Apple ; sur PC, Google Maps.
+  - L'aide (« Sur téléphone — la carte, et le suivi en marchant ») le dit.
+- LE SUIVI APRÈS L'ESSAI DE TERRAIN DE LA BELLE-MOTTE (v3.7.617). Essai de Stefan le 18/12/2026, sur le S25, sur la « Boucle autour de Château de la Belle-Motte » ; trois corrections validées avec lui le même jour.
+  - Le prochain lieu ne bascule plus avant qu'on passe devant le lieu. Chaque lieu a sa place sur le tracé ; la règle qui la choisit (pensée pour un lieu longé deux fois, à l'aller et au retour) retenait, en approchant, un point du tracé encore à 25-30 m du lieu, avant le passage le plus proche. La chapelle Saint-Roch d'Aiseau était posée 40 m trop tôt : le tableau passait au lieu suivant avant qu'on l'ait vue. Mesuré sur tous les circuits publiés : 90 lieux sur 258 étaient posés 20 à 300 m trop tôt. Heripia prend maintenant, sur chaque passage près du lieu, son point le plus proche, puis le premier de ces passages. Trouvés en vérifiant, deux défauts de la même famille : le lieu était compté passé 15 m avant d'y arriver, et non 15 m après comme prévu ; et pendant la marche, la position sur le tracé restait jusqu'à 25 m derrière soi. Un lieu reste maintenant le prochain, « dans 0 m » devant lui, jusqu'à 15 m après ; au départ, le tableau montre le lieu n° 1 jusqu'à ce qu'on l'ait quitté ; l'arrivée d'une boucle est passée à 15 m de la fin du tracé.
+  - Trois boutons pendant le suivi. Le bouton Plan / Satellite revient, en tête de la colonne de droite (sa place habituelle, en haut à droite, est sous la carte du titre), au-dessus de l'icône de position. « Nouveau lieu » passe seul en bas à gauche : à côté de l'icône de position, on les confondait. Le + et le − partent : on zoome au doigt, comme sur le reste de la carte. La mention des sources passe au-dessus de « Nouveau lieu ». Un aperçu de lieu ouvert ne laisse que l'icône de position.
+  - Un geste Retour ne coupe plus le suivi sans prévenir. Pendant le suivi, le Retour qui l'arrêterait demande d'abord « Arrêter le suivi ? » (« Les 1,7 km faits ne seront pas gardés. »), avec « Continuer le suivi » et « Arrêter » ; un second Retour referme la question, et le suivi continue. La croix, touchée exprès, arrête sans demander. Un aperçu ou une fiche ouverts se ferment au Retour comme avant.
+
 - LE QUARTIER DU CENTRE DE DJERBA S'APPELLE HOUMT SOUK (v3.7.616). Décision de Stefan le 09/12/2026, après une remarque de Petr Jenč sur la publication Facebook du Borj El Kebir. Les quartiers de Djerba sont les secteurs administratifs d'OpenStreetMap (imadas) ; celui qui couvre tout le centre de Houmt Souk et le port s'appelle « Taourit » sur OSM, du nom du village situé à l'est, loin de la côte. Le fort, la Mosquée des Turcs, l'église Saint-Joseph, le port ou le marché aux poissons y étaient donc rangés sous « Taourit », et Houmt Souk, chef-lieu de l'île, n'existait pas dans le filtre des quartiers. Ce quartier s'affiche maintenant « Houmt Souk » (« حومة السوق » en arabe), pour ses 24 lieux : filtre, fiche, pages des lieux, circuits. Seul le nom change : la limite reste celle d'OSM (relation 7133847), et « Compléter les quartiers » garde le nouveau nom (fusion par identifiant OSM) ; seule une régénération complète par scripts/fetch-zones-from-osm.mjs remettrait « Taourit ». Les descriptions des fiches ne changent pas.
 - L'AIDE ET LA NOTE DE VERSION SUIVENT LA CARTE DU TÉLÉPHONE (v3.7.615). Dernière des trois PR de la bascule de la carte du téléphone (textes validés par Stefan le 08/12/2026). Dans l'aide « Utiliser Mes circuits », la partie sur le téléphone décrit la carte d'ouverture (la liste des circuits en bas, la recherche en haut), le bouton « Suivre ce circuit », le guidage vers le départ (« Départ à 2,1 km, vers l'est ») et, sans circuit, l'icône de position ; la carte à part du bouton « Carte » n'y figure plus. Dans la note « Avant de continuer », sur le téléphone, « Pour commencer » montre où toucher : « touchez un circuit dans la liste du bas, ou cherchez un lieu par son nom ». La note ne repasse pas devant ceux qui l'ont déjà fermée.
 - UNE SYNCHRO NE RECHARGE PLUS LE CIRCUIT PENDANT LE SUIVI (v3.7.614). Trouvé en relisant pour la PR 8b de la carte du téléphone (correction validée par Stefan le 08/12/2026). Quand une synchro modifie le circuit ouvert, il est rechargé ; pendant un suivi, on devait seulement prévenir (« Ce circuit a été modifié sur un autre appareil… »), sans couper la marche. La garde lisait une marque de l'ancien suivi, que le suivi de la carte ne posait pas : en pleine marche, une synchro rechargeait le circuit. Le suivi de la carte pose maintenant sa propre marque (mobile-state.js), gardée quand une fiche est ouverte par-dessus, retirée à l'arrêt du suivi.

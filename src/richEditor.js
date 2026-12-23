@@ -4,7 +4,7 @@ import { map, startMarkerDrag } from './map.js';
 import { state, POI_CATEGORIES, APP_VERSION, getActiveDestinationCountry, getActiveDestinationName } from './state.js';
 import { buildNewPlaceSuggestion } from './suggestion-email.js';
 import { getActiveDestinationCurrency, countryDialCode } from './countries.js';
-import { getPoiId, commitPendingPoiIfNeeded, updatePoiCoordinates, updatePoiData } from './data.js';
+import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, normalizeCommonsCategory, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
 import { addPoiFeature } from './data.js';
@@ -25,6 +25,7 @@ import {
 import { noteEdited } from './note-sync.js';
 import { getStoredToken } from './github-sync.js';
 import { openWebSearch } from './web-search.js';
+import { newTerrainMark, validatedTerrainMark, terrainMark, terrainMarkText } from './terrain-mark.js';
 
 // Aide « ? » : le patron rend l'icône via createIcons (idempotent).
 configureHelp({ renderIcons: (root) => createIcons({ icons: appIcons, root }) });
@@ -85,6 +86,12 @@ let currentMode = 'CREATE'; // 'CREATE' | 'EDIT'
 let currentFeatureId = null; // Pour le mode EDIT
 let currentDraftCoords = null; // Pour le mode CREATE
 let currentPhotos = []; // Pour le mode CREATE (import photos)
+// Mode CREATE : ce qui suit la création à la place de la fiche du lieu (la
+// carte du téléphone pose la fiche sur elle, mobile-map.js).
+let currentOnCreated = null;
+// Mode CREATE : lieu créé sur le terrain par l'admin (la carte du téléphone) —
+// { circuit } (le circuit suivi, ou null), sinon null (terrain-mark.js).
+let currentTerrain = null;
 // Note privée affichée à l'ouverture (mode EDIT) : on ne marque la note « à
 // envoyer » que si elle a vraiment changé (note-sync.js).
 let initialNotesValue = '';
@@ -116,14 +123,15 @@ const RICH_POI_BODY_HTML = `
                 <button class="sw" id="rich-poi-verified" type="button" role="switch" aria-checked="false" aria-label="Vérifié"></button>
             </span>
         </div>
-        <!-- P8 (renommé 15/08/2026) : l'existence même du lieu n'est pas confirmée
-             avec certitude — pas juste sa position. Masqué par défaut pour un
-             non-admin (state.js : setIsAdmin), visible et publié avec une alerte
-             « Existence à confirmer » pour l'admin (templates.js). -->
+        <!-- P8, renommé « Caché aux visiteurs » le 19/12/2026 (note « Saisie sur
+             le terrain ») : nommé d'après son effet, commun à tous ses usages
+             (existence douteuse, lieu disparu, lieu créé sur le terrain). Masqué
+             pour un non-admin (state.js : setIsAdmin), publié avec une alerte
+             pour l'admin (templates.js). Clé inchangée : introuvableCarte. -->
         <div class="fiche-row">
-            <span class="lbl"><span class="t">Existence à confirmer</span><span class="h">Existence non confirmée avec certitude — masqué par défaut aux visiteurs, publié avec une alerte « Existence à confirmer » pour l'admin</span></span>
+            <span class="lbl"><span class="t">Caché aux visiteurs</span><span class="h">Le lieu n'apparaît pas aux visiteurs (existence douteuse, lieu disparu, lieu créé sur le terrain) — tu le vois, avec une alerte</span></span>
             <span class="ctl">
-                <button class="sw" id="rich-poi-mapmissing" type="button" role="switch" aria-checked="false" aria-label="Existence à confirmer"></button>
+                <button class="sw" id="rich-poi-mapmissing" type="button" role="switch" aria-checked="false" aria-label="Caché aux visiteurs"></button>
             </span>
         </div>
         <!-- Description publiée (08-09/08/2026) : par défaut, Description+Source restent
@@ -150,6 +158,11 @@ const RICH_POI_BODY_HTML = `
                     <i data-lucide="copy"></i><span>Doublon d'un lieu existant…</span>
                 </button>
             </span>
+        </div>
+        <!-- Lieu créé sur le terrain (19/12/2026, terrain-mark.js) : à valider,
+             comme un candidat Scout, par « Valider & enregistrer ». -->
+        <div class="fiche-row" id="rich-poi-terrain-row" hidden>
+            <span class="lbl"><span class="t">Lieu de terrain à valider</span><span class="h" id="rich-poi-terrain-text"></span></span>
         </div>
     </div>
 
@@ -375,11 +388,16 @@ export const RichEditor = {
      * @param {number} lat
      * @param {number} lng
      * @param {Array} photos (Optionnel) Liste des photos importées
+     * @param {object} [opts]
+     * @param {(index: number) => void} [opts.onCreated] le lieu créé (son index
+     *   dans state.loadedFeatures), à la place de l'ouverture de sa fiche
      */
-    openForCreate: (lat, lng, photos = []) => {
+    openForCreate: (lat, lng, photos = [], { onCreated = null, terrain = null } = {}) => {
         currentMode = 'CREATE';
         currentDraftCoords = { lat, lng };
         currentPhotos = photos;
+        currentOnCreated = onCreated;
+        currentTerrain = terrain && state.isAdmin ? terrain : null;
         currentFeatureId = null;
         initialFormData = null;
 
@@ -415,7 +433,8 @@ export const RichEditor = {
         setValue(DOM_IDS.INPUTS.HOURS, "");
         setValue(DOM_IDS.INPUTS.FACEBOOK, "");
         setVerified(false);
-        setMapMissing(false);
+        // Lieu de terrain : caché aux visiteurs d'office (on le voit à la création).
+        setMapMissing(!!currentTerrain);
         setDescPublic(false);
         setOsmChecked(false);
         setOsmCheckedDateDisplay(null);
@@ -425,6 +444,7 @@ export const RichEditor = {
         syncAllCheckedFromRefs(); // création : champs vides → interrupteurs déverrouillés
         originalOsmState = { checked: false, ref: '', date: null };
         { const r = document.getElementById('rich-poi-candidate-row'); if (r) r.hidden = true; }
+        showTerrainRow(null);
         updateCandidateFooter(false); // création : footer « Enregistrer » standard
 
         // Blocs contextuels : catégorie vide en création → taxonomie masquée,
@@ -443,7 +463,12 @@ export const RichEditor = {
         // certains setValue peuvent l'avoir set à true via les listeners input)
         isDirty = false;
         updateSaveButtonState();
-        document.getElementById(DOM_IDS.INPUTS.NAME_FR)?.focus();
+        const nameInput = document.getElementById(DOM_IDS.INPUTS.NAME_FR);
+        nameInput?.focus();
+        // En admin, « Statut de la fiche » et « Vérifications » passent devant
+        // le nom : sur un téléphone, il tombait sous l'écran (19/12/2026). La
+        // création s'ouvre sur la ligne du nom.
+        nameInput?.closest('.rich-poi-row-2col')?.scrollIntoView?.({ block: 'start' });
     },
 
     /**
@@ -459,6 +484,8 @@ export const RichEditor = {
         }
 
         currentMode = 'EDIT';
+        currentOnCreated = null;
+        currentTerrain = null;
         currentFeatureId = poiId;
         currentDraftCoords = null;
         currentPhotos = [];
@@ -536,9 +563,12 @@ export const RichEditor = {
         renderWorkPhotos(currentFeatureId);
         // Réunif C1b : ligne « Candidat à curer » visible seulement pour un candidat Scout.
         // P7 : et le footer bascule en mode candidat (« Valider & enregistrer »).
+        // Lieu de terrain (19/12/2026) : même footer, « Valider & enregistrer ».
         { const cand = isCandidate(feature);
+          const mark = terrainMark(feature);
           const r = document.getElementById('rich-poi-candidate-row'); if (r) r.hidden = !cand;
-          updateCandidateFooter(cand); }
+          showTerrainRow(mark);
+          updateCandidateFooter(cand || !!mark); }
 
         // Affichage coords
         const coordsEl = document.getElementById(DOM_IDS.COORDS);
@@ -927,7 +957,7 @@ function showModal() {
     if (commonsGroup) commonsGroup.hidden = !state.isAdmin;
 
     // « Statut de la fiche » et « Vérifications » : vocabulaire de curation de
-    // l'admin (Vérifié, Existence à confirmer, Jalel checké…), sans usage pour
+    // l'admin (Vérifié, Caché aux visiteurs, Jalel checké…), sans usage pour
     // un utilisateur qui édite sa propre copie (note de test 14). Masquer ne
     // change aucune donnée : les interrupteurs gardent les valeurs chargées à
     // l'ouverture et sont réenregistrés tels quels. La description qu'un
@@ -1034,6 +1064,17 @@ function updateSaveButtonState() {
 //   candidat → « Valider & enregistrer » (primaire) + « Enregistrer (garder à curer) »
 //             (secondaire, pour sauver un enrichissement partiel sans publier) ;
 //   sinon    → « Enregistrer » seul (primaire). Idempotent (rappelé à chaque ouverture).
+// La ligne « Lieu de terrain à valider » et sa marque, ou rien.
+function showTerrainRow(mark) {
+    const row = document.getElementById('rich-poi-terrain-row');
+    if (!row) return;
+    row.hidden = !mark;
+    const text = document.getElementById('rich-poi-terrain-text');
+    if (text) text.textContent = mark
+        ? `${terrainMarkText(mark)} — « Valider & enregistrer » le rend visible aux visiteurs`
+        : '';
+}
+
 function updateCandidateFooter(isCand) {
     const saveBtn = document.getElementById(DOM_IDS.BTNS.SAVE);
     const validateBtn = document.getElementById(DOM_IDS.BTNS.VALIDATE_SAVE);
@@ -1544,6 +1585,13 @@ async function handleSave(validate = false) {
     if (validate && currentMode === 'EDIT' && currentFeatureId) {
         const feature = state.loadedFeatures.find(f => getPoiId(f) === currentFeatureId);
         if (feature && isCandidate(feature)) data.candidate = false;
+        // Lieu de terrain : la marque part et le lieu devient visible.
+        if (feature && terrainMark(feature)) Object.assign(data, validatedTerrainMark());
+    }
+
+    // Lieu créé sur le terrain par l'admin : caché aux visiteurs, avec sa marque.
+    if (currentMode === 'CREATE' && currentTerrain) {
+        Object.assign(data, newTerrainMark(currentTerrain.circuit));
     }
 
     // Non-admin en mode EDIT : il n'écrit pas les champs réservés à l'admin, qu'il
@@ -1624,10 +1672,13 @@ async function executeCreate(data) {
 
     // Affiche la fiche du lieu créé (Stefan, 09/11/2026) : sans ça, la fiche
     // ouverte AVANT la création restait à l'écran — seule la création avec
-    // photos (addPhotosToPoi) ouvrait la nouvelle. Le mobile crée par un autre
-    // chemin (mobile-new-place.js), qui ouvre déjà la fiche du nouveau lieu.
+    // photos (addPhotosToPoi) ouvrait la nouvelle. Le téléphone la pose sur sa
+    // carte lui-même (onCreated, mobile-map.js).
     const newIndex = state.loadedFeatures.indexOf(newFeature);
-    if (newIndex > -1) openDetailsPanel(newIndex);
+    if (newIndex > -1) {
+        if (currentOnCreated) currentOnCreated(newIndex);
+        else openDetailsPanel(newIndex);
+    }
 
     showToast("Lieu créé et enregistré localement.", "success");
 
@@ -1719,10 +1770,6 @@ async function executeEdit(data, validated = false) {
     if ('notes' in data && String(data.notes ?? '').trim() !== String(initialNotesValue ?? '').trim()) {
         noteEdited(poiId).catch(err => console.warn('[NoteSync] (Rich Editor) :', err.message));
     }
-
-    // Si c'est un POI "pending" (création mobile en attente), on finalise la persistance
-    // du GeoJSON maintenant que l'utilisateur a rempli la fiche via le Rich Editor.
-    await commitPendingPoiIfNeeded(poiId);
 
     if (state.isAdmin) {
         // [ADMIN] Tracking : signale au CC que ce POI a été modifié.

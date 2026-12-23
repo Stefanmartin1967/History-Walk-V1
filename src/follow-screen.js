@@ -13,6 +13,10 @@
 // (« Départ à 2,1 km, vers l'est », décidé le 06/12), et un pointillé relie la
 // position au départ (planche 08).
 //
+// Après l'essai de la Belle-Motte (décidé par Stefan le 18/12/2026) : sous
+// « Départ à… », « Commencer ici » quand on est sur le tracé loin du départ,
+// et « Itinéraire » (en voiture, vers le départ) quand il est loin.
+//
 // Ce module dessine ; mobile-map.js tient la position, la carte et l'historique.
 
 import L from 'leaflet';
@@ -20,6 +24,9 @@ import { trackRenderer } from './map.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml } from './utils.js';
 import { formatDistance } from './walk-progress.js';
+
+// Au-delà, le départ se rejoint plutôt en voiture : « Itinéraire » s'affiche.
+export const CAR_FROM_M = 1000;
 import { arrowPositions, metersPerPixel } from './follow-arrows.js';
 import { inAppGeoSentence } from './geo-permission.js';
 
@@ -43,6 +50,9 @@ export function followTitle(name) {
  * @param {() => void} opts.onClose la croix
  * @param {() => void} opts.onHelp « Comment faire ? »
  * @param {() => void} opts.onRetry « Réessayer »
+ * @param {() => void} opts.onStartHere « Commencer ici »
+ * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
+ * @param {() => void} opts.onMute le son hors du tracé coupé, jusqu'au retour sur le tracé
  */
 export function mountFollowScreen(host, opts) {
     const top = document.createElement('div');
@@ -69,6 +79,10 @@ export function mountFollowScreen(host, opts) {
                     <i data-lucide="flag"></i>
                     <span><b>Départ à <span data-start-m></span></b>, vers <span data-start-dir></span></span>
                 </div>
+                <div class="wb-start-acts" data-start-acts hidden>
+                    <button type="button" class="wb-start-btn is-primary" data-start-here><i data-lucide="footprints"></i><span>Commencer ici</span></button>
+                    <button type="button" class="wb-start-btn" data-start-car><i data-lucide="car"></i><span>Itinéraire</span></button>
+                </div>
                 <div class="wb-next" data-next hidden>
                     <span class="wb-num" data-num></span>
                     <span class="wb-name" data-name></span>
@@ -78,6 +92,7 @@ export function mountFollowScreen(host, opts) {
                 <div class="wb-off" data-off hidden>
                     <i data-lucide="alert-triangle"></i>
                     <span><b>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
+                    <button type="button" class="wb-mute" data-mute aria-label="Couper le son jusqu'au retour sur le tracé"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
                 </div>
             </div>
         </div>
@@ -98,14 +113,37 @@ export function mountFollowScreen(host, opts) {
         <button type="button" class="gps-invite-btn" data-invite-btn></button>
         <button type="button" class="gps-invite-btn is-secondary" data-invite-retry>Réessayer</button>
     `;
-    host.append(top, acq, invite);
-    [top, invite].forEach((root) => createIcons({ icons: appIcons, root }));
+    // Le Back qui arrêterait le suivi pose d'abord la question (essai de
+    // terrain du 18/12/2026 : un geste Retour involontaire coupait la marche et
+    // ses kilomètres). Même encadré que celui de la position.
+    const ask = document.createElement('div');
+    ask.className = 'gps-invite mmap-follow-invite mmap-follow-ask';
+    ask.hidden = true;
+    ask.setAttribute('role', 'alertdialog');
+    ask.setAttribute('aria-labelledby', 'mmap-ask-t');
+    ask.innerHTML = `
+        <div class="gps-invite-ico"><i data-lucide="flag"></i></div>
+        <div class="gps-invite-body">
+            <div class="gps-invite-t" id="mmap-ask-t">Arrêter le suivi ?</div>
+            <div class="gps-invite-s" data-ask-s></div>
+        </div>
+        <button type="button" class="gps-invite-btn" data-ask-continue>Continuer le suivi</button>
+        <button type="button" class="gps-invite-btn is-secondary" data-ask-stop>Arrêter</button>
+    `;
+    host.append(top, acq, invite, ask);
+    [top, invite, ask].forEach((root) => createIcons({ icons: appIcons, root }));
+    let askHandlers = null;
+    ask.querySelector('[data-ask-continue]').addEventListener('click', () => askHandlers?.onContinue());
+    ask.querySelector('[data-ask-stop]').addEventListener('click', () => askHandlers?.onStop());
 
     const $ = (sel) => top.querySelector(sel);
     const board = $('[data-board]');
     let inviteHelp = false; // le bouton principal de l'encadré ouvre l'aide
 
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
+    $('[data-start-here]').addEventListener('click', opts.onStartHere);
+    $('[data-start-car]').addEventListener('click', opts.onStartCar);
+    $('[data-mute]').addEventListener('click', opts.onMute);
     invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
         if (inviteHelp) opts.onHelp();
         else opts.onRetry();
@@ -151,6 +189,11 @@ export function mountFollowScreen(host, opts) {
             $('[data-next]').hidden = guiding || s.off || !next;
             $('[data-end]').hidden = guiding || s.off || !!next || s.done === 0;
             $('[data-off]').hidden = guiding || !s.off;
+            const here = guiding && !!s.canStartHere;
+            const car = guiding && s.toStart.m >= CAR_FROM_M;
+            $('[data-start-acts]').hidden = !here && !car;
+            $('[data-start-here]').hidden = !here;
+            $('[data-start-car]').hidden = !car;
             if (guiding) {
                 $('[data-start-m]').textContent = formatDistance(s.toStart.m);
                 $('[data-start-dir]').textContent = s.toStart.direction;
@@ -179,15 +222,51 @@ export function mountFollowScreen(host, opts) {
             }
             host.classList.toggle('has-invite', noPosition);
         },
+        /**
+         * Le son hors du tracé coupé (jusqu'au retour sur le tracé), ou non.
+         * @param {boolean} on
+         */
+        setMuted(on) {
+            const btn = $('[data-mute]');
+            btn.classList.toggle('is-muted', on);
+            btn.disabled = on;
+            btn.setAttribute('aria-label', on ? 'Son coupé jusqu\'au retour sur le tracé' : 'Couper le son jusqu\'au retour sur le tracé');
+        },
         /** @param {boolean} on l'écran reste allumé */
         setWake(on) {
             $('[data-wake]').hidden = !on;
+        },
+        /**
+         * « Arrêter le suivi ? », avec « Continuer le suivi » et « Arrêter ».
+         * @param {object} q
+         * @param {number} q.done les mètres faits (0 : rien n'est dit)
+         * @param {() => void} q.onContinue
+         * @param {() => void} q.onStop
+         */
+        askStop(q) {
+            askHandlers = q;
+            const s = ask.querySelector('[data-ask-s]');
+            s.textContent = q.done >= 10 ? `Les ${formatDistance(q.done)} faits ne seront pas gardés.` : '';
+            s.hidden = !s.textContent;
+            ask.hidden = false;
+            host.classList.add('has-ask');
+            ask.querySelector('[data-ask-continue]').focus();
+        },
+        closeAsk() {
+            askHandlers = null;
+            ask.hidden = true;
+            host.classList.remove('has-ask');
+        },
+        /** @returns {boolean} la question est posée */
+        isAsking() {
+            return !ask.hidden;
         },
         remove() {
             top.remove();
             acq.remove();
             invite.remove();
-            host.classList.remove('has-invite');
+            ask.remove();
+            host.classList.remove('has-invite', 'has-ask');
         },
     };
 }

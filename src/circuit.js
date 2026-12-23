@@ -23,7 +23,7 @@ import { schedulePushTestedToGitHub, rememberTestedSteps } from './tested-sync.j
 // microtask, APRÈS notifyCircuitChanged (rendu des drapeaux) → snapshot cadenas
 // trop tard, drapeaux des POI préexistants non verrouillés (fix v3.7.308).
 import { markEditingStart, getDirtyCount } from './circuit-flags.js';
-import { getActiveCircuit, findCircuitById, getAllCircuits } from './circuit-lookup.js';
+import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlace } from './circuit-lookup.js';
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
 import { autoCircuitBaseName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
@@ -637,6 +637,7 @@ export function updateCircuitMetadata(updateTitle = true) {
         // V2
         zoneName,
         description,
+        canEditDescription: canEditCircuitInPlace(state.activeCircuitId),
         isRealTrack,
         ascend,
     });
@@ -939,6 +940,23 @@ async function loadOfficialTrace(source) {
         if (trkDesc) source.description = trkDesc;
     }
     return true;
+}
+
+/**
+ * Le tracé d'un circuit, chargé au besoin (un officiel : son GPX, gardé ensuite
+ * en mémoire sur l'objet de l'état). « À traiter » s'en sert pour placer un lieu
+ * de terrain dans son circuit (PR C2, 19/12/2026). null si le circuit n'en a
+ * pas ou s'il n'a pas pu être lu (pas de réseau).
+ * @param {object} circuit l'objet de l'état (findCircuitById)
+ * @returns {Promise<number[][]|null>}
+ */
+export async function ensureCircuitTrace(circuit) {
+    if (needsOfficialTrace(circuit)) {
+        try { await loadOfficialTrace(circuit); } catch (e) {
+            console.warn('[Circuit] tracé illisible :', circuit.file, e.message);
+        }
+    }
+    return Array.isArray(circuit?.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
 }
 
 // Retour du réseau (network-status.js) : le circuit affiché est un officiel

@@ -301,11 +301,13 @@ export function updateCircuitHeader(data) {
     if (descDisplay && descPlaceholder && descTextarea) {
         // Texte de l'auteur seul : une signature ne s'affiche jamais comme description.
         const description = stripCircuitSignature(data.description);
+        document.getElementById('circuit-desc-wrap')?.classList.toggle('is-editable', !isConsult || !!data.canEditDescription);
         if (isConsult) {
-            // Consultation : affiche le <p>, masque placeholder + textarea
+            // Consultation : affiche le <p>, masque le textarea ; sans texte,
+            // « Ajouter une description… » pour qui peut l'écrire.
             descDisplay.textContent = description;
             descDisplay.hidden = !description;
-            descPlaceholder.hidden = true;
+            descPlaceholder.hidden = !!description || !data.canEditDescription;
             descTextarea.hidden = true;
         } else {
             // Création : si description vide → placeholder, sinon → desc-text cliquable

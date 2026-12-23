@@ -1,190 +1,355 @@
 /* ============================================================
-   Explorer Card (Gamification) — carte "bancaire" 340x215
-   Utilisée dans la modale stats + iframe impression PDF.
-   Extraite de statistics.js pour CSP style-src (sans unsafe-inline).
+   Mon Carnet de Voyage (refonte du 19/12/2026, PR 2)
+   Maquette Claude Design « A · médaillon en tête » : le médaillon et le
+   titre, puis les km, puis les lieux et les zones. Jetons du thème
+   uniquement : seules les teintes des matières, DANS le médaillon
+   (src/carnet-medal-art.js), sont fixes.
+   Ce fichier sert aussi de feuille à l'iframe d'impression (carte A6,
+   papier blanc, en bas du fichier).
    ============================================================ */
 
-:root {
-    /* Adapts to active theme; hardcoded fallback for print iframe where theme vars are absent */
-    --bg-parchment:  var(--surface-muted, #f4ecd8);
-    --accent-copper: var(--brand,         #b87333);
-    --text-dark:     var(--ink,           #2c2c2c);
-    --progress-bg:   var(--line,          rgba(0, 0, 0, 0.1));
-}
+/* Définitions du médaillon (dégradés, textures, silhouettes), une fois par document */
+.hwm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-#explorer-card-root {
-    white-space: normal; /* Reset inherited pre-wrap from modal */
-}
+.hwm-medal { display: block; flex-shrink: 0; }
+.hwm-zero-disc { fill: var(--surface-muted); stroke: var(--ink-faint); }
+.hwm-zero-path { stroke: var(--ink-soft); }
+.hwm-zero-dot { fill: var(--ink-soft); }
+.hwm-zero-animal { fill: var(--ink-soft); stroke: var(--ink-soft); stroke-width: .6; }
 
-.explorer-card {
-    width: 340px; /* Largeur type carte bancaire (ratio ajusté) */
-    height: 215px; /* Hauteur type carte bancaire */
-    background: var(--bg-parchment);
-    border-radius: 12px;
-    padding: 12px 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-    color: var(--text-dark);
-    position: relative;
-    border: 1px solid var(--line, #e2d1a8);
+.carnet {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    margin: 0 auto;
-    box-sizing: border-box;
-    overflow: hidden;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    gap: 22px;
+    white-space: normal;
+    color: var(--ink);
 }
 
-/* Layout Compact "Carte Bancaire" */
-.card-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 0;
-    height: 60px;
-}
-
-.avatar {
-    width: 50px;
-    height: 50px;
-    min-width: 50px;
-    border-radius: 50%;
-    background: var(--bg-parchment);
-    border: 2px solid var(--accent-copper);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.avatar svg {
-    width: 60%;
-    height: 60%;
-    stroke: var(--accent-copper);
-    stroke-width: 1.5;
-}
-
-.title-area { flex-grow: 1; }
-
-.title-area h2 {
-    margin: 0;
-    font-family: 'Georgia', serif;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    font-size: 1.1rem;
-    line-height: 1.1;
-    color: var(--text-dark);
-}
-
-.global-rank {
-    font-style: italic;
-    font-size: 0.75rem;
-    color: var(--text-dark);
-    opacity: 0.65;
-    margin-top: 2px;
-}
-
-.stats-container {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-}
-
-.stat-group { margin-bottom: 0; }
-
-.stat-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.65rem;
-    font-weight: bold;
-    margin-bottom: 2px;
-    text-transform: uppercase;
-    color: var(--text-dark);
-}
-
-.progress-bar-container {
-    width: 100%;
-    height: 6px;
-    background: var(--progress-bg);
-    border-radius: 3px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    background: var(--accent-copper);
-    transition: width 0.5s ease-in-out;
-}
-
-.next-goal { font-size: 0.6rem; color: var(--text-dark); opacity: 0.55; margin-top: 1px; text-align: right; display: none; } /* Caché pour gagner place */
-
-.footer-stats {
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px solid var(--line, rgba(0,0,0,0.1));
-    padding-top: 8px;
-    font-size: 0.7rem;
-    margin-top: 4px;
-    color: var(--text-dark);
-}
-
-.card-actions {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-}
-
-.action-btn-print {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background: var(--bg-parchment, #fff);
-    border: 1px solid var(--line, #ddd);
-    border-radius: 8px;
+.carnet-meta {
+    font-size: 11px;
     font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    color: var(--text-dark, #333);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
 }
 
-.action-btn-print:hover {
-    background: var(--surface-muted, #f9f9f9);
-    transform: translateY(-1px);
+/* --- Le rang --- */
+.carnet-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
 }
+.carnet-medal-wrap { position: relative; }
+.carnet-furet {
+    position: absolute;
+    right: -84px;
+    bottom: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--surface-muted);
+    object-fit: cover;
+}
+.carnet-title {
+    margin: 4px 0 0;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1.2;
+    color: var(--ink);
+}
+.carnet-title.is-zero { font-size: 22px; }
+.carnet-subtitle {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+/* --- Les blocs Marcheur et Explorateur --- */
+.carnet-block {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.carnet-block-head { display: flex; align-items: center; gap: 8px; }
+.carnet-block-head svg { width: 16px; height: 16px; stroke: var(--ink-soft); flex-shrink: 0; }
+.carnet-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+}
+.carnet-big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.carnet-detail { font-size: 15px; color: var(--ink-soft); }
+.carnet-goal { font-size: 15px; color: var(--ink); }
+.carnet-whole { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+.carnet-bar {
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--surface-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+}
+.carnet-bar > i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 9999px;
+    background: var(--cta-bg);
+}
+.carnet-bar.is-thin { height: 6px; }
+
+/* --- Les zones --- */
+.carnet-zones-block { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.carnet-zones-head { display: flex; align-items: baseline; justify-content: space-between; }
+.carnet-zones-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.carnet-zones-head span { font-size: 13px; color: var(--ink-soft); }
+.carnet-complete {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    font-size: 15px;
+    line-height: 1.4;
+}
+.carnet-complete svg { width: 18px; height: 18px; stroke: var(--ink); flex-shrink: 0; }
+.carnet-complete strong { font-weight: 600; }
+.carnet-complete span { font-size: 13px; color: var(--ink-soft); }
+.carnet-zones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.carnet-zones[hidden] { display: none; }
+.carnet-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px 44px;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+}
+.carnet-zone-name {
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.carnet-zone-pct {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.carnet-toggle {
+    min-height: 44px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+}
+.carnet-toggle svg { width: 18px; height: 18px; stroke: var(--link); transition: transform .2s; }
+.carnet-toggle.is-open svg { transform: rotate(180deg); }
+
+/* Le lien « Voir tous les rangs » et le médaillon, qui ouvrent le tableau */
+.carnet-medal-btn {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+.carnet-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+}
+.carnet-link svg { width: 18px; height: 18px; stroke: var(--link); }
 
 /* ============================================================
-   Print iframe context (body has class="explorer-card-print-body")
+   Tous les rangs (maquette « onglets »)
+   ============================================================ */
+.ranks-back {
+    width: 36px;
+    height: 36px;
+    margin-left: -8px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.ranks-back svg { width: 22px; height: 22px; stroke: var(--ink); }
+
+.ranks { display: flex; flex-direction: column; gap: 12px; white-space: normal; color: var(--ink); }
+.ranks-head { display: flex; align-items: center; gap: 12px; }
+.ranks-mine {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--ink);
+}
+.ranks-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.ranks-tab {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+}
+.ranks-tab.is-active { color: var(--ink); box-shadow: inset 0 -3px 0 var(--cta-bg); }
+.ranks-list {
+    list-style: none;
+    margin: 0 -10px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.ranks-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+}
+.ranks-row.is-current { border: 2px solid var(--cta-bg); background: var(--surface-muted); }
+.ranks-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ranks-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ranks-name { font-family: var(--font-serif); font-weight: 700; font-size: 17px; color: var(--ink); }
+.ranks-req { font-size: 12px; color: var(--ink-soft); }
+.ranks-phrase { font-size: 13px; line-height: 1.35; color: var(--ink-soft); }
+.ranks-pill {
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.ranks-done { display: grid; place-items: center; }
+.ranks-done svg { width: 18px; height: 18px; stroke: var(--ink-soft); }
+.ranks-left { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.ranks-note { margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.ranks [role="tabpanel"][hidden] { display: none; }
+
+/* Pied de la fenêtre : « Imprimer ma carte » sur toute la largeur */
+.carnet-print-btn { width: 100%; min-height: 48px; justify-content: center; }
+
+/* Iframe d'impression, hors écran */
+.carnet-print-frame { position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; }
+
+/* ============================================================
+   Carte imprimée (iframe, body.carnet-print-body) : A6 sur papier
+   blanc, sans dépendre du thème choisi (les jetons n'existent pas
+   dans l'iframe : couleurs d'encre fixes, c'est du papier).
    ============================================================ */
 
-body.explorer-card-print-body {
+body.carnet-print-body {
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
+    background: #FFFFFF;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-body.explorer-card-print-body .explorer-card {
-    box-shadow: none;
-    border: 1px solid #ccc;
+.carnet-print {
+    width: 148mm;
+    height: 105mm;
+    box-sizing: border-box;
+    padding: 7mm 8mm;
+    display: flex;
+    gap: 7mm;
+    align-items: center;
+    background: #FFFFFF;
+    color: #2B2118;
+    border: 1px dashed #C9BBA0;
 }
+.carnet-print-medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.carnet-print-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.carnet-print-meta {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #7A6B57;
+}
+.carnet-print-dest,
+.carnet-print-title,
+.carnet-print-sub {
+    font-family: 'Spectral', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.carnet-print-dest { font-size: 30px; }
+.carnet-print-title { font-size: 21px; color: #4A3B2C; }
+.carnet-print-sub { font-size: 17px; color: #4A3B2C; }
+.carnet-print-lines {
+    border-top: 1px solid #E5DCCB;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+.carnet-print-lines strong { font-size: 17px; }
+.carnet-print-foot { margin-top: 6px; font-size: 12px; color: #7A6B57; }
+/* Le niveau zéro, imprimé : le disque en pointillés en gris d'encre */
+.carnet-print-body .hwm-zero-disc { fill: #F4EFE6; stroke: #B5A890; }
+.carnet-print-body .hwm-zero-path { stroke: #7A6B57; }
+.carnet-print-body .hwm-zero-dot,
+.carnet-print-body .hwm-zero-animal { fill: #7A6B57; stroke: #7A6B57; }
 
 @page {
     size: A4;
     margin: 0;
 }
 
-/* Téléphone : la modale est plus étroite que la carte (340 px) → la carte
-   débordait à droite, coupée, avec une barre de défilement (signalé par
-   Stefan le 23/11/2026 sur S25). Elle prend la largeur disponible. */
-@media (max-width: 480px) {
-    .hw-modal-body .explorer-card { width: 100%; max-width: 340px; }
+/* Petits écrans : le furet rapetisse pour tenir à côté du médaillon */
+@media (max-width: 380px) {
+    .carnet-furet { right: -64px; width: 56px; height: 56px; }
+    .ranks-tab { font-size: 13px; white-space: nowrap; }
 }

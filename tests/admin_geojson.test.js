@@ -211,6 +211,26 @@ describe('admin-geojson — generateMasterGeoJSONData', () => {
         expect('candidate' in result.features[0].properties).toBe(false);
     });
 
+    it('lieu de terrain validé (overlay à null) : publié sans sa marque, visible', () => {
+        state.loadedFeatures = [
+            buildFeature('poi_terrain',
+                { Nom: 'Puits', introuvableCarte: true, terrainDate: '2026-12-19', terrainCircuitId: 'c1', terrainCircuit: 'Boucle' },
+                { introuvableCarte: false, terrainDate: null, terrainCircuitId: null, terrainCircuit: null })
+        ];
+        const p = generateMasterGeoJSONData().features[0].properties;
+        expect(p.introuvableCarte).toBe(false);
+        ['terrainDate', 'terrainCircuitId', 'terrainCircuit'].forEach(k => expect(k in p).toBe(false));
+    });
+
+    it('lieu de terrain pas encore validé : publié caché, avec sa marque (c\'est ainsi qu\'il passe au PC)', () => {
+        state.loadedFeatures = [
+            buildFeature('poi_terrain', { Nom: 'Puits', introuvableCarte: true, terrainDate: '2026-12-19' })
+        ];
+        const p = generateMasterGeoJSONData().features[0].properties;
+        expect(p.introuvableCarte).toBe(true);
+        expect(p.terrainDate).toBe('2026-12-19');
+    });
+
     it('réunif : excludedIds et exclusion candidat se combinent', () => {
         state.loadedFeatures = [
             buildFeature('a', { Nom: 'A' }),

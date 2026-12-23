@@ -199,7 +199,7 @@ changement → ré-attachés à chaque rendu).
 « Circuit de A à B » (2+) / « Boucle autour de A » (boucle) — régénéré à chaque ajout tant
 qu'il n'y a pas de nom saisi ; personnalisable via le crayon ou un double-clic
 (`initTitleEdit`) → `customDraftName` qui prime · invite « Ajouter une description… » /
-textarea « Décrivez ce circuit… » (`initDescriptionEdit`, création seulement) · accordéon
+textarea « Décrivez ce circuit… » (`initDescriptionEdit` ; aussi en consultation pour un circuit modifiable en place, enregistrée seule par `saveLoadedDescription`) · accordéon
 « Transport » / résumé « — non renseigné » (min · devise de la destination).
 
 **Étapes** (`src/circuit-view.js`) : empty state « Commençons par le premier lieu » /
