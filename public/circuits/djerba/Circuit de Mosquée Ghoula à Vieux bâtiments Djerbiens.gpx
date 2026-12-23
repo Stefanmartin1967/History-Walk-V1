@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.633" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ghoula à Vieux bâtiments Djerbiens</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -15,7 +15,7 @@
       <desc></desc>
     </wpt>
     <wpt lat="33.789972" lon="10.805833">
-      <name>Mosquée Ouilihi</name>
+      <name>Mosquée Ouelhi</name>
       <desc></desc>
     </wpt>
     <wpt lat="33.78591108333333" lon="10.812530555555536">
