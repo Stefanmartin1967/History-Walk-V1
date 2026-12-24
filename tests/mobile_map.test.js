@@ -291,10 +291,13 @@ vi.mock('../src/map-filters.js', () => ({
 vi.mock('../src/circuit-routing.js', () => ({
     routeWholeCircuit: h.route,
     resolveEngine: async () => ({ key: 'brouter.de', base: 'https://brouter.de/brouter' }),
-    normalizeRouting: (r) => ({ variant: r.variant }),
+    normalizeRouting: (r) => ({ ...(r.force ? { force: r.force } : {}), variant: r.variant }),
+    anchorOf: (f) => f.geometry.coordinates,
+    splitTrackByAnchors: () => undefined,
 }));
 vi.mock('../src/circuit.js', () => ({
     autoCircuitNameFor: (steps) => `Auto ${steps.map((f) => f.properties.HW_ID).join('-')}`,
+    isAutoNameOf: (steps, name) => String(name).startsWith('Auto '),
     isCircuitTested: () => false,
     isCircuitCompleted: (c) => !!c?._isCompleted,
     loadCircuitById: h.loadCircuit,
@@ -302,6 +305,7 @@ vi.mock('../src/circuit.js', () => ({
 }));
 vi.mock('../src/circuit-lookup.js', () => ({
     getActiveCircuit: () => h.allCircuits.find((c) => String(c.id) === String(h.state.activeCircuitId)) || null,
+    findCircuitById: (id) => (id == null ? null : h.allCircuits.find((c) => String(c.id) === String(id)) || null),
     circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/circuit-actions.js', () => ({
@@ -3535,6 +3539,122 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         mm.mobileMapBack();
         expect(list().hidden).toBe(false);
         expect(pill().textContent).toBe('Créer un circuit');
+    });
+
+    // ─── « Modifier » un de ses circuits (PR 3) ───
+
+    const own = (poiIds = ['A', 'B', 'A'], extra = {}) => ({
+        id: 'P1', name: 'Ma balade', poiIds, realTrack: TRACK, routing: { variant: 'direct' }, ...extra,
+    });
+    const editBtn = () => $('[data-edit]');
+    async function openOwn(circuit, saved) {
+        h.allCircuits = [circuit];
+        await open(saved);
+        mm.goHomeMap({ circuit: circuit.id });
+        await settle();
+        setHash('#circuit');
+    }
+    async function edit() {
+        editBtn().click();
+        await settle();
+        setHash('#carte');
+        mm.mobileMapBack();
+    }
+
+    it('« Modifier » : ses étapes et son tracé viennent dans « Mon circuit », sans rien recalculer', async () => {
+        await openOwn(own());
+        await edit();
+        expect(go).toHaveBeenLastCalledWith(-1);
+        expect($('.mmap-cs')).toBeNull();
+        expect(mine().dataset.height).toBe('mid');
+        expect($('.cn-head h2').textContent).toBe('Modifier2 lieux');
+        expect($('.cn-say').textContent).toContain('Vous modifiez « Ma balade »');
+        expect($('.cn-return').hidden).toBe(false);
+        expect(h.appState[KEY]).toMatchObject({ ids: ['A', 'B'], loop: true, name: 'Ma balade', circuitId: 'P1' });
+        expect($('[data-trace]').textContent.trim()).toBe('Voir le tracé');
+        await trace();
+        expect(h.route).not.toHaveBeenCalled();
+        expect(option('direct').getAttribute('aria-checked')).toBe('true');
+        expect($('.cn-name textarea').value).toBe('Ma balade');
+    });
+
+    it('« Modifier » : un lieu retiré, retracé comme avant, enregistré dans le même circuit', async () => {
+        const waypoints = { ids: ['A', 'B', 'C'], passages: { 'A>B#0': [[33.805, 10.805]] } };
+        await openOwn(own(['A', 'B', 'C'], { waypoints }));
+        await edit();
+        $('.cn-list .cn-step:nth-child(3) .cn-main').click();
+        $('[data-act="remove"]').click();
+        expect($('[data-trace]').textContent.trim()).toBe('Retracer');
+        await trace();
+        const [, bySeg, opts] = h.route.mock.calls[0];
+        expect(bySeg).toEqual({ 0: [{ lat: 33.805, lng: 10.805 }] });
+        expect(opts.routing.variant).toBe('direct');
+        h.saveTraced.mockResolvedValueOnce('P1');
+        result().querySelector('[data-save-mine]').click();
+        await settle();
+        expect(h.saveTraced.mock.calls[0][1]).toMatchObject({ circuitId: 'P1', name: 'Ma balade' });
+    });
+
+    it('« Modifier » : un nom automatique suit les étapes ; un tracé importé se garde', async () => {
+        await openOwn(own(['A', 'B'], { name: 'Auto A-B', routing: undefined }));
+        await edit();
+        expect(h.appState[KEY].name).toBeNull();
+        await trace();
+        expect($('.cn-note').textContent).toContain('Le tracé enregistré');
+        expect($('.cn-opt[aria-checked="true"]')).toBeNull();
+    });
+
+    it('« Modifier », un autre circuit en préparation : la question d\'abord', async () => {
+        await openOwn(own(), { ids: ['C'], loop: false, startedAt: 1 });
+        h.confirm.mockResolvedValueOnce(false);
+        editBtn().click();
+        await settle();
+        expect(go).not.toHaveBeenCalled();
+        expect(h.appState[KEY].ids).toEqual(['C']);
+        await edit();
+        expect(h.appState[KEY]).toMatchObject({ ids: ['A', 'B'], circuitId: 'P1' });
+    });
+
+    it('« Modifier » le circuit déjà en cours de modification : les changements restent', async () => {
+        await openOwn(own(), { ids: ['B', 'A', 'C'], loop: false, startedAt: 1, name: 'Ma balade', circuitId: 'P1' });
+        await edit();
+        expect(h.confirm).not.toHaveBeenCalled();
+        expect(names()).toEqual(['Lieu B', 'Lieu A', 'Lieu C']);
+        expect($('[data-trace]').textContent.trim()).toBe('Retracer');
+    });
+
+    it('« Modifier » : un circuit qui repasse par un lieu reste au PC ; un officiel n\'a pas le bouton', async () => {
+        await openOwn(own(['A', 'B', 'A', 'C']));
+        editBtn().click();
+        await settle();
+        expect(go).not.toHaveBeenCalled();
+        expect(h.appState[KEY] ?? null).toBeNull();
+        h.allCircuits = [screenCircuit('HW-1')];
+        mm.goHomeMap({ circuit: 'HW-1' });
+        await settle();
+        expect(editBtn().hidden).toBe(true);
+    });
+
+    it('« Modifier », juste après l\'avoir enregistré : l\'entrée laissée dessous sert', async () => {
+        await openOwn(own());
+        editBtn().click();
+        await settle();
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(back).not.toHaveBeenCalled();
+        expect(mine().hidden).toBe(false);
+        expect(mine().dataset.height).toBe('mid');
+        expect(names()).toEqual(['Lieu A', 'Lieu B']);
+    });
+
+    it('« Abandonner les changements » : le circuit enregistré reste', async () => {
+        await openOwn(own());
+        await edit();
+        $('[data-abandon]').click();
+        await settle();
+        expect(h.confirm.mock.calls.at(-1)[1]).toContain('reste comme il est');
+        expect(h.appState[KEY]).toBeNull();
+        expect(h.saveTraced).not.toHaveBeenCalled();
     });
 
     it('enregistrement refusé ou raté : rien n\'est perdu', async () => {

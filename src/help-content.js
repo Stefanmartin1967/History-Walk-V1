@@ -838,7 +838,8 @@ export const GUIDE_MES_CIRCUITS = {
                 <strong>« Chemins »</strong>, avec moins de routes, ou
                 <strong>« Direct »</strong>, au plus court, changez le nom si vous voulez, puis
                 <strong>« Enregistrer »</strong>. En attendant, votre circuit est gardé, même si
-                vous en ouvrez un autre ou fermez Heripia.</p>
+                vous en ouvrez un autre ou fermez Heripia. Pour changer un de vos circuits
+                enregistrés, ouvrez-le et touchez <strong>« Modifier »</strong>.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
                 votre position. Tant que vous n'êtes pas au départ, le <strong>tableau de

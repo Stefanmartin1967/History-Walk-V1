@@ -11,12 +11,15 @@
 // Un par destination, enregistré sur l'appareil à chaque changement. Le retour
 // au départ (« Boucler ») n'est pas une étape de plus dans la liste, mais il
 // compte dans le maximum, comme sur PC où il est la dernière étape.
+//
+// « Modifier » un de ses circuits (PR 3) : ses étapes se copient ici, avec son
+// id (circuitId) ; le circuit enregistré ne change qu'à « Enregistrer ».
 
 import { state, MAX_CIRCUIT_POINTS } from './state.js';
 import { getAppState, saveAppState } from './database.js';
 import { getPoiId } from './utils.js';
 
-const EMPTY = { active: false, ids: [], loop: false, startedAt: null, name: null };
+const EMPTY = { active: false, ids: [], loop: false, startedAt: null, name: null, circuitId: null };
 
 let _mapId = null; // la destination du brouillon en mémoire (null : pas encore lu)
 let _draft = { ...EMPTY };
@@ -25,8 +28,8 @@ const keyOf = (mapId) => `monCircuit_${mapId}`;
 const findPlace = (id) => state.loadedFeatures.find((f) => String(getPoiId(f)) === id);
 
 function save() {
-    const { ids, loop, startedAt, name } = _draft;
-    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, startedAt, name } : null)
+    const { ids, loop, startedAt, name, circuitId } = _draft;
+    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, startedAt, name, circuitId } : null)
         .catch((e) => console.error('[MonCircuit] brouillon non enregistré :', e));
 }
 
@@ -59,7 +62,10 @@ export async function loadDraft() {
     // Un lieu disparu depuis (supprimé, refusé) quitte la liste.
     const ids = (Array.isArray(saved?.ids) ? saved.ids.map(String) : []).filter(findPlace);
     _draft = ids.length
-        ? { active: true, ids, loop: saved.loop === true && ids.length > 1, startedAt: saved.startedAt || null, name: saved.name || null }
+        ? {
+            active: true, ids, loop: saved.loop === true && ids.length > 1, startedAt: saved.startedAt || null,
+            name: saved.name || null, circuitId: saved.circuitId || null,
+        }
         : { ...EMPTY };
     return ids.length > 0;
 }
@@ -70,6 +76,8 @@ export const isLoop = () => _draft.loop;
 export const startedAt = () => _draft.startedAt;
 /** Le nom tapé à la main ; null : le nom automatique. */
 export const draftName = () => _draft.name;
+/** Le circuit enregistré qu'on modifie ; null : un nouveau. */
+export const editedId = () => _draft.circuitId;
 
 /** Les lieux, dans l'ordre. Un lieu supprimé en cours de route quitte la liste. */
 export function draftSteps() {
@@ -90,6 +98,16 @@ export function isDraftFull() {
 
 export function startDraft() {
     if (!_draft.active) _draft = { ...EMPTY, active: true };
+}
+
+/**
+ * Copie un circuit enregistré, à la place de ce qu'on préparait.
+ * @param {{circuitId: string, ids: string[], loop: boolean, name: string|null}} circuit
+ *   ids sans le retour au départ
+ */
+export function editInDraft({ circuitId, ids, loop, name }) {
+    _draft = { ...EMPTY };
+    change({ active: true, circuitId: String(circuitId), ids: ids.map(String), loop, name, startedAt: Date.now() });
 }
 
 /** @returns {boolean} false si le lieu y est déjà, ou si le maximum est atteint */

@@ -151,18 +151,20 @@ import { mountComposeDrawer, createComposeLayer, placesLabel, startedLabel } fro
 import {
     loadDraft, isDraftReady, isComposing, isLoop, isDraftFull, startedAt, draftSteps, indexInDraft,
     startDraft, addToDraft, removeFromDraft, moveInDraft, setLoop, clearDraft, draftName, setDraftName,
+    editedId, editInDraft,
 } from './compose-draft.js';
 import {
-    walkedSteps, traceStatus, showTrace, cancelTrace, dropOutdatedTrace, clearTrace,
+    walkedSteps, traceStatus, showTrace, cancelTrace, dropOutdatedTrace, clearTrace, seedTrace,
 } from './compose-trace.js';
 import { showConfirm } from './modal.js';
 import { createStartLayer, circuitPassesIn } from './circuit-starts.js';
 import {
     mountCircuitScreen, createCircuitLayer, formatStartDistance,
 } from './circuit-screen.js';
-import { loadCircuitById, autoCircuitNameFor } from './circuit.js';
+import { loadCircuitById, autoCircuitNameFor, isAutoNameOf } from './circuit.js';
 import { saveTracedCircuit } from './circuit-actions.js';
-import { getActiveCircuit, circuitHasTrace } from './circuit-lookup.js';
+import { getActiveCircuit, circuitHasTrace, findCircuitById } from './circuit-lookup.js';
+import { circuitWaypointsFor, savedToBySeg } from './circuit-waypoints.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker } from './walk-progress.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
@@ -255,7 +257,8 @@ let _mineShown = false;    // il occupe le bas de la carte, à la place des circ
 let _mineHeight = 'low';
 let _mineTrace = false;    // le tracé à la place des étapes (#mon-trace)
 let _mineSaving = false;
-let _toMine = false;       // « Voir mon circuit » touché dans un aperçu : le Back y mène
+let _toMine = null;        // le Back mène à « Mon circuit » : 'see' (« Voir mon circuit »,
+                           // dans un aperçu) ou 'edit' (« Modifier », sur un circuit)
 let _placesHidden = false; // devant le tracé, comme sur l'écran d'un circuit
 let _numbered = new Set(); // lieux dont le numéro remplace le repère
 let _mineResumed = '';     // « commencé hier » : repris à l'ouverture, pas encore touché
@@ -621,10 +624,10 @@ export function mobileMapBack() {
         }
         if (hash === '#carte' || hash === '#liste' || hash === '#recherche' || isMineLevel(hash)) returnToExplore();
     }
+    if (_toMine) { backToMine(hash); return; }
     // Le circuit préparé vient d'être enregistré ou abandonné : son entrée n'a
     // plus rien à montrer, le Back continue jusqu'à la carte.
     if (!_mineShown && hash !== '#carte' && isMineLevel(hash)) { history.back(); return; }
-    if (_toMine) { backToMine(hash); return; }
     if (hash === '#liste') return;
     if (hash === '#recherche' && _searchLevel) {
         closeSheet();
@@ -668,7 +671,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     if (!keepSearch) resetSearch();
     unmountMapSearch();
     _searchLevel = false;
-    _toMine = false;
+    _toMine = null;
     _afterSearchClose = null;
     if (_onFiltered) { eventBus.off('data:filtered', _onFiltered); _onFiltered = null; }
     if (_cluster) { _cluster.remove(); _cluster = null; _placesHidden = false; }
@@ -1132,6 +1135,7 @@ function showCircuit({ fit }) {
         space: drawerSpace,
         onRequestHeight: requestCircuitHeight,
         onFollow: followCircuit,
+        onEdit: editCircuit,
         onStep: openStep,
         onChanged: () => { renderCircuit(); refreshCircuits(); },
         onDeleted: () => {
@@ -1884,6 +1888,7 @@ async function buildMine(level) {
             _mineShown = true;
             _mineResumed = startedLabel(startedAt());
         }
+        if (editedCircuit()) seedTrace(editedCircuit());
     }
     if (!canCompose()) return;
     if (!isComposing()) _mineShown = false;
@@ -1948,6 +1953,7 @@ function renderMine() {
         trace: mineTrace(),
         showTrace: _mineTrace && hasTraceToShow(),
         name: _mineTrace ? mineName() : '',
+        editing: editedCircuit()?.name || '',
         saving: _mineSaving,
     });
     _drawer.setMine(isComposing() ? 'Mon circuit' : 'Créer un circuit');
@@ -1984,15 +1990,50 @@ function openMine() {
 // montrent. Venu du tracé encore valable : lui, avec son bouton « Étapes ».
 function backToMine(hash) {
     closeSheet();
-    _toMine = false;
+    const edit = _toMine === 'edit';
+    _toMine = null;
     if (_searchLevel) closeSearch();
-    if (_mineShown && hash !== '#carte' && isMineLevel(hash)) {
+    if (hash !== '#carte' && isMineLevel(hash)) {
+        // « Modifier » peut retrouver l'entrée d'un circuit déjà enregistré.
+        if (!_mineShown) setMineShown(true);
+        renderMine();
         settleMine(hash);
         if (_mineTrace) applyMineHeight('mid');
-        return;
+    } else {
+        if (_listLevel) lowerList();
+        openMine();
     }
-    if (_listLevel) lowerList();
-    openMine();
+    if (edit && draftSteps().length) fitMine();
+}
+
+// « Modifier », sur l'écran d'un circuit à soi : ses étapes se copient dans
+// « Mon circuit », avec son tracé. Lui ne change qu'à « Enregistrer ».
+async function editCircuit() {
+    const circuit = getActiveCircuit();
+    if (!circuit || !canCompose()) return;
+    if (editedId() !== String(circuit.id)) {
+        const all = circuit.poiIds.map(String);
+        const loop = all.length > 2 && all[0] === all[all.length - 1];
+        const ids = loop ? all.slice(0, -1) : all;
+        // Ici un lieu n'est qu'une fois dans la liste.
+        if (new Set(ids).size !== ids.length) {
+            showToast('Ce circuit passe deux fois par un même lieu : il se modifie sur un ordinateur.', 'info', 6000);
+            return;
+        }
+        const others = draftSteps().length;
+        if (others) {
+            const ok = await showConfirm('Modifier ce circuit ?',
+                `Vous avez déjà un circuit en préparation (${placesLabel(others)}). Il sera effacé.`,
+                'Modifier', 'Annuler', true);
+            if (!ok || !_active || !_cs || getActiveCircuit() !== circuit) return;
+        }
+        const name = isAutoNameOf(state.currentCircuit || [], circuit.name) ? null : circuit.name;
+        editInDraft({ circuitId: circuit.id, ids, loop, name });
+        seedTrace(circuit);
+        _mineResumed = '';
+    }
+    _toMine = 'edit';
+    history.go(-(1 + (_csHigh ? 1 : 0) + (_csOverSearch ? 1 : 0) + (_listLevel ? 1 : 0)));
 }
 
 // « Circuits », tiroir baissé : la liste, à mi-hauteur.
@@ -2014,7 +2055,9 @@ function quitMine() {
 }
 
 async function abandonMine() {
-    const ok = await showConfirm('Abandonner ce circuit ?',
+    const ok = editedCircuit() ? await showConfirm('Abandonner les changements ?',
+        'Le circuit enregistré reste comme il est.', 'Abandonner', 'Continuer', true)
+        : await showConfirm('Abandonner ce circuit ?',
         `Sa liste (${placesLabel(draftSteps().length)}) sera effacée. Les lieux restent sur la carte.`,
         'Abandonner', 'Garder', true);
     if (ok && _active && mineVisible()) quitMine();
@@ -2075,7 +2118,9 @@ function applyMineHeight(next) {
 const mineWalk = () => walkedSteps(draftSteps(), isLoop());
 const mineTrace = () => traceStatus(mineWalk());
 const hasTraceToShow = () => ['wait', 'error', 'done'].includes(mineTrace().status);
-const mineName = () => draftName() || autoCircuitNameFor(mineWalk());
+const mineName = () => draftName() || autoCircuitNameFor(mineWalk(), editedId());
+// Le circuit enregistré qu'on modifie ; null pour un nouveau, ou s'il a disparu.
+const editedCircuit = () => findCircuitById(editedId());
 
 // « Tracer », « Retracer » ou « Voir le tracé » : à la place des étapes.
 function openMineTrace() {
@@ -2084,7 +2129,7 @@ function openMineTrace() {
     else pushMobileLevel(MINE_TRACE);
     _mineResumed = '';
     _mineTrace = true;
-    if (mineTrace().status !== 'done') traceMine('chemins');
+    if (mineTrace().status !== 'done') traceMine(editedCircuit()?.routing?.variant === 'direct' ? 'direct' : 'chemins');
     renderMine();
     applyMineHeight('mid');
     drawMine();
@@ -2103,13 +2148,18 @@ function hidePlaces(on) {
 // en revenant.
 function traceMine(variant) {
     const before = mineTrace().route;
-    void showTrace(mineWalk(), variant, () => {
+    const walked = mineWalk();
+    const edited = editedCircuit();
+    void showTrace(walked, variant, () => {
         if (!_active || !_mine) return;
         renderMine();
         drawMine();
         const { route } = mineTrace();
         if (route && !before && _mineTrace && mineVisible() && !_cs && !isPlaceSheetOpen() && !_searchLevel) fitMine();
-    });
+    }, edited ? {
+        routing: edited.routing,
+        waypoints: savedToBySeg(circuitWaypointsFor(edited, walked), walked.map(getPoiId)),
+    } : undefined);
 }
 
 // Les lieux et leur tracé, cadrés au-dessus du tiroir.
@@ -2136,6 +2186,7 @@ async function saveMine() {
     renderMine();
     const id = await saveTracedCircuit(mineWalk(), {
         name: mineName(), realTrack: route.realTrack, ascend: route.ascend, routing: route.routing,
+        circuitId: editedId(),
     });
     _mineSaving = false;
     if (!id) {
@@ -2188,7 +2239,7 @@ function composeOptions() {
         // D'un seul saut : de deux Back enchaînés, le second se perd (mobile-nav.js
         // le prend pour un doublon).
         onSee: () => {
-            _toMine = true;
+            _toMine = 'see';
             history.go(-(1 + (_searchLevel ? 1 : 0) + (_listLevel ? 1 : 0)));
         },
     };

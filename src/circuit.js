@@ -25,7 +25,7 @@ import { schedulePushTestedToGitHub, rememberTestedSteps } from './tested-sync.j
 import { markEditingStart, getDirtyCount } from './circuit-flags.js';
 import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlace } from './circuit-lookup.js';
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
-import { autoCircuitBaseName, withDe } from './gpx-steps.js';
+import { autoCircuitBaseName, withDe, isAutoCircuitName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
 import { removePreviousTraceUnlessFor } from './circuit-reference-layer.js';
 import { stripCircuitSignature } from './circuit-description.js';
@@ -702,6 +702,13 @@ export function autoCircuitNameFor(circuit, selfId = null) {
     // Le circuit en cours (édité) est exclu par son id ; une création n'en a pas.
     const taken = takenCircuitNames(getAllCircuits(), selfId);
     return uniqueAutoCircuitName(base, circuit.map(getPoiName), taken);
+}
+
+/** Ce nom est-il le nom automatique de ces étapes, et non un nom choisi ? */
+export function isAutoNameOf(circuit, name) {
+    if (circuit.length < 2) return false;
+    const [first, last] = [circuit[0], circuit[circuit.length - 1]];
+    return isAutoCircuitName(name, getPoiName(first), getPoiName(last), getPoiId(first) === getPoiId(last));
 }
 
 // --- FONCTION POUR VIDER LE BROUILLON (Version Majordome + UI) ---

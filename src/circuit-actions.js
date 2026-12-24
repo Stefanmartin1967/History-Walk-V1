@@ -4,7 +4,8 @@ import { state, setActiveCircuitId, setHasUnexportedChanges, setOfficialCircuits
 import { setOfficialCircuitDeleted, withoutServerDeletedCircuits } from './circuit-deletion-state.js';
 import { fetchRepoFile } from './repo-read.js';
 import { softDeleteCircuit, getAppState, saveAppState } from './database.js';
-import { findCircuitById, getAllCircuits } from './circuit-lookup.js';
+import { findCircuitById, getAllCircuits, canEditCircuitInPlace } from './circuit-lookup.js';
+import { circuitWaypointsFor, storedWaypoints } from './circuit-waypoints.js';
 import { findCircuitWithSameName } from './circuit-name.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { persistCircuit } from './circuit-store.js';
@@ -293,27 +294,29 @@ async function confirmIfDuplicate(poiIds, id) {
 
 /**
  * Enregistre un circuit tracé sur le téléphone (« Mon circuit », mobile-map.js)
- * comme nouveau circuit à soi. Il ne passe pas par le circuit ouvert ni par le
+ * comme nouveau circuit à soi, ou à la place de celui qu'on modifie, qui garde le
+ * reste (description, transport, points de passage). Il ne passe pas par le circuit ouvert ni par le
  * brouillon du PC, contrairement à saveAndExportCircuit.
  * @param {object[]} features les lieux, dans l'ordre ; une boucle finit par son départ
- * @param {{name: string, realTrack: number[][], ascend?: number|null, routing: object}} traced
+ * @param {{name: string, realTrack: number[][], ascend?: number|null, routing: object,
+ *   circuitId?: string|null}} traced circuitId : le circuit modifié ; supprimé
+ *   entre-temps, on en crée un nouveau
  * @returns {Promise<string|null>} son id ; null s'il n'est pas enregistré
  */
-export async function saveTracedCircuit(features, { name, realTrack, ascend = null, routing }) {
+export async function saveTracedCircuit(features, { name, realTrack, ascend = null, routing, circuitId = null }) {
+    const edited = canEditCircuitInPlace(circuitId) ? findCircuitById(circuitId) : null;
+    const poiIds = features.map(getPoiId);
     const circuit = {
-        id: generateHWID(),
-        mapId: state.currentMapId,
+        ...(edited || { id: generateHWID(), mapId: state.currentMapId, description: '', transport: {} }),
         name,
-        description: '',
-        poiIds: features.map(getPoiId),
+        poiIds,
         realTrack,
         ascend: Number.isFinite(ascend) ? ascend : null,
-        routing,
-        waypoints: null,
-        transport: {},
+        waypoints: edited ? storedWaypoints(circuitWaypointsFor(edited, features), poiIds) : null,
     };
+    if (routing) circuit.routing = routing;
     if (!await confirmIfDuplicate(circuit.poiIds, circuit.id)) return null;
-    warnIfNameTaken(name, null);
+    warnIfNameTaken(name, edited ? edited.id : null);
     try {
         await persistCircuit(circuit);
     } catch (error) {

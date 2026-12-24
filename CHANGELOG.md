@@ -6,6 +6,13 @@
 
 ---
 
+- MODIFIER UN DE SES CIRCUITS SUR LE TÉLÉPHONE (v3.7.641). Dernière des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« Ça marche, on commence la troisième PR »).
+  - « Modifier », à côté de « Suivre ce circuit », sur les circuits à soi ; pas sur les officiels.
+  - Ses étapes viennent dans « Mon circuit », avec son tracé : rien à recalculer pour changer seulement le nom. « Enregistrer » met à jour le même circuit ; « Abandonner les changements » le laisse comme il était.
+  - Description, transport et points de passage faits sur PC sont gardés ; le nouveau tracé reprend les mêmes réglages.
+  - Un nom choisi reste ; un nom automatique suit les étapes.
+  - Un autre circuit en préparation : la question est posée avant de l'effacer. Un circuit qui passe deux fois par un même lieu (hors retour au départ) se modifie sur un ordinateur, et l'écran le dit.
+
 - « VOIR MON CIRCUIT » DEPUIS L'APERÇU D'UN LIEU (v3.7.640). Stefan, le 24/12/2026, 8 lieux ajoutés sur son téléphone : « comment je finalise le circuit en fait ? ». Tant que l'aperçu d'un lieu était ouvert, rien ne montrait la suite.
   - La ligne « 8 · Dans le circuit » devient « 8 · Voir mon circuit › » : touchée, elle ferme l'aperçu et montre les étapes, avec « Tracer ». « Retirer » reste à droite.
   - Pareil pour un lieu venu de la recherche, qui ne se rouvre pas. L'aide le dit.

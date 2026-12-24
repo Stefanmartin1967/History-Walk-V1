@@ -158,7 +158,7 @@ export function mountComposeDrawer(host, opts) {
                 <button type="button" class="cn-x" aria-label="Ne plus créer de circuit"><i data-lucide="x"></i></button>
             </div>
             <div class="cn-head">
-                <h2>Mon circuit<small></small></h2>
+                <h2><span></span><small></small></h2>
                 <button type="button" class="mmap-dr-map cn-pill" data-map><i data-lucide="map"></i><span>Carte</span></button>
             </div>
         </div>
@@ -202,7 +202,7 @@ export function mountComposeDrawer(host, opts) {
     const $ = (sel) => el.querySelector(sel);
     const list = $('.cn-list');
     const nameField = $('.cn-name textarea');
-    let data = { steps: [], loop: false, canLoop: false, resumed: '', trace: { status: 'none' }, showTrace: false };
+    let data = { steps: [], loop: false, canLoop: false, resumed: '', editing: '', trace: { status: 'none' }, showTrace: false };
     let openId = null; // l'étape touchée, qui montre ses trois boutons
 
     const sheet = createDrawerSheet({
@@ -311,7 +311,8 @@ export function mountComposeDrawer(host, opts) {
         const n = data.steps.length;
         $('.cn-km b').textContent = kmLabel(km[variant]);
         $('.cn-km span').textContent = `${placesLabel(n)}${data.loop ? ' · en boucle' : ''}`;
-        const note = straightNote(route.failedSegments, n);
+        const note = straightNote(route.failedSegments, n)
+            || (variant === 'saved' ? 'Le tracé enregistré. Chemins ou Direct en calculent un autre.' : '');
         $('.cn-note').hidden = !note;
         $('.cn-note span').textContent = note;
         $('.cn-choice').innerHTML = VARIANTS.map(({ id, label, hint }) => {
@@ -334,7 +335,7 @@ export function mountComposeDrawer(host, opts) {
         const { variant, km } = data.trace;
         $('.cn-peek-main b').textContent = done ? kmLabel(km[variant]) : $('.cn-wait h2').textContent.trim();
         $('.cn-peek-main small').textContent = [
-            done && VARIANTS.find((v) => v.id === variant).label, placesLabel(data.steps.length),
+            done && VARIANTS.find((v) => v.id === variant)?.label, placesLabel(data.steps.length),
         ].filter(Boolean).join(' · ');
         $('[data-circuits]').hidden = true;
         $('.cn-peek [data-save-mine]').hidden = !done;
@@ -350,19 +351,23 @@ export function mountComposeDrawer(host, opts) {
             return;
         }
         $('.cn-peek [data-save-mine]').hidden = true;
-        const { steps, loop, canLoop, resumed } = data;
+        const { steps, loop, canLoop, resumed, editing } = data;
         const n = steps.length;
-        $('.cn-peek-main b').textContent = resumed ? 'Reprendre mon circuit' : 'Mon circuit';
+        $('.cn-peek-main b').textContent = resumed ? 'Reprendre mon circuit'
+            : editing ? 'Modifier mon circuit' : 'Mon circuit';
         $('.cn-peek-main small').textContent = n
             ? [placesLabel(n), resumed].filter(Boolean).join(' · ')
             : 'Touchez un premier lieu sur la carte';
         $('[data-circuits]').hidden = n === 0;
         $('.cn-x').hidden = n > 0;
+        $('.cn-head h2 span').textContent = editing ? 'Modifier' : 'Mon circuit';
         $('.cn-head h2 small').textContent = placesLabel(n);
+        $('[data-abandon]').textContent = editing ? 'Abandonner les changements' : 'Abandonner ce circuit';
         renderList();
         const { status } = data.trace;
         const say = n < 2 ? 'Ajoutez un deuxième lieu pour pouvoir tracer.'
-            : status === 'stale' ? 'Les étapes ont changé : il faut retracer.' : '';
+            : status === 'stale' ? 'Les étapes ont changé : il faut retracer.'
+                : editing ? `Vous modifiez « ${editing} ». Il ne change que si vous enregistrez.` : '';
         $('.cn-say').hidden = !say;
         $('.cn-say').textContent = say;
         $('[data-trace]').disabled = n < 2;
