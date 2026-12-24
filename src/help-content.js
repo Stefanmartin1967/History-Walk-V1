@@ -828,6 +828,17 @@ export const GUIDE_MES_CIRCUITS = {
             html: `<p>Sur téléphone, Heripia s'ouvre sur la <strong>carte</strong>. En bas, la
                 liste des circuits de la partie affichée ; en haut, la recherche d'un lieu par
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
+                <p><strong>Créer votre circuit</strong> : touchez un lieu, puis <strong>« Ajouter
+                au circuit »</strong> <span class="help-muted">(ou « Créer un circuit », dans la
+                liste des circuits)</span>. Le tiroir <strong>« Mon circuit »</strong> montre les
+                étapes : glissez-les par la poignée, ou touchez-en une pour la monter, la
+                descendre ou la retirer ; <strong>« Boucler »</strong> ramène au départ. Dès
+                <strong>2 lieux</strong>, <strong>« Tracer »</strong> cherche l'itinéraire
+                <span class="help-muted">(il faut du réseau)</span> : choisissez
+                <strong>« Chemins »</strong>, avec moins de routes, ou
+                <strong>« Direct »</strong>, au plus court, changez le nom si vous voulez, puis
+                <strong>« Enregistrer »</strong>. En attendant, votre circuit est gardé, même si
+                vous en ouvrez un autre ou fermez Heripia.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
                 votre position. Tant que vous n'êtes pas au départ, le <strong>tableau de

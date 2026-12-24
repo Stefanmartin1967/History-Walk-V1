@@ -1120,7 +1120,8 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .mmap-ui.is-follow .mmap-cs-back,
 .mmap-ui.is-follow .mmap-head,
 .mmap-ui.is-follow .mmap-dock,
-.mmap-ui.is-follow .mmap-cs {
+.mmap-ui.is-follow .mmap-cs,
+.mmap-ui.is-follow .cn-drawer {
     display: none;
 }
 .mmap-ui.is-follow .mmap-bottom {
@@ -1947,4 +1948,219 @@ button.cn-main { cursor: pointer; }
     color: var(--ink-soft);
     box-shadow: none;
     cursor: default;
+}
+
+/* Le tracé, à la place des étapes (PR 2, planches 3A à 4B). */
+.cn-trace {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.cn-res {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 16px 14px;
+}
+.cn-km-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cn-km {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.35;
+}
+.cn-km b {
+    margin-right: 6px;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+}
+.cn-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.cn-opt {
+    min-height: 62px;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 8px;
+    align-content: center;
+    align-items: center;
+    padding: 7px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.cn-opt[aria-checked="true"] {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+.cn-opt svg {
+    width: 20px;
+    height: 20px;
+    color: var(--ink-soft);
+}
+.cn-opt[aria-checked="true"] svg { color: var(--brand); }
+.cn-opt b {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.cn-opt b span {
+    margin-left: 4px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 400;
+}
+.cn-opt small {
+    grid-column: 2;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.3;
+}
+.cn-name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+.cn-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 5px 12px;
+    border: 1px solid var(--filet-strong);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.cn-field:focus-within {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--link-fill);
+}
+.cn-field textarea {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    resize: none;
+}
+.cn-field svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-soft);
+}
+.cn-res .mmap-cs-cta { margin-top: 0; }
+.cn-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+.cn-note svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--warn-fg);
+}
+/* On écrit le nom : lui et « Enregistrer », au-dessus du clavier. */
+.is-naming .cn-km-row,
+.is-naming .cn-note,
+.is-naming .cn-choice,
+.is-naming .cn-field svg { display: none; }
+.mmap-drawer.is-naming { transition: none; }
+
+/* L'attente et les empêchements. */
+.cn-wait {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 16px 14px;
+}
+.cn-wait h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.22;
+}
+.cn-ico {
+    display: grid;
+    color: var(--ink-soft);
+}
+.cn-wait p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.45;
+}
+.cn-wait p b {
+    color: var(--ink);
+    font-weight: 600;
+}
+.cn-bar {
+    position: relative;
+    height: 6px;
+    margin: 6px 0 4px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+}
+.cn-bar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 30%;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--cta-bg);
+    animation: cn-go 1.6s var(--ease-inout) infinite;
+}
+@keyframes cn-go {
+    from { left: -40%; }
+    to { left: 100%; }
+}
+.cn-spin { animation: cn-spin 1s linear infinite; }
+@keyframes cn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .cn-bar i,
+    .cn-spin { animation: none; }
+}
+.cn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+.cn-row .mmap-cs-cta {
+    flex: 3;
+    margin-top: 0;
 }

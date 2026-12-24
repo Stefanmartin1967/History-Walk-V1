@@ -46,9 +46,11 @@ export function snapDrawerHeight(px, h, velocity) {
  *   au-dessus du tiroir remonté
  * @param {(height: 'low'|'mid'|'high') => void} o.onRequestHeight
  * @param {(height: 'low'|'mid'|'high') => void} [o.onHeight] la hauteur posée
+ * @param {() => number|null} [o.fit] deux hauteurs seulement, baissé et celle du
+ *   contenu (px ; 0 tant qu'il n'est pas mesuré : la mi-hauteur) ; null : les trois
  * @param {{expand: string, collapse: string}} o.labels ce que dit la poignée
  */
-export function createDrawerSheet({ el, grip, handle, host, space, onRequestHeight, onHeight, labels }) {
+export function createDrawerSheet({ el, grip, handle, host, space, onRequestHeight, onHeight, fit = () => null, labels }) {
     let height = 'mid';
     let drag = null;
     let dragEndedAt = 0;
@@ -67,6 +69,11 @@ export function createDrawerSheet({ el, grip, handle, host, space, onRequestHeig
         const { screen, below, above } = space();
         const t = tokens();
         const mid = Math.round(screen * t.mid);
+        const content = fit();
+        if (content !== null) {
+            const px = Math.max(t.peek, Math.min(content || mid, screen - below - above));
+            return { low: t.peek, mid: px, high: px };
+        }
         return {
             low: t.peek,
             mid: Math.max(t.peek, mid),
@@ -88,8 +95,9 @@ export function createDrawerSheet({ el, grip, handle, host, space, onRequestHeig
             void el.offsetHeight; // la hauteur se pose sans glisser
             el.classList.remove('no-anim');
         }
-        handle.setAttribute('aria-label', name === 'high' ? labels.collapse : labels.expand);
-        handle.setAttribute('aria-expanded', String(name === 'high'));
+        const open = fit() === null ? name === 'high' : name !== 'low';
+        handle.setAttribute('aria-label', open ? labels.collapse : labels.expand);
+        handle.setAttribute('aria-expanded', String(open));
         onHeight?.(name);
     }
 
@@ -97,7 +105,8 @@ export function createDrawerSheet({ el, grip, handle, host, space, onRequestHeig
 
     handle.addEventListener('click', () => {
         if (afterDrag()) return;
-        onRequestHeight(height === 'low' ? 'mid' : height === 'mid' ? 'high' : 'mid');
+        if (fit() !== null) onRequestHeight(height === 'low' ? 'mid' : 'low');
+        else onRequestHeight(height === 'low' ? 'mid' : height === 'mid' ? 'high' : 'mid');
     });
 
     // L'écran de la carte garde ses gestes (mobile-map.js,

@@ -112,14 +112,41 @@ export function describeStepChanges(oldSteps, newSteps) {
     return { renamed, others, countChanged: olds.length !== news.length };
 }
 
+// Mots en h muet qui ouvrent un nom de lieu : « d'Huilerie », mais « de Houch ».
+const MUTE_H = /^(habitation|harmonie|hermitage|herboristerie|hommage|h[oô]pital|horloge|hospice|h[oô]tel|huilerie)\b/i;
+
+/**
+ * « de Mosquée Fadhloun », « d'Église Saint-Pierre », « d'Arbre de la Liberté »
+ * (24/12/2026).
+ * @param {string} name
+ */
+export function withDe(name) {
+    const s = String(name || '');
+    const plain = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return /^[aeiouœæ]/i.test(plain) || MUTE_H.test(plain) ? `d'${s}` : `de ${s}`;
+}
+
 /**
  * Nom automatique de base d'un circuit (sans « via … » ni « (2) ») : ses
  * extrémités littérales, ou « Boucle autour de » quand il revient à son départ.
  * Même règle que generateCircuitName (circuit.js), qui s'en sert.
  */
 export function autoCircuitBaseName(firstName, lastName, isLoop) {
-    return isLoop ? `Boucle autour de ${firstName}` : `Circuit de ${firstName} à ${lastName}`;
+    return isLoop ? `Boucle autour ${withDe(firstName)}` : `Circuit ${withDe(firstName)} à ${lastName}`;
 }
+
+// Le même, et celui d'avant l'élision (24/12/2026) : « Boucle autour de Église
+// Notre-Dame » est publié sous ce nom et le garde ; il reste un nom automatique,
+// recalculé si son départ change de nom.
+function autoBaseNames(firstName, lastName, isLoop) {
+    return [
+        autoCircuitBaseName(firstName, lastName, isLoop),
+        isLoop ? `Boucle autour de ${firstName}` : `Circuit de ${firstName} à ${lastName}`,
+    ];
+}
+
+const isBaseOrUnique = (n, base) => n === base || n.startsWith(`${base} via `)
+    || (n.startsWith(base) && /^ \(\d+\)$/.test(n.slice(base.length)));
 
 /**
  * Ce nom est-il le nom automatique calculé avec ces noms d'extrémités ? Le
@@ -128,10 +155,8 @@ export function autoCircuitBaseName(firstName, lastName, isLoop) {
  * touche jamais.
  */
 export function isAutoCircuitName(name, firstName, lastName, isLoop) {
-    const base = autoCircuitBaseName(firstName, lastName, isLoop);
     const n = String(name || '');
-    if (n === base || n.startsWith(`${base} via `)) return true;
-    return n.startsWith(base) && /^ \(\d+\)$/.test(n.slice(base.length));
+    return autoBaseNames(firstName, lastName, isLoop).some((base) => isBaseOrUnique(n, base));
 }
 
 // Casse, accents, traits d'union, apostrophes et espaces ignorés.
@@ -149,10 +174,8 @@ const looseName = (s) => String(s || '')
  * choisi à la main (19/12/2026).
  */
 export function isLooseAutoCircuitName(name, firstName, lastName, isLoop) {
-    const base = looseName(autoCircuitBaseName(firstName, lastName, isLoop));
     const n = looseName(name);
-    if (n === base || n.startsWith(`${base} via `)) return true;
-    return n.startsWith(base) && /^ \(\d+\)$/.test(n.slice(base.length));
+    return autoBaseNames(firstName, lastName, isLoop).some((base) => isBaseOrUnique(n, looseName(base)));
 }
 
 // Empreintes des étapes des GPX publiés pendant la session (par id de

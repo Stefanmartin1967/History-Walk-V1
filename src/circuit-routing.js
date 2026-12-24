@@ -251,6 +251,8 @@ function toLonLats(points) {
  *   ({ [passage]: [{lat, lng}] }) des passages recalculés (circuit-waypoints.js).
  * @property {boolean} [patient]  routePoints : réessaie tous les refus passagers et
  *   attend la réponse plus longtemps (routeWholeCircuit).
+ * @property {AbortSignal} [signal]  « Annuler » : arrête la demande et les attentes
+ *   (erreur avec `kind` 'aborted').
  */
 
 // brouter.de limite le débit (« Please, retry later! ») : jusqu'à 3 nouvelles
@@ -259,7 +261,12 @@ const RETRY_DELAYS_MS = [3000, 6000, 9000];
 // Passages tracés à la suite (« éviter de repasser ») vers brouter.de : un appel
 // toutes les 1,2 s au plus, comme sur le banc d'essai.
 const PUBLIC_SPACING_MS = 1200;
-const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const wait = (ms, signal) => new Promise((resolve, reject) => {
+    const stop = () => { clearTimeout(tid); reject(abortedError()); };
+    const tid = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
+    if (signal?.aborted) stop();
+    else signal?.addEventListener('abort', stop, { once: true });
+});
 
 // Tout le circuit en une demande (routeWholeCircuit) : brouter.de a mis jusqu'à
 // 14 s à répondre lors des essais du 23/12/2026, on lui laisse plus de temps.
@@ -279,6 +286,8 @@ function routingError(message, kind) {
     return Object.assign(new Error(message), { kind });
 }
 
+const abortedError = () => routingError('Calcul annulé.', 'aborted');
+
 /**
  * Route une séquence de points [lon, lat] via BRouter.
  * @param {number[][]} points  Liste ordonnée de [lon, lat] (≥ 2).
@@ -287,7 +296,7 @@ function routingError(message, kind) {
  *   `realTrack` au format [[lat, lon], …], prêt à être posé sur `circuit.realTrack`.
  * @throws {Error} message lisible si réseau KO ou tracé absent.
  */
-export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false } = {}) {
+export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false, signal } = {}) {
     if (!Array.isArray(points) || points.length < 2) {
         throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
     }
@@ -303,8 +312,9 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
         try {
             // 20 s : un routage long (nombreux points) peut être plus lent qu'une API
             // classique, mais ne doit pas pendre indéfiniment sur un serveur muet.
-            resp = await fetchWithTimeout(url, {}, patient ? PATIENT_TIMEOUT_MS : TIMEOUT_MS);
+            resp = await fetchWithTimeout(url, signal ? { signal } : {}, patient ? PATIENT_TIMEOUT_MS : TIMEOUT_MS);
         } catch (e) {
+            if (signal?.aborted) throw abortedError();
             if (local) {
                 forgetEngine(); // éteint en cours de route : le prochain calcul ressonde
                 throw routingError('BRouter de ce PC ne répond pas.', 'network');
@@ -320,13 +330,14 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
             throw routingError(`BRouter n'a pas pu calculer l'itinéraire (erreur ${resp.status}).`, 'refused');
         }
         if (attempt >= RETRY_DELAYS_MS.length) throw routingError('brouter.de limite les demandes.', 'busy');
-        await wait(RETRY_DELAYS_MS[attempt]);
+        await wait(RETRY_DELAYS_MS[attempt], signal);
     }
 
     let gj;
     try {
         gj = await resp.json();
     } catch (e) {
+        if (signal?.aborted) throw abortedError();
         throw new Error('Réponse BRouter illisible.');
     }
 
@@ -497,7 +508,7 @@ export async function routeWholeCircuit(features, waypointsBySeg = {}, opts = {}
 
     const segments = [];
     for (let i = 0; i < total; i++) {
-        if (opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS);
+        if (opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS, opts.signal);
         segments.push(await routeSegmentOrStop(segmentVias(anchors, waypointsBySeg, i), opts));
         if (typeof opts.onProgress === 'function') opts.onProgress(i + 1, total);
     }
