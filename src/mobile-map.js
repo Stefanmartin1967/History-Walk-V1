@@ -93,6 +93,13 @@
 //   - le Menu se pose sur la carte, comme la fiche : la carte se ferme dessous
 //     et le Back, ou « Carte » de son dock, la rendent comme on l'a laissée
 //     (goHomeMap).
+// « Mon circuit » (24/12/2026 ; compose-draft.js, compose-drawer.js) : on
+// prépare un circuit sur la carte. Son tiroir prend la place de celui des
+// circuits ; « Circuits » rend la liste, « Mon circuit » y revient. Les lieux
+// choisis sont numérotés et reliés ; les drapeaux de départ attendent. Ses
+// étapes à mi-hauteur puis remontées ont chacune leur entrée (#mon-circuit,
+// #mon-circuit-etapes), sur #carte : le Back redescend d'un cran, et ne perd
+// jamais le circuit. En mode admin seulement, tant qu'il ne se trace pas (PR 2).
 // Historique : [#carte, #recherche?, #sheet?] ou [#carte, #sheet?] ou
 // [#carte, #liste?]. La fiche (#p) et le Menu (#actions) s'empilent sur le
 // niveau où l'on est. Ouvrir la recherche remplace l'entrée de l'aperçu,
@@ -112,7 +119,7 @@ import {
     map, initMap, createHistoryWalkIcon,
     setBaseLayer, getBaseLayerName, baseLayerThumbUrl,
 } from './map.js';
-import { state, getActiveDestinationName, setActiveFilters } from './state.js';
+import { state, getActiveDestinationName, setActiveFilters, MAX_CIRCUIT_POINTS } from './state.js';
 import { eventBus } from './events.js';
 import { getFilteredFeatures, getPatrimonialName, applyFilters } from './data.js';
 import { openDetailsPanel } from './ui-details.js';
@@ -139,6 +146,12 @@ import {
 } from './circuit-filters.js';
 import { openMapFilters, closeMapFilters } from './map-filters.js';
 import { mountCircuitDrawer } from './circuit-drawer.js';
+import { mountComposeDrawer, createComposeLayer, placesLabel, startedLabel } from './compose-drawer.js';
+import {
+    loadDraft, isDraftReady, isComposing, isLoop, isDraftFull, startedAt, draftSteps, indexInDraft,
+    startDraft, addToDraft, removeFromDraft, moveInDraft, setLoop, clearDraft,
+} from './compose-draft.js';
+import { showConfirm } from './modal.js';
 import { createStartLayer, circuitPassesIn } from './circuit-starts.js';
 import {
     mountCircuitScreen, createCircuitLayer, formatStartDistance,
@@ -227,6 +240,15 @@ let _exploreView = null;   // la carte d'avant le circuit (null : le cadre de la
 let _openSeq = 0;          // un circuit s'ouvre (son tracé se télécharge)
 let _startSeq = 0;         // « départ à … » se lit
 let _onCircuitUpdated = null; // le tracé arrive au retour du réseau
+
+// « Mon circuit », le circuit qu'on prépare.
+const MINE_LEVELS = { low: 'carte', mid: 'mon-circuit', high: 'mon-circuit-etapes' };
+let _mine = null;          // son tiroir (compose-drawer.js)
+let _mineLayer = null;     // ses lieux numérotés
+let _mineShown = false;    // il occupe le bas de la carte, à la place des circuits
+let _mineHeight = 'low';
+let _numbered = new Set(); // lieux dont le numéro remplace le repère
+let _mineResumed = '';     // « commencé hier » : repris à l'ouverture, pas encore touché
 
 // Le suivi (PR 5).
 let _fw = null;            // son écran (follow-screen.js) ; null hors du suivi
@@ -420,6 +442,7 @@ export function openMobileMap(opts = {}) {
         resetSearch();
         _hereBounds = null;
         _sheetBack = null;
+        _mineHeight = 'low';
     }
     // Retour de la fiche ouverte depuis l'aperçu : l'entrée #sheet est revenue,
     // l'aperçu aussi, sur le niveau d'en dessous (PR 6, décidé le 07/12/2026).
@@ -435,6 +458,7 @@ export function openMobileMap(opts = {}) {
     buildDrawer(!!opts.resume);
     buildPlaces();
     buildStarts();
+    void buildMine(opts.resume ? level : '#carte');
     refreshFilterUi();
     watchBottom();
 
@@ -506,7 +530,7 @@ function fitDestination() {
     if (!frame) return;
     map.fitBounds(frame, {
         paddingTopLeft: [20, 72],
-        paddingBottomRight: [20, drawerCover(_drawerHeight) + 20],
+        paddingBottomRight: [20, drawerCover() + 20],
         maxZoom: 16,
         animate: false,
     });
@@ -533,6 +557,9 @@ function fitDestination() {
  * Pendant le suivi, [.., #circuit, #circuit-fiche?, #suivi, #sheet?] :
  *   - #suivi : l'aperçu d'un lieu se ferme ;
  *   - #circuit, #circuit-fiche : le suivi s'arrête, l'écran du circuit revient.
+ * « Mon circuit » à mi-hauteur, puis remonté, [#carte, #mon-circuit?,
+ * #mon-circuit-etapes?] : l'aperçu ou la recherche se ferment d'abord, puis le
+ * tiroir prend la hauteur de l'entrée où l'on revient.
  */
 export function mobileMapBack() {
     const hash = location.hash || '#carte';
@@ -580,12 +607,18 @@ export function mobileMapBack() {
             }
             return;
         }
-        if (hash === '#carte' || hash === '#liste' || hash === '#recherche') returnToExplore();
+        if (hash === '#carte' || hash === '#liste' || hash === '#recherche' || mineHeightOf(hash)) returnToExplore();
     }
     if (hash === '#liste') return;
     if (hash === '#recherche' && _searchLevel) {
         closeSheet();
         showSearch();
+        return;
+    }
+    if (_mineShown && mineHeightOf(hash)) {
+        if (_searchLevel) closeSearch();
+        else closeSheet();
+        settleMine(mineHeightOf(hash));
         return;
     }
     if (hash === '#carte') {
@@ -633,6 +666,8 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     _listLevel = false;
     if (_onCircuitsChanged) { eventBus.off('circuit:list-updated', _onCircuitsChanged); _onCircuitsChanged = null; }
     if (_starts) { _starts.remove(); _starts = null; }
+    if (_mine) { _mine.remove(); _mine = null; }
+    if (_mineLayer) { _mineLayer.remove(); _mineLayer = null; }
     if (_drawer) { _drawer.remove(); _drawer = null; }
     if (_bottomObserver) { _bottomObserver.disconnect(); _bottomObserver = null; }
 
@@ -788,6 +823,7 @@ function showPlaces(features) {
     if (!_cluster) return;
     _cluster.clearLayers();
     _markersById = new Map();
+    _numbered = new Set();
     const markers = [];
     (features || []).forEach((feature) => {
         const c = feature?.geometry?.coordinates;
@@ -797,12 +833,15 @@ function showPlaces(features) {
             title: getPatrimonialName(feature),
         });
         marker.on('click', () => openSheet(feature));
-        markers.push(marker);
-        _markersById.set(String(getPoiId(feature)), marker);
+        const id = String(getPoiId(feature));
+        _markersById.set(id, marker);
+        // Dans « Mon circuit », son numéro prend sa place.
+        if (canCompose() && indexInDraft(id) >= 0) _numbered.add(id);
+        else markers.push(marker);
     });
     // En une fois : addLayers active le chargement par morceaux (chunkedLoading).
     _cluster.addLayers(markers);
-    _placeCount = markers.length;
+    _placeCount = markers.length + _numbered.size;
     // Le lieu choisi que cachait un filtre est revenu parmi les autres.
     if (_tempMarker && _markersById.has(_tempMarker.poiId)) removeTempMarker();
 }
@@ -823,6 +862,7 @@ function openSheet(feature, { pushLevel = true, reveal = true } = {}) {
     openPlaceSheet(_bottom, feature, {
         lead: distanceLead(knownLatLng(), feature),
         ...sheetOptions(),
+        compose: composeOptions(),
         pushLevel,
     });
     if (reveal) revealAboveSheet(feature);
@@ -902,7 +942,7 @@ function showPlaceOnMap(feature, { pushLevel = true, move = true } = {}) {
     if (move) map.setView(ll, Math.max(map.getZoom(), 16), { animate: false });
     const marker = _markersById.get(id);
     if (marker) {
-        if (!move) { openSheet(feature, { pushLevel, reveal: false }); return; }
+        if (!move || _numbered.has(id)) { openSheet(feature, { pushLevel, reveal: move }); return; }
         _cluster.zoomToShowLayer(marker, () => openSheet(feature, { pushLevel }));
         return;
     }
@@ -932,6 +972,7 @@ function sheetBase() {
     if (_fw) return 'suivi';
     if (_cs) return _csHigh ? 'circuit-fiche' : 'circuit';
     if (_searchLevel) return 'recherche';
+    if (_mineShown) return MINE_LEVELS[_mineHeight];
     if (_listLevel) return 'liste';
     return 'carte';
 }
@@ -1013,7 +1054,7 @@ function fitVisiblePlaces() {
     const top = head ? head.getBoundingClientRect().bottom : 60;
     map.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: [20, Math.round(top) + 12],
-        paddingBottomRight: [20, drawerCover(_drawerHeight) + 20],
+        paddingBottomRight: [20, drawerCover() + 20],
         maxZoom: 16,
     });
 }
@@ -1066,8 +1107,6 @@ async function openCircuit(id, { fromSearch = false, fromLink = false } = {}) {
 function showCircuit({ fit }) {
     _overlay.classList.add('is-circuit');
     if (_cluster) map.removeLayer(_cluster);
-    if (_starts) _starts.setVisible(false);
-    if (_drawer) _drawer.setHidden(true);
     _cs = mountCircuitScreen(_bottom, {
         space: drawerSpace,
         onRequestHeight: requestCircuitHeight,
@@ -1080,6 +1119,7 @@ function showCircuit({ fit }) {
         },
         onSeeNote: showWalkNoteOnMap,
     });
+    placeDrawers();
     _cs.setHeight(_csHeight, { animate: false });
     _csLayer = createCircuitLayer(map, openStep);
     _onCircuitUpdated = () => renderCircuit();
@@ -1162,6 +1202,7 @@ function applyCircuitHeight(next) {
 // Le tiroir visible reprend sa hauteur (l'écran a sa taille, ou en change).
 function resetSheetHeight() {
     if (_cs) _cs.setHeight(_csHeight, { animate: false });
+    else if (mineVisible()) _mine.setHeight(_mineHeight, { animate: false });
     else if (_drawer) _drawer.setHeight(_drawerHeight, { animate: false });
 }
 
@@ -1196,8 +1237,7 @@ function returnToExplore() {
     closeCircuitScreen();
     forgetCircuit();
     if (_cluster) map.addLayer(_cluster);
-    if (_starts) _starts.setVisible(true);
-    if (_drawer) _drawer.setHidden(false);
+    placeDrawers();
     resetSheetHeight();
     const view = _exploreView;
     _exploreView = null;
@@ -1673,6 +1713,7 @@ function buildDrawer(resume) {
         onOpen: (id) => openCircuit(id),
         onToggled: refreshCircuits,
         onFilters: () => openFilters('circuits'),
+        onMine: openMine,
         onRemoveFilter: (id) => { if (removeCircuitFilter(id)) circuitFiltersChanged(id === 'zone'); },
         onResetFilters: () => {
             const zone = !!state.activeFilters?.zone;
@@ -1747,7 +1788,7 @@ function refreshCircuits() {
     _circuits = filterCircuits();
     refreshDockDot();
     if (_cs) return; // l'écran d'un circuit cache les drapeaux et le tiroir
-    if (_starts) _starts.show(_circuits);
+    if (_starts && !mineVisible()) _starts.show(_circuits);
     refreshHere();
 }
 
@@ -1757,7 +1798,7 @@ function refreshCircuits() {
 // plus. Tant que la carte n'a pas sa taille, tous les circuits.
 function refreshHere() {
     if (!_active || !_drawer || _cs) return;
-    if (_drawerHeight !== 'high') _hereBounds = visibleBounds(drawerCover(_drawerHeight)) || _hereBounds;
+    if (shownHeight() !== 'high') _hereBounds = visibleBounds(drawerCover()) || _hereBounds;
     _here = _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)) : _circuits;
     _drawer.render({
         circuits: _here,
@@ -1800,15 +1841,209 @@ function circuitsHereCount() {
     return _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)).length : _circuits.length;
 }
 
+// ─── « MON CIRCUIT » : LE CIRCUIT QU'ON PRÉPARE (24/12/2026) ──────────────────
+
+// Réservé à l'admin tant que le circuit ne peut pas être tracé (PR 2).
+const canCompose = () => state.isAdmin === true && isDraftReady();
+const mineVisible = () => !!_mine && _mineShown;
+const mineHeightOf = (hash) => Object.keys(MINE_LEVELS).find((h) => `#${MINE_LEVELS[h]}` === hash);
+
+// Le tiroir et ses lieux, une fois le brouillon lu. `level` : l'entrée où la
+// carte s'est ouverte (retour d'une fiche ou du Menu : la hauteur suit).
+async function buildMine(level) {
+    if (state.isAdmin !== true) { _mineShown = false; return; }
+    const overlay = _overlay;
+    if (!isDraftReady()) {
+        _mineShown = false;
+        const found = await loadDraft();
+        // Fermée, ou fermée puis rouverte, pendant la lecture.
+        if (!_active || _overlay !== overlay) return;
+        // Un circuit à reprendre : son tiroir baissé, sauf si la liste des
+        // circuits est déjà remontée.
+        if (found && !_listLevel) {
+            _mineShown = true;
+            _mineResumed = startedLabel(startedAt());
+        }
+    }
+    if (!canCompose()) return;
+    if (!isComposing()) _mineShown = false;
+    if (level !== '#carte') _mineHeight = mineHeightOf(level) || _mineHeight;
+    else _mineHeight = 'low';
+    _mine = mountComposeDrawer(_bottom, {
+        space: drawerSpace,
+        onRequestHeight: requestMineHeight,
+        onCircuits: showCircuitsList,
+        onQuit: quitMine,
+        onAbandon: abandonMine,
+        onMove: (from, to) => { moveInDraft(from, to); mineChanged(); },
+        onRemove: (id) => { removeFromDraft(id); mineChanged(); },
+        onLoop: (on) => { setLoop(on); mineChanged(); },
+    });
+    _mineLayer = createComposeLayer(map, (feature) => openSheet(feature));
+    renderMine();
+    placeDrawers();
+    resetSheetHeight();
+    refreshCircuits();
+    refreshSheetAction(); // un aperçu ouvert entre-temps (lien d'un lieu) prend sa ligne
+}
+
+// Un seul tiroir à la fois ; les drapeaux de départ vont avec la liste des
+// circuits, les lieux numérotés avec la carte.
+function placeDrawers() {
+    const mine = mineVisible();
+    if (_drawer) _drawer.setHidden(!!_cs || mine);
+    if (_mine) _mine.setHidden(!!_cs || !mine);
+    if (_starts) _starts.setVisible(!_cs && !mine);
+    drawMine();
+}
+
+function drawMine() {
+    if (!_mineLayer) return;
+    _mineLayer.draw(_cs ? [] : draftSteps(), isLoop());
+    _markersById.forEach((marker, id) => {
+        const chosen = indexInDraft(id) >= 0;
+        if (chosen === _numbered.has(id)) return;
+        if (chosen) { _numbered.add(id); _cluster.removeLayer(marker); }
+        else { _numbered.delete(id); _cluster.addLayer(marker); }
+    });
+    if (_tempMarker && indexInDraft(_tempMarker.poiId) >= 0) removeTempMarker();
+}
+
+function renderMine() {
+    if (!_mine) return;
+    const steps = draftSteps();
+    _mine.render({
+        steps,
+        loop: isLoop(),
+        canLoop: steps.length > 1 && !isDraftFull(),
+        resumed: _mineResumed,
+    });
+    _drawer.setMine(isComposing() ? 'Mon circuit' : 'Créer un circuit');
+}
+
+// Une étape ajoutée, retirée ou déplacée.
+function mineChanged() {
+    _mineResumed = '';
+    renderMine();
+    drawMine();
+    if (!draftSteps().length) requestMineHeight('low');
+}
+
+function setMineShown(on) {
+    _mineShown = on;
+    placeDrawers();
+    resetSheetHeight();
+    refreshCircuits();
+}
+
+// « Créer un circuit », ou « Mon circuit », dans le tiroir des circuits.
+function openMine() {
+    if (!canCompose()) return;
+    startDraft();
+    _mineHeight = 'low';
+    renderMine();
+    setMineShown(true);
+    requestMineHeight('mid');
+}
+
+// « Circuits », tiroir baissé : la liste, à mi-hauteur.
+function showCircuitsList() {
+    _drawerHeight = 'mid';
+    setMineShown(false);
+}
+
+// La croix, sans aucun lieu : rien à perdre, pas de question.
+function quitMine() {
+    const depth = mineDepth(_mineHeight);
+    clearDraft();
+    _mineResumed = '';
+    _mineHeight = 'low';
+    renderMine();
+    showCircuitsList();
+    if (depth) history.go(-depth);
+}
+
+async function abandonMine() {
+    const ok = await showConfirm('Abandonner ce circuit ?',
+        `Sa liste (${placesLabel(draftSteps().length)}) sera effacée. Les lieux restent sur la carte.`,
+        'Abandonner', 'Garder', true);
+    if (ok && _active && mineVisible()) quitMine();
+}
+
+const mineDepth = (height) => ['low', 'mid', 'high'].indexOf(height);
+
+// Le doigt, la poignée ou « Carte » demandent une hauteur : une entrée
+// d'historique par cran, que redescendre retire.
+function requestMineHeight(next) {
+    if (!_mine) return;
+    const wanted = draftSteps().length ? next : 'low'; // sans lieu, rien à montrer
+    const diff = mineDepth(wanted) - mineDepth(_mineHeight);
+    if (diff > 0) {
+        _mineResumed = '';
+        renderMine();
+        if (_mineHeight === 'low') pushMobileLevel(MINE_LEVELS.mid);
+        if (wanted === 'high') pushMobileLevel(MINE_LEVELS.high);
+    }
+    applyMineHeight(wanted);
+    if (diff < 0) history.go(diff);
+}
+
+// Un Back a rendu une entrée du tiroir. Le dernier lieu retiré entre-temps,
+// depuis son aperçu : plus rien à y montrer, il se baisse et l'entrée s'en va.
+function settleMine(height) {
+    const empty = height !== 'low' && !draftSteps().length;
+    applyMineHeight(empty ? 'low' : height);
+    if (empty) history.go(-mineDepth(height));
+}
+
+function applyMineHeight(next) {
+    if (!_mine) return;
+    _mineHeight = next;
+    _mine.setHeight(next);
+    refreshHere();
+}
+
+// La ligne « Ajouter au circuit » de l'aperçu d'un lieu. Pas sur l'écran d'un
+// circuit, ni pendant le suivi.
+function composeOptions() {
+    if (!canCompose() || _cs || _fw) return null;
+    return {
+        max: MAX_CIRCUIT_POINTS,
+        state: (feature) => ({
+            index: indexInDraft(getPoiId(feature)),
+            composing: isComposing(),
+            full: isDraftFull(),
+        }),
+        toggle: (feature) => {
+            const id = getPoiId(feature);
+            const added = indexInDraft(id) < 0;
+            if (added) addToDraft(id);
+            else removeFromDraft(id);
+            _mineResumed = '';
+            renderMine();
+            // Le premier lieu, ou un autre depuis la liste des circuits :
+            // « Mon circuit » (re)prend le bas de la carte.
+            if (_mineShown || !added) drawMine();
+            else { _mineHeight = 'low'; setMineShown(true); }
+        },
+    };
+}
+
 // ─── LA PARTIE VISIBLE DE LA CARTE ────────────────────────────────────────────
 // Le haut est sous la recherche (et la bande) ; le bas est couvert par le dock,
 // puis par le tiroir ou l'aperçu.
 
-// Hauteur couverte en bas par le dock et le tiroir à cette hauteur.
-// Sur l'écran d'un circuit, son tiroir.
-function drawerCover(height) {
+// La hauteur du tiroir qu'on voit : l'écran d'un circuit, « Mon circuit », ou
+// les circuits.
+function shownHeight() {
+    if (_cs) return _csHeight;
+    return mineVisible() ? _mineHeight : _drawerHeight;
+}
+
+// Hauteur couverte en bas par le dock et ce tiroir, à cette hauteur.
+function drawerCover(height = shownHeight()) {
     const dock = _overlay && _overlay.querySelector('.mmap-dock');
-    const drawer = _cs || _drawer;
+    const drawer = _cs || (mineVisible() ? _mine : _drawer);
     return (dock?.offsetHeight || 64) + (drawer ? drawer.heightPx(height) : 0);
 }
 
@@ -1817,7 +2052,7 @@ function currentCover() {
     const sheet = _bottom && _bottom.querySelector('.pv-sheet');
     // Le suivi n'a ni dock ni tiroir.
     if (_fw) return sheet ? sheet.offsetHeight : 0;
-    if (!sheet) return drawerCover(_cs ? _csHeight : _drawerHeight);
+    if (!sheet) return drawerCover();
     const dock = _overlay.querySelector('.mmap-dock');
     return (dock?.offsetHeight || 64) + sheet.offsetHeight;
 }

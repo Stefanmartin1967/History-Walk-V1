@@ -23,6 +23,9 @@
 //     place, « À voir » quand on prépare (l'étoile de la fiche).
 // Les autres cartes gardent l'aperçu d'avant.
 //
+// « Ajouter au circuit » (option `compose`, 24/12/2026) : sur sa propre ligne,
+// au-dessus des deux boutons. L'aperçu reste ouvert et dit « Dans le circuit ».
+//
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
 import { updatePoiData, getPatrimonialName } from './data.js';
@@ -114,6 +117,7 @@ function sheetMarkup(feature, lead, action, pull) {
                 ${excerpt ? `<p class="pv-excerpt">${escapeHtml(excerpt)}</p>` : ''}
             </div>
         </div>
+        <div class="cn-add-row" id="pv-compose" hidden></div>
         <div class="pv-actions">
             <button type="button" class="pv-visited${action === 'aVoir' ? ' is-star' : ''}${on ? ' is-done' : ''}" id="pv-visited"${action === 'aVoir' ? ` aria-pressed="${on}"` : ''}>
                 ${actionInner(action, on)}
@@ -123,6 +127,27 @@ function sheetMarkup(feature, lead, action, pull) {
             </button>
         </div>
     `;
+}
+
+// La ligne « Ajouter au circuit », ou « 3 · Dans le circuit · Retirer ».
+function renderCompose(feature, compose) {
+    const row = _el?.querySelector('#pv-compose');
+    if (!row || !compose) return;
+    const { index, composing, full } = compose.state(feature);
+    if (index >= 0) {
+        row.innerHTML = `<div class="cn-in"><span class="cn-num">${index + 1}</span><span>Dans le circuit</span>`
+            + '<button type="button" class="cn-txt">Retirer</button></div>';
+    } else {
+        row.innerHTML = `<button type="button" class="cn-add${composing ? ' is-on' : ''}"${full ? ' disabled' : ''}>`
+            + '<i data-lucide="route"></i>Ajouter au circuit</button>'
+            + (full ? `<p class="cn-full">Votre circuit a déjà le maximum de ${compose.max} étapes.</p>` : '');
+        createIcons({ icons: appIcons, root: row });
+    }
+    row.hidden = false;
+    row.querySelector('button').addEventListener('click', () => {
+        compose.toggle(feature);
+        renderCompose(feature, compose);
+    });
 }
 
 /**
@@ -137,11 +162,16 @@ function sheetMarkup(feature, lead, action, pull) {
  * @param {'visited'|'aVoir'} [opts.action] le bouton : « Marquer visité » (par
  *   défaut), ou « À voir »
  * @param {boolean} [opts.pull] l'aperçu, début de la fiche, se tire (nouvelle carte)
+ * @param {{state: (feature: object) => {index: number, composing: boolean, full: boolean},
+ *   toggle: (feature: object) => void, max: number}} [opts.compose] le circuit qu'on
+ *   prépare : le rang du lieu (-1 : absent), et ce que fait le bouton. Sans lui,
+ *   pas de ligne « Ajouter au circuit »
  * @param {boolean} [opts.pushLevel] false : son entrée d'historique est déjà là
  *   (retour de sa fiche)
  */
 export function openPlaceSheet(host, feature, {
     lead = '', onFiche, onVisitedChange, action = 'visited', pull = false, pushLevel = true,
+    compose = null,
 } = {}) {
     if (!host || !feature) return;
     const poiId = getPoiId(feature);
@@ -158,6 +188,7 @@ export function openPlaceSheet(host, feature, {
     }
     _el.innerHTML = sheetMarkup(feature, lead, action, pull);
     createIcons({ icons: appIcons, root: _el });
+    renderCompose(feature, compose);
 
     const fiche = () => onFiche?.(poiId);
     _el.querySelector('#pv-visited').addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
@@ -199,7 +230,7 @@ function bindPull(el, openFiche) {
 
     el.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('.pv-actions') || _settleTimer) return;
+        if (e.target.closest('.pv-actions, .cn-add-row') || _settleTimer) return;
         const h0 = el.getBoundingClientRect().height;
         d = { id: e.pointerId, y0: e.clientY, h0, max: room(), dy: 0, moved: false, samples: [] };
     });

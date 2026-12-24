@@ -6,6 +6,12 @@
 
 ---
 
+- PRÉPARER UN CIRCUIT SUR LE TÉLÉPHONE, « MON CIRCUIT » (v3.7.638). Première des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« On commence la première PR »), d'après la maquette de Claude Design. Visible en mode admin seulement, tant que le tracé n'est pas là.
+  - « Ajouter au circuit » dans l'aperçu d'un lieu, qui reste ouvert et donne ensuite son rang. Sur la carte, le numéro remplace le repère du lieu ; un pointillé relie les étapes.
+  - Un tiroir « Mon circuit » : étapes à glisser par la poignée, ou Monter, Descendre, Retirer ; Boucler ; Abandonner, après confirmation. Le bouton « Circuits » y reste visible.
+  - Ouvrir un autre circuit n'efface plus celui qu'on prépare : il est gardé à part, un par destination, même l'app fermée (« Reprendre mon circuit · commencé hier »). Le brouillon du PC ne change pas.
+  - 30 passages au plus, retour au départ compris. « Tracer » reste éteint jusqu'à la prochaine PR.
+
 - BROUTER SUR PC : RETROUVÉ SANS RAFRAÎCHIR, ET MOINS DE LIGNES DROITES (v3.7.637). Demandé par Stefan le 23/12/2026.
   - BRouter de ce PC oublié, puis lancé : il est repris sans rafraîchir Heripia. Le panneau « Itinéraire » ouvert le cherche toutes les 5 secondes et recalcule les deux variantes sur lui ; les points de passage et les drapeaux glissés restent. Avant, l'app gardait brouter.de une minute, et le panneau ouvert ne changeait qu'après un échec.
   - Avec brouter.de (tous les visiteurs), le panneau demande chaque variante en une seule fois, au lieu d'une demande par passage, toutes ensemble : il en perdait une partie, remplacée par des lignes droites.
