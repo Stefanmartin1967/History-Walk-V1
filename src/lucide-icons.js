@@ -11,7 +11,7 @@ import {
 
     // Navigation & actions
     ArrowLeft, ArrowLeftToLine, ArrowUp, ArrowDown, ArrowDown01, ArrowDown10, ArrowUp01, ArrowUp10,
-    ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
+    ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
     RotateCcw, RotateCw, RefreshCw, Repeat, LocateFixed, Locate, Home,
 
     // Interface
@@ -90,7 +90,7 @@ export { createIcons };
 
 export const appIcons = {
     ArrowLeft, ArrowLeftToLine, ArrowUp, ArrowDown, ArrowDown01, ArrowDown10, ArrowUp01, ArrowUp10,
-    ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
+    ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
     RotateCcw, RotateCw, RefreshCw, Repeat, LocateFixed, Locate, Home,
 
     X, XCircle, Check, CheckCircle, CheckCircle2, Circle,

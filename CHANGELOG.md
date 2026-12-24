@@ -9,6 +9,7 @@
 - « VOIR MON CIRCUIT » DEPUIS L'APERÇU D'UN LIEU (v3.7.640). Stefan, le 24/12/2026, 8 lieux ajoutés sur son téléphone : « comment je finalise le circuit en fait ? ». Tant que l'aperçu d'un lieu était ouvert, rien ne montrait la suite.
   - La ligne « 8 · Dans le circuit » devient « 8 · Voir mon circuit › » : touchée, elle ferme l'aperçu et montre les étapes, avec « Tracer ». « Retirer » reste à droite.
   - Pareil pour un lieu venu de la recherche, qui ne se rouvre pas. L'aide le dit.
+  - La flèche du bouton « Fiche » de l'aperçu s'affiche (l'icône manquait à la liste).
   - Corrigé aussi : un lieu ajouté ou retiré depuis l'écran du tracé, puis Retour. Les étapes reviennent à coup sûr ; le second de deux retours enchaînés pouvait se perdre.
 
 - CRÉER UN CIRCUIT SUR LE TÉLÉPHONE, POUR TOUS (v3.7.639). Deuxième des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« C'est mergé, on commence la deuxième PR »). « Mon circuit » sort du mode admin : tout visiteur peut créer ses circuits.
