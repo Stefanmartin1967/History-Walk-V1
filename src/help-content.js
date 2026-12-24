@@ -830,8 +830,8 @@ export const GUIDE_MES_CIRCUITS = {
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
                 <p><strong>Créer votre circuit</strong> : touchez un lieu, puis <strong>« Ajouter
                 au circuit »</strong> <span class="help-muted">(ou « Créer un circuit », dans la
-                liste des circuits)</span>. Le tiroir <strong>« Mon circuit »</strong> montre les
-                étapes : glissez-les par la poignée, ou touchez-en une pour la monter, la
+                liste des circuits)</span>. Vos lieux ajoutés, <strong>« Voir mon circuit »</strong>
+                montre les étapes : glissez-les par la poignée, ou touchez-en une pour la monter, la
                 descendre ou la retirer ; <strong>« Boucler »</strong> ramène au départ. Dès
                 <strong>2 lieux</strong>, <strong>« Tracer »</strong> cherche l'itinéraire
                 <span class="help-muted">(il faut du réseau)</span> : choisissez

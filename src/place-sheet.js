@@ -24,7 +24,8 @@
 // Les autres cartes gardent l'aperçu d'avant.
 //
 // « Ajouter au circuit » (option `compose`, 24/12/2026) : sur sa propre ligne,
-// au-dessus des deux boutons. L'aperçu reste ouvert et dit « Dans le circuit ».
+// au-dessus des deux boutons. L'aperçu reste ouvert ; le lieu
+// ajouté, la ligne mène aux étapes (« Voir mon circuit »).
 //
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
@@ -129,22 +130,24 @@ function sheetMarkup(feature, lead, action, pull) {
     `;
 }
 
-// La ligne « Ajouter au circuit », ou « 3 · Dans le circuit · Retirer ».
+// La ligne « Ajouter au circuit », ou « 3 · Voir mon circuit › · Retirer ».
 function renderCompose(feature, compose) {
     const row = _el?.querySelector('#pv-compose');
     if (!row || !compose) return;
     const { index, composing, full } = compose.state(feature);
     if (index >= 0) {
-        row.innerHTML = `<div class="cn-in"><span class="cn-num">${index + 1}</span><span>Dans le circuit</span>`
-            + '<button type="button" class="cn-txt">Retirer</button></div>';
+        row.innerHTML = `<div class="cn-in"><button type="button" class="cn-see" aria-label="Étape ${index + 1}. Voir mon circuit">`
+            + `<span class="cn-num">${index + 1}</span>Voir mon circuit<i data-lucide="chevron-right"></i></button>`
+            + '<button type="button" class="cn-txt" data-compose-toggle>Retirer</button></div>';
     } else {
-        row.innerHTML = `<button type="button" class="cn-add${composing ? ' is-on' : ''}"${full ? ' disabled' : ''}>`
+        row.innerHTML = `<button type="button" data-compose-toggle class="cn-add${composing ? ' is-on' : ''}"${full ? ' disabled' : ''}>`
             + '<i data-lucide="route"></i>Ajouter au circuit</button>'
             + (full ? `<p class="cn-full">Votre circuit a déjà le maximum de ${compose.max} étapes.</p>` : '');
-        createIcons({ icons: appIcons, root: row });
     }
+    createIcons({ icons: appIcons, root: row });
     row.hidden = false;
-    row.querySelector('button').addEventListener('click', () => {
+    row.querySelector('.cn-see')?.addEventListener('click', () => compose.onSee());
+    row.querySelector('[data-compose-toggle]').addEventListener('click', () => {
         compose.toggle(feature);
         renderCompose(feature, compose);
     });
@@ -163,8 +166,9 @@ function renderCompose(feature, compose) {
  *   défaut), ou « À voir »
  * @param {boolean} [opts.pull] l'aperçu, début de la fiche, se tire (nouvelle carte)
  * @param {{state: (feature: object) => {index: number, composing: boolean, full: boolean},
- *   toggle: (feature: object) => void, max: number}} [opts.compose] le circuit qu'on
- *   prépare : le rang du lieu (-1 : absent), et ce que fait le bouton. Sans lui,
+ *   toggle: (feature: object) => void, onSee: () => void, max: number}} [opts.compose]
+ *   le circuit qu'on prépare : le rang du lieu (-1 : absent), ce que fait le
+ *   bouton, et « Voir mon circuit ». Sans lui,
  *   pas de ligne « Ajouter au circuit »
  * @param {boolean} [opts.pushLevel] false : son entrée d'historique est déjà là
  *   (retour de sa fiche)

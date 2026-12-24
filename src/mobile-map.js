@@ -255,6 +255,7 @@ let _mineShown = false;    // il occupe le bas de la carte, à la place des circ
 let _mineHeight = 'low';
 let _mineTrace = false;    // le tracé à la place des étapes (#mon-trace)
 let _mineSaving = false;
+let _toMine = false;       // « Voir mon circuit » touché dans un aperçu : le Back y mène
 let _placesHidden = false; // devant le tracé, comme sur l'écran d'un circuit
 let _numbered = new Set(); // lieux dont le numéro remplace le repère
 let _mineResumed = '';     // « commencé hier » : repris à l'ouverture, pas encore touché
@@ -623,6 +624,7 @@ export function mobileMapBack() {
     // Le circuit préparé vient d'être enregistré ou abandonné : son entrée n'a
     // plus rien à montrer, le Back continue jusqu'à la carte.
     if (!_mineShown && hash !== '#carte' && isMineLevel(hash)) { history.back(); return; }
+    if (_toMine) { backToMine(hash); return; }
     if (hash === '#liste') return;
     if (hash === '#recherche' && _searchLevel) {
         closeSheet();
@@ -666,6 +668,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
     if (!keepSearch) resetSearch();
     unmountMapSearch();
     _searchLevel = false;
+    _toMine = false;
     _afterSearchClose = null;
     if (_onFiltered) { eventBus.off('data:filtered', _onFiltered); _onFiltered = null; }
     if (_cluster) { _cluster.remove(); _cluster = null; _placesHidden = false; }
@@ -1976,6 +1979,22 @@ function openMine() {
     requestMineHeight('mid');
 }
 
+// « Voir mon circuit », dans l'aperçu d'un de ses lieux : l'aperçu rend son
+// entrée, la recherche ou la liste aussi s'il venait d'elles, et les étapes se
+// montrent. Venu du tracé encore valable : lui, avec son bouton « Étapes ».
+function backToMine(hash) {
+    closeSheet();
+    _toMine = false;
+    if (_searchLevel) closeSearch();
+    if (_mineShown && hash !== '#carte' && isMineLevel(hash)) {
+        settleMine(hash);
+        if (_mineTrace) applyMineHeight('mid');
+        return;
+    }
+    if (_listLevel) lowerList();
+    openMine();
+}
+
 // « Circuits », tiroir baissé : la liste, à mi-hauteur.
 function showCircuitsList() {
     _drawerHeight = 'mid';
@@ -2025,12 +2044,12 @@ function requestMineHeight(next) {
 // Le tracé s'en va avec son entrée ; ses étapes ont changé pendant qu'on était
 // sur un aperçu : il n'a plus lieu, on revient à elles.
 function settleMine(hash) {
+    let up = 0;
     if (hash === `#${MINE_TRACE}`) {
         if (hasTraceToShow()) { renderMine(); hidePlaces(true); return; }
-        history.back();
-        return;
+        up = 1;
     }
-    const height = mineHeightOf(hash);
+    const height = mineHeightOf(hash) || 'mid'; // sous le tracé : les étapes
     if (_mineTrace) {
         _mineTrace = false;
         if (mineTrace().status === 'wait') cancelTrace();
@@ -2040,7 +2059,8 @@ function settleMine(hash) {
     }
     const empty = height !== 'low' && !draftSteps().length;
     applyMineHeight(empty ? 'low' : height);
-    if (empty) history.go(-mineDepth(height));
+    if (empty) up += mineDepth(height);
+    if (up) history.go(-up); // d'un seul saut
 }
 
 function applyMineHeight(next) {
@@ -2164,6 +2184,12 @@ function composeOptions() {
             // « Mon circuit » (re)prend le bas de la carte.
             if (_mineShown || !added) drawMine();
             else { _mineHeight = 'low'; setMineShown(true); }
+        },
+        // D'un seul saut : de deux Back enchaînés, le second se perd (mobile-nav.js
+        // le prend pour un doublon).
+        onSee: () => {
+            _toMine = true;
+            history.go(-(1 + (_searchLevel ? 1 : 0) + (_listLevel ? 1 : 0)));
         },
     };
 }

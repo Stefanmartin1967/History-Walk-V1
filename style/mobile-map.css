@@ -1761,14 +1761,29 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 4px 0 9px;
+    padding: 0 4px 0 0;
     border-radius: 12px;
     background: var(--surface-muted);
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
 }
-.cn-in span:nth-child(2) { flex: 1; }
+.cn-see {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 0 9px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.cn-see svg { width: 18px; height: 18px; margin-left: -4px; }
 .cn-num {
     width: 28px;
     height: 28px;

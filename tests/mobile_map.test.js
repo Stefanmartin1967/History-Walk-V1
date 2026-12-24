@@ -3197,7 +3197,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(addBtn().classList.contains('is-on')).toBe(false);
         addBtn().click();
         expect($('.pv-sheet')).not.toBeNull();
-        expect($('.cn-in').textContent).toContain('Dans le circuit');
+        expect($('.cn-in').textContent).toContain('Voir mon circuit');
         expect($('.cn-num').textContent).toBe('1');
         expect(h.appState[KEY]).toMatchObject({ ids: ['A'], loop: false });
         setHash('#carte');
@@ -3208,6 +3208,44 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(addBtn().classList.contains('is-on')).toBe(true);
     });
 
+    // Un seul saut : de deux Back enchaînés, mobile-nav.js ignore le second.
+    function see(jump, hash) {
+        go.mockClear();
+        $('.cn-see').click();
+        expect(go.mock.calls).toEqual([[jump]]);
+        expect(back).not.toHaveBeenCalled();
+        setHash(hash);
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect(mine().hidden).toBe(false);
+        expect(mine().dataset.height).toBe('mid');
+    }
+
+    it('« Voir mon circuit », dans l\'aperçu : il se ferme et les étapes se montrent', async () => {
+        await open();
+        add('A');
+        placeMarker('B').click();
+        addBtn().click();
+        h.pushMobileLevel.mockClear();
+        see(-1, '#carte');
+        expect(h.pushMobileLevel).toHaveBeenCalledWith('mon-circuit');
+        // Depuis les étapes : elles reviennent, sans entrée de plus.
+        placeMarker('C').click();
+        addBtn().click();
+        h.pushMobileLevel.mockClear();
+        see(-1, '#mon-circuit');
+        expect(h.pushMobileLevel).not.toHaveBeenCalled();
+    });
+
+    it('« Voir mon circuit » : un lieu venu de la recherche ne la rouvre pas', async () => {
+        await open();
+        add('A');
+        choosePlace('B');
+        addBtn().click();
+        see(-2, '#carte');
+        expect(isSearching()).toBe(false);
+    });
+
     it('« Retirer » dans l\'aperçu', async () => {
         await open();
         add('A');
@@ -3215,7 +3253,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         // Son numéro remplace son repère ; touché, il ouvre le même aperçu.
         expect(placeMarker('A')).toBeUndefined();
         h.markers.filter((m) => !m.removed && m.opts?.title === '1. Lieu A').at(-1).click();
-        $('.cn-in button').click();
+        $('.cn-in .cn-txt').click();
         expect(placeMarker('A')).toBeDefined();
         expect(h.appState[KEY].ids).toEqual(['B']);
         expect(addBtn()).not.toBeNull();
@@ -3438,11 +3476,12 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         await trace();
         h.markers.filter((m) => !m.removed && m.opts?.title === '1. Lieu A').at(-1).click();
         setHash('#sheet');
-        $('.cn-in button').click();
+        $('.cn-in .cn-txt').click();
         back.mockClear();
         setHash('#mon-trace');
         mm.mobileMapBack();
-        expect(back).toHaveBeenCalledTimes(1);
+        expect(go).toHaveBeenCalledWith(-1); // et les étapes sont déjà là
+        expect($('.cn-body').hidden).toBe(false);
         setHash('#mon-circuit');
         mm.mobileMapBack();
         expect(names()).toEqual(['Lieu B', 'Lieu C']);
