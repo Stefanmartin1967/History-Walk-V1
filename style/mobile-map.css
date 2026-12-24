@@ -1657,3 +1657,294 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     opacity: .45;
     cursor: default;
 }
+
+/* « MON CIRCUIT » : préparer un circuit sur le téléphone (24/12/2026 ;
+   compose-drawer.js, place-sheet.js). Maquette de Claude Design, classes cn-*. */
+.cn-pill {
+    position: relative;
+    white-space: nowrap;
+}
+.cn-pill::after {                 /* 40 px à l'œil, 46 au doigt */
+    content: '';
+    position: absolute;
+    inset: -3px 0;
+}
+
+/* Tiroir baissé. */
+.cn-peek {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: calc(var(--drawer-peek-h) - 22px);
+    margin-top: -6px;
+    padding: 0 12px 8px 16px;
+}
+.cn-peek-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    margin: -2px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.cn-peek-main b {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.cn-peek-main small {
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.3;
+}
+.cn-x,
+.cn-grip {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+.cn-x svg { width: 20px; height: 20px; }
+
+/* L'aperçu d'un lieu : « Ajouter au circuit », ou sa place dans le circuit. */
+.cn-add-row { padding: 8px 16px 0; }
+.cn-add {
+    width: 100%;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1.5px solid var(--cta-bg);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--brand-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.cn-add.is-on {
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+}
+.cn-add:disabled {
+    border-color: transparent;
+    background: var(--surface-muted);
+    color: var(--ink-soft);
+    cursor: default;
+}
+.cn-add svg { width: 20px; height: 20px; }
+.cn-full {
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.35;
+}
+.cn-in {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px 0 9px;
+    border-radius: 12px;
+    background: var(--surface-muted);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+.cn-in span:nth-child(2) { flex: 1; }
+.cn-num {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--trace-color);
+    border-radius: 50%;
+    background: var(--map-pin-bg);
+    color: var(--warm-ink-900);
+    font-size: 12px;
+    font-weight: 700;
+}
+.cn-txt {
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--brand-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.cn-txt.is-quiet { color: var(--ink-soft); }
+
+/* Les étapes. */
+.cn-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px 6px;
+}
+.cn-head h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.22;
+}
+.cn-head h2 small {
+    margin-left: 6px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 400;
+}
+.cn-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.cn-list { padding-bottom: 8px; }
+.cn-after { padding-top: 0; }
+.mmap-cs-steps .cartel-step.cn-step {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 4px;
+    padding: 5px 4px 5px 9px;
+}
+.cn-main {
+    min-height: 44px;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+button.cn-main { cursor: pointer; }
+.cn-grip {
+    touch-action: none;           /* le doigt déplace l'étape, pas la liste */
+    cursor: grab;
+}
+.cn-grip svg { width: 22px; height: 22px; }
+.cartel-step.cn-step.is-open { border-color: var(--filet-strong); }
+.cn-acts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 2px 5px 3px 0;
+}
+.cn-act {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.cn-act svg { width: 16px; height: 16px; }
+.cn-act:disabled {
+    border-style: dashed;
+    background: none;
+    color: var(--ink-soft);
+    cursor: default;
+}
+/* L'étape qu'on déplace, sous le doigt ; sa place l'attend, en pointillé. */
+.cartel-step.cn-step.is-lifted {
+    border-color: var(--trace-color);
+    box-shadow: 0 0 0 1px var(--trace-color), var(--sheet-shadow);
+    opacity: 1 !important;        /* Sortable pose 0,8 en ligne */
+}
+.cartel-step.cn-step.cn-gap {
+    border: 1.5px dashed var(--filet-strong);
+    background: none;
+}
+.cartel-step.cn-step.cn-gap > * { visibility: hidden; }
+.mmap-cs-steps .cartel-step.cn-return {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 12px 5px 9px;
+    background: none;
+}
+.cn-say {
+    margin: 0;
+    padding: 6px 4px 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.4;
+}
+.cn-drop {
+    display: flex;
+    justify-content: center;
+}
+.cn-foot {
+    flex-shrink: 0;
+    display: flex;
+    gap: 10px;
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+.cn-foot .mmap-cs-cta {
+    flex: 3;
+    margin-top: 0;
+}
+.cn-sec {
+    flex: 2;
+    height: var(--control-h-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    border: 1.5px solid var(--filet-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.cn-sec svg { width: 18px; height: 18px; }
+.cn-sec[aria-pressed="true"] {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+.cn-sec:disabled,
+.cn-foot .mmap-cs-cta:disabled {
+    border-color: transparent;
+    background: var(--surface-muted);
+    color: var(--ink-soft);
+    box-shadow: none;
+    cursor: default;
+}
