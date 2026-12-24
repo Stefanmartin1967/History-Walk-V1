@@ -11,7 +11,7 @@ vi.mock('../src/poi-icons.js', () => ({ getStepCategoryDisplay: () => ({ label: 
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id }));
 
-import { mountComposeDrawer, placesLabel, startedLabel } from '../src/compose-drawer.js';
+import { mountComposeDrawer, placesLabel, startedLabel, straightNote } from '../src/compose-drawer.js';
 
 const steps = ['a', 'b', 'c'].map((id) => ({ id, name: `Lieu ${id}` }));
 const $ = (s) => document.querySelector(s);
@@ -21,10 +21,10 @@ let drawer;
 
 beforeEach(() => {
     document.body.innerHTML = '<div id="host"></div>';
-    opts = Object.fromEntries(['onRequestHeight', 'onCircuits', 'onQuit', 'onAbandon', 'onMove', 'onRemove', 'onLoop']
+    opts = Object.fromEntries(['onRequestHeight', 'onCircuits', 'onQuit', 'onAbandon', 'onMove', 'onRemove', 'onLoop', 'onTrace', 'onVariant', 'onSteps', 'onName', 'onSave']
         .map((k) => [k, vi.fn()]));
     drawer = mountComposeDrawer($('#host'), { ...opts, space: () => ({ screen: 780, below: 64, above: 8 }) });
-    drawer.render({ steps, loop: false, canLoop: true, resumed: '' });
+    drawer.render({ steps, loop: false, canLoop: true, resumed: '', trace: { status: 'none' }, showTrace: false });
     drawer.setHeight('mid');
 });
 
@@ -39,6 +39,14 @@ describe('les mots', () => {
         expect(startedLabel(new Date(2026, 11, 23, 23, 50).getTime(), now)).toBe('commencé hier');
         expect(startedLabel(new Date(2026, 11, 21, 12).getTime(), now)).toBe('commencé le 21 décembre');
         expect(startedLabel(null, now)).toBe('');
+    });
+});
+
+describe('passages sans chemin connu', () => {
+    it('dit entre quels lieux ; le dernier passage d\'une boucle revient au 1', () => {
+        expect(straightNote([], 5)).toBe('');
+        expect(straightNote([2], 5)).toBe('Entre 3 et 4, pas de chemin connu : le trait est droit. À vérifier sur place.');
+        expect(straightNote([0, 4], 5)).toContain('Entre 1 et 2, puis 5 et 1,');
     });
 });
 
@@ -73,7 +81,7 @@ describe('les étapes', () => {
     });
 
     it('bouclé : le départ revient à la fin, hors de la liste qu\'on déplace', () => {
-        drawer.render({ steps, loop: true, canLoop: true, resumed: '' });
+        drawer.render({ steps, loop: true, canLoop: true, resumed: '', trace: { status: 'none' }, showTrace: false });
         expect(rows()).toHaveLength(3);
         expect($('.cn-return').hidden).toBe(false);
         expect($('.cn-return').textContent).toMatch(/Lieu a[\s\S]*Retour au départ/);
@@ -81,8 +89,8 @@ describe('les étapes', () => {
         expect(opts.onLoop).toHaveBeenCalledWith(false);
     });
 
-    it('un seul lieu : pas de boucle, et la phrase le dit ; « Tracer » attend la PR 2', () => {
-        drawer.render({ steps: steps.slice(0, 1), loop: false, canLoop: false, resumed: '' });
+    it('un seul lieu : ni boucle ni tracé, et la phrase le dit', () => {
+        drawer.render({ steps: steps.slice(0, 1), loop: false, canLoop: false, resumed: '', trace: { status: 'none' }, showTrace: false });
         expect($('[data-loop]').disabled).toBe(true);
         expect($('[data-trace]').disabled).toBe(true);
         expect($('.cn-say').textContent).toBe('Ajoutez un deuxième lieu pour pouvoir tracer.');

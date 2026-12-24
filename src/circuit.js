@@ -25,7 +25,7 @@ import { schedulePushTestedToGitHub, rememberTestedSteps } from './tested-sync.j
 import { markEditingStart, getDirtyCount } from './circuit-flags.js';
 import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlace } from './circuit-lookup.js';
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
-import { autoCircuitBaseName } from './gpx-steps.js';
+import { autoCircuitBaseName, withDe } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
 import { removePreviousTraceUnlessFor } from './circuit-reference-layer.js';
 import { stripCircuitSignature } from './circuit-description.js';
@@ -671,8 +671,18 @@ function handleCircuitAction(action, index) {
 }
 
 export function generateCircuitName() {
-    if (state.currentCircuit.length === 0) return "Nouveau Circuit";
-    if (state.currentCircuit.length === 1) return `Départ de ${getPoiName(state.currentCircuit[0])}`;
+    return autoCircuitNameFor(state.currentCircuit, state.activeCircuitId);
+}
+
+/**
+ * Le nom automatique de ces étapes (celles du circuit ouvert, ou de « Mon
+ * circuit » sur le téléphone).
+ * @param {object[]} circuit les lieux, dans l'ordre ; une boucle finit par son départ
+ * @param {string|null} [selfId] le circuit qui porte ce nom ; null pour un nouveau
+ */
+export function autoCircuitNameFor(circuit, selfId = null) {
+    if (circuit.length === 0) return "Nouveau Circuit";
+    if (circuit.length === 1) return `Départ ${withDe(getPoiName(circuit[0]))}`;
 
     // Nom auto = extrémités LITTÉRALES du parcours (1ʳᵉ → dernière étape), quel
     // que soit leur type. Deux simplifications successives :
@@ -682,7 +692,6 @@ export function generateCircuitName() {
     //    où va RÉELLEMENT la balade : finir à un resto est une extrémité légitime
     //    et informative. L'exclure nommait le circuit d'après une étape du milieu
     //    (ex. « à El Haddada » alors qu'on finit à Chez Adel) → trompeur.
-    const circuit = state.currentCircuit;
     const startPoi = getPoiName(circuit[0]);
     const endPoi = getPoiName(circuit[circuit.length - 1]);
 
@@ -691,7 +700,7 @@ export function generateCircuitName() {
     // Nom déjà pris par un AUTRE circuit de la destination (12/11/2026) : on ajoute
     // « via <lieu du milieu> » à celui-ci, jamais à l'autre (cf. circuit-name.js).
     // Le circuit en cours (édité) est exclu par son id ; une création n'en a pas.
-    const taken = takenCircuitNames(getAllCircuits(), state.activeCircuitId);
+    const taken = takenCircuitNames(getAllCircuits(), selfId);
     return uniqueAutoCircuitName(base, circuit.map(getPoiName), taken);
 }
 

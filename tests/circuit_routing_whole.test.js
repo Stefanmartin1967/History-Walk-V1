@@ -44,6 +44,28 @@ describe('routeWholeCircuit', () => {
         expect(value.segments[1].coords).toEqual([[33.8, 10.2], [33.8, 10.3]]);
     });
 
+    it('annulé pendant une attente : plus aucune demande', async () => {
+        globalThis.fetch = vi.fn(async () => refusal(429, 'Please, retry later!'));
+        const controller = new AbortController();
+        const settled = routeWholeCircuit(FEATURES, {}, { signal: controller.signal }).catch((e) => e);
+        await vi.advanceTimersByTimeAsync(1000);
+        controller.abort();
+        await vi.runAllTimersAsync();
+        expect((await settled).kind).toBe('aborted');
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('annulé pendant la demande : elle s\'arrête', async () => {
+        globalThis.fetch = vi.fn((_url, { signal }) => new Promise((_r, reject) => {
+            signal.addEventListener('abort', () => reject(Object.assign(new Error('x'), { name: 'AbortError' })));
+        }));
+        const controller = new AbortController();
+        const settled = routeWholeCircuit(FEATURES, {}, { signal: controller.signal }).catch((e) => e);
+        await vi.advanceTimersByTimeAsync(10);
+        controller.abort();
+        expect((await settled).kind).toBe('aborted');
+    });
+
     it('un drapeau glissé, pas encore enregistré, prime sur le lieu', async () => {
         globalThis.fetch = vi.fn(async (url) => route(url));
         const { value } = await run(routeWholeCircuit(FEATURES, {}, { anchorOverrides: { 1: [10.21, 33.81] } }));

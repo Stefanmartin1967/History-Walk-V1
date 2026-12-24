@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     gpxStepsOf, parseGpxSteps, stepsFingerprint, describeStepChanges,
-    autoCircuitBaseName, isAutoCircuitName, isLooseAutoCircuitName, rememberPublishedSteps, publishedStepsFingerprint,
+    withDe, autoCircuitBaseName, isAutoCircuitName, isLooseAutoCircuitName, rememberPublishedSteps, publishedStepsFingerprint,
 } from '../src/gpx-steps.js';
 import { escapeXml } from '../src/utils.js';
 
@@ -95,8 +95,27 @@ describe('describeStepChanges', () => {
 
 describe('nom automatique', () => {
     it('base : extrémités, ou boucle', () => {
-        expect(autoCircuitBaseName('A', 'B', false)).toBe('Circuit de A à B');
-        expect(autoCircuitBaseName('A', 'A', true)).toBe('Boucle autour de A');
+        expect(autoCircuitBaseName('B', 'A', false)).toBe('Circuit de B à A');
+    });
+
+    it('élision devant une voyelle ou un h muet (24/12/2026)', () => {
+        expect(withDe('Arbre de la Liberté (Mellet)')).toBe("d'Arbre de la Liberté (Mellet)");
+        expect(withDe('Église Saint-Pierre')).toBe("d'Église Saint-Pierre");
+        expect(withDe('Huilerie souterraine')).toBe("d'Huilerie souterraine");
+        expect(withDe('Hôtel de Ville')).toBe("d'Hôtel de Ville");
+        expect(withDe('Houch (Khazroun)')).toBe('de Houch (Khazroun)');
+        expect(withDe('Mosquée Fadhloun')).toBe('de Mosquée Fadhloun');
+    });
+
+    it('un nom publié avant l\'élision reste un nom automatique', () => {
+        const e = 'Église Notre-Dame';
+        expect(isAutoCircuitName(`Boucle autour de ${e}`, e, e, true)).toBe(true);
+        expect(isAutoCircuitName(`Boucle autour d'${e}`, e, e, true)).toBe(true);
+        expect(isLooseAutoCircuitName('Boucle autour de église notre dame', e, e, true)).toBe(true);
+    });
+
+    it('boucle', () => {
+        expect(autoCircuitBaseName('B', 'B', true)).toBe('Boucle autour de B');
     });
 
     it('reconnaît le nom automatique, y compris rendu unique', () => {

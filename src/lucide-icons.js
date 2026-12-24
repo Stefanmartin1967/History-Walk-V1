@@ -41,7 +41,7 @@ import {
     // Sécurité & statut
     ShieldAlert, ShieldCheck, ShieldOff, ShieldX,
     AlertTriangle, AlertCircle, Info, Bug, Key, KeyRound,
-    Loader2, LoaderCircle,
+    Loader2, LoaderCircle, Hourglass, CircleDot,
 
     // Communication
     Mail, Github, Facebook, QrCode, ScanLine, ScanEye, Smartphone, WifiOff, CloudOff,
@@ -112,7 +112,7 @@ export const appIcons = {
 
     ShieldAlert, ShieldCheck, ShieldOff, ShieldX,
     AlertTriangle, AlertCircle, Info, Bug, Key, KeyRound,
-    Loader2, LoaderCircle,
+    Loader2, LoaderCircle, Hourglass, CircleDot,
 
     Mail, Github, Facebook, QrCode, ScanLine, ScanEye, Smartphone, WifiOff, CloudOff,
 

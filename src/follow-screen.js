@@ -38,7 +38,7 @@ const ARROW_SPACING_PX = 90; // écart entre deux flèches, constant à l'écran
  * @returns {string}
  */
 export function followTitle(name) {
-    return (name || 'Circuit').replace(/^(Circuit de |Boucle de |Boucle autour du )/i, '');
+    return (name || 'Circuit').replace(/^(Circuit de |Circuit d'|Boucle de |Boucle autour du )/i, '');
 }
 
 /**

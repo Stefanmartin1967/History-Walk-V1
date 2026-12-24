@@ -278,19 +278,19 @@ describe('getCircuitTitle', () => {
     it('édition sans renommage : nom auto (Q2)', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'B')];
         state.editingMode = true;
-        expect(getCircuitTitle(saved)).toBe('Circuit de A à B');
+        expect(getCircuitTitle(saved)).toBe("Circuit d'A à B");
     });
 
     it('création : nom saisi, sinon nom auto', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'B')];
-        expect(getCircuitTitle(null)).toBe('Circuit de A à B');
+        expect(getCircuitTitle(null)).toBe("Circuit d'A à B");
         state.customDraftName = 'Mon titre';
         expect(getCircuitTitle(null)).toBe('Mon titre');
     });
 
     it('un nom enregistré « Nouveau Circuit… » ne compte pas', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'B')];
-        expect(getCircuitTitle({ ...saved, name: 'Nouveau Circuit 3' })).toBe('Circuit de A à B');
+        expect(getCircuitTitle({ ...saved, name: 'Nouveau Circuit 3' })).toBe("Circuit d'A à B");
     });
 
     it('sans argument : résout le circuit actif', () => {
@@ -315,43 +315,43 @@ describe('generateCircuitName', () => {
 
     it('retourne "Circuit de A à B" pour 2 POIs distincts (pas de milieu)', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'B')];
-        expect(generateCircuitName()).toBe('Circuit de A à B');
+        expect(generateCircuitName()).toBe("Circuit d'A à B");
     });
 
     it('retourne "Circuit de A à B" pour 3+ POIs distincts (sans « via »)', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'M'), poi('p3', 'B')];
-        expect(generateCircuitName()).toBe('Circuit de A à B');
+        expect(generateCircuitName()).toBe("Circuit d'A à B");
     });
 
     it('retourne "Boucle autour de X" si départ === arrivée et pas de milieu distinct', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p1', 'A')];
-        expect(generateCircuitName()).toBe('Boucle autour de A');
+        expect(generateCircuitName()).toBe("Boucle autour d'A");
     });
 
     it('retourne "Boucle autour de A" si départ === arrivée (3+ POIs, sans « via »)', () => {
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'M'), poi('p1', 'A')];
-        expect(generateCircuitName()).toBe('Boucle autour de A');
+        expect(generateCircuitName()).toBe("Boucle autour d'A");
     });
 
     it('retombe sur "Boucle autour de A" si milieu = départ', () => {
         // 5 POIs, milieu (index 2) = même que départ
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'X'), poi('p1', 'A'), poi('p3', 'Y'), poi('p1', 'A')];
-        expect(generateCircuitName()).toBe('Boucle autour de A');
+        expect(generateCircuitName()).toBe("Boucle autour d'A");
     });
 
     // 12/11/2026 : un nom = un fichier GPX publié, il doit être unique.
     it('nom déjà pris par un AUTRE circuit : « via » le lieu du milieu', () => {
-        state.officialCircuits = [{ id: 'o1', name: 'Boucle autour de A', poiIds: [] }];
+        state.officialCircuits = [{ id: 'o1', name: "Boucle autour d'A", poiIds: [] }];
         state.activeCircuitId = null; // création
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'M'), poi('p1', 'A')];
-        expect(generateCircuitName()).toBe('Boucle autour de A via M');
+        expect(generateCircuitName()).toBe("Boucle autour d'A via M");
     });
 
     it("le circuit en cours d'édition ne se gêne pas lui-même", () => {
-        state.officialCircuits = [{ id: 'o1', name: 'Boucle autour de A', poiIds: [] }];
+        state.officialCircuits = [{ id: 'o1', name: "Boucle autour d'A", poiIds: [] }];
         state.activeCircuitId = 'o1';
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'M'), poi('p1', 'A')];
-        expect(generateCircuitName()).toBe('Boucle autour de A');
+        expect(generateCircuitName()).toBe("Boucle autour d'A");
         state.activeCircuitId = null;
     });
 
@@ -361,7 +361,7 @@ describe('generateCircuitName', () => {
         // étape du milieu (trompeur).
         const resto = { type: 'Feature', properties: { HW_ID: 'r1', name: 'Chez Adel', 'Catégorie': 'Restaurant' }, geometry: null };
         state.currentCircuit = [poi('p1', 'A'), poi('p2', 'M'), resto];
-        expect(generateCircuitName()).toBe('Circuit de A à Chez Adel');
+        expect(generateCircuitName()).toBe("Circuit d'A à Chez Adel");
     });
 });
 
@@ -1218,7 +1218,7 @@ describe('updateCircuitMetadata — circuit OFFICIEL actif', () => {
 
         updateCircuitMetadata();
 
-        expect(updateCircuitHeader.mock.calls[0][0].title).toBe('Circuit de Alpha à Omega');
+        expect(updateCircuitHeader.mock.calls[0][0].title).toBe("Circuit d'Alpha à Omega");
     });
 
     // Garde-fou, pas discriminant : le D+ fonctionnait déjà grâce à un

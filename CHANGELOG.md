@@ -6,6 +6,14 @@
 
 ---
 
+- CRÉER UN CIRCUIT SUR LE TÉLÉPHONE, POUR TOUS (v3.7.639). Deuxième des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« C'est mergé, on commence la deuxième PR »). « Mon circuit » sort du mode admin : tout visiteur peut créer ses circuits.
+  - « Tracer » demande l'itinéraire à brouter.de, par les chemins. L'attente s'annule. Pas de réseau, trop de demandes, pas de réponse, pas de chemin : l'écran le dit, le circuit est gardé, « Réessayer ».
+  - « Direct » se calcule si on le touche ; on passe ensuite de l'un à l'autre sans attendre. Un passage sans chemin connu reste en pointillé, et l'écran dit entre quels lieux.
+  - Un nom automatique, qu'on peut changer. « Enregistrer » ouvre le circuit, prêt à suivre ; il est à soi, comme un circuit créé sur PC.
+  - Étapes changées après le tracé : « Retracer ». Tracé pas encore enregistré et Heripia fermée : les étapes restent, il faut retracer.
+  - Nom automatique, sur PC aussi : « Boucle autour d'Église… » au lieu de « de Église… ». Les circuits déjà publiés gardent leur nom.
+  - L'aide « Sur téléphone » explique comment créer un circuit.
+
 - PRÉPARER UN CIRCUIT SUR LE TÉLÉPHONE, « MON CIRCUIT » (v3.7.638). Première des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« On commence la première PR »), d'après la maquette de Claude Design. Visible en mode admin seulement, tant que le tracé n'est pas là.
   - « Ajouter au circuit » dans l'aperçu d'un lieu, qui reste ouvert et donne ensuite son rang. Sur la carte, le numéro remplace le repère du lieu ; un pointillé relie les étapes.
   - Un tiroir « Mon circuit » : étapes à glisser par la poignée, ou Monter, Descendre, Retirer ; Boucler ; Abandonner, après confirmation. Le bouton « Circuits » y reste visible.

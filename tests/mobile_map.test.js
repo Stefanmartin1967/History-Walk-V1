@@ -50,6 +50,8 @@ const h = vi.hoisted(() => {
             loadedFeatures: [], customFeatures: [], currentMapId: 'djerba', destinations: { maps: {} }, activeFilters: {},
         },
         appState: {},        // IndexedDB : le circuit qu'on prépare
+        route: vi.fn(),      // brouter.de
+        saveTraced: vi.fn(),
         destName: 'Djerba',
         filtered: [],
         listeners: {},
@@ -183,6 +185,8 @@ function mapModule() {
                 if (prop === 'flyTo') return h.flyTo;
                 if (prop === 'panTo') return h.panTo;
                 if (prop === 'setView') return h.setView;
+                if (prop === 'removeLayer') return (l) => { if (l) l.offMap = true; };
+                if (prop === 'addLayer') return (l) => { if (l) l.offMap = false; };
                 // Un point de l'écran : la zone visible factice (h.bounds) étalée
                 // sur la taille de la carte (h.size).
                 if (prop === 'getSize') return () => h.size;
@@ -284,7 +288,13 @@ vi.mock('../src/map-filters.js', () => ({
     openMapFilters: h.openMapFilters,
     closeMapFilters: h.closeMapFilters,
 }));
+vi.mock('../src/circuit-routing.js', () => ({
+    routeWholeCircuit: h.route,
+    resolveEngine: async () => ({ key: 'brouter.de', base: 'https://brouter.de/brouter' }),
+    normalizeRouting: (r) => ({ variant: r.variant }),
+}));
 vi.mock('../src/circuit.js', () => ({
+    autoCircuitNameFor: (steps) => `Auto ${steps.map((f) => f.properties.HW_ID).join('-')}`,
     isCircuitTested: () => false,
     isCircuitCompleted: (c) => !!c?._isCompleted,
     loadCircuitById: h.loadCircuit,
@@ -295,6 +305,7 @@ vi.mock('../src/circuit-lookup.js', () => ({
     circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/circuit-actions.js', () => ({
+    saveTracedCircuit: h.saveTraced,
     handleCircuitVisitedToggle: h.toggleDone,
     setCircuitHidden: vi.fn(async () => {}),
     performCircuitDeletion: h.deleteCircuit,
@@ -3122,6 +3133,13 @@ describe('la note de balade', () => {
 // ─── « MON CIRCUIT » : PRÉPARER UN CIRCUIT (24/12/2026) ──────────────────────
 
 describe('« Mon circuit », le circuit qu\'on prépare', () => {
+    const TRACK = [[33.8, 10.8], [33.81, 10.81], [33.82, 10.82]];
+    const routed = (track = TRACK, failedSegments = []) => ({
+        realTrack: track, ascend: 12, failedSegments, segments: [{ coords: track }],
+    });
+    const wait = () => $('.cn-wait');
+    const result = () => $('.cn-res');
+    const option = (v) => $(`[data-variant="${v}"]`);
     const KEY = 'monCircuit_djerba';
     const mine = () => $('.mmap-drawer[aria-label="Mon circuit"]');
     const list = () => $('.mmap-drawer[aria-label="Circuits"]');
@@ -3133,7 +3151,8 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
     let go;
 
     beforeEach(() => {
-        h.state.isAdmin = true;
+        h.route.mockReset().mockResolvedValue(routed());
+        h.saveTraced.mockReset().mockResolvedValue('NEW');
         back = vi.spyOn(history, 'back').mockImplementation(() => {});
         go = vi.spyOn(history, 'go').mockImplementation(() => {});
     });
@@ -3151,13 +3170,11 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         mm.mobileMapBack();
     }
 
-    it('un visiteur ne voit rien, tant que le circuit ne se trace pas', async () => {
-        h.state.isAdmin = false;
-        await open({ ids: ['A', 'B'], loop: false, startedAt: Date.now() });
-        expect(mine()).toBeNull();
-        expect(pill().hidden).toBe(true);
+    it('ouvert à tous les visiteurs, comme sur PC', async () => {
+        await open();
+        expect(pill().hidden).toBe(false);
         placeMarker('A').click();
-        expect($('#pv-compose').hidden).toBe(true);
+        expect($('#pv-compose').hidden).toBe(false);
     });
 
     it('« Créer un circuit » : son tiroir baissé attend un premier lieu ; la croix rend la liste', async () => {
@@ -3292,6 +3309,204 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         mm.mobileMapBack();
         expect($('.pv-sheet')).toBeNull();
         expect(mine().dataset.height).toBe('mid');
+    });
+
+    // ─── Le tracé (PR 2) ───
+
+    async function openSteps(ids = ['A', 'B'], more = {}) {
+        await open({ ids, loop: false, startedAt: Date.now(), ...more });
+        $('.cn-peek-main').click();
+        setHash('#mon-circuit');
+    }
+    async function trace() {
+        $('[data-trace]').click();
+        setHash('#mon-trace');
+        await settle();
+    }
+
+    it('« Tracer » : l\'attente, puis Chemins seul, le nom et « Enregistrer »', async () => {
+        let done;
+        h.route.mockReturnValueOnce(new Promise((r) => { done = r; }));
+        await openSteps();
+        await trace();
+        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('mon-trace');
+        expect(wait().textContent).toContain('Tracé en cours');
+        expect(wait().textContent).toContain('vos 2 lieux');
+        done(routed());
+        await settle();
+        expect(wait().hidden).toBe(true);
+        expect(result().hidden).toBe(false);
+        expect(option('chemins').getAttribute('aria-checked')).toBe('true');
+        expect($('.cn-name textarea').value).toBe('Auto A-B');
+        expect(h.route).toHaveBeenCalledTimes(1);
+        expect(h.route.mock.calls[0][2]).toMatchObject({ routing: { variant: 'chemins' }, base: 'https://brouter.de/brouter' });
+    });
+
+    it('devant le tracé, les autres lieux se cachent ; les étapes les rendent', async () => {
+        await openSteps();
+        const shown = () => !cluster().offMap;
+        expect(shown()).toBe(true);
+        await trace();
+        expect(shown()).toBe(false);
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(shown()).toBe(true);
+    });
+
+    it('une boucle se trace jusqu\'à son départ', async () => {
+        await openSteps(['A', 'B', 'C'], { loop: true });
+        await trace();
+        expect(h.route.mock.calls[0][0].map((f) => f.properties.HW_ID)).toEqual(['A', 'B', 'C', 'A']);
+        expect($('.cn-km').textContent).toContain('3 lieux · en boucle');
+    });
+
+    it('« Direct » se calcule à la demande, puis on passe de l\'un à l\'autre sans attendre', async () => {
+        await openSteps();
+        await trace();
+        let done;
+        h.route.mockReturnValueOnce(new Promise((r) => { done = r; }));
+        option('direct').click();
+        await settle();
+        expect(option('direct').textContent).toContain('Calcul en cours');
+        expect(option('chemins').getAttribute('aria-checked')).toBe('true');
+        done(routed([[33.8, 10.8], [33.82, 10.82]]));
+        await settle();
+        expect(option('direct').getAttribute('aria-checked')).toBe('true');
+        option('chemins').click();
+        option('direct').click();
+        expect(h.route).toHaveBeenCalledTimes(2);
+    });
+
+    it('« Direct » échoue : Chemins reste, « Direct » propose de réessayer', async () => {
+        await openSteps();
+        await trace();
+        h.route.mockRejectedValueOnce(Object.assign(new Error('x'), { kind: 'busy' }));
+        option('direct').click();
+        await settle();
+        expect(result().hidden).toBe(false);
+        expect(option('chemins').getAttribute('aria-checked')).toBe('true');
+        expect(option('direct').textContent).toContain('Réessayer');
+        option('direct').click();
+        await settle();
+        expect(option('direct').getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('serveur occupé : le circuit est gardé, « Réessayer » relance', async () => {
+        h.route.mockRejectedValueOnce(Object.assign(new Error('x'), { kind: 'busy' }));
+        await openSteps();
+        await trace();
+        expect(wait().textContent).toContain('Trop de demandes');
+        expect(h.appState[KEY].ids).toEqual(['A', 'B']);
+        $('[data-retry]').click();
+        await settle();
+        expect(result().hidden).toBe(false);
+    });
+
+    it('« Annuler » arrête la demande et rend les étapes', async () => {
+        h.route.mockReturnValueOnce(new Promise(() => {}));
+        await openSteps();
+        await trace();
+        const { signal } = h.route.mock.calls[0][2];
+        wait().querySelector('[data-steps]').click();
+        expect(back).toHaveBeenCalled();
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(signal.aborted).toBe(true);
+        expect($('.cn-body').hidden).toBe(false);
+        expect($('[data-trace]').textContent.trim()).toBe('Tracer');
+    });
+
+    it('les étapes changent : « Retracer » ; remises comme avant, le tracé sert encore', async () => {
+        await openSteps(['A', 'B', 'C']);
+        await trace();
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect($('[data-trace]').textContent.trim()).toBe('Voir le tracé');
+        $('.cn-main').click();
+        $('[data-act="down"]').click();
+        expect($('[data-trace]').textContent.trim()).toBe('Retracer');
+        expect($('.cn-say').textContent).toContain('il faut retracer');
+        $('.cn-list .cn-step:nth-child(2) [data-act="up"]').click();
+        expect($('[data-trace]').textContent.trim()).toBe('Voir le tracé');
+        await trace();
+        expect(h.route).toHaveBeenCalledTimes(1);
+        expect(result().hidden).toBe(false);
+    });
+
+    it('un lieu retiré depuis l\'aperçu, tracé affiché : le Back va jusqu\'aux étapes', async () => {
+        await openSteps(['A', 'B', 'C']);
+        await trace();
+        h.markers.filter((m) => !m.removed && m.opts?.title === '1. Lieu A').at(-1).click();
+        setHash('#sheet');
+        $('.cn-in button').click();
+        back.mockClear();
+        setHash('#mon-trace');
+        mm.mobileMapBack();
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(names()).toEqual(['Lieu B', 'Lieu C']);
+        expect($('.cn-body').hidden).toBe(false);
+    });
+
+    it('le tiroir du tracé se baisse, sans entrée d\'historique de plus', async () => {
+        await openSteps();
+        await trace();
+        h.pushMobileLevel.mockClear();
+        mine().querySelector('.mmap-dr-handle').click();
+        expect(mine().dataset.height).toBe('low');
+        expect(peek()).toContain('Chemins · 2 lieux');
+        mine().querySelector('.mmap-dr-handle').click();
+        expect(mine().dataset.height).toBe('mid');
+        expect(h.pushMobileLevel).not.toHaveBeenCalled();
+    });
+
+    it('le nom tapé est gardé avec le brouillon ; vidé, le nom automatique revient', async () => {
+        await openSteps();
+        await trace();
+        const field = $('.cn-name textarea');
+        field.focus();
+        field.value = '  Ma  balade ';
+        field.blur();
+        expect(h.appState[KEY].name).toBe('Ma balade');
+        field.focus();
+        field.value = '';
+        field.blur();
+        expect(h.appState[KEY].name).toBeNull();
+        expect(field.value).toBe('Auto A-B');
+    });
+
+    it('« Enregistrer » : le circuit s\'ouvre à la place du tracé ; ensuite le Back rend la carte', async () => {
+        await openSteps();
+        await trace();
+        h.allCircuits = [{ id: 'NEW', name: 'Auto A-B', poiIds: ['A', 'B'], realTrack: TRACK }];
+        result().querySelector('[data-save-mine]').click();
+        await settle();
+        const [steps, traced] = h.saveTraced.mock.calls[0];
+        expect(steps.map((f) => f.properties.HW_ID)).toEqual(['A', 'B']);
+        expect(traced).toMatchObject({ name: 'Auto A-B', realTrack: TRACK, ascend: 12, routing: { variant: 'chemins', engine: 'brouter.de' } });
+        expect(h.replaceMobileLevel).toHaveBeenLastCalledWith('circuit');
+        expect(csName()).toBe('Auto A-B');
+        expect(h.appState[KEY]).toBeNull();
+        back.mockClear();
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(back).toHaveBeenCalledTimes(1);
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(list().hidden).toBe(false);
+        expect(pill().textContent).toBe('Créer un circuit');
+    });
+
+    it('enregistrement refusé ou raté : rien n\'est perdu', async () => {
+        h.saveTraced.mockResolvedValueOnce(null);
+        await openSteps();
+        await trace();
+        result().querySelector('[data-save-mine]').click();
+        await settle();
+        expect(result().hidden).toBe(false);
+        expect(result().querySelector('[data-save-mine]').disabled).toBe(false);
+        expect(h.appState[KEY].ids).toEqual(['A', 'B']);
     });
 
     it('« Abandonner » demande d\'abord ; « Garder » garde tout', async () => {

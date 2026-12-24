@@ -276,6 +276,57 @@ export function warnIfNameTaken(name, selfId) {
     return true;
 }
 
+// Admin : un circuit publié a exactement les mêmes étapes. false : on renonce.
+async function confirmIfDuplicate(poiIds, id) {
+    if (!state.isAdmin) return true;
+    const dupe = await checkCircuitDuplicate(poiIds, id);
+    if (!dupe) return true;
+    const proceed = await showConfirm(
+        "Circuit similaire détecté",
+        `Un circuit avec exactement les mêmes étapes existe déjà : « ${dupe.name} ».\n\nVoulez-vous l'enregistrer quand même ?`,
+        "Continuer",
+        "Annuler"
+    );
+    if (!proceed) showToast("Sauvegarde annulée", "info");
+    return proceed;
+}
+
+/**
+ * Enregistre un circuit tracé sur le téléphone (« Mon circuit », mobile-map.js)
+ * comme nouveau circuit à soi. Il ne passe pas par le circuit ouvert ni par le
+ * brouillon du PC, contrairement à saveAndExportCircuit.
+ * @param {object[]} features les lieux, dans l'ordre ; une boucle finit par son départ
+ * @param {{name: string, realTrack: number[][], ascend?: number|null, routing: object}} traced
+ * @returns {Promise<string|null>} son id ; null s'il n'est pas enregistré
+ */
+export async function saveTracedCircuit(features, { name, realTrack, ascend = null, routing }) {
+    const circuit = {
+        id: generateHWID(),
+        mapId: state.currentMapId,
+        name,
+        description: '',
+        poiIds: features.map(getPoiId),
+        realTrack,
+        ascend: Number.isFinite(ascend) ? ascend : null,
+        routing,
+        waypoints: null,
+        transport: {},
+    };
+    if (!await confirmIfDuplicate(circuit.poiIds, circuit.id)) return null;
+    warnIfNameTaken(name, null);
+    try {
+        await persistCircuit(circuit);
+    } catch (error) {
+        console.error("Erreur lors de la sauvegarde du circuit :", error);
+        showToast("Erreur lors de la sauvegarde du circuit.", 'error');
+        return null;
+    }
+    setHasUnexportedChanges(true);
+    applyFilters();
+    void recordModification({ kind: 'circuit', name });
+    return circuit.id;
+}
+
 export async function saveAndExportCircuit(realTrack = null, { stayInCreation = false, ascend = null, routing, waypoints } = {}) {
     if (state.currentCircuit.length === 0) return;
 
@@ -357,21 +408,7 @@ export async function saveAndExportCircuit(realTrack = null, { stayInCreation = 
     // B1 — Vérification anti-doublon à la source (admin uniquement, skip silencieux
     // si pas de token / offline). Mieux qu'une détection post-hoc dans Nettoyage :
     // l'admin est alerté AVANT de polluer le repo.
-    if (state.isAdmin) {
-        const dupe = await checkCircuitDuplicate(poiIds, circuitToSave.id);
-        if (dupe) {
-            const proceed = await showConfirm(
-                "Circuit similaire détecté",
-                `Un circuit avec exactement les mêmes étapes existe déjà : « ${dupe.name} ».\n\nVoulez-vous l'enregistrer quand même ?`,
-                "Continuer",
-                "Annuler"
-            );
-            if (!proceed) {
-                showToast("Sauvegarde annulée", "info");
-                return;
-            }
-        }
-    }
+    if (!await confirmIfDuplicate(poiIds, circuitToSave.id)) return;
 
     try {
         // Écrit (mapId garanti) PUIS pose en mémoire à sa place unique — cf.

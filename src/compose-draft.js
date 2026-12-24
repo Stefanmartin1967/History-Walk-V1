@@ -16,7 +16,7 @@ import { state, MAX_CIRCUIT_POINTS } from './state.js';
 import { getAppState, saveAppState } from './database.js';
 import { getPoiId } from './utils.js';
 
-const EMPTY = { active: false, ids: [], loop: false, startedAt: null };
+const EMPTY = { active: false, ids: [], loop: false, startedAt: null, name: null };
 
 let _mapId = null; // la destination du brouillon en mémoire (null : pas encore lu)
 let _draft = { ...EMPTY };
@@ -25,8 +25,8 @@ const keyOf = (mapId) => `monCircuit_${mapId}`;
 const findPlace = (id) => state.loadedFeatures.find((f) => String(getPoiId(f)) === id);
 
 function save() {
-    const { ids, loop, startedAt } = _draft;
-    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, startedAt } : null)
+    const { ids, loop, startedAt, name } = _draft;
+    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, startedAt, name } : null)
         .catch((e) => console.error('[MonCircuit] brouillon non enregistré :', e));
 }
 
@@ -59,7 +59,7 @@ export async function loadDraft() {
     // Un lieu disparu depuis (supprimé, refusé) quitte la liste.
     const ids = (Array.isArray(saved?.ids) ? saved.ids.map(String) : []).filter(findPlace);
     _draft = ids.length
-        ? { active: true, ids, loop: saved.loop === true && ids.length > 1, startedAt: saved.startedAt || null }
+        ? { active: true, ids, loop: saved.loop === true && ids.length > 1, startedAt: saved.startedAt || null, name: saved.name || null }
         : { ...EMPTY };
     return ids.length > 0;
 }
@@ -68,6 +68,8 @@ export async function loadDraft() {
 export const isComposing = () => _draft.active;
 export const isLoop = () => _draft.loop;
 export const startedAt = () => _draft.startedAt;
+/** Le nom tapé à la main ; null : le nom automatique. */
+export const draftName = () => _draft.name;
 
 /** Les lieux, dans l'ordre. Un lieu supprimé en cours de route quitte la liste. */
 export function draftSteps() {
@@ -116,6 +118,11 @@ export function moveInDraft(from, to) {
 export function setLoop(on) {
     if (on && (_draft.ids.length < 2 || isDraftFull())) return;
     change({ loop: on });
+}
+
+/** @param {string|null} name */
+export function setDraftName(name) {
+    if (name !== _draft.name) change({ name });
 }
 
 /** « Abandonner ce circuit », ou la croix tant qu'il n'y a aucun lieu. */
