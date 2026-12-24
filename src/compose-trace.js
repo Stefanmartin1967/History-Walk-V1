@@ -8,6 +8,9 @@
 // à l'autre sans attendre. Les deux restent en mémoire tant que les étapes ne
 // changent pas ; elles ne sont pas gardées une fois Heripia fermée.
 //
+// Un circuit enregistré qu'on modifie (PR 3) apporte son tracé (seedTrace) : tant
+// que ses étapes ne changent pas, il n'y a rien à recalculer.
+//
 // Un seul calcul à la fois. Il continue si la carte se ferme (une fiche, le
 // Menu) ; « Annuler » l'arrête.
 
@@ -18,7 +21,7 @@ import { routeWholeCircuit, resolveEngine, normalizeRouting } from './circuit-ro
 const LONG_MS = 10000; // au-delà, l'attente change de mots
 
 let _key = '';          // les étapes de ces tracés
-let _routes = {};       // { chemins?, direct? }
+let _routes = {};       // { chemins?, direct?, saved? }
 let _variant = 'chemins'; // celui qu'on regarde
 let _failed = {};       // { [variante]: motif de l'échec }
 let _pending = null;    // { variant, controller, long }
@@ -41,7 +44,7 @@ function failureOf(e) {
  * @param {object[]} walked walkedSteps
  * @returns {{
  *   status: 'none'|'stale'|'wait'|'error'|'done',
- *   variant: 'chemins'|'direct',
+ *   variant: 'chemins'|'direct'|'saved',
  *   route: object|null,
  *   km: {chemins?: number, direct?: number},
  *   pending: string|null, long: boolean,
@@ -50,7 +53,7 @@ function failureOf(e) {
  */
 export function traceStatus(walked) {
     const base = { variant: _variant, route: null, km: {}, pending: null, long: false, failed: {} };
-    const traced = !!(_routes.chemins || _routes.direct);
+    const traced = Object.keys(_routes).length > 0;
     if (walked.length < 2 || keyOf(walked) !== _key) return { ...base, status: traced ? 'stale' : 'none' };
     const km = Object.fromEntries(Object.entries(_routes).map(([v, r]) => [v, getRealDistance(r)]));
     const status = traced ? 'done' : _pending ? 'wait' : _failed[_variant] ? 'error' : 'none';
@@ -68,8 +71,10 @@ export function traceStatus(walked) {
  * @param {object[]} walked
  * @param {'chemins'|'direct'} variant
  * @param {() => void} onChange l'attente dure, le tracé est là, ou il a échoué
+ * @param {{routing?: object, waypoints?: object}} [from] réglages et points de
+ *   passage du circuit qu'on modifie
  */
-export async function showTrace(walked, variant, onChange) {
+export async function showTrace(walked, variant, onChange, { routing: base, waypoints = {} } = {}) {
     const key = keyOf(walked);
     if (key !== _key) {
         clearTrace();
@@ -98,8 +103,8 @@ export async function showTrace(walked, variant, onChange) {
     try {
         // Jamais le BRouter de ce PC : on est sur un téléphone.
         const engine = await resolveEngine({ local: false });
-        const routing = normalizeRouting({ variant });
-        const result = await routeWholeCircuit(walked, {}, {
+        const routing = normalizeRouting({ ...base, variant });
+        const result = await routeWholeCircuit(walked, waypoints, {
             routing, base: engine.base, signal: run.controller.signal,
         });
         if (_pending !== run) return;
@@ -114,6 +119,23 @@ export async function showTrace(walked, variant, onChange) {
     }
     _pending = null;
     onChange();
+}
+
+/**
+ * Le tracé d'un circuit enregistré, pour ses étapes telles qu'enregistrées.
+ * 'saved' : fait on ne sait comment (importé, ou d'avant Chemins et Direct).
+ * @param {object} circuit
+ */
+export function seedTrace(circuit) {
+    clearTrace();
+    if (!(circuit?.realTrack?.length > 1)) return;
+    _key = [state.currentMapId, ...circuit.poiIds].join('|');
+    _variant = circuit.routing?.variant ? normalizeRouting(circuit.routing).variant : 'saved';
+    _routes = {
+        [_variant]: {
+            realTrack: circuit.realTrack, ascend: circuit.ascend, routing: circuit.routing, failedSegments: [],
+        },
+    };
 }
 
 /** « Annuler », ou les étapes ont changé pendant le calcul. */

@@ -74,6 +74,8 @@ vi.mock('../src/modal.js', () => ({ showConfirm: vi.fn(async () => true) }));
 vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 vi.mock('../src/utils.js', () => ({
     generateHWID: () => 'HW-NOUVEAU',
+    getAccessPoint: () => null,
+    getPoiId: (f) => f?.properties?.HW_ID,
     getDerivedZone: () => '',
 }));
 vi.mock('../src/ui-dom.js', () => ({ DOM: {} }));
@@ -90,6 +92,40 @@ vi.mock('../src/circuit-view.js', () => ({ applyCircuitMode: vi.fn() }));
 vi.mock('../src/circuit-duplicate-check.js', () => ({ checkCircuitDuplicate: vi.fn(async () => null) }));
 
 const poi = (id) => ({ properties: { HW_ID: id } });
+
+// « Mon circuit », sur le téléphone : un nouveau circuit, ou un circuit modifié.
+describe('saveTracedCircuit', () => {
+    const traced = { name: 'Nouveau nom', realTrack: [[33.1, 10.1], [33.2, 10.2]], ascend: 5, routing: { variant: 'direct' } };
+    let save;
+    beforeEach(async () => {
+        saveCircuit.mockReset();
+        sharedState.currentMapId = 'djerba';
+        sharedState.officialCircuits = [];
+        sharedState.myCircuits = [{
+            id: 'HW-PERSO', name: 'Perso', poiIds: ['P1', 'P2', 'P3'], mapId: 'djerba',
+            description: 'Mon texte', transport: { aller: 'bus' }, routing: { variant: 'chemins', force: 2 },
+            waypoints: { ids: ['P1', 'P2', 'P3'], passages: { 'P1>P2#0': [[33.15, 10.15]], 'P2>P3#0': [[33.3, 10.3]] } },
+        }];
+        ({ saveTracedCircuit: save } = await import('../src/circuit-actions.js'));
+    });
+
+    it('modifié : le même circuit, avec sa description, son transport et ses points de passage', async () => {
+        const features = ['P1', 'P2'].map((id) => ({ ...poi(id), geometry: { coordinates: [10, 33] } }));
+        expect(await save(features, { ...traced, circuitId: 'HW-PERSO' })).toBe('HW-PERSO');
+        expect(saveCircuit.mock.calls[0][0]).toMatchObject({
+            id: 'HW-PERSO', name: 'Nouveau nom', poiIds: ['P1', 'P2'], description: 'Mon texte',
+            transport: { aller: 'bus' }, routing: { variant: 'direct' }, ascend: 5,
+            waypoints: { ids: ['P1', 'P2'], passages: { 'P1>P2#0': [[33.15, 10.15]] } },
+        });
+    });
+
+    it('nouveau, ou supprimé entre-temps : un nouveau circuit', async () => {
+        const features = ['P1', 'P2'].map(poi);
+        expect(await save(features, traced)).toBe('HW-NOUVEAU');
+        expect(await save(features, { ...traced, circuitId: 'HW-PARTI' })).toBe('HW-NOUVEAU');
+        expect(saveCircuit.mock.calls[1][0]).toMatchObject({ mapId: 'djerba', description: '', waypoints: null });
+    });
+});
 
 describe('saveAndExportCircuit — invariant mapId', () => {
     let saveAndExportCircuit;

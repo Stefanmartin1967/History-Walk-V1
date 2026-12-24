@@ -966,6 +966,20 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     width: 22px;
     height: 22px;
 }
+/* « Suivre ce circuit », et « Modifier » pour un circuit à soi. */
+.mmap-cs-main {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+.mmap-cs-main .mmap-cs-cta {
+    flex: 1;
+    margin-top: 0;
+}
+.mmap-cs-main .cn-sec {
+    flex: 0 0 auto;
+    padding: 0 14px;
+}
 .mmap-cs-cta.is-sm {
     flex-shrink: 0;
     height: 40px;

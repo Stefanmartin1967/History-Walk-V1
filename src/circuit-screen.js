@@ -190,6 +190,7 @@ export function createCircuitLayer(map, onStep) {
  * @param {() => {screen: number, below: number, above: number}} opts.space
  * @param {(height: 'low'|'mid'|'high') => void} opts.onRequestHeight
  * @param {() => void} opts.onFollow « Suivre ce circuit »
+ * @param {() => void} opts.onEdit « Modifier », pour un circuit à soi
  * @param {(index: number) => void} opts.onStep une étape touchée
  * @param {() => void} opts.onChanged fait ou caché : la liste des circuits suit
  * @param {() => void} opts.onDeleted le circuit est supprimé
@@ -213,7 +214,10 @@ export function mountCircuitScreen(host, opts) {
                 </div>
                 <h2 class="mmap-cs-name" dir="auto"></h2>
                 <span class="cc-flag"><span class="dot"></span><span class="mmap-cs-flag-txt"></span></span>
-                <button type="button" class="mmap-cs-cta" data-follow><i data-lucide="navigation"></i><span>Suivre ce circuit</span></button>
+                <div class="mmap-cs-main">
+                    <button type="button" class="mmap-cs-cta" data-follow><i data-lucide="navigation"></i><span>Suivre ce circuit</span></button>
+                    <button type="button" class="cn-sec" data-edit><i data-lucide="pencil"></i>Modifier</button>
+                </div>
                 <div class="no-trace mmap-cs-notrace">
                     <i data-lucide="info"></i>
                     <span>Pas de trace GPS pour ce circuit — le suivi en marchant n'est pas disponible.</span>
@@ -287,6 +291,8 @@ export function mountCircuitScreen(host, opts) {
         const canFollow = circuitHasTrace(circuit);
         el.querySelectorAll('[data-follow]').forEach((b) => { b.hidden = !canFollow; });
         $('.mmap-cs-notrace').hidden = canFollow;
+        $('[data-edit]').hidden = isOfficialCircuitId(circuit.id);
+        $('.mmap-cs-main').hidden = !canFollow && isOfficialCircuitId(circuit.id);
         descEl.textContent = stripCircuitSignature(circuit.description) || '';
     }
 
@@ -385,6 +391,7 @@ export function mountCircuitScreen(host, opts) {
     el.querySelectorAll('[data-follow]').forEach((b) => b.addEventListener('click', () => {
         if (!afterDrag()) opts.onFollow();
     }));
+    $('[data-edit]').addEventListener('click', () => { if (!afterDrag()) opts.onEdit(); });
     // Baissé, la bande se touche : le tiroir remonte à mi-hauteur.
     peek.addEventListener('click', (e) => {
         if (afterDrag() || e.target.closest('button')) return;
