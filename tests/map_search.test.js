@@ -33,7 +33,7 @@ vi.mock('../src/utils.js', async () => {
 import {
     CIRCUITS_SHOWN, searchBarLabelHtml, highlightSearchTerm, categoryGroups,
     circuitDisplayName, circuitMeta, matchCircuits,
-    mountMapSearch, unmountMapSearch, resetSearch, showSearchPane, hideSearchPane,
+    mountMapSearch, unmountMapSearch, resetSearch, refreshSearch, showSearchPane, hideSearchPane,
 } from '../src/map-search.js';
 
 const circuit = (id, name, zone, n = 4, dist = '3.0 km') => ({
@@ -240,6 +240,19 @@ describe('la barre et le volet', () => {
         expect($('[data-more]')).toBeNull();
         type('mosq');
         expect(circuitRows()).toHaveLength(3);
+    });
+
+    it('un circuit supprimé, puis rendu : les résultats gardés suivent', () => {
+        showSearchPane();
+        type('ajim');
+        expect(circuitRows()).toHaveLength(1);
+        const all = h.circuits;
+        h.circuits = all.filter((c) => c.id !== 'c2');
+        refreshSearch();
+        expect(circuitRows()).toHaveLength(0);
+        h.circuits = all;
+        refreshSearch();
+        expect(circuitRows()).toHaveLength(1);
     });
 
     it('trois circuits ou moins : pas de « Voir les N circuits »', () => {

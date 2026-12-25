@@ -29,23 +29,26 @@ beforeEach(async () => {
 describe('lecture', () => {
     it('sans brouillon : prêt, rien à reprendre', async () => {
         expect(d.isDraftReady()).toBe(false);
-        expect(await d.loadDraft()).toBe(false);
+        await d.loadDraft();
         expect(d.isDraftReady()).toBe(true);
-        expect(d.isComposing()).toBe(false);
+        expect([d.isComposing(), d.isPaused()]).toEqual([false, false]);
     });
 
-    it('reprend les lieux, la boucle et la date ; un lieu disparu quitte la liste', async () => {
-        h.store[KEY] = { ids: ['a', 'parti', 'b'], loop: true, startedAt: 5 };
-        expect(await d.loadDraft()).toBe(true);
+    it('rouvert : en pause, avec ses lieux et sa boucle ; un lieu disparu quitte la liste', async () => {
+        h.store[KEY] = { ids: ['a', 'parti', 'b'], loop: true };
+        await d.loadDraft();
+        expect([d.isComposing(), d.isPaused()]).toEqual([false, true]);
         expect(ids()).toEqual(['a', 'b']);
         expect(d.isLoop()).toBe(true);
-        expect(d.startedAt()).toBe(5);
+        d.startDraft();
+        expect([d.isComposing(), d.isPaused()]).toEqual([true, false]);
+        expect(ids()).toEqual(['a', 'b']);
     });
 
     it('lieux pas encore chargés : rien n\'est lu, donc rien n\'est perdu', async () => {
-        h.store[KEY] = { ids: ['a'], loop: false, startedAt: 5 };
+        h.store[KEY] = { ids: ['a'], loop: false };
         h.state.loadedFeatures = [];
-        expect(await d.loadDraft()).toBe(false);
+        await d.loadDraft();
         expect(d.isDraftReady()).toBe(false);
         expect(h.save).not.toHaveBeenCalled();
     });
@@ -70,7 +73,7 @@ describe('composer', () => {
         expect(d.addToDraft('a')).toBe(false);
         expect(ids()).toEqual(['a', 'b']);
         expect(d.indexInDraft('b')).toBe(1);
-        expect(h.store[KEY]).toMatchObject({ ids: ['a', 'b'], loop: false, startedAt: expect.any(Number) });
+        expect(h.store[KEY]).toMatchObject({ ids: ['a', 'b'], loop: false });
     });
 
     it('déplace une étape ; un rang hors de la liste ne fait rien', () => {
@@ -116,7 +119,37 @@ describe('composer', () => {
         expect(h.store[KEY].ids).toEqual(['a', 'c']);
     });
 
-    it('abandonner efface tout', () => {
+    it('la croix garde les lieux ; sans lieu, rien ne reste en pause', () => {
+        d.startDraft();
+        d.pauseDraft();
+        expect([d.isComposing(), d.isPaused()]).toEqual([false, false]);
+        d.addToDraft('a');
+        d.pauseDraft();
+        expect([d.isComposing(), d.isPaused()]).toEqual([false, true]);
+        expect(h.store[KEY].ids).toEqual(['a']);
+    });
+
+    it('« Annuler » remet le lieu à son rang, et la boucle', () => {
+        ['a', 'b'].forEach(d.addToDraft);
+        d.setLoop(true);
+        const undo = d.removeFromDraft('a');
+        expect(d.isLoop()).toBe(false);
+        undo();
+        expect(ids()).toEqual(['a', 'b']);
+        expect(d.isLoop()).toBe(true);
+        undo(); // une seule fois
+        expect(ids()).toEqual(['a', 'b']);
+    });
+
+    it('« Annuler », le brouillon supprimé entre-temps : rien ne revient', () => {
+        ['a', 'b'].forEach(d.addToDraft);
+        const undo = d.removeFromDraft('a');
+        d.clearDraft();
+        undo();
+        expect(ids()).toEqual([]);
+    });
+
+    it('supprimer efface tout', () => {
         d.addToDraft('a');
         d.clearDraft();
         expect(d.isComposing()).toBe(false);

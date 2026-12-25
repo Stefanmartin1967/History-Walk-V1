@@ -4,11 +4,11 @@
 // Chantier « Créer un circuit sur le téléphone », PR 1 (24/12/2026). Maquette de
 // Claude Design, planches 1B à 2F ; quatre choix retenus par Stefan le même jour.
 //
-//   - baissé : « Mon circuit · 3 lieux » et « Circuits », qui rend la liste des
-//     circuits ; sans aucun lieu, « Touchez un premier lieu sur la carte » ;
-//   - à mi-hauteur et remonté : les étapes. La poignée de droite les déplace ;
-//     une étape touchée montre « Monter », « Descendre », « Retirer ». En bas,
-//     « Boucler » et « Tracer » ;
+//   - baissé : « Mon circuit », le nombre de lieux et la distance ; sans aucun
+//     lieu, « Touchez un premier lieu sur la carte ». La croix met en pause ;
+//   - à mi-hauteur et remonté : les étapes. La poignée de gauche les déplace, la
+//     poubelle de droite les retire, comme sur PC ; une étape touchée montre
+//     « Monter » et « Descendre ». En bas, « Boucler » et « Tracer » ;
 //   - le tracé (PR 2, planches 3A à 4C) prend la place des étapes : l'attente,
 //     qu'on annule ; un empêchement, avec « Réessayer » ; puis « Chemins » ou
 //     « Direct », le nom et « Enregistrer ». Il a deux hauteurs, celle de son
@@ -31,8 +31,8 @@ const VARIANTS = [
     { id: 'direct', label: 'Direct', hint: 'Au plus court' },
 ];
 
-// Ce qui empêche de tracer. « Votre circuit est gardé » : rien n'est perdu.
-const KEPT = '<b>Votre circuit est gardé</b>';
+// Ce qui empêche de tracer. « Votre brouillon est gardé » : rien n'est perdu.
+const KEPT = '<b>Votre brouillon est gardé</b>';
 const FAILURES = {
     offline: { icon: 'wifi-off', title: 'Pas de réseau', text: `Le tracé a besoin d'une connexion. ${KEPT} : réessayez quand elle revient.` },
     busy: { icon: 'hourglass', title: 'Trop de demandes', text: `Le service qui trace les circuits est occupé. ${KEPT} : réessayez dans un moment.` },
@@ -40,7 +40,8 @@ const FAILURES = {
     refused: { icon: 'map-pin-off', title: 'Pas de chemin trouvé', text: `Aucun chemin à pied connu entre ces lieux. ${KEPT} : retirez un lieu ou changez l'ordre.` },
 };
 
-const kmLabel = (meters) => `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+/** « 4,2 km ». */
+export const kmLabel = (meters) => `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
 
 /**
  * Les passages restés en ligne droite : « Entre 3 et 4, pas de chemin connu… ».
@@ -62,22 +63,6 @@ export function straightNote(failed, places) {
  */
 export function placesLabel(n) {
     return `${n} lieu${n > 1 ? 'x' : ''}`;
-}
-
-/**
- * « commencé hier », pour un circuit repris à l'ouverture de Heripia.
- * @param {number|null} at
- * @param {Date} [now]
- * @returns {string} '' si la date manque
- */
-export function startedLabel(at, now = new Date()) {
-    const d = at ? new Date(at) : null;
-    if (!d || Number.isNaN(d.getTime())) return '';
-    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-    const days = Math.round((day(now) - day(d)) / 86400000);
-    if (days <= 0) return "commencé aujourd'hui";
-    if (days === 1) return 'commencé hier';
-    return `commencé le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
 }
 
 /**
@@ -132,9 +117,8 @@ export function createComposeLayer(map, onPlace) {
  * @param {object} opts
  * @param {() => {screen: number, below: number, above: number}} opts.space
  * @param {(height: 'low'|'mid'|'high') => void} opts.onRequestHeight
- * @param {() => void} opts.onCircuits « Circuits »
- * @param {() => void} opts.onQuit la croix (aucun lieu)
- * @param {() => void} opts.onAbandon « Abandonner ce circuit »
+ * @param {() => void} opts.onPause la croix
+ * @param {() => void} opts.onDelete « Supprimer ce brouillon », « Abandonner les changements »
  * @param {(from: number, to: number) => void} opts.onMove
  * @param {(id: string) => void} opts.onRemove
  * @param {(on: boolean) => void} opts.onLoop
@@ -153,13 +137,13 @@ export function mountComposeDrawer(host, opts) {
             <button type="button" class="mmap-dr-handle"><span></span></button>
             <div class="cn-peek">
                 <button type="button" class="cn-peek-main"><b></b><small></small></button>
-                <button type="button" class="mmap-dr-map cn-pill" data-circuits><i data-lucide="flag"></i><span>Circuits</span></button>
                 <button type="button" class="mmap-cs-cta is-sm cn-pill" data-save-mine><i data-lucide="check"></i><span>Enregistrer</span></button>
-                <button type="button" class="cn-x" aria-label="Ne plus créer de circuit"><i data-lucide="x"></i></button>
+                <button type="button" class="cn-x" data-pause><i data-lucide="x"></i></button>
             </div>
             <div class="cn-head">
                 <h2><span></span><small></small></h2>
                 <button type="button" class="mmap-dr-map cn-pill" data-map><i data-lucide="map"></i><span>Carte</span></button>
+                <button type="button" class="cn-x" data-pause><i data-lucide="x"></i></button>
             </div>
         </div>
         <div class="cn-body">
@@ -167,7 +151,7 @@ export function mountComposeDrawer(host, opts) {
             <div class="mmap-cs-steps cn-after">
                 <div class="cartel-step cn-step cn-return"></div>
                 <p class="cn-say"></p>
-                <div class="cn-drop"><button type="button" class="cn-txt is-quiet" data-abandon>Abandonner ce circuit</button></div>
+                <div class="cn-drop"><button type="button" class="cn-txt is-quiet" data-delete></button></div>
             </div>
         </div>
         <div class="cn-foot">
@@ -202,8 +186,8 @@ export function mountComposeDrawer(host, opts) {
     const $ = (sel) => el.querySelector(sel);
     const list = $('.cn-list');
     const nameField = $('.cn-name textarea');
-    let data = { steps: [], loop: false, canLoop: false, resumed: '', editing: '', trace: { status: 'none' }, showTrace: false };
-    let openId = null; // l'étape touchée, qui montre ses trois boutons
+    let data = { steps: [], loop: false, canLoop: false, distance: '', editing: '', trace: { status: 'none' }, showTrace: false };
+    let openId = null; // l'étape touchée, qui montre « Monter » et « Descendre »
 
     const sheet = createDrawerSheet({
         el, grip: $('.mmap-dr-grip'), handle: $('.mmap-dr-handle'), host,
@@ -255,6 +239,7 @@ export function mountComposeDrawer(host, opts) {
         const last = data.steps.length - 1;
         return `
             <div class="cartel-step cn-step${open ? ' is-open' : ''}" data-id="${escapeHtml(id)}">
+                <button type="button" class="cn-grip" aria-label="Déplacer l'étape ${i + 1}"><i data-lucide="grip-vertical"></i></button>
                 <button type="button" class="cn-main" aria-expanded="${open}">
                     <span class="cartel-step-num">${i + 1}</span>
                     <span class="cartel-step-body">
@@ -262,11 +247,10 @@ export function mountComposeDrawer(host, opts) {
                         ${isCategoryInName(feature, cat.label) ? '' : `<span class="cartel-step-cat">${escapeHtml(cat.label)}</span>`}
                     </span>
                 </button>
-                <button type="button" class="cn-grip" aria-label="Déplacer l'étape ${i + 1}"><i data-lucide="grip-vertical"></i></button>
+                <button type="button" class="cn-bin" data-act="remove" aria-label="Retirer l'étape ${i + 1}"><i data-lucide="trash-2"></i></button>
                 ${open ? `<div class="cn-acts">
                     <button type="button" class="cn-act" data-act="up"${i === 0 ? ' disabled' : ''}><i data-lucide="arrow-up"></i>Monter</button>
                     <button type="button" class="cn-act" data-act="down"${i === last ? ' disabled' : ''}><i data-lucide="arrow-down"></i>Descendre</button>
-                    <button type="button" class="cn-act" data-act="remove"><i data-lucide="trash-2"></i>Retirer</button>
                 </div>` : ''}
             </div>`;
     }
@@ -337,9 +321,8 @@ export function mountComposeDrawer(host, opts) {
         $('.cn-peek-main small').textContent = [
             done && VARIANTS.find((v) => v.id === variant)?.label, placesLabel(data.steps.length),
         ].filter(Boolean).join(' · ');
-        $('[data-circuits]').hidden = true;
         $('.cn-peek [data-save-mine]').hidden = !done;
-        $('.cn-x').hidden = true;
+        $('.cn-peek .cn-x').hidden = true;
     }
 
     function render(next) {
@@ -351,18 +334,19 @@ export function mountComposeDrawer(host, opts) {
             return;
         }
         $('.cn-peek [data-save-mine]').hidden = true;
-        const { steps, loop, canLoop, resumed, editing } = data;
+        const { steps, loop, canLoop, distance, editing } = data;
         const n = steps.length;
-        $('.cn-peek-main b').textContent = resumed ? 'Reprendre mon circuit'
-            : editing ? 'Modifier mon circuit' : 'Mon circuit';
-        $('.cn-peek-main small').textContent = n
-            ? [placesLabel(n), resumed].filter(Boolean).join(' · ')
-            : 'Touchez un premier lieu sur la carte';
-        $('[data-circuits]').hidden = n === 0;
-        $('.cn-x').hidden = n > 0;
-        $('.cn-head h2 span').textContent = editing ? 'Modifier' : 'Mon circuit';
-        $('.cn-head h2 small').textContent = placesLabel(n);
-        $('[data-abandon]').textContent = editing ? 'Abandonner les changements' : 'Abandonner ce circuit';
+        const title = editing ? 'Modifier mon circuit' : 'Mon circuit';
+        const size = [placesLabel(n), distance].filter(Boolean).join(' · ');
+        $('.cn-peek-main b').textContent = title;
+        $('.cn-peek-main small').textContent = n ? size : 'Touchez un premier lieu sur la carte';
+        $('.cn-peek .cn-x').hidden = false;
+        el.querySelectorAll('[data-pause]').forEach((b) => {
+            b.setAttribute('aria-label', n ? 'Mettre en pause, votre brouillon est gardé' : 'Ne plus créer de circuit');
+        });
+        $('.cn-head h2 span').textContent = title;
+        $('.cn-head h2 small').textContent = size;
+        $('[data-delete]').textContent = editing ? 'Abandonner les changements' : 'Supprimer ce brouillon';
         renderList();
         const { status } = data.trace;
         const say = n < 2 ? 'Ajoutez un deuxième lieu pour pouvoir tracer.'
@@ -434,10 +418,11 @@ export function mountComposeDrawer(host, opts) {
     });
 
     tap('.cn-peek-main', () => opts.onRequestHeight('mid'));
-    tap('[data-circuits]', opts.onCircuits);
-    tap('.cn-x', opts.onQuit);
+    el.querySelectorAll('[data-pause]').forEach((b) => {
+        b.addEventListener('click', () => { if (!sheet.afterDrag()) opts.onPause(); });
+    });
     tap('[data-map]', () => opts.onRequestHeight('mid'));
-    tap('[data-abandon]', opts.onAbandon);
+    tap('[data-delete]', opts.onDelete);
     tap('[data-loop]', () => opts.onLoop(!data.loop));
     list.addEventListener('click', (e) => {
         const row = e.target.closest('.cn-step');
@@ -465,7 +450,7 @@ export function mountComposeDrawer(host, opts) {
          * @param {object[]} next.steps les lieux, dans l'ordre
          * @param {boolean} next.loop
          * @param {boolean} next.canLoop « Boucler » se touche
-         * @param {string} next.resumed « commencé hier » ; '' hors d'une reprise
+         * @param {string} next.distance « 4,2 km à vol d'oiseau », « 5,8 km » une fois tracé ; '' sous deux lieux
          * @param {object} next.trace où en est le tracé (compose-trace.js, traceStatus)
          * @param {boolean} next.showTrace le tracé, à la place des étapes
          * @param {string} [next.name] le nom du circuit

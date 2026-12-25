@@ -6,6 +6,13 @@
 
 ---
 
+- CRÉER UN CIRCUIT SUR LE TÉLÉPHONE, REPENSÉ (v3.7.642). Étape 1 sur 3 de la réflexion d'ensemble du 25/12/2026 avec Stefan (« Allez, on se lance »). Mêmes mots, mêmes icônes, même ordre de gestes que sur PC.
+  - « Créer » remplace « Carte » dans le dock. Créer se décide : hors création, l'aperçu d'un lieu ne parle plus de circuit. Depuis un aperçu, même dans un circuit ouvert, le lieu devient le départ d'un nouveau circuit.
+  - La croix met en pause (« Votre brouillon est gardé. ») et rend la carte propre ; « Reprendre » rend les étapes, la carte cadrée dessus. Heripia rouvert, le brouillon attend en pause. Les boutons « Circuits », « Créer un circuit » et « Mon circuit » des tiroirs disparaissent.
+  - Dans un aperçu, en création : « Ajouter au circuit », puis le tiroir « Mon circuit » revient seul ; « Dans le circuit » et sa poubelle ; « Visité » n'est plus qu'une mention. Ailleurs, « Marquer visité » devient « Visité » ; « Fiche » perd sa flèche.
+  - Étapes : poignée à gauche, poubelle à droite, « Annuler » après un retrait ; « Boucler » et « Tracer » de même largeur ; « Supprimer ce brouillon ».
+  - Distance à côté du nombre de lieux : « à vol d'oiseau » avant le tracé, la vraie après.
+  - Circuit supprimé : « Annuler » dans le message (le téléphone n'a pas la Corbeille) ; les résultats de la recherche suivent.
 - MODIFIER UN DE SES CIRCUITS SUR LE TÉLÉPHONE (v3.7.641). Dernière des trois PR de l'écran, lancée par Stefan le 24/12/2026 (« Ça marche, on commence la troisième PR »).
   - « Modifier », à côté de « Suivre ce circuit », sur les circuits à soi ; pas sur les officiels.
   - Ses étapes viennent dans « Mon circuit », avec son tracé : rien à recalculer pour changer seulement le nom. « Enregistrer » met à jour le même circuit ; « Abandonner les changements » le laisse comme il était.

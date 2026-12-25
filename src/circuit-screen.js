@@ -43,6 +43,7 @@ import {
 } from './circuit-actions.js';
 import { showToast } from './toast.js';
 import { showConfirm } from './modal.js';
+import { restoreDeletedCircuit } from './circuit-trash-ui.js';
 import { notesOfCircuit, noteRowHtml, bindNoteActions } from './walk-notes-ui.js';
 import { eventBus } from './events.js';
 
@@ -455,7 +456,8 @@ export function mountCircuitScreen(host, opts) {
         opts.onChanged();
     }
 
-    // Écran 72 de la page d'aujourd'hui : confirmation, puis la carte.
+    // Écran 72 de la page d'aujourd'hui : confirmation, puis la carte. Le
+    // téléphone n'a pas la Corbeille : « Annuler », dans le message (24/12/2026).
     async function deleteCircuit() {
         const c = circuit;
         const ok = await showConfirm(
@@ -468,6 +470,15 @@ export function mountCircuitScreen(host, opts) {
         if (!result.success) {
             showToast(result.message, 'error');
             return;
+        }
+        if (!c.isOfficial) {
+            showToast('Circuit supprimé.', 'success', 6000, {
+                label: 'Annuler',
+                onClick: async () => {
+                    await restoreDeletedCircuit(c.id);
+                    eventBus.emit('circuit:list-updated');
+                },
+            });
         }
         opts.onDeleted();
     }
