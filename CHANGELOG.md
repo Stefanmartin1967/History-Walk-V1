@@ -6,6 +6,10 @@
 
 ---
 
+- UNE ÉCHELLE SUR LA CARTE (v3.7.648). Idée de Stefan, 25/12/2026.
+  - En mètres ou en kilomètres selon le zoom. Sur PC, en bas à droite de la carte.
+  - Sur le téléphone, juste au-dessus de la mention des sources : elle suit le tiroir, l'écran d'un circuit, la création et le suivi.
+
 - LIEU VISITÉ : SON NUMÉRO DANS UN ROND VERT (v3.7.647). Idée de Stefan, 25/12/2026 : « Le numéro suffit ». Avant, une coche prenait la place du numéro.
   - Dans les étapes d'un circuit, sur PC et sur le téléphone, et sur la carte du téléphone, suivi compris.
   - Sur PC, un lieu marqué visité depuis sa fiche passe au vert tout de suite dans les étapes ; il fallait rouvrir le circuit.

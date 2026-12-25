@@ -12,7 +12,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 // 200 : une couche sans CORS ne serait plus gardée hors-ligne.
 // ============================================================================
 
-const h = vi.hoisted(() => ({ tileLayers: [] }));
+const h = vi.hoisted(() => ({ tileLayers: [], scales: [] }));
 
 // Faux Leaflet « tout-terrain » : tout accès, appel ou `new` renvoie le même
 // objet chaînable, ce qui suffit à dérouler initMap. Seul tileLayer est noté.
@@ -20,7 +20,9 @@ vi.mock('leaflet', () => {
     const chain = new Proxy(function () {}, {
         get: (_target, key) => (key === 'tileLayer'
             ? (url, options) => { h.tileLayers.push({ url, options }); return chain; }
-            : chain),
+            : key === 'scale'
+                ? (options) => { h.scales.push(options); return chain; }
+                : chain),
         apply: () => chain,
         construct: () => chain,
     });
@@ -53,6 +55,13 @@ beforeAll(() => {
     globalThis.ResizeObserver = class { observe() {} disconnect() {} };
     globalThis.requestAnimationFrame = () => 0;
     initMap();
+});
+
+describe('map.js — échelle', () => {
+    it('une seule, en mètres et kilomètres, à droite sur PC (le panneau des filtres est à gauche)', () => {
+        expect(h.scales).toHaveLength(1);
+        expect(h.scales[0]).toMatchObject({ imperial: false, position: 'bottomright' });
+    });
 });
 
 describe('map.js — fonds de carte', () => {

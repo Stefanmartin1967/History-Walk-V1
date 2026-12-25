@@ -193,6 +193,16 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     // Voyager, la mention de CARTO restait sur tous les fonds (vu le 06/12/2026).
     L.control.attribution({ position: 'bottomleft' }).addTo(map);
 
+    // Échelle, en mètres et kilomètres seulement. Sur le téléphone, au-dessus de
+    // la mention des sources (en bas, Leaflet empile vers le haut), qu'elle suit
+    // partout. Sur PC, dans l'autre coin : à gauche, elle passait sur le panneau
+    // des filtres.
+    L.control.scale({
+        position: isMobileView() ? 'bottomleft' : 'bottomright',
+        imperial: false,
+        maxWidth: 100
+    }).addTo(map);
+
     // Ajout de la couche par défaut (Voyager — base claire, friendly pour les icônes ocre)
     voyagerLayer.addTo(map);
 
