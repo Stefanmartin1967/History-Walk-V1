@@ -291,6 +291,7 @@ document.addEventListener('DOMContentLoaded', initializeApp);
 initNetworkStatus();
 
 import { registerSW } from 'virtual:pwa-register';
+import { checkUpdatesOnReturn, offerUpdate } from './app-update.js';
 
 // Flow update PWA (followup #3 post-chantier mobile, v2). Stratégie en deux
 // couches pour distinguer boot vs mid-session de manière fiable :
@@ -304,6 +305,8 @@ import { registerSW } from 'virtual:pwa-register';
 //    `PWA_BOOT_GRACE_MS` au cas où onNeedRefresh fire pendant le boot
 //    (install rapide à l'enregistrement initial) : <5s = silencieux, >5s =
 //    prompt classique (laisse le contrôle au user mid-session).
+// Une nouvelle version n'est cherchée qu'au chargement de la page : app-update.js
+// la cherche aussi à chaque retour sur Heripia, et porte l'annonce.
 //
 // Ce rechargement est le SEUL d'une mise à jour. Jusqu'à v3.7.447, un contrôle
 // de version au démarrage (clé `hw_app_version`, présent depuis février)
@@ -322,6 +325,7 @@ const updateSW = registerSW({
         if (registration?.waiting) {
             updateSW(true);
         }
+        checkUpdatesOnReturn(registration);
     },
     onNeedRefresh() {
         const elapsedSinceBoot = Date.now() - _pwaBootTime;
@@ -331,12 +335,7 @@ const updateSW = registerSW({
             return;
         }
         // Mid-session → prompt classique avec bouton Recharger.
-        showToast(
-            'Mise à jour disponible — rechargez pour l\'appliquer.',
-            'info',
-            10000,
-            { label: 'Recharger', onClick: () => updateSW(true) }
-        );
+        offerUpdate(() => updateSW(true));
     },
     onOfflineReady() {
         showToast('Application prête hors-ligne.', 'success', 3000);

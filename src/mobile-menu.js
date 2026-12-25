@@ -30,6 +30,7 @@ import { backupMenuHint } from './sync-reminders.js';
 import { installEntryVisible, installEntrySub, startInstallFromMenu } from './install-pwa-banner.js';
 import { peekBackupState } from './backup-auto-local.js';
 import { walkNoteCount } from './walk-notes.js';
+import { isUpdateReady, applyUpdate } from './app-update.js';
 
 // ─── Sous-titres dynamiques ──────────────────────────────────────────────────
 // Compteurs réels lus de state pour donner du contexte à chaque action.
@@ -89,6 +90,10 @@ function buildSections(subs) {
         {
             label: 'Outils',
             items: [
+                // Une nouvelle version attend (25/12/2026) : l'annonce ne dure que 10 s.
+                ...(isUpdateReady()
+                    ? [{ id: 'mob-action-update', ico: 'refresh-cw', label: 'Mettre à jour', sub: 'Une nouvelle version est prête', variant: 'attention' }]
+                    : []),
                 { id: 'mob-action-scan', ico: 'scan-line', label: 'Scanner un circuit', sub: subs.scan },
                 { id: 'mob-action-backup', ico: 'hard-drive', label: 'Sauvegarder', sub: subs.backup },
                 // Installer Heripia (23/11/2026, maquette écran 59)
@@ -203,6 +208,7 @@ export function renderMobileMenu() {
     // ─── Event listeners ─────────────────────────────────────────────────────
     document.getElementById('mob-action-stats')?.addEventListener('click', () => showStatisticsModal());
     document.getElementById('mob-action-backup')?.addEventListener('click', () => openSaveModal());
+    document.getElementById('mob-action-update')?.addEventListener('click', applyUpdate);
     document.getElementById('mob-action-install')?.addEventListener('click', () => startInstallFromMenu());
     document.getElementById('mob-action-official-updates')?.addEventListener('click', () => openOfficialUpdatesList());
     document.getElementById('mob-action-walk-notes')?.addEventListener('click', async () => {

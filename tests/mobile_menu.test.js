@@ -3,7 +3,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Hoisted shared state pour capturer les callbacks eventBus enregistrés à l'import
-const _hoisted = vi.hoisted(() => ({ adminToggleCallback: null, walkNotes: 0 }));
+const _hoisted = vi.hoisted(() => ({ adminToggleCallback: null, walkNotes: 0, updateReady: false, applyUpdate: vi.fn() }));
+vi.mock('../src/app-update.js', () => ({ isUpdateReady: () => _hoisted.updateReady, applyUpdate: _hoisted.applyUpdate }));
 
 // --- Mocks (hoisted par vitest) ---
 // Notes de balade d'un visiteur (PR B2) : le compte du menu.
@@ -342,6 +343,23 @@ describe('mobile-menu — eventBus listener admin:mode-toggled', () => {
 
         _hoisted.adminToggleCallback();
         expect(document.getElementById('mob-action-stats')).toBeNull();
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Une nouvelle version attend (25/12/2026).
+describe('renderMobileMenu — « Mettre à jour »', () => {
+    afterEach(() => { _hoisted.updateReady = false; });
+
+    it('seulement quand une version est prête ; touchée, elle s\'applique', () => {
+        renderMobileMenu();
+        expect(document.getElementById('mob-action-update')).toBeNull();
+        _hoisted.updateReady = true;
+        renderMobileMenu();
+        const entry = document.getElementById('mob-action-update');
+        expect(entry.textContent).toContain('Mettre à jour');
+        entry.click();
+        expect(_hoisted.applyUpdate).toHaveBeenCalledTimes(1);
     });
 });
 
