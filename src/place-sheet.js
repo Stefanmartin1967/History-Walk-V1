@@ -24,7 +24,8 @@
 // Les autres cartes gardent l'aperçu d'avant.
 //
 // Pendant qu'on prépare un circuit (option `compose`, 24/12/2026, revue le 25) :
-// « Ajouter au circuit », ou « Dans le circuit » et la poubelle, à la place de
+// « Ajouter », et ce que le circuit y gagnerait ; ou « Dans le circuit » et la
+// poubelle. À la place de
 // « Visité », qui n'est plus qu'une mention près de la catégorie.
 //
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
@@ -129,18 +130,21 @@ function sheetMarkup(feature, lead, action, pull, compose) {
     `;
 }
 
-// « Ajouter au circuit », ou « 3 · Dans le circuit » et la poubelle.
+// « Ajouter », sous la place et la distance ; ou « 3 · Dans le circuit » et la poubelle.
 function renderCompose(feature, compose) {
     const slot = _el?.querySelector('#pv-compose');
     if (!slot || !compose) return;
-    const { index, full } = compose.state(feature);
-    _el.querySelector('.cn-full')?.remove();
+    const { index, full, gain } = compose.state(feature);
+    _el.querySelectorAll('.cn-full, .cn-gain').forEach((el) => el.remove());
     if (index >= 0) {
         slot.innerHTML = `<div class="cn-in"><span class="cn-num">${index + 1}</span><span>Dans le circuit</span>`
             + '<button type="button" class="cn-bin" aria-label="Retirer du circuit"><i data-lucide="trash-2"></i></button></div>';
     } else {
         slot.innerHTML = `<button type="button" class="cn-add"${full ? ' disabled' : ''}>`
-            + '<i data-lucide="route"></i>Ajouter au circuit</button>';
+            + '<i data-lucide="route"></i>Ajouter</button>';
+        if (gain && !full) {
+            _el.querySelector('.pv-actions').insertAdjacentHTML('beforebegin', `<p class="cn-gain">${escapeHtml(gain)}</p>`);
+        }
         if (full) {
             _el.insertAdjacentHTML('beforeend',
                 `<p class="cn-full">Votre circuit a déjà le maximum de ${compose.max} étapes.</p>`);
@@ -166,10 +170,10 @@ function renderCompose(feature, compose) {
  * @param {'visited'|'aVoir'} [opts.action] le bouton : « Visité » (par
  *   défaut), ou « À voir »
  * @param {boolean} [opts.pull] l'aperçu, début de la fiche, se tire (nouvelle carte)
- * @param {{state: (feature: object) => {index: number, full: boolean},
+ * @param {{state: (feature: object) => {index: number, full: boolean, gain?: string},
  *   onAdd: (feature: object) => void, onRemove: (feature: object) => void, max: number}} [opts.compose]
  *   le circuit qu'on prépare : le rang du lieu (-1 : absent), et ce que font
- *   « Ajouter au circuit » et la poubelle. Sans lui, le bouton `action`
+ *   « Ajouter » et la poubelle ; `gain` : « Entre 2 et 3 · 5,2 km … ». Sans lui, le bouton `action`
  * @param {boolean} [opts.pushLevel] false : son entrée d'historique est déjà là
  *   (retour de sa fiche)
  */

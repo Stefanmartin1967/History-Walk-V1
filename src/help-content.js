@@ -830,7 +830,10 @@ export const GUIDE_MES_CIRCUITS = {
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
                 <p><strong>Créer votre circuit</strong> : touchez <strong>« Créer »</strong>, en
                 bas <span class="help-muted">(si un lieu est affiché, il devient le
-                départ)</span>, puis, sur chaque lieu, <strong>« Ajouter au circuit »</strong>.
+                départ)</span>, puis, sur chaque lieu, <strong>« Ajouter »</strong>. Heripia
+                le range là où il allonge le moins la marche, et vous dit combien il
+                ajoute <span class="help-muted">(« Mettre à la fin », dans le message, si vous
+                préférez)</span>.
                 Relevez <strong>« Mon circuit »</strong> pour voir les étapes : glissez-les par la
                 poignée, ou touchez-en une pour la monter ou la descendre ; la poubelle la
                 retire ; <strong>« Boucler »</strong> ramène au départ. Dès
