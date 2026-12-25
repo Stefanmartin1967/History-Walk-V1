@@ -16,11 +16,21 @@
 // premier plan, et toutes les 15 s. Sans réseau, la demande échoue tout de
 // suite, sans données consommées. Dès qu'elle aboutit : bandeau retiré, abonnés
 // prévenus. En ligne, aucune vérification.
+//
+// Le bandeau, lui, attend une CONFIRMATION (25/12/2026) : vu par Stefan chez lui,
+// sans savoir si le réseau avait vraiment coupé. Une seule demande lente ou
+// ratée au démarrage, ou une coupure d'une seconde (passage Wi-Fi/4G, réveil du
+// téléphone), suffisait à l'afficher, et il restait jusqu'à 15 s. Maintenant :
+// deux demandes ratées, à 3 s d'écart, Heripia à l'écran. Les synchronisations,
+// elles, attendent dès le premier doute (isOffline).
 
 import { fetchWithTimeout } from './net.js';
 
 const CHECK_INTERVAL_MS = 15000;
 const CHECK_TIMEOUT_MS = 5000;
+const CONFIRM_DELAY_MS = 3000;
+const CONFIRM_TIMEOUT_MS = 10000; // un réseau lent n'est pas une coupure
+const FAILURES_TO_SHOW = 2;
 
 // Fichier de vérification : petit, et servi par le RÉSEAU seulement — ni
 // précaché ni pris par une route du service worker, sinon on se croirait en
@@ -30,6 +40,8 @@ export const CHECK_PATH = 'robots.txt';
 let offline = false;
 let checkTimer = null;
 let checking = null;
+let confirmTimer = null;
+let failures = 0; // demandes ratées depuis le passage hors-ligne, Heripia à l'écran
 const listeners = [];
 
 export function isOffline() {
@@ -45,27 +57,47 @@ export function onNetworkBack(fn) {
 function checkNetwork() {
     if (!offline) return Promise.resolve();
     if (!checking) {
-        const base = import.meta.env?.BASE_URL || '/';
-        checking = fetchWithTimeout(`${base}${CHECK_PATH}?verif=${Date.now()}`,
-            { method: 'HEAD', cache: 'no-store' }, CHECK_TIMEOUT_MS)
-            .then(goOnline, () => { /* toujours hors-ligne */ })
+        checking = askSite(failures ? CONFIRM_TIMEOUT_MS : CHECK_TIMEOUT_MS)
+            .then(goOnline, noteFailure)
             .finally(() => { checking = null; });
     }
     return checking;
 }
 
+/** Demande le fichier de vérification. Toute réponse, même une erreur, = en ligne. */
+function askSite(timeoutMs) {
+    const base = import.meta.env?.BASE_URL || '/';
+    return fetchWithTimeout(`${base}${CHECK_PATH}?verif=${Date.now()}`,
+        { method: 'HEAD', cache: 'no-store' }, timeoutMs);
+}
+
+/** Une demande ratée : la première en appelle une autre, la deuxième affiche le bandeau. */
+function noteFailure() {
+    // En arrière-plan, le téléphone peut couper le réseau de la page : ne prouve rien.
+    if (!offline || document.visibilityState === 'hidden') return;
+    failures += 1;
+    if (failures >= FAILURES_TO_SHOW) {
+        updateBanner();
+    } else {
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(checkNetwork, CONFIRM_DELAY_MS);
+    }
+}
+
 function goOffline() {
     if (offline) return;
     offline = true;
-    updateBanner();
+    failures = 0;
     checkTimer = setInterval(checkNetwork, CHECK_INTERVAL_MS);
 }
 
 function goOnline() {
     if (!offline) return;
     offline = false;
+    failures = 0;
     clearInterval(checkTimer);
     checkTimer = null;
+    clearTimeout(confirmTimer);
     updateBanner();
     for (const fn of listeners) {
         Promise.resolve().then(fn).catch((e) => console.error('[Réseau] abonné en échec :', e));
@@ -73,12 +105,22 @@ function goOnline() {
 }
 
 function updateBanner() {
-    document.getElementById('offline-banner')?.classList.toggle('visible', offline);
+    const banner = document.getElementById('offline-banner');
+    if (!banner) return;
+    banner.classList.toggle('visible', offline && failures >= FAILURES_TO_SHOW);
+    placeUnderBanner();
+}
+
+/** L'écran commence sous le bandeau (--offline-h, style/base.css). */
+function placeUnderBanner() {
+    const height = document.getElementById('offline-banner')?.offsetHeight || 0;
+    document.documentElement.style.setProperty('--offline-h', `${height}px`);
 }
 
 /** À appeler une fois au chargement (main.js). */
 export function initNetworkStatus() {
-    window.addEventListener('offline', goOffline);
+    window.addEventListener('offline', () => { goOffline(); checkNetwork(); });
+    window.addEventListener('resize', placeUnderBanner); // une ou deux lignes de texte
     window.addEventListener('online', checkNetwork);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkNetwork();
@@ -93,9 +135,6 @@ export function initNetworkStatus() {
         // tracé indisponible sans savoir pourquoi. On essaie donc pour de vrai,
         // une fois au démarrage : une demande qui ÉCHOUE (pas de réponse du
         // tout) = hors-ligne. Toute réponse du serveur, même une erreur, = en ligne.
-        const base = import.meta.env?.BASE_URL || '/';
-        fetchWithTimeout(`${base}${CHECK_PATH}?verif=${Date.now()}`,
-            { method: 'HEAD', cache: 'no-store' }, CHECK_TIMEOUT_MS)
-            .catch(() => goOffline());
+        askSite(CHECK_TIMEOUT_MS).catch(() => { goOffline(); noteFailure(); });
     }
 }

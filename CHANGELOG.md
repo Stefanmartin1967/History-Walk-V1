@@ -6,6 +6,10 @@
 
 ---
 
+- LE BANDEAU « HORS-LIGNE » (v3.7.646). Vu par Stefan chez lui le 25/12/2026.
+  - Il ne recouvre plus la recherche ni le haut du tiroir relevé : l'écran commence dessous, sur PC et sur le téléphone. Son fond est plein.
+  - Il ne s'affiche qu'une fois la coupure confirmée (deux demandes ratées, à 3 s d'écart, Heripia à l'écran) : une demande lente au démarrage ou une coupure d'une seconde ne suffisent plus. Les synchronisations attendent toujours dès le premier doute.
+
 - CRÉER UN CIRCUIT SUR PC, COMME SUR LE TÉLÉPHONE (v3.7.645). Étape 2 de la réflexion du 25/12/2026 avec Stefan : mêmes mots, mêmes icônes, même ordre des gestes.
   - « Boucler » et « Tracer » côte à côte, en toutes lettres ; la rangée d'icônes disparaît en création. « Boucler » s'enlève d'un second clic. « Re-tracer l'itinéraire » devient « Retracer ».
   - Un lieu ajouté se range là où il allonge le moins la marche ; « Mettre à la fin » dans le message. Une étape retirée se remet avec « Annuler ».

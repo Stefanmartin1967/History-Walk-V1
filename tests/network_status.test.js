@@ -36,7 +36,8 @@ async function boot({ online }) {
 }
 const reachable = () => fetchWithTimeout.mockResolvedValue({ ok: true, status: 200 });
 const bannerShown = () => document.getElementById('offline-banner').classList.contains('visible');
-const flush = () => new Promise((r) => setTimeout(r, 0));
+const flush = () => vi.advanceTimersByTimeAsync(0);
+const confirm = () => vi.advanceTimersByTimeAsync(3000); // la 2e demande, qui affiche le bandeau
 const setVisible = () => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -45,8 +46,8 @@ const setVisible = () => {
 beforeEach(() => {
     document.body.innerHTML = '<div id="offline-banner"></div>';
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => onLine });
-    // Vérification des 15 s : minuterie simulée, avancée à la main.
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    // Confirmation à 3 s et vérification des 15 s : minuterie simulée.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
     for (const target of [window, document]) {
         const original = target.addEventListener.bind(target);
         vi.spyOn(target, 'addEventListener').mockImplementation((type, fn, opts) => {
@@ -91,8 +92,31 @@ describe('network-status.js — passage hors-ligne', () => {
         mod.initNetworkStatus();
         await flush();
 
-        expect(mod.isOffline()).toBe(true);
+        expect(mod.isOffline()).toBe(true);   // les synchronisations attendent déjà
+        expect(bannerShown()).toBe(false);    // le bandeau, lui, se fait confirmer
+        await confirm();
         expect(bannerShown()).toBe(true);
+    });
+
+    it('une seule demande ratée ou trop lente au démarrage : jamais de bandeau', async () => {
+        onLine = true;
+        vi.resetModules();
+        mod = await import('../src/network-status.js');
+        ({ fetchWithTimeout } = await import('../src/net.js'));
+        fetchWithTimeout.mockReset();
+        fetchWithTimeout.mockRejectedValueOnce(new Error('Délai réseau dépassé (5 s).'));
+        reachable();
+        const back = vi.fn();
+        mod.onNetworkBack(back);
+        mod.initNetworkStatus();
+        await flush();
+        expect(bannerShown()).toBe(false);
+
+        await confirm();
+        expect(bannerShown()).toBe(false);
+        expect(mod.isOffline()).toBe(false);
+        expect(back).toHaveBeenCalledTimes(1);
+        expect(fetchWithTimeout.mock.calls[1][2]).toBe(10000); // plus de temps à la confirmation
     });
 
     it("en ligne, réponse d'erreur du serveur = en ligne quand même", async () => {
@@ -114,20 +138,67 @@ describe('network-status.js — passage hors-ligne', () => {
         await flush();
 
         expect(mod.isOffline()).toBe(true);
-        expect(bannerShown()).toBe(true);
         expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
+        await confirm();
+        expect(bannerShown()).toBe(true);
         const [url, options] = fetchWithTimeout.mock.calls[0];
         expect(url).toMatch(/robots\.txt\?verif=\d+$/);
         expect(options).toMatchObject({ method: 'HEAD', cache: 'no-store' });
     });
 
-    it('signal « offline » du navigateur : bandeau affiché', async () => {
+    it('signal « offline » du navigateur : bandeau une fois confirmé', async () => {
         await boot({ online: true });
 
         window.dispatchEvent(new Event('offline'));
-
+        await flush();
         expect(mod.isOffline()).toBe(true);
+        expect(bannerShown()).toBe(false);
+
+        await confirm();
         expect(bannerShown()).toBe(true);
+    });
+
+    it('coupure d\'une seconde (Wi-Fi vers 4G) : jamais de bandeau', async () => {
+        await boot({ online: true });
+        window.dispatchEvent(new Event('offline'));
+        await flush();
+
+        reachable();
+        window.dispatchEvent(new Event('online'));
+        await flush();
+        expect(mod.isOffline()).toBe(false);
+        await vi.advanceTimersByTimeAsync(60000);
+        expect(bannerShown()).toBe(false);
+        expect(fetchWithTimeout).toHaveBeenCalledTimes(2); // plus rien ensuite
+    });
+
+    it('en arrière-plan, une demande ratée ne compte pas', async () => {
+        await boot({ online: true });
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+        window.dispatchEvent(new Event('offline'));
+        await vi.advanceTimersByTimeAsync(60000);
+        expect(bannerShown()).toBe(false);
+
+        setVisible(); // de retour, toujours sans réseau
+        await flush();
+        expect(bannerShown()).toBe(false);
+        await confirm();
+        expect(bannerShown()).toBe(true);
+    });
+
+    it("l'écran commence sous le bandeau, puis reprend sa place", async () => {
+        const top = () => document.documentElement.style.getPropertyValue('--offline-h');
+        const banner = document.getElementById('offline-banner');
+        Object.defineProperty(banner, 'offsetHeight', { get: () => (banner.classList.contains('visible') ? 47 : 0) });
+        await boot({ online: false });
+        await flush();
+        await confirm();
+        expect(top()).toBe('47px');
+
+        reachable();
+        setVisible();
+        await flush();
+        expect(top()).toBe('0px');
     });
 });
 
@@ -137,6 +208,10 @@ describe('network-status.js — retour du réseau', () => {
         const back = vi.fn();
         mod.onNetworkBack(back);
         window.dispatchEvent(new Event('offline'));
+        await flush();
+        await confirm();
+        expect(bannerShown()).toBe(true);
+        fetchWithTimeout.mockClear();
 
         reachable();
         window.dispatchEvent(new Event('online'));
@@ -158,6 +233,7 @@ describe('network-status.js — retour du réseau', () => {
         mod.onNetworkBack(back);
         window.dispatchEvent(new Event('offline'));
 
+        await flush();
         window.dispatchEvent(new Event('online')); // la vérification échoue
         await flush();
 
@@ -189,9 +265,9 @@ describe('network-status.js — retour du réseau', () => {
         await flush();
         expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
 
-        await vi.advanceTimersByTimeAsync(15000); // toujours pas de réseau
+        await vi.advanceTimersByTimeAsync(15000); // confirmation à 3 s, puis à 15 s
         await flush();
-        expect(fetchWithTimeout).toHaveBeenCalledTimes(2);
+        expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
         expect(mod.isOffline()).toBe(true);
 
         reachable();
@@ -201,14 +277,14 @@ describe('network-status.js — retour du réseau', () => {
         expect(back).toHaveBeenCalledTimes(1);
 
         await vi.advanceTimersByTimeAsync(60000); // en ligne : plus aucune vérification
-        expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
+        expect(fetchWithTimeout).toHaveBeenCalledTimes(4);
     });
 
     it('une seule vérification à la fois', async () => {
         await boot({ online: true });
-        window.dispatchEvent(new Event('offline'));
         let release;
         fetchWithTimeout.mockReturnValue(new Promise((r) => { release = r; }));
+        window.dispatchEvent(new Event('offline'));
 
         window.dispatchEvent(new Event('online'));
         setVisible();
