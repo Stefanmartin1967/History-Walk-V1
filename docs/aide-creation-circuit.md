@@ -16,7 +16,7 @@
 ## Le guide « Créer un circuit » (panneau global « ? »)
 
 **Emplacement du « ? »** : barre d'outils de l'onglet **Mes Circuits**, à côté du
-bouton **« Nouveau circuit »**. Visible avant même de commencer un circuit.
+bouton **« Créer »**. Visible avant même de commencer un circuit.
 
 **Intro :** Un circuit, c'est une suite de **lieux** reliés par un **itinéraire**. Vous
 choisissez les lieux sur la carte, vous les mettez dans l'ordre, puis Heripia **trace
@@ -32,7 +32,7 @@ les relie. Un lieu est un **point d'intérêt** — Heripia l'abrège « **POI**
 **brouillon · auto-sauvegardé** : vous pouvez fermer Heripia et le retrouver intact.
 
 ### 1 · Démarrer
-Onglet **Mes Circuits → « Nouveau circuit »** (le **+**). Heripia ouvre un circuit
+Onglet **Mes Circuits → « Créer »**. Heripia ouvre un circuit
 vierge et passe la carte en **mode création**.
 
 ### 2 · Ajouter les lieux
@@ -187,7 +187,7 @@ changement → ré-attachés à chaque rendu).
 
 ## Annexe — repères techniques (libellés exacts vérifiés dans le code)
 
-**Démarrage** : `#mc-btn-new` « Nouveau circuit » (`src/ui-circuit-list.js`), émet
+**Démarrage** : `#mc-btn-new` « Créer » (`src/ui-circuit-list.js`), émet
 `circuit:create-new`.
 
 **Identité / formulaire** : tag « Brouillon · auto-sauvegardé » · **titre auto-généré**
