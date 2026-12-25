@@ -157,6 +157,7 @@ import {
     startDraft, pauseDraft, addToDraft, removeFromDraft, moveInDraft, setLoop, clearDraft, draftName, setDraftName,
     editedId, editInDraft,
 } from './compose-draft.js';
+import { bestPlace } from './step-place.js';
 import {
     walkedSteps, traceStatus, showTrace, cancelTrace, dropOutdatedTrace, clearTrace, seedTrace,
 } from './compose-trace.js';
@@ -2265,19 +2266,51 @@ async function saveMine() {
     if (location.hash === `#${MINE_TRACE}`) history.back();
 }
 
-// « Ajouter au circuit », dans l'aperçu d'un lieu : seulement quand on prépare
+// « Entre 2 et 3 · 5,2 km à vol d'oiseau (+ 0,4 km) » : la place où l'appli
+// rangerait le lieu, et ce qu'il ajoute. Rien pour le premier.
+function gainLabel(feature) {
+    const steps = draftSteps();
+    if (!steps.length || indexInDraft(getPoiId(feature)) >= 0) return '';
+    const { index, atEnd, added, total } = bestPlace(steps, feature, isLoop());
+    // Le deuxième lieu : tout le circuit, c'est lui.
+    if (steps.length === 1) return `${kmLabel(total)} à vol d'oiseau`;
+    const more = added < 950 ? `${Math.round(added / 10) * 10} m` : kmLabel(added);
+    return `${atEnd ? 'À la fin' : `Entre ${index} et ${index + 1}`} · ${kmLabel(total)} à vol d'oiseau (+ ${more})`;
+}
+
+// Rangé entre deux étapes : on le dit, et un appui le met à la fin.
+function sayPlaced(feature, index) {
+    const id = getPoiId(feature);
+    showToast(`Ajouté entre ${index} et ${index + 1}.`, 'success', 6000, {
+        label: 'Mettre à la fin',
+        onClick: () => {
+            const from = indexInDraft(id);
+            if (from < 0) return;
+            moveInDraft(from, draftSteps().length - 1);
+            if (!_active || !_mine) return;
+            mineChanged();
+            refreshSheetAction();
+        },
+    });
+}
+
+// « Ajouter », dans l'aperçu d'un lieu : seulement quand on prépare
 // un circuit (Stefan, 25/12/2026). Pas sur l'écran d'un autre, ni en le suivant.
 function composeOptions() {
     if (!isComposing() || _cs || _fw) return null;
     return {
         max: MAX_CIRCUIT_POINTS,
-        state: (feature) => ({ index: indexInDraft(getPoiId(feature)), full: isDraftFull() }),
+        state: (feature) => ({
+            index: indexInDraft(getPoiId(feature)), full: isDraftFull(), gain: gainLabel(feature),
+        }),
         // Ajouté, l'aperçu laisse la place à « Mon circuit · 7 lieux ».
         onAdd: (feature) => {
             if (_toMine) return;
-            addToDraft(getPoiId(feature));
+            const { index, atEnd } = bestPlace(draftSteps(), feature, isLoop());
+            addToDraft(getPoiId(feature), index);
             mineChanged();
             goToMine({});
+            if (!atEnd) sayPlaced(feature, index);
         },
         onRemove: (feature) => removeStep(getPoiId(feature)),
     };

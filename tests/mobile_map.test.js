@@ -3245,7 +3245,46 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(go.mock.calls).toEqual([[-1]]);
     });
 
-    it('« Ajouter au circuit » : l\'aperçu laisse la place à « Mon circuit », avec la distance', async () => {
+    it('l\'aperçu dit où le lieu irait et ce qu\'il ajoute ; rien pour le premier', async () => {
+        await open();
+        dock().click();
+        placeMarker('A').click();
+        expect(addBtn().textContent).toBe('Ajouter');
+        expect($('.cn-gain')).toBeNull();
+        addBtn().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        placeMarker('B').click();
+        expect($('.cn-gain').textContent).toMatch(/^\d+,\d km à vol d'oiseau$/);
+        addBtn().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        placeMarker('C').click();
+        expect($('.cn-gain').textContent).toMatch(/· \d+,\d km à vol d'oiseau \(\+ .+\)$/);
+    });
+
+    it('un lieu au milieu se range entre ses voisins ; « Mettre à la fin » le déplace', async () => {
+        const near = poi('M', 33.8001, 10.8999); // à côté de A, vers B
+        h.state.loadedFeatures.push(near);
+        h.filtered.push(near);
+        await open();
+        add('A');
+        add('B');
+        h.showToast.mockClear();
+        placeMarker('M').click();
+        expect($('.cn-gain').textContent).toMatch(/^Entre 1 et 2 · /);
+        addBtn().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(names()).toEqual(['Lieu A', 'Lieu M', 'Lieu B']);
+        const [message, , , action] = h.showToast.mock.calls[0];
+        expect(message).toBe('Ajouté entre 1 et 2.');
+        expect(action.label).toBe('Mettre à la fin');
+        action.onClick();
+        expect(names()).toEqual(['Lieu A', 'Lieu B', 'Lieu M']);
+    });
+
+    it('« Ajouter » : l\'aperçu laisse la place à « Mon circuit », avec la distance', async () => {
         await open();
         add('A');
         expect(peek()).toMatch(/Mon circuit1 lieu$/);

@@ -1769,6 +1769,13 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     cursor: default;
 }
 .cn-add svg { width: 20px; height: 20px; }
+.cn-gain {
+    margin: 8px 16px 0;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+}
 .cn-full {
     margin: 2px 16px 4px;
     color: var(--ink-soft);

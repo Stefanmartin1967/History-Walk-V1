@@ -119,10 +119,16 @@ export function editInDraft({ circuitId, ids, loop, name }) {
     change({ active: true, circuitId: String(circuitId), ids: ids.map(String), loop, name });
 }
 
-/** @returns {boolean} false si le lieu y est déjà, ou si le maximum est atteint */
-export function addToDraft(id) {
+/**
+ * @param {string} id
+ * @param {number} [index] son rang ; à la fin par défaut
+ * @returns {boolean} false si le lieu y est déjà, ou si le maximum est atteint
+ */
+export function addToDraft(id, index = _draft.ids.length) {
     if (indexInDraft(id) >= 0 || isDraftFull()) return false;
-    change({ active: true, ids: [..._draft.ids, String(id)] });
+    const ids = [..._draft.ids];
+    ids.splice(index, 0, String(id));
+    change({ active: true, ids });
     return true;
 }
 

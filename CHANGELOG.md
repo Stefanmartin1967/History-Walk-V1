@@ -6,6 +6,10 @@
 
 ---
 
+- UN LIEU AJOUTÉ SE RANGE À LA MEILLEURE PLACE, SUR LE TÉLÉPHONE (v3.7.643). Idée de Stefan après son essai (25/12/2026) ; « Oui, l'appli choisit ».
+  - L'aperçu d'un lieu dit où il irait et ce qu'il ajoute : « Entre 2 et 3 · 5,2 km à vol d'oiseau (+ 400 m) ». Le bouton devient « Ajouter ».
+  - À la fin par défaut ; entre deux étapes seulement si le détour est au moins deux fois plus court, et de 100 m au moins ; jamais avant le départ. Le message le dit, avec « Mettre à la fin ».
+  - Le calcul (`step-place.js`) servira au PC à l'étape 2.
 - CRÉER UN CIRCUIT SUR LE TÉLÉPHONE, REPENSÉ (v3.7.642). Étape 1 sur 3 de la réflexion d'ensemble du 25/12/2026 avec Stefan (« Allez, on se lance »). Mêmes mots, mêmes icônes, même ordre de gestes que sur PC.
   - « Créer » remplace « Carte » dans le dock. Créer se décide : hors création, l'aperçu d'un lieu ne parle plus de circuit. Depuis un aperçu, même dans un circuit ouvert, le lieu devient le départ d'un nouveau circuit.
   - La croix met en pause (« Votre brouillon est gardé. ») et rend la carte propre ; « Reprendre » rend les étapes, la carte cadrée dessus. Heripia rouvert, le brouillon attend en pause. Les boutons « Circuits », « Créer un circuit » et « Mon circuit » des tiroirs disparaissent.
