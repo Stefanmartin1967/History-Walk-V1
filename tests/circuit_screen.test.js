@@ -186,7 +186,7 @@ describe('le tiroir', () => {
         expect($('.mmap-dr-map').hidden).toBe(true);
         expect($('.mmap-cs-desc').hidden).toBe(true);
         expect([...host.querySelectorAll('[data-step]')].map((s) => s.querySelector('.cartel-step-num').textContent.trim()))
-            .toEqual(['', '2', '3']); // le premier est coché
+            .toEqual(['1', '2', '3']); // le premier, visité, garde son numéro
         expect(host.querySelector('[data-step="0"]').classList.contains('is-done')).toBe(true);
         expect($('.mmap-dr-handle').getAttribute('aria-label')).toBe('Agrandir la fiche du circuit');
     });

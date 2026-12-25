@@ -23,7 +23,8 @@ import { trackRenderer } from './map.js';
 import { getPatrimonialName, isCategoryInName } from './data.js';
 import { getStepCategoryDisplay } from './poi-icons.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { escapeHtml, getPoiId } from './utils.js';
+import { escapeHtml, getPoiId, getPoiProp } from './utils.js';
+import { stepNumHtml, stepMarkerIcon } from './step-number.js';
 import { createDrawerSheet } from './drawer-gesture.js';
 
 const VARIANTS = [
@@ -99,7 +100,7 @@ export function createComposeLayer(map, onPlace) {
             }
             steps.forEach((feature, i) => {
                 L.marker(points[i], {
-                    icon: L.divIcon({ className: 'mmap-cs-mk', html: `<span>${i + 1}</span>`, iconSize: [28, 28] }),
+                    icon: stepMarkerIcon(i + 1, !!getPoiProp(feature, 'vu')),
                     title: `${i + 1}. ${getPatrimonialName(feature)}`,
                     zIndexOffset: 600 + (steps.length - i),
                 }).on('click', () => onPlace(feature)).addTo(group);
@@ -237,11 +238,12 @@ export function mountComposeDrawer(host, opts) {
         const cat = getStepCategoryDisplay(feature);
         const open = id === openId;
         const last = data.steps.length - 1;
+        const visited = !!getPoiProp(feature, 'vu');
         return `
-            <div class="cartel-step cn-step${open ? ' is-open' : ''}" data-id="${escapeHtml(id)}">
+            <div class="cartel-step cn-step${visited ? ' is-done' : ''}${open ? ' is-open' : ''}" data-id="${escapeHtml(id)}">
                 <button type="button" class="cn-grip" aria-label="Déplacer l'étape ${i + 1}"><i data-lucide="grip-vertical"></i></button>
                 <button type="button" class="cn-main" aria-expanded="${open}">
-                    <span class="cartel-step-num">${i + 1}</span>
+                    ${stepNumHtml(i + 1, visited)}
                     <span class="cartel-step-body">
                         <span class="cartel-step-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</span>
                         ${isCategoryInName(feature, cat.label) ? '' : `<span class="cartel-step-cat">${escapeHtml(cat.label)}</span>`}
@@ -262,7 +264,9 @@ export function mountComposeDrawer(host, opts) {
         createIcons({ icons: appIcons, root: list });
         const back = $('.cn-return');
         back.hidden = !loop;
-        back.innerHTML = loop ? `<div class="cn-main"><span class="cartel-step-num">1</span><span class="cartel-step-body">
+        const seen = loop && !!getPoiProp(steps[0], 'vu');
+        back.classList.toggle('is-done', seen);
+        back.innerHTML = loop ? `<div class="cn-main">${stepNumHtml(1, seen)}<span class="cartel-step-body">
             <span class="cartel-step-name" dir="auto">${escapeHtml(getPatrimonialName(steps[0]))}</span>
             <span class="cartel-step-cat">Retour au départ</span></span></div>` : '';
     }

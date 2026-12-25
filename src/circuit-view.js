@@ -9,6 +9,7 @@ import { stripCircuitSignature } from './circuit-description.js';
 import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { getStepCategoryDisplay } from './poi-icons.js';
+import { stepNumHtml } from './step-number.js';
 import Sortable from 'sortablejs';
 
 // Catégorie d'étape : label via getStepCategoryDisplay (poi-icons.js), même
@@ -50,7 +51,7 @@ function createStepElement(feature, index, totalPoints, callbacks, isOfficial) {
         html += `<span class="step-handle" title="Faire glisser pour réordonner"><i data-lucide="grip-vertical"></i></span>`;
     }
 
-    html += `<span class="cartel-step-num">${isVisited ? '<i data-lucide="check"></i>' : (index + 1)}</span>`;
+    html += stepNumHtml(index + 1, isVisited);
     html += `<span class="cartel-step-body">`;
     html += `<span class="cartel-step-name" dir="auto">${escapeXml(poiName)}</span>`;
     if (showCat) html += `<span class="cartel-step-cat">${escapeXml(cat.label)}</span>`;

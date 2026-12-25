@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // On mocke tous les modules de handlers, mais on garde le VRAI eventBus
@@ -11,6 +12,7 @@ const h = vi.hoisted(() => ({
     navigatePoiDetails: vi.fn(),
     applyFilters: vi.fn(),
     refreshVisitedFromCircuits: vi.fn(() => false),
+    refreshStepsVisited: vi.fn(),
 }));
 
 vi.mock('../src/mobile-state.js', () => ({ isMobileView: (...a) => h.isMobileView(...a) }));
@@ -21,7 +23,8 @@ vi.mock('../src/circuit.js', () => ({
     clearCircuit: (...a) => h.clearCircuit(...a),
     navigatePoiDetails: (...a) => h.navigatePoiDetails(...a),
 }));
-vi.mock('../src/state.js', () => ({ state: {} }));
+vi.mock('../src/state.js', () => ({ state: { currentCircuit: [{ properties: { vu: true } }, { properties: {} }] } }));
+vi.mock('../src/step-number.js', () => ({ refreshStepsVisited: (...a) => h.refreshStepsVisited(...a) }));
 vi.mock('../src/data.js', () => ({ applyFilters: (...a) => h.applyFilters(...a) }));
 vi.mock('../src/visited-state.js', () => ({ refreshVisitedFromCircuits: (...a) => h.refreshVisitedFromCircuits(...a) }));
 
@@ -48,6 +51,13 @@ describe('events-bus — data:filtered', () => {
         const features = [{ id: 1 }, { id: 2 }];
         eventBus.emit('data:filtered', features);
         expect(h.refreshMapMarkers).toHaveBeenCalledWith(features);
+    });
+
+    it('desktop → les étapes du circuit suivent un lieu marqué « visité »', () => {
+        h.isMobileView.mockReturnValue(false);
+        eventBus.emit('data:filtered', []);
+        const isVisited = h.refreshStepsVisited.mock.calls[0][1];
+        expect([isVisited(0), !!isVisited(1), !!isVisited(9)]).toEqual([true, false, false]);
     });
 });
 

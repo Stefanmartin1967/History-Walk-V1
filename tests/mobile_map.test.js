@@ -2123,13 +2123,14 @@ describe('l\'écran d\'un circuit', () => {
         expect($('.mmap-ui').classList.contains('is-circuit')).toBe(true);
     });
 
-    it('un lieu visité a sa coche, sur la carte et dans les étapes ; elle suit un changement', async () => {
+    it('un lieu visité a son numéro dans un rond vert, sur la carte et dans les étapes ; il suit un changement', async () => {
         await openCircuitScreen();
         expect(stepBtn(0).classList.contains('is-done')).toBe(false);
         h.state.loadedFeatures[0].properties.vu = true;
         h.listeners['data:filtered'](h.filtered);
         // Les repères sont redessinés (le calque factice garde les anciens).
         expect(csMarkers().at(-2).opts.icon.divIcon.className).toContain('is-done');
+        expect(csMarkers().at(-2).opts.icon.divIcon.html).toBe('<span>1</span>');
         expect(stepBtn(0).classList.contains('is-done')).toBe(true);
         delete h.state.loadedFeatures[0].properties.vu;
     });

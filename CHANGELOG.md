@@ -6,6 +6,11 @@
 
 ---
 
+- LIEU VISITÉ : SON NUMÉRO DANS UN ROND VERT (v3.7.647). Idée de Stefan, 25/12/2026 : « Le numéro suffit ». Avant, une coche prenait la place du numéro.
+  - Dans les étapes d'un circuit, sur PC et sur le téléphone, et sur la carte du téléphone, suivi compris.
+  - Sur PC, un lieu marqué visité depuis sa fiche passe au vert tout de suite dans les étapes ; il fallait rouvrir le circuit.
+  - Aussi pendant la création d'un circuit sur le téléphone, qui ne montrait pas les lieux déjà visités.
+
 - LE BANDEAU « HORS-LIGNE » (v3.7.646). Vu par Stefan chez lui le 25/12/2026.
   - Il ne recouvre plus la recherche ni le haut du tiroir relevé : l'écran commence dessous, sur PC et sur le téléphone. Son fond est plein.
   - Il ne s'affiche qu'une fois la coupure confirmée (deux demandes ratées, à 3 s d'écart, Heripia à l'écran) : une demande lente au démarrage ou une coupure d'une seconde ne suffisent plus. Les synchronisations attendent toujours dès le premier doute.
