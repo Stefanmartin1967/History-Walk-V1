@@ -158,6 +158,7 @@ import {
     editedId, editInDraft,
 } from './compose-draft.js';
 import { bestPlace } from './step-place.js';
+import { announceUpdate } from './app-update.js';
 import {
     walkedSteps, traceStatus, showTrace, cancelTrace, dropOutdatedTrace, clearTrace, seedTrace,
 } from './compose-trace.js';
@@ -1464,6 +1465,7 @@ function endFollowRun() {
     _fwRun = null;
     _stopConfirmed = false;
     setFollowActive(false);
+    announceUpdate(); // une mise à jour arrivée pendant la marche
     _onFix = null;
     if (prev === 'off') turnOff();
     else if (_posState !== 'off') setPosState(prev);

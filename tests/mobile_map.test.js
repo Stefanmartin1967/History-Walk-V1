@@ -59,6 +59,7 @@ const h = vi.hoisted(() => {
         pushMobileLevel: vi.fn(),
         replaceMobileLevel: vi.fn(),
         setFollowActive: vi.fn(),
+        announceUpdate: vi.fn(),
         currentView: 'actions',
         openDetailsPanel: vi.fn(),
         showToast: vi.fn(),
@@ -328,6 +329,7 @@ vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: h.nearby }))
 vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: vi.fn() }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
 vi.mock('../src/toast.js', () => ({ showToast: h.showToast }));
+vi.mock('../src/app-update.js', () => ({ announceUpdate: h.announceUpdate }));
 vi.mock('../src/geo-permission.js', () => ({
     isGeoBlocked: (err) => err?.code === 1,
     geoErrorTexts: (err) => (err?.code === 1
@@ -410,7 +412,7 @@ beforeEach(async () => {
     h.base = 'plan';
     h.bounds = { minLat: 33.6, maxLat: 34.0, minLng: 10.7, maxLng: 11.1 };
     [h.fitBounds, h.flyTo, h.panTo, h.setView, h.setBaseLayer, h.emit, h.pushMobileLevel,
-        h.replaceMobileLevel, h.setFollowActive, h.openDetailsPanel, h.showToast, h.openGeoHelp,
+        h.replaceMobileLevel, h.setFollowActive, h.announceUpdate, h.openDetailsPanel, h.showToast, h.openGeoHelp,
         h.setActiveFilters, h.applyFilters, h.removeActiveFilter, h.resetAll,
         h.removeCircuitFilter, h.resetCircuitFilters, h.openMapFilters, h.closeMapFilters,
         h.toggleDone, h.loadCircuit, h.deleteCircuit, h.confirm,
@@ -2545,6 +2547,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
         setHash('#circuit');
         mm.mobileMapBack(); // le suivi s'arrête
         expect(h.setFollowActive).toHaveBeenLastCalledWith(false);
+        expect(h.announceUpdate).toHaveBeenCalled(); // une mise à jour arrivée pendant la marche
     });
 
     it('« Fiche » ne coupe pas le suivi : au retour, il reprend, la carte où on l\'a laissée, le tableau où il en était', async () => {

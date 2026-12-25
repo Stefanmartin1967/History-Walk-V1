@@ -6,6 +6,10 @@
 
 ---
 
+- LES MISES À JOUR SE CHERCHENT À CHAQUE RETOUR SUR HERIPIA (v3.7.644). Remarque de Stefan le 25/12/2026 : la carte prend le geste « tirer pour rafraîchir », il fallait couper et relancer.
+  - Heripia ne cherchait une nouvelle version qu'à son démarrage ; elle regarde maintenant aussi quand on y revient. Le message « Mise à jour disponible » et « Recharger » ne changent pas.
+  - Pendant le suivi d'un circuit, le message attend la fin.
+  - Menu du téléphone : « Mettre à jour », seulement quand une version attend.
 - UN LIEU AJOUTÉ SE RANGE À LA MEILLEURE PLACE, SUR LE TÉLÉPHONE (v3.7.643). Idée de Stefan après son essai (25/12/2026) ; « Oui, l'appli choisit ».
   - L'aperçu d'un lieu dit où il irait et ce qu'il ajoute : « Entre 2 et 3 · 5,2 km à vol d'oiseau (+ 400 m) ». Le bouton devient « Ajouter ».
   - À la fin par défaut ; entre deux étapes seulement si le détour est au moins deux fois plus court, et de 100 m au moins ; jamais avant le départ. Le message le dit, avec « Mettre à la fin ».
