@@ -36,7 +36,7 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
         display: block !important;
         position: fixed !important;
         inset: 0 !important;
-        top: 0 !important;
+        top: var(--offline-h, 0px) !important; /* sous le bandeau « Hors-ligne » */
         z-index: 1100 !important;
     }
     body.mmap-active #mobile-container {

@@ -393,7 +393,7 @@ body {
 
 .topbar {
     position: absolute;
-    top: 0;
+    top: var(--offline-h, 0px); /* sous le bandeau « Hors-ligne » quand il est là */
     left: 0;
     right: 0;
     /* --topbar-h (tokens.css) : 72 px, 56 px sous 800 px de haut (bloc
@@ -626,7 +626,7 @@ body {
 
 #map {
     position: absolute;
-    top: var(--topbar-h); /* Aligné à la topbar (et sidebar-tabs) */
+    top: calc(var(--topbar-h) + var(--offline-h, 0px)); /* Aligné à la topbar (et sidebar-tabs) */
     left: 0;
     right: 0;
     bottom: 0;
@@ -675,7 +675,7 @@ body {
     /* PR 8 (Hybride v10) : pleine hauteur sur desktop. La topbar s'arrête à
        gauche de la sidebar, donc la sidebar a son propre header tabs (72px)
        aligné visuellement avec la topbar. */
-    top: 0;
+    top: var(--offline-h, 0px);
     right: 0;
     bottom: 0;
     height: auto;
@@ -2542,6 +2542,8 @@ input[type=range] {
     #mobile-container {
         display: flex !important;
         flex-direction: column !important;
+        box-sizing: border-box;
+        padding-top: var(--offline-h, 0px); /* sous le bandeau « Hors-ligne » */
         height: 100%;
         width: 100%;
         background-color: var(--surface-muted);
@@ -2983,16 +2985,21 @@ input[type=range] {
     transform: translateY(1px);
 }
 
-/* ── OFFLINE BANNER ──────────────────────────────────────────────────────── */
+/* ── OFFLINE BANNER ────────────────────────────────────────────────────────
+   Il prend sa place : sa hauteur (--offline-h, posée par network-status.js)
+   descend la barre, la carte et le panneau sur PC, l'écran sur le téléphone.
+   Avant (jusqu'au 25/12/2026), il recouvrait la recherche et le haut du
+   tiroir relevé. */
 #offline-banner {
     display: none;
     position: fixed; top: 0; left: 0; right: 0; z-index: 99998;
     /* Ambre légitime (« attention »), en tokens sémantiques réglés pour les
        4 moments (Règle de l'ambre (handoff Claude Design « écran bas », 12/11/2026)). */
-    background: var(--warn-soft); color: var(--warn-fg);
+    /* --warn-soft peut être translucide : un fond plein dessous. */
+    background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--surface); color: var(--warn-fg);
     border-bottom: var(--filet-width) solid var(--warn-fg);
     font-size: 0.8rem; font-weight: 600;
-    text-align: center; padding: 6px 16px;
+    text-align: center; padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 6px;
     letter-spacing: 0.02em;
 }
 #offline-banner.visible { display: block; }
