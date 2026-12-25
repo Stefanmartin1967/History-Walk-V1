@@ -6,6 +6,11 @@
 
 ---
 
+- LE BAS DE L'ÉCRAN DU TÉLÉPHONE (v3.7.650). « Chargé et pas vraiment bien organisé » (Stefan, 25/12/2026) ; version A de trois dessins.
+  - L'échelle et la mention des sources sont centrées entre « Nouveau lieu » et la position, sans fond : texte foncé sur le plan, blanc sur le satellite.
+  - La mention est plus courte ; un toucher la montre en entier.
+  - Pendant le suivi, l'échelle s'en va (l'écran donne déjà les distances) et la mention passe sous « Note », au lieu de se poser au-dessus des boutons.
+
 - UN SEUL BANDEAU « MISE À JOUR » (v3.7.649). Vu par Stefan le 25/12/2026, sur PC et sur le téléphone.
   - Une version trouvée au retour sur Heripia était signalée deux fois par le navigateur, et annoncée deux fois.
   - Sur le téléphone, les messages longs ont la même marge des deux côtés ; ils touchaient le bord gauche.

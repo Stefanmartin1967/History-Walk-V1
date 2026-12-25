@@ -151,6 +151,11 @@
     color: var(--brand-ink) !important;
 }
 
+/* Forme courte de la mention des sources : téléphone seulement (mobile-map.css). */
+.attr-short {
+  display: none;
+}
+
 /* ===== Échelle (PC et téléphone) =====
    Elle ne prend ni clic ni geste : on déplace la carte à travers elle. */
 .leaflet-control-scale {
