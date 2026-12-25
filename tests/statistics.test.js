@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { calculateStats, rankTitle, showRankTable, WALKER_RANKS, EXPLORER_RANKS } from '../src/statistics.js';
 import { openHwModal } from '../src/modal.js';
 import { state } from '../src/state.js';
@@ -303,7 +303,12 @@ describe('le médaillon', () => {
 });
 
 describe('Tous les rangs', () => {
+    // Les modales finissent leur mise en place 30 ms plus tard : sans horloge
+    // simulée, ce minuteur pouvait sonner une fois la page de test fermée, et
+    // rougir le déploiement (25/12/2026).
+    afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
     beforeEach(() => {
+        vi.useFakeTimers();
         state.loadedFeatures = [];
         state.userData = {};
         state.officialCircuits = [];
