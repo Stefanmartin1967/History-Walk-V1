@@ -6,6 +6,13 @@
 
 ---
 
+- CRÉER UN CIRCUIT SUR PC, COMME SUR LE TÉLÉPHONE (v3.7.645). Étape 2 de la réflexion du 25/12/2026 avec Stefan : mêmes mots, mêmes icônes, même ordre des gestes.
+  - « Boucler » et « Tracer » côte à côte, en toutes lettres ; la rangée d'icônes disparaît en création. « Boucler » s'enlève d'un second clic. « Re-tracer l'itinéraire » devient « Retracer ».
+  - Un lieu ajouté se range là où il allonge le moins la marche ; « Mettre à la fin » dans le message. Une étape retirée se remet avec « Annuler ».
+  - « 7 lieux · 4,2 km à vol d'oiseau » avant le tracé, « 5,8 km » après.
+  - Sous les étapes, en toutes lettres : « Supprimer ce brouillon », « Abandonner les changements » ou « Fermer ce circuit ».
+  - Le menu ⋮ ne vient que si les étapes ont changé, ou juste après un re-tracé. Le calque s'ajoute dans « Itinéraire » seulement.
+  - Retirés : « Importer un GPX », l'export GPX d'un circuit non tracé, GPX Studio. « Télécharger GPX » d'un circuit tracé reste. Les 37 circuits publiés ont tous leur tracé.
 - LES MISES À JOUR SE CHERCHENT À CHAQUE RETOUR SUR HERIPIA (v3.7.644). Remarque de Stefan le 25/12/2026 : la carte prend le geste « tirer pour rafraîchir », il fallait couper et relancer.
   - Heripia ne cherchait une nouvelle version qu'à son démarrage ; elle regarde maintenant aussi quand on y revient. Le message « Mise à jour disponible » et « Recharger » ne changent pas.
   - Pendant le suivi d'un circuit, le message attend la fin.

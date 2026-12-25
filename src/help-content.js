@@ -251,7 +251,7 @@ export const GUIDE_IMPORT = {
 // et en preview). Mêmes conventions de rédaction que ci-dessus.
 // ============================================================================
 
-/* === ANCRE — « ? » sur le hint « Tracer l'itinéraire » (bloc tracé) === */
+/* === ANCRE — « ? » sur le hint de « Tracer » (bloc tracé) === */
 export const HELP_TRACER = {
     title: 'Tracer l\'itinéraire',
     html: `
@@ -273,7 +273,7 @@ export const HELP_CALQUE = {
         <strong>4</strong> à la fois, chacune de sa couleur.</p>
         <p>Elles <strong>n'entrent pas</strong> dans le tracé de votre circuit — elles vous
         servent juste de <strong>repères</strong> pendant que vous le construisez.</p>
-        <p><strong>« Calque »</strong> en ajoute une ; sur chaque ligne, l'œil l'affiche
+        <p><strong>« Calque »</strong>, dans <strong>« Itinéraire »</strong>, en ajoute une ; sur chaque ligne, l'œil l'affiche
         ou la masque, la croix la retire. Après un re-tracé, le <strong>« Tracé
         précédent »</strong> s'ajoute tout seul pour comparer avant et après.</p>`,
 };
@@ -285,10 +285,9 @@ export const HELP_STALE = {
         <p>Vous avez <strong>changé les lieux</strong> <span class="help-muted">(ajout,
         retrait ou ordre)</span> depuis le dernier tracé.</p>
         <p>Le tracé affiché ne correspond donc <strong>plus</strong> à la liste actuelle.
-        Cliquez <strong>« Re-tracer l'itinéraire »</strong> pour le recalculer.</p>
+        Cliquez <strong>« Retracer »</strong> pour le recalculer.</p>
         <p>Seuls les <strong>passages modifiés</strong> sont recalculés : les autres gardent
-        leurs ajustements <span class="help-muted">(points de passage, retouches GPX
-        Studio)</span>. Vos <strong>points de passage</strong> suivent : un lieu retiré, et
+        leurs ajustements <span class="help-muted">(points de passage)</span>. Vos <strong>points de passage</strong> suivent : un lieu retiré, et
         les points de ses deux passages passent au nouveau passage ; un lieu ajouté, et
         ceux du passage où il s'insère se répartissent avant et après lui.</p>`,
 };
@@ -300,8 +299,7 @@ export const HELP_WAYPOINT = {
         <p>BRouter n'a pas trouvé de chemin pour <strong>un passage</strong> : il le laisse
         en <strong>ligne droite</strong>.</p>
         <p>Ajoutez un <strong>point de passage</strong> <span class="help-muted">(« Itinéraire »
-        → cliquer sur le tracé)</span> pour le guider, ou affinez dans
-        <strong>GPX Studio</strong>.</p>`,
+        → cliquer sur le tracé)</span> pour le guider.</p>`,
 };
 
 /* === PANNEAU GLOBAL — le guide « Créer un circuit » (parcours complet) ===
@@ -337,14 +335,20 @@ export const GUIDE_CIRCUIT = {
             heading: `2 · Ajouter les lieux`,
             html: `<p><strong>Cliquez un lieu sur la carte</strong> : il rejoint le circuit
                 <span class="help-muted">(« Commençons par le premier lieu »)</span>. Chaque lieu
-                ajouté devient une <strong>étape</strong> numérotée.</p>
+                ajouté devient une <strong>étape</strong> numérotée, là où il allonge le moins la
+                marche. Rangé entre deux étapes, un message le dit, et <strong>« Mettre à la
+                fin »</strong> le déplace.</p>
                 <ul class="help-list">
                     <li><strong>Réordonner</strong> : glissez-déposez une étape
                         <span class="help-muted">(ou les flèches « Monter » / « Descendre »)</span>.</li>
                     <li><strong>Retirer</strong> une étape : <strong>« Retirer du circuit »</strong>
-                        <span class="help-muted">(la corbeille)</span>.</li>
+                        <span class="help-muted">(la corbeille)</span> ; <strong>« Annuler »</strong> la
+                        remet à sa place.</li>
+                    <li><strong>« Boucler »</strong> ajoute le <strong>retour au départ</strong> ;
+                        un second clic le retire.</li>
                     <li>Au passage, Heripia <strong>nomme le circuit tout seul</strong> et met à
-                        jour le <strong>nombre de lieux</strong> et la <strong>distance</strong>.</li>
+                        jour le <strong>nombre de lieux</strong> et la <strong>distance</strong>,
+                        <strong>à vol d'oiseau</strong> tant que l'itinéraire n'est pas tracé.</li>
                 </ul>`,
         },
         {
@@ -367,8 +371,8 @@ export const GUIDE_CIRCUIT = {
         },
         {
             heading: `4 · Tracer l'itinéraire`,
-            html: `<p>Dès <strong>2 lieux</strong>, le bouton <strong>« Tracer l'itinéraire »</strong>
-                apparaît.</p>
+            html: `<p>Dès <strong>2 lieux</strong>, le bouton <strong>« Tracer »</strong>
+                s'allume.</p>
                 <p>Heripia route le circuit avec <strong>BRouter</strong>, qui <strong>suit les
                 chemins piétons</strong> : il transforme le trait « à vol d'oiseau » en
                 <strong>trace réellement marchable</strong>.</p>
@@ -429,8 +433,7 @@ export const GUIDE_CIRCUIT = {
                         les points et la distance. Tant que vous ne changez rien, le bouton dit
                         <strong>« Rien à enregistrer »</strong> et le tracé enregistré reste tel
                         quel <span class="help-muted">(« Fermer » referme le panneau)</span>.
-                        Enregistrer remplace le tracé par le nouveau calcul : une retouche GPX
-                        Studio est alors perdue.</li>
+                        Enregistrer remplace le tracé par le nouveau calcul.</li>
                     <li>Le tracé passe par les points <strong>dans l'ordre du parcours</strong> :
                         un point se range selon l'endroit du tracé où vous cliquez, et le garde
                         quand vous le déplacez <span class="help-muted">(pratique pour faire le
@@ -452,9 +455,9 @@ export const GUIDE_CIRCUIT = {
                         est un passage que BRouter n'a pas su tracer — il reste en ligne droite.
                         Ajoutez-y un <strong>point de passage</strong> dans « Itinéraire » pour le
                         guider.</li>
-                    <li><strong>« Re-tracer l'itinéraire »</strong> : si vous changez les lieux après
+                    <li><strong>« Retracer »</strong> : si vous changez les lieux après
                         coup, le tracé est signalé <strong>« séquence modifiée »</strong>
-                        <span class="help-muted">(« Tracé à mettre à jour »)</span>. Re-tracez pour
+                        <span class="help-muted">(« Tracé à mettre à jour »)</span>. Retracez pour
                         le remettre à jour : seuls les passages modifiés sont recalculés, avec la
                         même variante <span class="help-muted">(sans « éviter de
                         repasser »)</span>, les autres gardent leurs ajustements. Les points
@@ -469,20 +472,14 @@ export const GUIDE_CIRCUIT = {
                 </ul>`,
         },
         {
-            heading: `6 · Apporter ou afficher une trace existante`,
+            heading: `6 · Afficher une trace existante`,
             html: `<ul class="help-list">
-                    <li><strong>« Importer un GPX »</strong> : apporte une trace GPX
-                        <span class="help-muted">(Wikiloc, GPS…)</span> <strong>comme itinéraire du
-                        circuit</strong>.</li>
-                    <li><strong>« Calque de référence »</strong> : ajoute une trace GPX <strong>en
-                        fond, comme guide visuel</strong> <span class="help-muted">(jusqu'à 4, une
+                    <li><strong>« Calque »</strong>, dans le panneau <strong>« Itinéraire »</strong> :
+                        ajoute une trace GPX <span class="help-muted">(Wikiloc, GPS…)</span>
+                        <strong>en fond, comme guide visuel</strong> <span class="help-muted">(jusqu'à 4, une
                         couleur chacune ; l'œil les affiche ou les masque, la croix les
                         retire)</span>. Elles <strong>n'entrent pas</strong> dans le tracé — elles
                         vous servent juste de repères.</li>
-                    <li><strong>« Boucler le circuit »</strong> : ajoute le <strong>premier lieu en
-                        dernière étape</strong> (retour au départ).</li>
-                    <li><strong>« Affiner dans GPX Studio »</strong> : outil externe, pour les montages
-                        spéciaux <span class="help-muted">(option, pas une obligation)</span>.</li>
                 </ul>`,
         },
         {
@@ -490,10 +487,11 @@ export const GUIDE_CIRCUIT = {
             html: `<ul class="help-list">
                     <li><strong>Brouillon auto-sauvegardé</strong> en continu → le circuit vit dans
                         <strong>Mes Circuits</strong>.</li>
-                    <li><strong>« Exporter le GPX »</strong> : crée un <strong>fichier .gpx</strong> sur
-                        votre disque <span class="help-muted">(sauvegarde ou partage)</span>, en dehors
-                        d'Heripia.</li>
-                    <li><strong>« Vider le brouillon »</strong> : repartir de zéro.</li>
+                    <li>Sous les étapes, <strong>« Supprimer ce brouillon »</strong> efface la liste.
+                        Sur un circuit enregistré : <strong>« Abandonner les changements »</strong>, ou
+                        <strong>« Fermer ce circuit »</strong> si tout est enregistré.</li>
+                    <li><strong>« Télécharger GPX »</strong>, une fois le circuit fermé puis rouvert
+                        depuis Mes Circuits : un <strong>fichier .gpx</strong> de l'itinéraire tracé.</li>
                 </ul>
                 <p class="help-muted">Vos circuits sont enregistrés <strong>sur cet appareil</strong>. Pour
                 les retrouver sur vos autres appareils et ne pas les perdre, <strong>reliez Heripia
@@ -502,7 +500,7 @@ export const GUIDE_CIRCUIT = {
         },
     ],
     footnote: `Astuce : posez d'abord tous les lieux dans l'ordre, puis <strong>tracez à la
-        fin</strong>. Vous pourrez toujours réordonner et <strong>re-tracer</strong>.`,
+        fin</strong>. Vous pourrez toujours réordonner et <strong>retracer</strong>.`,
 };
 
 // ============================================================================

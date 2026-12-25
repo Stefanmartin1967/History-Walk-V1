@@ -246,17 +246,21 @@ export function updateCircuitHeader(data) {
     // 3. Breadcrumb : zone · n POI · X km
     const zoneText = document.getElementById('cp-zone-text');
     const zoneSep = document.getElementById('cp-zone-sep');
-    const zoneName = data.zoneName || '';
+    // En création : « 7 lieux · 4,2 km à vol d'oiseau », sans la zone, comme sur le téléphone.
+    const zoneName = isConsult ? data.zoneName || '' : '';
     if (zoneText) {
         zoneText.textContent = zoneName;
         if (zoneSep) zoneSep.hidden = !zoneName;
     }
     if (DOM.circuitPoiCount) {
-        const n = state.currentCircuit.length;
+        // En création, le retour au départ n'est pas un lieu de plus (comme sur le téléphone).
+        const n = state.currentCircuit.length - (!isConsult && data.looped ? 1 : 0);
         DOM.circuitPoiCount.textContent = `${n} lieu${n > 1 ? 'x' : ''}`;
     }
     if (DOM.circuitDistance) {
-        DOM.circuitDistance.textContent = data.distanceText || '0 km';
+        DOM.circuitDistance.textContent = data.distanceText || '';
+        const sep = document.getElementById('cp-distance-sep');
+        if (sep) sep.hidden = !data.distanceText;
     }
     // Dénivelé positif (D+) — affiché seulement si BRouter l'a renvoyé pour ce
     // circuit (tracé in-app). Sinon masqué (séparateur compris).
@@ -330,27 +334,15 @@ export function updateCircuitHeader(data) {
         btnDelete.classList.toggle('is-hidden', !state.activeCircuitId);
     }
 
+    // 8. Sous les étapes, en création : de quoi en sortir, en toutes lettres.
+    const btnClear = document.getElementById('btn-clear-circuit');
+    if (btnClear) {
+        btnClear.textContent = state.activeCircuitId
+            ? (data.hasChanges ? 'Abandonner les changements' : 'Fermer ce circuit')
+            : state.currentCircuit.length ? 'Supprimer ce brouillon' : 'Ne plus créer de circuit';
+    }
+
     createIcons({ icons: appIcons });
-}
-
-/**
- * Compat : hook pour la mise à jour des boutons de contrôle.
- * Avec la V2, le show/hide est piloté par CSS data-mode/data-show — donc
- * on n'a plus besoin de gérer manuellement loop/clear/modify, etc.
- * Reste seulement à griser les actions disabled selon l'état.
- */
-export function updateControlButtons(uiState) {
-    // Boucler désactivé si <2 POIs ou >=MAX
-    const btnLoop = document.getElementById('btn-loop-circuit');
-    if (btnLoop) {
-        btnLoop.classList.toggle('is-disabled', uiState.cannotLoop);
-    }
-
-    // Importer GPX désactivé si vide (besoin d'un circuit pour matcher la trace)
-    const btnImport = document.getElementById('btn-import-gpx');
-    if (btnImport) {
-        btnImport.classList.toggle('is-disabled', uiState.isEmpty);
-    }
 }
 
 /**

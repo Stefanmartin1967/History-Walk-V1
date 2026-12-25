@@ -66,10 +66,6 @@ vi.mock('../src/database.js', () => ({
 vi.mock('../src/restore-ui.js', () => ({ confirmRestore: vi.fn(async () => true) }));
 vi.mock('../src/destination-switch.js', () => ({ switchActiveDestination: vi.fn() }));
 
-vi.mock('../src/gpx.js', () => ({
-    processImportedGpx: vi.fn()
-}));
-
 vi.mock('../src/mobile-state.js', () => ({
     isMobileView: vi.fn(() => false)
 }));

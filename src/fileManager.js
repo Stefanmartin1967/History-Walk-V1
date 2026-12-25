@@ -8,7 +8,6 @@ import { saveAppState } from './database.js';
 import { applyRestore } from './restore-apply.js';
 import { confirmRestore } from './restore-ui.js';
 import { switchActiveDestination } from './destination-switch.js';
-import { processImportedGpx } from './gpx.js';
 // Import pour contrôler la vue mobile
 import { isMobileView } from './mobile-state.js';
 import { downloadFile } from './utils.js';
@@ -300,23 +299,6 @@ export async function restoreBackup(json) {
 
 // --- IMPORTS SPÉCIFIQUES ---
 
-export async function handleGpxFileImport(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (state.circuitIdToImportFor) {
-        try {
-            await processImportedGpx(file, state.circuitIdToImportFor);
-        } catch (err) {
-            console.error("Erreur import GPX:", err);
-            showToast("Erreur lors de l'import du GPX.", "error");
-        }
-    } else {
-        showToast("Veuillez sélectionner un circuit avant d'importer un GPX.", "warning");
-    }
-    event.target.value = '';
-}
-
 export function handlePhotoImport(event) {
     const files = Array.from(event.target.files);
     if (!files || files.length === 0) return;
@@ -488,6 +470,5 @@ export function setupFileListeners() {
     const photoLoader = document.getElementById('photo-gps-loader');
     if (photoLoader) photoLoader.addEventListener('change', handlePhotoImport);
 
-    if (DOM.gpxImporter) DOM.gpxImporter.addEventListener('change', handleGpxFileImport);
 }
 

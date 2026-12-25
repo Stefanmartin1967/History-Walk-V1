@@ -3,12 +3,15 @@
 // Rend le « bloc tracé » (#circuit-trace-block) selon l'état du circuit en
 // création/édition. UN seul bouton d'itinéraire contextuel (fusion validée
 // 05/06/2026) :
-//   • < 2 POIs            → rien
-//   • ≥ 2 POIs, pas tracé → CTA « Tracer l'itinéraire » (auto-route BRouter)
+//   • 1 lieu              → « Boucler » et « Tracer », éteints
+//   • ≥ 2 lieux, pas tracé → « Boucler » et « Tracer » (auto-route BRouter)
 //   • tracé réel présent  → carte d'état + « Itinéraire »
-//   • tracé PÉRIMÉ        → la séquence de POIs a changé → « Re-tracer » (le tracé
+//   • tracé PÉRIMÉ        → la séquence de POIs a changé → « Retracer » (le tracé
 //                           est conservé mais signalé « à mettre à jour ») ; ce
 //                           re-tracé est PARTIEL (routeChangedSegments)
+// « Boucler » est à côté du bouton d'itinéraire dans tous ces états. Le menu ⋮
+// ne vient que s'il a quelque chose à dire : étapes changées, ou juste après un
+// re-tracé (Stefan, 25/12/2026).
 //
 // « Tracer » et « Itinéraire » ouvrent le même panneau (circuit-compare.js) :
 // deux variantes calculées SEGMENT PAR SEGMENT, points de passage et drapeaux
@@ -18,17 +21,16 @@
 // droite (échec partiel) → note furet + segment pointillé.
 // Handoff Claude Design 04/06/2026 + modèle cycle de vie du tracé 05/06/2026 ;
 // panneau unique 13/11/2026 (la barre « Édition du tracé » est retirée).
-import { state } from './state.js';
+import { state, MAX_CIRCUIT_POINTS } from './state.js';
 import { routeFor, routeChangedSegments, normalizeRouting, resolveEngine, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
 import { refreshFailOverlay, clearFailOverlay } from './route-fail-overlay.js';
 import { revertDraggedFlags, resyncFlags } from './circuit-flags.js';
 import { openRouteCompare, isComparing, cancelRouteCompare } from './circuit-compare.js';
-import { referenceLayers, importReferenceGpx, removeReferenceLayer, removePreviousTraceLayer, removePreviousTraceUnlessFor, toggleReferenceLayerVisible, hasReferenceLayer, isReferenceVisible, showTraceAsReference } from './circuit-reference-layer.js';
+import { referenceLayers, removeReferenceLayer, removePreviousTraceLayer, removePreviousTraceUnlessFor, toggleReferenceLayerVisible, showTraceAsReference } from './circuit-reference-layer.js';
 import { saveAndExportCircuit } from './circuit-actions.js';
-import { renderCircuitPanel, currentPoiKey } from './circuit.js';
+import { renderCircuitPanel, currentPoiKey, isLooped, toggleLoop } from './circuit.js';
 import { updatePolylines } from './map.js';
 import { showToast } from './toast.js';
-import { eventBus } from './events.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { configureHelp, helpInline } from './help-popover.js';
 import { HELP_TRACER, HELP_CALQUE, HELP_STALE, HELP_WAYPOINT } from './help-content.js';
@@ -95,10 +97,10 @@ export function updateTraceBlock() {
     if (!el) return;
 
     // Le bloc tracé n'a de sens qu'en création / édition.
-    if (!inCreation()) { el.innerHTML = ''; updateRefButton(); return; }
+    if (!inCreation()) { el.innerHTML = ''; return; }
 
-    // Les calques de référence s'affichent dans TOUS les états dès qu'un calque
-    // est chargé (même à 0 POI : ils guident la construction du circuit).
+    // Les calques chargés s'affichent dans TOUS les états ; on en ajoute dans le
+    // panneau « Itinéraire » seulement (Stefan, 25/12/2026).
     const chip = referenceChipHtml();
 
     if (isComparing()) {
@@ -120,38 +122,36 @@ export function updateTraceBlock() {
             </button>` + chip;
     } else if (hasRealTrack()) {
         el.innerHTML = traceStatusHtml() + chip;
-    } else if ((state.currentCircuit ? state.currentCircuit.length : 0) >= 2) {
-        // Le ⋮ surface l'export AVANT le tracé BRouter : sans realTrack, le GPX
-        // retombe sur le vol d'oiseau (régression du retrait du download auto #748,
-        // qui ne laissait l'export que dans l'état tracé). Handlers déjà câblés.
+    } else if (stepCount() >= 1) {
+        const ready = stepCount() >= 2;
         el.innerHTML = `
-            <div class="trace-status-actions">
-                <button class="btn-trace" id="btn-trace" type="button">
-                    <i data-lucide="navigation"></i><span>Tracer l'itinéraire</span>
+            <div class="trace-actions">
+                ${loopHtml()}
+                <button class="btn-trace" id="btn-trace" type="button"${ready ? '' : ' disabled'}>
+                    <i data-lucide="route"></i><span>Tracer</span>
                 </button>
-                ${morePopHtml([MP_EXPORT_RAW, MP_GPX])}
             </div>
             <p class="trace-hint">
                 <i data-lucide="info"></i>
-                <span>BRouter suit les chemins piétons pour transformer le vol d'oiseau en trace marchable.</span>
+                <span>${ready ? "BRouter suit les chemins piétons pour transformer le vol d'oiseau en trace marchable."
+        : 'Ajoutez un deuxième lieu pour pouvoir tracer.'}</span>
             </p>` + chip;
     } else {
-        el.innerHTML = chip; // 0-1 POI : juste le calque s'il est chargé
+        el.innerHTML = chip; // pas de lieu : juste le calque s'il est chargé
     }
     createIcons({ icons: appIcons, root: el });
     attachTraceHelp(el);
-    updateRefButton();
 }
 
-// Synchronise le bouton « Calque » de la barre d'actions : il AJOUTE toujours un
-// calque (17/11/2026) ; teinté tant qu'un calque est affiché.
-function updateRefButton() {
-    const btn = document.getElementById('btn-reference-layer');
-    if (!btn) return;
-    btn.classList.toggle('is-on', isReferenceVisible()); // .cp-act.is-on = teinte brand
-    btn.title = hasReferenceLayer()
-        ? 'Ajouter un calque de référence (GPX guide)'
-        : 'Calque de référence (guide Wikiloc…)';
+const stepCount = () => state.currentCircuit?.length || 0;
+
+// « Boucler » : enfoncé tant que le circuit revient à son départ.
+function loopHtml() {
+    const on = isLooped();
+    const off = !on && (stepCount() < 2 || stepCount() >= MAX_CIRCUIT_POINTS);
+    return `<button class="btn-loop" id="btn-loop-circuit" type="button" aria-pressed="${on}"${off ? ' disabled' : ''}>
+                    <i data-lucide="repeat"></i> Boucler
+                </button>`;
 }
 
 // Pose les « ? » contextuels du bloc tracé selon l'état rendu : chaque ancre
@@ -159,7 +159,7 @@ function updateRefButton() {
 // (le bloc est re-rendu par innerHTML → les boutons sont recréés à chaque fois).
 function attachTraceHelp(el) {
     const hint = el.querySelector('.trace-hint');
-    if (hint) hint.appendChild(helpInline(HELP_TRACER, { size: 'sm' }));
+    if (hint && stepCount() >= 2) hint.appendChild(helpInline(HELP_TRACER, { size: 'sm' }));
 
     const stalePill = [...el.querySelectorAll('.trace-pill')]
         .find(p => /séquence modifiée/i.test(p.textContent || ''));
@@ -172,11 +172,10 @@ function attachTraceHelp(el) {
     if (lcTxt) lcTxt.appendChild(helpInline(HELP_CALQUE, { size: 'sm' }));
 }
 
-// Menu « Plus » (⋮) — items = [{act,icon,t,d} | {sep:true}].
+// Menu « Plus » (⋮) — items = [{act,icon,t,d}] ; aucun, pas de menu.
 function morePopHtml(items) {
-    const rows = items.map(it => it.sep
-        ? '<div class="mp-sep"></div>'
-        : `<button class="mp-item" type="button" data-act="${it.act}"><i data-lucide="${it.icon}"></i>` +
+    if (!items.length) return '';
+    const rows = items.map(it => `<button class="mp-item" type="button" data-act="${it.act}"><i data-lucide="${it.icon}"></i>` +
           `<span><span class="mp-t">${it.t}</span><span class="mp-d">${it.d}</span></span></button>`).join('');
     return `
         <div class="trace-more">
@@ -185,18 +184,13 @@ function morePopHtml(items) {
         </div>`;
 }
 
-const MP_GPX = { act: 'gpx', icon: 'external-link', t: 'Affiner dans GPX Studio', d: "Repli : montages spéciaux dans l'outil externe" };
-const MP_EXPORT = { act: 'export', icon: 'download', t: 'Exporter le GPX', d: 'Fichier .gpx du tracé réel' };
-// Variante pré-tracé : sans realTrack, l'export retombe sur le vol d'oiseau
-// (lignes droites entre les lieux) — cf. ui-circuit-editor 'request-export-gpx'.
-const MP_EXPORT_RAW = { act: 'export', icon: 'download', t: 'Exporter le GPX', d: "Vol d'oiseau (avant le tracé BRouter)" };
 // Tracé périmé : le panneau, en plus du re-tracé partiel. Il recalcule tous les
 // passages (plus de « Tout re-tracer » à part : c'était le même geste).
 const MP_OPEN = { act: 'open', icon: 'route', t: 'Itinéraire', d: 'Recalcule tous les passages : variantes, points de passage' };
 const MP_UNDO = { act: 'undo', icon: 'rotate-ccw', t: 'Revenir au tracé précédent', d: 'Annule le dernier re-tracé' };
-// En tête du menu, seulement juste après un re-tracé.
+// Seulement juste après un re-tracé.
 function undoItems() {
-    return canUndoRetrace() ? [MP_UNDO, { sep: true }] : [];
+    return canUndoRetrace() ? [MP_UNDO] : [];
 }
 
 const escHtml = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -234,14 +228,15 @@ function traceStatusHtml() {
                 <div class="trace-status-ico"><i data-lucide="alert-triangle"></i></div>
                 <div class="trace-status-txt">
                     <h4>Tracé à mettre à jour <span class="trace-pill">séquence modifiée</span></h4>
-                    <p>La liste des lieux a changé — re-tracez : seuls les passages modifiés seront recalculés.</p>
+                    <p>La liste des lieux a changé — retracez : seuls les passages modifiés seront recalculés.</p>
                 </div>
             </div>
             <div class="trace-status-actions">
+                ${loopHtml()}
                 <button class="btn-adjust" id="btn-retrace-stale" type="button">
-                    <i data-lucide="repeat"></i> Re-tracer l'itinéraire
+                    <i data-lucide="route"></i> Retracer
                 </button>
-                ${morePopHtml([...undoItems(), MP_OPEN, { sep: true }, MP_GPX, MP_EXPORT])}
+                ${morePopHtml([MP_OPEN, ...undoItems()])}
             </div>
         </div>`;
     }
@@ -263,10 +258,11 @@ function traceStatusHtml() {
                 </div>
             </div>
             <div class="trace-status-actions">
+                ${loopHtml()}
                 <button class="btn-adjust" id="btn-adjust" type="button">
                     <i data-lucide="route"></i> Itinéraire
                 </button>
-                ${morePopHtml([...undoItems(), MP_GPX, MP_EXPORT])}
+                ${morePopHtml(undoItems())}
             </div>
         </div>
         ${warn ? failNote() : ''}${phoneHintHtml()}`;
@@ -342,10 +338,9 @@ function failNote() {
             <img class="furet-mini" src="icons/icon-512-maskable.png" alt="">
             <div class="fn-body">
                 <h5>Un passage est resté en ligne droite</h5>
-                <p>BRouter n'a pas pu tracer un segment — il reste en ligne droite. Ajoutez un point de passage dans « Itinéraire » pour le guider, ou affinez dans GPX Studio.</p>
+                <p>BRouter n'a pas pu tracer un segment — il reste en ligne droite. Ajoutez un point de passage dans « Itinéraire » pour le guider.</p>
                 <div class="fn-actions">
                     <button class="fn-link" type="button" data-act="fix"><i data-lucide="waypoints"></i> Ajouter un point de passage</button>
-                    <button class="fn-link muted" type="button" data-act="gpx"><i data-lucide="external-link"></i> GPX Studio</button>
                 </div>
             </div>
         </div>`;
@@ -553,14 +548,6 @@ function plural(n, one, many) {
     return `${n} ${n > 1 ? many : one}`;
 }
 
-// Ouvre GPX Studio via l'ancre existante (deeplink conditionnel, cf.
-// reference_no_gpx_studio_link) ; repli sur l'URL directe si absente.
-function openGpxStudio() {
-    const a = document.getElementById('btn-open-gpx-studio-consult');
-    if (a) a.click();
-    else window.open('https://gpx.studio/fr/app', '_blank', 'noopener');
-}
-
 // Calques ajoutés, masqués ou retirés : leurs lignes se redessinent (écouteur
 // posé dans initCircuitRoutingUI), et le panneau Itinéraire remesure le suivi.
 const refreshAfterLayers = () => window.dispatchEvent(new CustomEvent('reference-layers:changed'));
@@ -574,6 +561,7 @@ export function initCircuitRoutingUI() {
     if (el) {
         // Délégation : le conteneur est stable, seul son innerHTML est re-rendu.
         el.addEventListener('click', (e) => {
+            if (e.target.closest('#btn-loop-circuit')) { toggleLoop(); return; }
             if (e.target.closest('#btn-trace')) { runTrace(); return; }
             if (e.target.closest('#btn-adjust')) { runTrace(); return; }
             // Tracé périmé : re-tracé PARTIEL direct (mise à jour attendue, rien
@@ -596,23 +584,12 @@ export function initCircuitRoutingUI() {
                 const act = mp.dataset.act;
                 if (act === 'open') runTrace();
                 else if (act === 'undo') undoRetrace();
-                else if (act === 'export') eventBus.emit('request-export-gpx');
-                else if (act === 'gpx') openGpxStudio();
                 return;
             }
             const fn = e.target.closest('.fn-link');
-            if (fn) {
-                if (fn.dataset.act === 'fix') runTrace();
-                else if (fn.dataset.act === 'gpx') openGpxStudio();
-            }
+            if (fn) runTrace();
         });
     }
-    // Bouton « Calque de référence » de la barre d'actions (toujours visible en
-    // création, même à 0 POI) : ajoute un GPX guide. Afficher / masquer et
-    // retirer se font sur la ligne de chaque calque.
-    const refBtn = document.getElementById('btn-reference-layer');
-    if (refBtn) refBtn.addEventListener('click', () => importReferenceGpx(refreshAfterLayers));
-
     // Ferme le menu « Plus » au clic extérieur.
     document.addEventListener('click', (e) => {
         if (!e.target.closest('.trace-more')) closeMorePop();

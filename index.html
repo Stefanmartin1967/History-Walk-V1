@@ -350,8 +350,8 @@
                             <span id="cp-zone-text"></span>
                             <span class="sep" id="cp-zone-sep" hidden>·</span>
                             <span id="circuit-poi-count">0 lieu</span>
-                            <span class="sep">·</span>
-                            <span id="circuit-distance">0 km</span>
+                            <span class="sep" id="cp-distance-sep" hidden>·</span>
+                            <span id="circuit-distance"></span>
                             <span class="sep" id="cp-denivele-sep" hidden>·</span>
                             <span id="circuit-denivele" hidden></span>
                         </div>
@@ -408,38 +408,18 @@
                     <!-- 4bis. BLOC TRACÉ (routing in-app BRouter, rendu par ui-circuit-routing.js) -->
                     <div class="trace-block" id="circuit-trace-block" data-show="create"></div>
 
-                    <!-- 5. TOP BAR ACTIONS -->
-                    <div class="circuit-actions" id="circuit-actions">
-                        <!-- Boucler (création) -->
-                        <button class="cp-act" id="btn-loop-circuit" title="Boucler le circuit" data-show="create"><i data-lucide="repeat"></i></button>
-                        <!-- Importer GPX (création) -->
-                        <button class="cp-act" id="btn-import-gpx" title="Importer un GPX" data-show="create"><i data-lucide="upload-cloud"></i></button>
-                        <!-- Calque de référence (création) : GPX guide en fond (Wikiloc…), n'entre pas dans le tracé -->
-                        <button class="cp-act" id="btn-reference-layer" title="Calque de référence (guide Wikiloc…)" data-show="create"><i data-lucide="layers"></i></button>
-                        <!-- GPX Studio (création) RETIRÉ 07/06/2026 : doublon avec « Affiner dans
-                             GPX Studio » du menu ⋮ du bloc tracé (openGpxStudio). En consultation,
-                             l'accès reste via #btn-open-gpx-studio-consult ci-dessous. -->
-                        <!-- Export GPX (création) RETIRÉ 07/06/2026 : doublon avec « Exporter
-                             le GPX » du menu ⋮ du bloc tracé. Consult : #btn-download-gpx. -->
+                    <!-- 5. ACTIONS (consultation) : en création, tout est dans le bloc tracé -->
+                    <div class="circuit-actions" id="circuit-actions" data-show="consult">
                         <!-- Partager (consultation) -->
                         <button class="cp-act" id="btn-share-circuit" title="Partager" data-show="consult"><i data-lucide="share-2"></i></button>
                         <!-- Télécharger GPX (consultation) -->
                         <button class="cp-act" id="btn-download-gpx" title="Télécharger GPX" data-show="consult"><i data-lucide="download"></i></button>
-                        <!-- Ouvrir dans GPX Studio (consultation, conditionnel vol d'oiseau)
-                             Visible uniquement si le circuit n'a PAS de realTrack (= vol d'oiseau
-                             à router). Toggle is-hidden depuis ui-circuit-page-events.js sur
-                             circuit:updated. PR 5/5 chantier drapeaux v2 (remet le lien
-                             disparu d'une refonte antérieure, cf. reference_no_gpx_studio_link). -->
-                        <a class="cp-act is-hidden" id="btn-open-gpx-studio-consult" href="https://gpx.studio/fr/app" target="_blank" rel="noopener" title="Ouvrir GPX Studio" data-show="consult"><i data-lucide="external-link"></i></a>
-                        <span class="cp-act-divider" data-show="create"></span>
                         <!-- Modifier (consultation perso) -->
                         <button class="cp-act" id="btn-modify-circuit" title="Modifier le circuit" data-show="consult-perso"><i data-lucide="edit-3"></i></button>
                         <!-- Marquer fait (consultation) -->
                         <button class="cp-act" id="btn-mark-done" title="Marquer comme fait" data-show="consult"><i data-lucide="check-circle-2"></i></button>
                         <!-- Cacher ce circuit du listing (consultation, toggle Cacher/Réafficher) -->
                         <button class="cp-act" id="btn-mask-listing" title="Cacher ce circuit" data-show="consult"><i data-lucide="eye-off"></i></button>
-                        <!-- Vider brouillon (création, danger) -->
-                        <button class="cp-act danger" id="btn-clear-circuit" title="Vider le brouillon" data-show="create"><i data-lucide="eraser"></i></button>
                         <!-- Supprimer définitivement (consultation perso, danger) -->
                         <button class="cp-act danger" id="btn-delete-active-circuit" title="Supprimer ce circuit" data-show="consult-perso"><i data-lucide="trash-2"></i></button>
                     </div>
@@ -448,6 +428,9 @@
                     <div class="circuit-timeline" id="circuit-steps-list">
                         <!-- Rendu dynamique par circuit-view.js / ui-circuit-page.js -->
                     </div>
+
+                    <!-- 7. SORTIR DE LA CRÉATION, sous les étapes (libellé : circuit-view.js) -->
+                    <div class="cp-drop" data-show="create"><button class="cp-drop-btn" id="btn-clear-circuit" type="button">Supprimer ce brouillon</button></div>
 
                 </div>
             </div>
@@ -517,7 +500,6 @@
         <textarea id="editor-textarea"></textarea>
     </div>
 
-    <input type="file" id="gpx-importer" accept=".gpx" class="is-hidden">
     <input type="file" id="destination-loader" class="is-hidden">
     <div id="loader-overlay" class="loader-overlay is-hidden">
         <div class="loader-box">

@@ -37,11 +37,13 @@ vierge et passe la carte en **mode création**.
 
 ### 2 · Ajouter les lieux
 **Cliquez un lieu sur la carte** : il rejoint le circuit *(« Commençons par le premier
-lieu »)*. Chaque lieu ajouté devient une **étape** numérotée.
+lieu »)*. Chaque lieu ajouté devient une **étape** numérotée, là où il allonge le moins la
+marche. Rangé entre deux étapes, un message le dit, et **« Mettre à la fin »** le déplace.
 - **Réordonner** : glissez-déposez une étape *(ou les flèches « Monter » / « Descendre »)*.
-- **Retirer** une étape : **« Retirer du circuit »** (la corbeille).
+- **Retirer** une étape : **« Retirer du circuit »** (la corbeille) ; **« Annuler »** la remet à sa place.
+- **« Boucler »** ajoute le **retour au départ** ; un second clic le retire.
 - Au passage, Heripia **nomme le circuit tout seul** et met à jour le **nombre de lieux**
-  et la **distance** *(voir l'étape 3)*.
+  et la **distance**, **à vol d'oiseau** tant que l'itinéraire n'est pas tracé.
 
 ### 3 · Personnaliser le nom, décrire
 - **Nom automatique** : Heripia nomme le circuit d'après vos lieux et le **met à jour à
@@ -57,7 +59,7 @@ lieu »)*. Chaque lieu ajouté devient une **étape** numérotée.
 Tout est enregistré à la saisie.
 
 ### 4 · Tracer l'itinéraire
-Dès **2 lieux**, le bouton **« Tracer l'itinéraire »** apparaît.
+Dès **2 lieux**, le bouton **« Tracer »** s'allume.
 - Heripia route le circuit avec **BRouter**, qui **suit les chemins piétons** : il
   transforme le trait « à vol d'oiseau » en **trace réellement marchable**.
 - Le panneau **« Itinéraire »** s'ouvre à gauche de la carte avec deux
@@ -99,8 +101,7 @@ Dès **2 lieux**, le bouton **« Tracer l'itinéraire »** apparaît.
   passant par vos points de passage ; une ligne **« Enregistré : »** rappelle la variante,
   la force, les points et la distance. Tant que vous ne changez rien, le bouton dit
   **« Rien à enregistrer »** et le tracé enregistré reste tel quel *(« Fermer » referme
-  le panneau)*. Enregistrer remplace le tracé par le nouveau calcul : une retouche GPX
-  Studio est alors perdue.
+  le panneau)*. Enregistrer remplace le tracé par le nouveau calcul.
 - Le tracé passe par les points **dans l'ordre du parcours** : un point se range selon
   l'endroit du tracé où vous cliquez, et le garde quand vous le déplacez *(pratique pour
   faire le tour d'un parc ou d'un terril : cliquez sur le tracé, puis glissez le point sur
@@ -116,8 +117,8 @@ Dès **2 lieux**, le bouton **« Tracer l'itinéraire »** apparaît.
 - **« Tracé presque complet »** : un **segment droit** est un passage que BRouter n'a
   pas su tracer — il reste en **ligne droite**. Ajoutez-y un **point de passage** dans
   « Itinéraire » pour le guider.
-- **« Re-tracer l'itinéraire »** : si vous changez les lieux après coup, le tracé est
-  signalé **« séquence modifiée »** *(« Tracé à mettre à jour »)*. Re-tracez pour le
+- **« Retracer »** : si vous changez les lieux après coup, le tracé est
+  signalé **« séquence modifiée »** *(« Tracé à mettre à jour »)*. Retracez pour le
   remettre à jour : seuls les passages modifiés sont recalculés, avec la même variante
   *(sans « éviter de repasser »)*. Les points de passage suivent : ceux d'un lieu retiré
   passent au nouveau passage, ceux du passage où un lieu s'insère se répartissent avant
@@ -125,28 +126,23 @@ Dès **2 lieux**, le bouton **« Tracer l'itinéraire »** apparaît.
 - **« Revenir au tracé précédent »** *(menu ⋮, juste après un re-tracé)* : rétablit le
   tracé d'avant, points de passage et variante compris.
 
-### 6 · Apporter ou afficher une trace existante
-- **« Importer un GPX »** : apporte une trace GPX *(Wikiloc, GPS…)* **comme itinéraire
-  du circuit**.
-- **« Calque de référence »** : ajoute une trace GPX **en fond, comme guide visuel**
+### 6 · Afficher une trace existante
+- **« Calque »**, dans le panneau **« Itinéraire »** : ajoute une trace GPX *(Wikiloc, GPS…)* **en fond, comme guide visuel**
   *(jusqu'à 4, une couleur chacune ; l'œil les affiche ou les masque, la croix les retire)*.
   Elles **n'entrent pas** dans le tracé — elles vous servent juste de repères.
-- **« Boucler le circuit »** : ajoute le **premier lieu en dernière étape** (retour au
-  départ).
-- **« Affiner dans GPX Studio »** : outil externe, pour les montages spéciaux *(option,
-  pas une obligation)*.
 
 ### 7 · Enregistrer et retrouver le circuit
 - **Brouillon auto-sauvegardé** en continu → le circuit vit dans **Mes Circuits**.
-- **« Exporter le GPX »** : crée un **fichier .gpx** sur votre disque *(sauvegarde ou
-  partage)*, en dehors d'Heripia.
-- **« Vider le brouillon »** : repartir de zéro.
+- Sous les étapes, **« Supprimer ce brouillon »** efface la liste. Sur un circuit enregistré :
+  **« Abandonner les changements »**, ou **« Fermer ce circuit »** si tout est enregistré.
+- **« Télécharger GPX »**, une fois le circuit fermé puis rouvert depuis Mes Circuits : un
+  **fichier .gpx** de l'itinéraire tracé.
 
 *Vos circuits restent **sur cet appareil**. Pour les emporter sur un autre appareil ou ne
 pas les perdre, **sauvegardez vos données** depuis **Mon Espace**.*
 
 **Astuce :** posez d'abord tous les lieux dans l'ordre, puis **tracez à la fin**. Vous
-pourrez toujours réordonner et **re-tracer**.
+pourrez toujours réordonner et **retracer**.
 
 ---
 
@@ -171,12 +167,12 @@ changement → ré-attachés à chaque rendu).
 **« ? » À mettre à jour** — sur la pastille « séquence modifiée »
 > **Tracé à mettre à jour** — Vous avez **changé les lieux** (ajout, retrait ou ordre)
 > depuis le dernier tracé. Le tracé affiché ne correspond **plus** à la liste actuelle →
-> cliquez **« Re-tracer l'itinéraire »**.
+> cliquez **« Retracer »**.
 
 **« ? » Segment droit** — sur la note « Un passage est resté en ligne droite »
 > **Segment en ligne droite** — BRouter n'a pas trouvé de chemin pour **un passage** : il
 > le laisse en **ligne droite**. Ajoutez un **point de passage** (« Itinéraire »
-> → cliquer sur le tracé) pour le guider, ou affinez dans **GPX Studio**.
+> → cliquer sur le tracé) pour le guider.
 
 *(Le panneau global « ? » de la toolbar Mes Circuits ouvre le guide complet, § ci-dessus.)*
 
@@ -206,12 +202,11 @@ textarea « Décrivez ce circuit… » (`initDescriptionEdit` ; aussi en consult
 « Cliquez sur un lieu de la carte pour l'ajouter au circuit. Vous pourrez réordonner les
 étapes par glisser-déposer. » · en-tête « Étapes » + « N POIs ».
 
-**Bloc tracé** (`src/ui-circuit-routing.js`) : « Tracer l'itinéraire » · hint « BRouter suit
+**Bloc tracé** (`src/ui-circuit-routing.js`) : « Boucler » · « Tracer » · hint « BRouter suit
 les chemins piétons pour transformer le vol d'oiseau en trace marchable. » · spinner
 « BRouter calcule l'itinéraire… » · « Itinéraire tracé » / pastille « Tracé réel » ·
-« Itinéraire » · menu « Plus » : « Revenir au tracé précédent », « Affiner dans GPX
-Studio », « Exporter le GPX » · périmé : « Tracé à mettre à jour » / « séquence modifiée »,
-« Re-tracer l'itinéraire », menu « Itinéraire » ·
+« Itinéraire » · menu « Plus » : « Revenir au tracé précédent » (juste après un re-tracé) · périmé : « Tracé à mettre à jour » / « séquence modifiée »,
+« Retracer », menu « Itinéraire » ·
 échec partiel : « Tracé presque complet » / « N segments droits » + note furet « Un passage
 est resté en ligne droite » / « Ajouter un point de passage ».
 
@@ -229,16 +224,13 @@ BRouter de ce PC » ou « brouter.de · BRouter de ce PC indisponible, repris d�
 « Enregistrer avec Direct / Chemins » · rouvert sur un circuit tracé : « Enregistré : » (variante · force · N points · km), « Rien à enregistrer » / « Fermer » tant que rien n'a changé · « Abandonner les changements ? » (points ou drapeaux touchés). Carte d'état pendant la comparaison : « Itinéraire en
 cours » / « 2 variantes » / « Posez vos points, comparez, puis enregistrez. »
 
-**Barre d'actions** (`index.html` ~338-369, handlers `src/ui-circuit-editor.js`) :
-« Boucler le circuit » (ajoute le 1ᵉʳ lieu à la fin) · « Importer un GPX » (trace réelle du
-circuit ; en création, peut créer le circuit depuis la trace) · « Calque de référence (guide
-Wikiloc…) » / « Ajouter un calque de référence (GPX guide) » (guides visuels, jusqu'à 4,
-n'entrent pas dans le tracé ; lignes « Calque(s) de référence » avec Masquer / Afficher et Retirer) · « Ouvrir GPX Studio » · « Exporter le
-GPX » · « Vider le brouillon ».
+**Sous les étapes** (`#btn-clear-circuit`, libellé `circuit-view.js`) : « Ne plus créer de
+circuit » (0 lieu) / « Supprimer ce brouillon » / « Abandonner les changements » / « Fermer ce
+circuit ».
 
 **Modules** : `ui-circuit-list.js` (toolbar Mes Circuits + bouton Nouveau) ·
 `circuit.js` (orchestration) · `circuit-view.js` (timeline + header + formulaire) ·
 `ui-circuit-routing.js` (bloc tracé) · `circuit-routing.js` (BRouter) ·
 `circuit-focus.js` (édition du tracé, points de passage) ·
 `circuit-reference-layer.js` (calque) · `circuit-actions.js` (sauvegarde) ·
-`ui-circuit-editor.js` (boucler / importer / exporter).
+`ui-circuit-editor.js` (description / suppression / modifier).

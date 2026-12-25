@@ -38,7 +38,7 @@ export function initCircuitPageEvents() {
     initMarkDone();
     initMaskListing();
     initDownloadGpx();
-    initGpxStudioConsultVisibility();
+    updateDownloadGpxVisibility();
     // initModifyCircuit() : déjà branché par ui-circuit-editor.js via convertToDraft()
     initTransportAccordion();
     initTitleEdit();
@@ -52,11 +52,8 @@ export function initCircuitPageEvents() {
     // (chargement de circuit, modification, suppression, mark-done, etc.).
     eventBus.on('circuit:list-updated', updateMarkDoneState);
     eventBus.on('circuit:list-updated', updateMaskListingState);
-    // Bouton « Ouvrir dans GPX Studio » consult : à toggler dès qu'un circuit
-    // change d'état (réel ↔ vol d'oiseau). circuit:updated est aussi émis sur
-    // chaque ajout/retrait de POI mais c'est OK (lecture cheap d'un attribut).
-    eventBus.on('circuit:list-updated', updateGpxStudioConsultVisibility);
-    window.addEventListener('circuit:updated', updateGpxStudioConsultVisibility);
+    eventBus.on('circuit:list-updated', updateDownloadGpxVisibility);
+    window.addEventListener('circuit:updated', updateDownloadGpxVisibility);
 }
 
 /* ============================================================
@@ -162,11 +159,8 @@ function updateMaskListingState() {
 /* ============================================================
    3ter. TÉLÉCHARGER GPX (consultation, A3 — 15/05/2026)
    Câble btn-download-gpx précédemment orphelin. Réutilise
-   generateAndDownloadGPX(gpx.js) qui gère :
-   - Le cas avec realTrack chargé (officiel après loadCircuitById, ou perso)
-   - Le cas « vol d'oiseau » si realTrack absent (rare en consultation car la
-     fiche a chargé la trace via loadCircuitById) : <trkpt> aux vraies coords
-     des POIs, GPX Studio route ensuite (plus de pré-snap routier)
+   generateAndDownloadGPX(gpx.js). Seulement pour un circuit tracé : le GPX en
+   lignes droites ne servait qu'à GPX Studio (retiré le 25/12/2026).
    ============================================================ */
 
 function initDownloadGpx() {
@@ -207,41 +201,9 @@ function initDownloadGpx() {
     });
 }
 
-/* ============================================================
-   3quater. OUVRIR DANS GPX STUDIO (consultation, conditionnel vol d'oiseau)
-   PR 5/5 chantier drapeaux v2 — remet le lien disparu d'une refonte
-   antérieure (cf. reference_no_gpx_studio_link). Visible UNIQUEMENT si le
-   circuit en consultation n'a pas de realTrack (= vol d'oiseau à router).
-   Le bouton est un <a href="https://gpx.studio/fr/app" target="_blank">,
-   pas besoin de handler click — juste toggle de visibilité.
-
-   GPX Studio reste un outil EXTERNE (pas d'intégration logicielle, cf.
-   reference_no_gpx_studio_link). L'admin télécharge son GPX via le bouton
-   voisin « Télécharger GPX » puis le drag-and-drop dans GPX Studio.
-   ============================================================ */
-
-function initGpxStudioConsultVisibility() {
-    // Setup initial : caché par défaut (is-hidden dans le HTML).
-    updateGpxStudioConsultVisibility();
-}
-
-function updateGpxStudioConsultVisibility() {
-    const btn = document.getElementById('btn-open-gpx-studio-consult');
-    if (!btn) return;
-
-    // Visible UNIQUEMENT en consultation d'un circuit actif sans realTrack.
-    // Hors consultation, data-show="consult" + le CSS du panneau circuit
-    // gèrent déjà le hiding via data-mode. Mais on garantit is-hidden si
-    // realTrack présent (cas où data-show="consult" serait actif).
-    let shouldHide = true;
-    if (state.activeCircuitId) {
-        const circuit = getActiveCircuit();
-        // Vol d'oiseau = realTrack absent ou vide → on AFFICHE le bouton.
-        if (circuit && (!circuit.realTrack || circuit.realTrack.length === 0)) {
-            shouldHide = false;
-        }
-    }
-    btn.classList.toggle('is-hidden', shouldHide);
+function updateDownloadGpxVisibility() {
+    const track = getActiveCircuit()?.realTrack;
+    document.getElementById('btn-download-gpx')?.classList.toggle('is-hidden', !(track?.length > 1));
 }
 
 /* ============================================================

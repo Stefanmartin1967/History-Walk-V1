@@ -11,8 +11,7 @@ import { refreshMapMarkers } from './map.js';
 import { populateCircuitsMenu } from './ui-filters.js';
 import { refreshVisitedFromCircuits } from './visited-state.js';
 import { loadCircuitById, clearCircuit, navigatePoiDetails, renderCircuitPanel } from './circuit.js';
-import { setCircuitIdToImportFor, state } from './state.js';
-import { DOM } from './ui-dom.js';
+import { state } from './state.js';
 import { applyFilters } from './data.js';
 
 export function setupEventBusListeners() {
@@ -43,10 +42,6 @@ export function setupEventBusListeners() {
     eventBus.on('circuit:request-load', async (id) => await loadCircuitById(id));
     eventBus.on('circuit:clear', (silent) => clearCircuit(silent));
     eventBus.on('circuit:navigate-poi', (dir) => navigatePoiDetails(dir));
-    eventBus.on('circuit:request-import', (id) => {
-        setCircuitIdToImportFor(id);
-        if (DOM.gpxImporter) DOM.gpxImporter.click();
-    });
     eventBus.on('circuit:list-updated', () => populateCircuitsMenu());
     // Un circuit supprimé (ou restauré) cesse (ou recommence) de rendre ses lieux
     // « visités » : on recalcule, et on rafraîchit la carte seulement si un lieu
