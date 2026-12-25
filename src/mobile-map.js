@@ -829,8 +829,10 @@ function buildPlaces() {
     _onFiltered = (visible) => {
         showPlaces(visible);
         refreshFilterUi();
-        // Sur l'écran d'un circuit, un lieu coché « visité » prend sa coche.
+        // Un lieu marqué « visité » prend son rond vert : sur l'écran d'un
+        // circuit, et dans celui qu'on prépare.
         if (_cs) renderCircuit();
+        else if (isComposing()) { renderMine(); drawMine(); }
         // Les drapeaux ne suivent pas les filtres des lieux ; mais un lieu
         // coché « visité » peut faire d'un circuit un circuit « fait », et la
         // bande, sous la recherche, change le haut de la partie visible.

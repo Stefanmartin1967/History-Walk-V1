@@ -865,7 +865,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     stroke-dasharray: 2 7;
     stroke-linecap: round;
 }
-/* Les lieux numérotés ; coche olive pour un lieu visité (planche 07a). */
+/* Les lieux numérotés ; rond vert pour un lieu visité (step-number.js). */
 .leaflet-marker-icon.mmap-cs-mk {
     box-sizing: border-box;
     display: grid;
@@ -882,10 +882,6 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     border-color: var(--olive-500);
     background: var(--olive-500);
     color: var(--map-start-fg);
-}
-.leaflet-marker-icon.mmap-cs-mk svg {
-    width: 15px;
-    height: 15px;
 }
 
 /* Baissé : le nom et un « Suivre » compact (planche 07c). */

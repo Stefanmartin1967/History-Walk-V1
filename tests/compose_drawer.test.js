@@ -9,7 +9,7 @@ vi.mock('../src/map.js', () => ({ trackRenderer: vi.fn() }));
 vi.mock('../src/data.js', () => ({ getPatrimonialName: (f) => f.name, isCategoryInName: () => false }));
 vi.mock('../src/poi-icons.js', () => ({ getStepCategoryDisplay: () => ({ label: 'Chapelle' }) }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
-vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id }));
+vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id, getPoiProp: (f, k) => f[k] }));
 
 import { mountComposeDrawer, placesLabel, straightNote } from '../src/compose-drawer.js';
 
@@ -71,6 +71,15 @@ describe('passages sans chemin connu', () => {
 });
 
 describe('les étapes', () => {
+    it('un lieu visité garde son numéro, dans un rond vert ; le retour au départ aussi', () => {
+        const seen = [{ ...steps[0], vu: true }, steps[1], steps[2]];
+        drawer.render({ steps: seen, loop: true, canLoop: true, distance: '', trace: { status: 'none' }, showTrace: false });
+        expect(rows().map((r) => [r.querySelector('.cartel-step-num').textContent, r.classList.contains('is-done')]))
+            .toEqual([['1', true], ['2', false], ['3', false]]);
+        expect(rows()[0].querySelector('.cartel-step-num').getAttribute('aria-label')).toBe('1, visité');
+        expect($('.cn-return').classList.contains('is-done')).toBe(true);
+    });
+
     it('une étape touchée montre « Monter » et « Descendre » ; touchée encore, elle se referme', () => {
         rows()[1].querySelector('.cn-main').click();
         expect(document.querySelectorAll('.cn-acts')).toHaveLength(1);

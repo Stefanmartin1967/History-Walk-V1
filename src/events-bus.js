@@ -13,6 +13,8 @@ import { refreshVisitedFromCircuits } from './visited-state.js';
 import { loadCircuitById, clearCircuit, navigatePoiDetails, renderCircuitPanel } from './circuit.js';
 import { state } from './state.js';
 import { applyFilters } from './data.js';
+import { getPoiProp } from './utils.js';
+import { refreshStepsVisited } from './step-number.js';
 
 export function setupEventBusListeners() {
     eventBus.on('data:filtered', (visibleFeatures) => {
@@ -20,6 +22,10 @@ export function setupEventBusListeners() {
         // (mobile-map.js : ses pastilles, l'écran d'un circuit, ses drapeaux).
         if (!isMobileView()) {
             refreshMapMarkers(visibleFeatures);
+            // Un lieu marqué « visité » depuis sa fiche prend son rond vert dans
+            // les étapes (avant le 25/12/2026, il fallait rouvrir le circuit).
+            refreshStepsVisited(document.getElementById('circuit-panel'),
+                (i) => getPoiProp(state.currentCircuit?.[i], 'vu'));
             // Anciens menus dropdown #zonesMenu / #categoriesMenu retirés en
             // PR 3 (refonte topbar). Le panneau de filtres unifié se rafraîchit
             // tout seul via son propre listener data:filtered.

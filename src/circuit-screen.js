@@ -4,8 +4,8 @@
 // planches 07a à 07c.
 //
 // Le circuit s'ouvre sur la carte, sans la quitter :
-//   - sur la carte, son tracé (liseré blanc), ses lieux numérotés (coche pour
-//     un lieu visité) et le drapeau de son départ (createCircuitLayer). Sans
+//   - sur la carte, son tracé (liseré blanc), ses lieux numérotés (rond vert
+//     pour un lieu visité) et le drapeau de son départ (createCircuitLayer). Sans
 //     tracé (copie d'un QR), ses lieux reliés en pointillé ;
 //   - en bas, son tiroir (mountCircuitScreen), aux trois hauteurs du tiroir
 //     des circuits (drawer-gesture.js) :
@@ -46,12 +46,7 @@ import { showConfirm } from './modal.js';
 import { restoreDeletedCircuit } from './circuit-trash-ui.js';
 import { notesOfCircuit, noteRowHtml, bindNoteActions } from './walk-notes-ui.js';
 import { eventBus } from './events.js';
-
-// Icône « check » de Lucide, en ligne : le repère d'un lieu visité se dessine
-// sans passer par createIcons.
-const CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"'
-    + ' stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
-    + ' aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+import { stepNumHtml, stepMarkerIcon } from './step-number.js';
 
 const PHOTO_THUMBS = 3; // vignettes du tiroir remonté (planche 07b)
 
@@ -123,14 +118,6 @@ function flagOf(circuit) {
 
 // ─── SUR LA CARTE ─────────────────────────────────────────────────────────────
 
-function stepIcon(n, done) {
-    return L.divIcon({
-        className: `mmap-cs-mk${done ? ' is-done' : ''}`,
-        html: done ? CHECK_SVG : `<span>${n}</span>`,
-        iconSize: [28, 28],
-    });
-}
-
 /**
  * Le tracé, les lieux numérotés et le drapeau du départ d'un circuit.
  * @param {L.Map} map
@@ -162,7 +149,7 @@ export function createCircuitLayer(map, onStep) {
                 const c = feature?.geometry?.coordinates;
                 if (!c) return;
                 const marker = L.marker([c[1], c[0]], {
-                    icon: stepIcon(i + 1, !!getPoiProp(feature, 'vu')),
+                    icon: stepMarkerIcon(i + 1, !!getPoiProp(feature, 'vu')),
                     title: getPatrimonialName(feature),
                     // Une boucle repasse par son départ : le 1 reste dessus.
                     zIndexOffset: (steps.length - i) * 10,
@@ -328,7 +315,7 @@ export function mountCircuitScreen(host, opts) {
             const showCat = !isCategoryInName(feature, cat.label);
             return `
                 <button type="button" class="cartel-step${visited ? ' is-done' : ''}" data-step="${i}">
-                    <span class="cartel-step-num">${visited ? '<i data-lucide="check"></i>' : i + 1}</span>
+                    ${stepNumHtml(i + 1, visited)}
                     <span class="cartel-step-body">
                         <span class="cartel-step-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</span>
                         ${showCat ? `<span class="cartel-step-cat">${escapeHtml(cat.label)}</span>` : ''}
