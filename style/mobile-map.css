@@ -43,11 +43,11 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
         display: none !important;
     }
     /* Les contrôles Leaflet (zoom, calques) laissent la place à ceux de
-       l'écran ; on zoome au doigt. Seule la mention des sources reste. */
+       l'écran ; on zoome au doigt. Restent la mention des sources et l'échelle. */
     body.mmap-active .leaflet-top {
         display: none !important;
     }
-    body.mmap-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution) {
+    body.mmap-active .leaflet-bottom > .leaflet-control:not(.leaflet-control-attribution):not(.leaflet-control-scale) {
         display: none !important;
     }
     /* Mention des sources : une ligne entre « Nouveau lieu » et l'icône de
@@ -83,6 +83,10 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
        la ligne débordait d'autant et touchait l'icône de position. */
     body.mmap-active .leaflet-left .leaflet-control-attribution {
         margin-left: 0 !important;
+    }
+    /* L'échelle se pose sur la mention des sources et la suit partout. */
+    body.mmap-active .leaflet-bottom.leaflet-left .leaflet-control-scale {
+        margin: 0 0 3px !important;
     }
     body.mmap-active .leaflet-control-attribution.is-open {
         white-space: normal;

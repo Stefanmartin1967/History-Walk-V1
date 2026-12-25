@@ -150,3 +150,23 @@
     background-color: var(--brand-soft) !important;
     color: var(--brand-ink) !important;
 }
+
+/* ===== Échelle (PC et téléphone) =====
+   Elle ne prend ni clic ni geste : on déplace la carte à travers elle. */
+.leaflet-control-scale {
+  pointer-events: none;
+}
+.leaflet-bottom.leaflet-right .leaflet-control-scale {
+  margin: 0 10px 8px 0;
+}
+.leaflet-control-scale-line {
+  padding: 1px 5px 2px;
+  border: 2px solid var(--warm-ink-700);
+  border-top: none;
+  background: var(--map-label-halo);
+  color: var(--warm-ink-700);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: none;
+}
