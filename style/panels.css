@@ -3086,14 +3086,15 @@
    spécificités PC : position relative (actions en overlay) + grille du mode
    création + états de drag Sortable. */
 .cartel-step { position: relative; }
-/* Création : poignée 18px + num + corps. Les actions sont SUPERPOSÉES (position
-   absolue) → pas de colonne dédiée (sinon ~80px réservés en permanence alors que
-   les boutons n'apparaissent qu'au survol → nom comprimé). */
+/* Création : poignée 18px + num + corps + actions. Les actions ont leur colonne :
+   superposées au survol, elles cachaient la fin des noms longs (vu par Stefan,
+   25/12/2026). Monter et Descendre l'un sur l'autre : 50px au lieu de 82. */
 #circuit-panel[data-mode="create"] .cartel-step {
-    grid-template-columns: 18px 34px 1fr;
+    grid-template-columns: 18px 34px minmax(0, 1fr) auto;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 8px 6px 8px 12px;
 }
+#circuit-panel[data-mode="create"] .cartel-step-name { -webkit-line-clamp: 3; }
 
 
 /* Drag handle (création uniquement) */
@@ -3118,24 +3119,21 @@
 
 /* Actions par étape (création) */
 .step-actions {
-    /* Superposées en haut-droite (création) : n'occupent aucune largeur en flux
-       → le nom de l'étape garde toute la place (comme en consultation).
-       Apparaissent au survol, sur un fond pour rester lisibles par-dessus le nom. */
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    transform: translateY(-50%);
+    /* La poubelle toujours visible, comme sur le téléphone ; Monter et Descendre
+       au survol (ou au clavier), leur place gardée : rien ne bouge. */
     display: flex;
     align-items: center;
-    gap: 1px;
-    padding: 2px;
-    border-radius: 9px;
-    background: var(--surface-muted);
-    box-shadow: 0 1px 4px rgba(20, 42, 67, 0.12);
+    gap: 0;
+}
+.sa-moves {
+    display: flex;
+    flex-direction: column;
     opacity: 0;
     transition: opacity 0.15s;
 }
-.cartel-step:hover .step-actions { opacity: 1; }
+.cartel-step:hover .sa-moves,
+.cartel-step:focus-within .sa-moves { opacity: 1; }
+.step-actions .sa-moves .sa-btn { width: 24px; height: 20px; }
 .step-actions .sa-btn {
     width: 26px;
     height: 26px;
@@ -3158,7 +3156,7 @@
     opacity: 0.3;
     pointer-events: none;
 }
-.step-actions .sa-btn svg { width: 13px; height: 13px; }
+.step-actions .sa-btn svg { width: 15px; height: 15px; }
 
 /* État drag-en-cours (Sortable.js) */
 .cartel-step.is-dragging,
