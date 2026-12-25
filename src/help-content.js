@@ -327,8 +327,7 @@ export const GUIDE_CIRCUIT = {
         },
         {
             heading: `1 · Démarrer`,
-            html: `<p>Onglet <strong>Mes Circuits → « Nouveau circuit »</strong> (le
-                <strong>+</strong>). Heripia ouvre un circuit vierge et passe la carte en
+            html: `<p>Onglet <strong>Mes Circuits → « Créer »</strong>. Heripia ouvre un circuit vierge et passe la carte en
                 <strong>mode création</strong>.</p>`,
         },
         {

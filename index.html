@@ -225,6 +225,13 @@
                         data-lucide="settings"></i><span>Outils</span></button>
                 <div class="tools-menu" id="tools-menu-content">
 
+                    <!-- Une nouvelle version attend : montré par app-update.js,
+                         l'annonce ne dure que 10 s (25/12/2026). -->
+                    <button class="tools-menu-item tools-menu-item--attention is-hidden" id="btn-app-update">
+                        <i data-lucide="refresh-cw"></i>
+                        <span class="tools-menu-text">Mettre à jour<span class="tools-menu-sub tools-menu-sub--plain">Une nouvelle version est prête</span></span>
+                    </button>
+
                     <div class="tools-menu-section-title">Voyage</div>
                     <button class="tools-menu-item" id="btn-statistics">
                         <i data-lucide="trophy"></i> Mon Carnet de Voyage
