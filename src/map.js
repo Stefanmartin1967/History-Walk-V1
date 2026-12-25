@@ -200,7 +200,7 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     L.control.scale({
         position: isMobileView() ? 'bottomleft' : 'bottomright',
         imperial: false,
-        maxWidth: 100
+        maxWidth: 150
     }).addTo(map);
 
     // Ajout de la couche par défaut (Voyager — base claire, friendly pour les icônes ocre)

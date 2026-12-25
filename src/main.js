@@ -318,8 +318,11 @@ import { checkUpdatesOnReturn, offerUpdate } from './app-update.js';
 const PWA_BOOT_GRACE_MS = 5000;
 const _pwaBootTime = Date.now();
 
+let _swRegistration = null;
+
 const updateSW = registerSW({
     onRegistered(registration) {
+        _swRegistration = registration;
         // Cold start avec SW déjà en waiting (session précédente l'avait
         // installé sans qu'on click Recharger) → on apply tout de suite.
         if (registration?.waiting) {
@@ -335,7 +338,7 @@ const updateSW = registerSW({
             return;
         }
         // Mid-session → prompt classique avec bouton Recharger.
-        offerUpdate(() => updateSW(true));
+        offerUpdate(() => updateSW(true), _swRegistration?.waiting);
     },
     onOfflineReady() {
         showToast('Application prête hors-ligne.', 'success', 3000);

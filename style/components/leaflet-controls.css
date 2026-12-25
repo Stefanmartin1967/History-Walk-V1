@@ -160,13 +160,13 @@
   margin: 0 10px 8px 0;
 }
 .leaflet-control-scale-line {
-  padding: 1px 5px 2px;
-  border: 2px solid var(--warm-ink-700);
+  padding: 2px 7px 3px;
+  border: 3px solid var(--warm-ink-700);
   border-top: none;
   background: var(--map-label-halo);
   color: var(--warm-ink-700);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.1;
   text-shadow: none;
 }
