@@ -6,6 +6,12 @@
 
 ---
 
+- « CRÉER » UN CIRCUIT, ET LES MISES À JOUR, SUR PC (v3.7.652). Vus par Stefan, 25/12/2026.
+  - Dans « Mes Circuits », le (+) gris devient un bouton « Créer » en couleur, le mot du téléphone.
+  - « Ne plus créer de circuit », « Supprimer ce brouillon », « Abandonner les changements » et « Fermer ce circuit » ramènent à « Mes Circuits ».
+  - Heripia cherche aussi une nouvelle version quand on clique dans sa fenêtre, restée visible à côté d'une autre (au plus une fois par minute).
+  - Le menu Outils garde « Mettre à jour » une fois le bandeau passé ; seul le Menu du téléphone le faisait.
+
 - LES NOMS LONGS DANS LES ÉTAPES, SUR PC (v3.7.651). Vu par Stefan, 25/12/2026 : en créant un circuit, les boutons cachaient la fin du nom au survol.
   - La poubelle est toujours visible à droite, comme sur le téléphone ; Monter et Descendre s'affichent à côté au survol, sans passer sur le nom.
 

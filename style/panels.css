@@ -1368,6 +1368,28 @@
 .mc-tool-btn:hover { border-color: var(--brand); color: var(--brand); }
 .mc-tool-btn.is-active { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-fg); }
 .mc-tool-btn svg { width: 16px; height: 16px; }
+/* « Créer » : le même mot que dans le dock du téléphone, en couleur pleine. Le
+   (+) seul, gris parmi les autres, ne se voyait pas (Stefan, 25/12/2026). */
+.mc-tool-btn--new {
+    width: auto;
+    padding: 0 12px 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--cta-bg);
+    border-color: var(--cta-bg);
+    color: var(--cta-fg);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+/* Panneau étroit et corbeille affichée : le (+) seul, pour laisser lire la
+   recherche (panneau de 430px au plus : --sidebar-width, 30vw). */
+@media (max-width: 1433px) {
+    #mc-toolbar:has(#mc-btn-trash) .mc-tool-btn--new { padding: 0 9px; }
+    #mc-toolbar:has(#mc-btn-trash) .mc-tool-btn--new span { display: none; }
+}
+.mc-tool-btn--new:hover { color: var(--cta-fg); filter: brightness(1.08); }
 .mc-tool-btn .badge-n {
     position: absolute;
     top: -4px;

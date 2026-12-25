@@ -33,6 +33,23 @@ describe('la recherche d\'une nouvelle version', () => {
         expect(update).toHaveBeenCalledTimes(2);
     });
 
+    it('en cliquant dans la fenêtre restée visible, au plus une fois par minute', () => {
+        vi.useFakeTimers();
+        const update = vi.fn(async () => {});
+        u.checkUpdatesOnReturn({ update });
+        const focus = () => window.dispatchEvent(new Event('focus'));
+        focus();
+        expect(update).not.toHaveBeenCalled(); // la page vient de chercher
+        vi.advanceTimersByTime(60_000);
+        focus();
+        focus();
+        expect(update).toHaveBeenCalledTimes(1);
+        vi.advanceTimersByTime(60_000);
+        focus();
+        expect(update).toHaveBeenCalledTimes(2);
+        vi.useRealTimers();
+    });
+
     it('hors ligne : rien ne casse', async () => {
         const update = vi.fn(() => Promise.reject(new Error('offline')));
         u.checkUpdatesOnReturn({ update });
@@ -54,6 +71,17 @@ describe('l\'annonce', () => {
         action.onClick();
         u.applyUpdate();
         expect(apply).toHaveBeenCalledTimes(2);
+    });
+
+    it('le menu Outils du PC montre « Mettre à jour », qui l\'applique', () => {
+        document.body.innerHTML = '<button id="btn-app-update" class="is-hidden"></button>';
+        const apply = vi.fn();
+        u.offerUpdate(apply);
+        const entry = document.getElementById('btn-app-update');
+        expect(entry.classList.contains('is-hidden')).toBe(false);
+        entry.click();
+        expect(apply).toHaveBeenCalledTimes(1);
+        document.body.innerHTML = '';
     });
 
     it('pendant un suivi, elle attend la fin, et ne vient qu\'une fois', () => {

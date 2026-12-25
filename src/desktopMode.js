@@ -413,7 +413,7 @@ export function setupDesktopTools() {
     // PR 6 : le bouton legacy #btn-mode-selection a été supprimé du header.
     // Le passage en mode création se fait désormais uniquement via :
     //   - le choix "Créer mon circuit" de la modale d'accueil (welcome-actions)
-    //   - le bouton + (mc-btn-new) de l'onglet Mes Circuits (émet circuit:create-new)
+    //   - le bouton « Créer » (mc-btn-new) de l'onglet Mes Circuits (émet circuit:create-new)
     // Les filtres topbar restent appliqués automatiquement quand le mode est actif.
 }
 

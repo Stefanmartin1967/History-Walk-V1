@@ -789,12 +789,13 @@ function lostFlags() {
 }
 
 // --- FONCTION POUR VIDER LE BROUILLON (Version Majordome + UI) ---
+/** @returns {Promise<boolean>} false si l'utilisateur a renoncé */
 export async function clearCircuit(withConfirmation = true) {
     // CAS 1 : On consulte un circuit enregistré (Mode Consultation)
     if (state.activeCircuitId) {
         // Des étapes changées et pas enregistrées : on demande. Sinon on "ferme" juste la vue.
         if (withConfirmation && hasUnsavedSteps() && !await showConfirm('Abandonner les changements ?',
-            'Le circuit enregistré reste comme il est.' + lostFlags(), 'Abandonner', 'Continuer', true)) return;
+            'Le circuit enregistré reste comme il est.' + lostFlags(), 'Abandonner', 'Continuer', true)) return false;
         eventBus.emit('circuit:toggle-selection-mode', { force: false }); // Cette fonction ferme déjà le panneau et nettoie la carte
         resetCurrentCircuit();
         setActiveCircuitId(null);
@@ -806,7 +807,7 @@ export async function clearCircuit(withConfirmation = true) {
             const n = new Set(state.currentCircuit.map(getPoiId)).size;
             if (!await showConfirm('Supprimer ce brouillon ?',
                 `Sa liste (${n} lieu${n > 1 ? 'x' : ''}) sera effacée. Les lieux restent sur la carte.` + lostFlags(),
-                'Supprimer', 'Garder', true)) return;
+                'Supprimer', 'Garder', true)) return false;
         }
         resetCurrentCircuit();
         setActiveCircuitId(null);
@@ -831,6 +832,7 @@ export async function clearCircuit(withConfirmation = true) {
 
     renderCircuitPanel();
     notifyCircuitChanged();
+    return true;
 }
 
 export function navigatePoiDetails(direction) {

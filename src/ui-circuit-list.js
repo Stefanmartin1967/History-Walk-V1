@@ -111,8 +111,8 @@ function renderToolbar() {
             <i data-lucide="sliders-horizontal"></i>
             ${n > 0 ? `<span class="badge-n">${n}</span>` : ''}
         </button>
-        <button class="mc-tool-btn" id="mc-btn-new" title="Nouveau circuit" aria-label="Nouveau circuit">
-            <i data-lucide="plus"></i>
+        <button class="mc-tool-btn mc-tool-btn--new" id="mc-btn-new" title="Créer un circuit" aria-label="Créer un circuit">
+            <i data-lucide="plus"></i><span>Créer</span>
         </button>
         ${trashCount > 0 ? `
         <button class="mc-tool-btn" id="mc-btn-trash" title="Corbeille (${trashCount})" aria-label="Corbeille (${trashCount} circuit${trashCount > 1 ? 's' : ''} supprimé${trashCount > 1 ? 's' : ''})">
@@ -127,7 +127,7 @@ function renderToolbar() {
     createIcons({ icons: appIcons, root: toolbar });
 
     // Aide « ? » : deux portes distinctes (cf. discussion 06/06/2026, contre l'option onglets).
-    // - À côté de « Nouveau circuit » → guide ACTION « Créer un circuit » (GUIDE_CIRCUIT).
+    // - À côté de « Créer » → guide ACTION « Créer un circuit » (GUIDE_CIRCUIT).
     // - À l'extrême droite de la toolbar → guide LECTURE/GESTION « Utiliser Mes circuits »
     //   (GUIDE_MES_CIRCUITS). Position extrême pour minimiser le bruit visuel du double « ? ».
     // La toolbar est re-rendue à chaque appel → on ré-insère les boutons à chaque fois.
@@ -138,7 +138,7 @@ function renderToolbar() {
     const generalHelpBtn = helpButton(GUIDE_MES_CIRCUITS, { label: 'Aide : utiliser Mes circuits' });
     // Placé en TÊTE de toolbar : la Search prend l'espace flex au milieu, donc
     // « ? général » se retrouve à l'extrême gauche, séparé du « ? créer un circuit »
-    // (à droite, collé à « Nouveau ») par toute la largeur de la search. Évite le
+    // (à droite, collé à « Créer ») par toute la largeur de la search. Évite le
     // double « ? » collé — cf. discussion 06/06/2026.
     toolbar.insertBefore(generalHelpBtn, toolbar.firstChild);
 
