@@ -25,9 +25,10 @@ describe('CSS de choix de l\'affichage', () => {
         for (const { file, query } of found) {
             expect([MOBILE_LAYOUT_QUERY, DESKTOP_LAYOUT_QUERY], `${file} : ${query}`).toContain(query);
         }
-        // base.css : 2 blocs mobiles + 3 blocs bureau (le bloc mobile de
-        // mobile-follow.css est parti avec l'ancien suivi, PR 8b).
-        expect(found.filter(f => f.query === MOBILE_LAYOUT_QUERY)).toHaveLength(2);
+        // base.css : 3 blocs mobiles (dont les messages, .toast-container) +
+        // 3 blocs bureau (le bloc mobile de mobile-follow.css est parti avec
+        // l'ancien suivi, PR 8b).
+        expect(found.filter(f => f.query === MOBILE_LAYOUT_QUERY)).toHaveLength(3);
         expect(found.filter(f => f.query === DESKTOP_LAYOUT_QUERY)).toHaveLength(3);
     });
 });

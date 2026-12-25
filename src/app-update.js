@@ -16,6 +16,7 @@ import { isFollowActive } from './mobile-state.js';
 
 let _apply = null;       // une version attend : ce qui l'applique et recharge
 let _announced = false;
+let _version = null;     // le service worker en attente, déjà signalé
 
 /** @param {ServiceWorkerRegistration|undefined} registration */
 export function checkUpdatesOnReturn(registration) {
@@ -27,9 +28,17 @@ export function checkUpdatesOnReturn(registration) {
     });
 }
 
-/** Une nouvelle version est prête. @param {() => void} apply l'applique et recharge */
-export function offerUpdate(apply) {
+/**
+ * Une nouvelle version est prête. Trouvée plus d'une minute après l'ouverture,
+ * elle est signalée DEUX fois par workbox-window (« installed », puis
+ * « waiting ») : on ne l'annonce qu'une (deux bandeaux vus le 25/12/2026).
+ * @param {() => void} apply l'applique et recharge
+ * @param {ServiceWorker|null} [version] le service worker en attente
+ */
+export function offerUpdate(apply, version = null) {
     _apply = apply;
+    if (version && version === _version) return;
+    _version = version;
     _announced = false;
     announceUpdate();
 }

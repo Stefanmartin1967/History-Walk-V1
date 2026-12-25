@@ -6,6 +6,11 @@
 
 ---
 
+- UN SEUL BANDEAU « MISE À JOUR » (v3.7.649). Vu par Stefan le 25/12/2026, sur PC et sur le téléphone.
+  - Une version trouvée au retour sur Heripia était signalée deux fois par le navigateur, et annoncée deux fois.
+  - Sur le téléphone, les messages longs ont la même marge des deux côtés ; ils touchaient le bord gauche.
+  - L'échelle de la carte est plus grande : barre plus longue et plus épaisse, chiffres plus gros.
+
 - UNE ÉCHELLE SUR LA CARTE (v3.7.648). Idée de Stefan, 25/12/2026.
   - En mètres ou en kilomètres selon le zoom. Sur PC, en bas à droite de la carte.
   - Sur le téléphone, juste au-dessus de la mention des sources : elle suit le tiroir, l'écran d'un circuit, la création et le suivi.

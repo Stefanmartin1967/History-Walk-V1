@@ -66,6 +66,15 @@ describe('l\'annonce', () => {
         expect(h.toast).toHaveBeenCalledTimes(1);
     });
 
+    it('la même version signalée deux fois ne s\'annonce qu\'une ; une plus récente, de nouveau', () => {
+        const v1 = {};
+        u.offerUpdate(vi.fn(), v1);
+        u.offerUpdate(vi.fn(), v1);
+        expect(h.toast).toHaveBeenCalledTimes(1);
+        u.offerUpdate(vi.fn(), {});
+        expect(h.toast).toHaveBeenCalledTimes(2);
+    });
+
     it('sans nouvelle version, la fin d\'un suivi ne dit rien', () => {
         u.announceUpdate();
         expect(h.toast).not.toHaveBeenCalled();
