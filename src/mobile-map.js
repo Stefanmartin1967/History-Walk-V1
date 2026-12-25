@@ -2383,14 +2383,16 @@ function followBounds() {
     return (visibleBounds(currentCover()) || map.getBounds()).pad(-0.25);
 }
 
-// La mention des sources reste lisible, 8 px au-dessus du tiroir ou de
-// l'aperçu, à côté de l'icône de position (style/mobile-map.css,
-// --mmap-covered). Elle suit le tiroir qu'on tire.
+// L'échelle et la mention des sources, au milieu, entre « Nouveau lieu » et
+// l'icône de position (style/mobile-map.css). Elles suivent le tiroir qu'on tire.
 function watchBottom() {
     if (typeof ResizeObserver === 'undefined') return;
     _bottomObserver = new ResizeObserver(placeAttribution);
     _bottomObserver.observe(_bottom);
 }
+
+const ATTR_INSET = 3;       // px, du bas des boutons au bas de la mention
+const ATTR_UNDER_NOTE = 22; // px, du bas de « Note » au bas de la mention (suivi)
 
 function placeAttribution() {
     if (!_bottom || !map) return;
@@ -2399,32 +2401,25 @@ function placeAttribution() {
     const box = map.getContainer();
     box.style.setProperty('--mmap-covered', `${covered}px`);
     const add = _overlay && _overlay.querySelector('#mmap-add-place');
-    const pos = _overlay && _overlay.querySelector('#mmap-pos');
-    const note = _overlay && _overlay.querySelector('#mmap-fw-note');
-    const shown = (el) => !!(el && el.offsetParent);
-    const boxR = box.getBoundingClientRect();
-    box.style.removeProperty('--mmap-attr-left');
-    box.style.removeProperty('--mmap-attr-right');
-    if (shown(add) && shown(pos) && !shown(note)) {
-        // Entre « Nouveau lieu » et l'icône de position, sur leur ligne, au ras
-        // du tiroir (idée de Stefan, 20/12/2026). Avant, 8 px au-dessus de
-        // « Nouveau lieu » : sur l'écran d'un circuit, en plein sur le tracé
-        // (essai de Monceau, « vraiment perturbant »).
-        const a = add.getBoundingClientRect();
-        const b = pos.getBoundingClientRect();
-        const h = (_attrEl && !_attrEl.classList.contains('is-open') && _attrEl.offsetHeight) || 16;
-        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - a.bottom + (a.height - h) / 2)}px`);
-        box.style.setProperty('--mmap-attr-left', `${Math.round(a.right - boxR.left + 8)}px`);
-        box.style.setProperty('--mmap-attr-right', `${Math.round(boxR.right - b.left + 8)}px`);
-    } else if (shown(add)) {
-        // Pendant le suivi, « Note » est au milieu de la ligne : la mention
-        // passe 8 px au-dessus de « Nouveau lieu », tout en bas de l'écran.
-        box.style.setProperty('--mmap-attr-bottom', `${Math.round(boxR.bottom - add.getBoundingClientRect().top + 8)}px`);
-    } else {
-        // « Nouveau lieu » caché (sous l'aperçu d'un lieu pendant le suivi) :
-        // la mention reprend sa place.
+    const follow = !!_overlay && _overlay.classList.contains('is-follow');
+    box.classList.toggle('mmap-following', follow); // le suivi cache l'échelle
+    // Sous l'aperçu d'un lieu pendant le suivi, seule l'icône de position reste.
+    const btn = [add, _overlay && _overlay.querySelector('#mmap-pos')].find((el) => el && el.offsetParent);
+    if (!btn) {
         box.style.removeProperty('--mmap-attr-bottom');
+        return;
     }
+    const boxR = box.getBoundingClientRect();
+    const a = btn.getBoundingClientRect();
+    // Sur la ligne des boutons, sans dépasser leur hauteur. Pendant le suivi,
+    // « Note » est au milieu : la mention passe dessous, dans la marge ; dépliée,
+    // au-dessus des boutons, qui la cacheraient.
+    let bottom = boxR.bottom - a.bottom + ATTR_INSET;
+    if (follow && btn === add) {
+        const open = !!_attrEl && _attrEl.classList.contains('is-open');
+        bottom = open ? boxR.bottom - a.top + 8 : boxR.bottom - a.bottom - ATTR_UNDER_NOTE;
+    }
+    box.style.setProperty('--mmap-attr-bottom', `${Math.round(bottom)}px`);
 }
 
 // ─── FONDS DE CARTE ───────────────────────────────────────────────────────────
@@ -2441,6 +2436,8 @@ function toggleBaseLayer() {
 
 // Le bouton montre l'autre fond, avec son nom (planches 10a et 10b).
 function refreshLayerButton() {
+    // Textes posés sur la carte : clairs sur le satellite, foncés sur le plan.
+    map?.getContainer().classList.toggle('mmap-sat', getBaseLayerName() === 'satellite');
     const btn = _overlay && _overlay.querySelector('#mmap-layer');
     if (!btn) return;
     const label = otherBase() === 'satellite' ? 'Satellite' : 'Plan';
@@ -2469,6 +2466,7 @@ function bindAttribution() {
         } else if (!e.target.closest('a')) {
             _attrEl.classList.remove('is-open');
         }
+        placeAttribution();
     };
     _attrEl.addEventListener('click', _attrHandler);
 }

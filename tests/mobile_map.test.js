@@ -1330,6 +1330,17 @@ describe('position indisponible', () => {
 });
 
 describe('mention des sources', () => {
+    it('claire sur le satellite, foncée sur le plan', () => {
+        openMap();
+        const sat = () => h.container.classList.contains('mmap-sat');
+        const label = () => $('#mmap-layer').getAttribute('aria-label');
+        expect(sat()).toBe(label() === 'Passer en Plan');
+        const before = sat();
+        $('#mmap-layer').click();
+        expect(sat()).toBe(!before);
+        expect(sat()).toBe(label() === 'Passer en Plan');
+    });
+
     it('un toucher la déplie, un autre (hors de ses liens) la replie', () => {
         h.container.innerHTML = '<div class="leaflet-control-attribution"><a href="#">CARTO</a> contributors</div>';
         openMap();
@@ -2304,6 +2315,8 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect($('#mmap-zoom-in')).toBeNull();
         expect($('#mmap-add-place')).not.toBeNull();
         expect($('#mmap-layer').parentElement.id).toBe('mmap-fw-ctl');
+        // L'échelle s'en va : l'écran donne déjà les distances.
+        expect(h.container.classList.contains('mmap-following')).toBe(true);
         expect(posBtn().classList.contains('is-on')).toBe(true);
         expect(watchCount).toBe(before + 1);
         expect($('.mmap-follow-acq').hidden).toBe(false);

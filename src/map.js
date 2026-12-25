@@ -140,7 +140,7 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     const esriImageryLayer = L.tileLayer(esriImageryUrl, {
         maxNativeZoom: 18,
         maxZoom: 20,
-        attribution: 'Powered by <a href="https://www.esri.com/">Esri</a> | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+        attribution: 'Powered by <a href="https://www.esri.com/">Esri</a><span class="attr-short"> · sources</span><span class="attr-more"> | Sources: Esri, Vantor, Earthstar Geographics, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community</span>',
         crossOrigin: true
     });
     const esriLabelsLayer = L.tileLayer(`https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token=${ESRI_KEY}`, {
@@ -148,7 +148,8 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         zoomOffset: -1,
         maxZoom: 20,
         zIndex: 2, // au-dessus des images
-        attribution: 'Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community',
+        // Ses sources sont dans la mention des images, au-dessus : les deux
+        // couches vont toujours ensemble, et une seule mention se replie.
         crossOrigin: true
     });
     const satelliteLayer = L.layerGroup([esriImageryLayer, esriLabelsLayer]);
@@ -170,7 +171,7 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
         maxNativeZoom: 19, // tuiles Voyager jusqu'à z19, agrandies au-delà (cf. planLayer : évite le grisé à z20)
         maxZoom: 20,
         subdomains: 'abcd',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span class="attr-more"> contributors</span> &copy; <a href="https://carto.com/">CARTO</a>',
         crossOrigin: true
     });
 
@@ -191,7 +192,15 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     // Mention des sources AVANT le premier fond : au changement de fond, Leaflet
     // 1.9 ne retire que la mention des couches ajoutées après elle. Créée après
     // Voyager, la mention de CARTO restait sur tous les fonds (vu le 06/12/2026).
-    L.control.attribution({ position: 'bottomleft' }).addTo(map);
+    // Sur le téléphone, une forme courte (`attr-more` caché, `attr-short` montré,
+    // style/mobile-map.css), dépliée d'un toucher, et sans « Leaflet », que rien
+    // n'exige. Règles relues le 25/12/2026 : OpenStreetMap accepte « ©
+    // OpenStreetMap » ; CARTO veut son nom toujours visible ; Esri veut
+    // « Powered by Esri » visible et accepte des sources à déplier.
+    L.control.attribution({
+        position: 'bottomleft',
+        ...(isMobileView() ? { prefix: false } : {})
+    }).addTo(map);
 
     // Échelle, en mètres et kilomètres seulement. Sur le téléphone, au-dessus de
     // la mention des sources (en bas, Leaflet empile vers le haut), qu'elle suit

@@ -73,7 +73,11 @@ describe('map.js — fonds de carte', () => {
         const imagery = h.tileLayers.find(({ url }) => url.includes('/World_Imagery/'));
         const labels = h.tileLayers.find(({ url }) => url.includes('/arcgis/imagery/labels/'));
         expect(imagery.options).toMatchObject({ maxNativeZoom: 18, maxZoom: 20 });
+        // Une seule mention pour les deux couches : « Powered by Esri » toujours
+        // visible, les noms des sources dépliés d'un toucher sur le téléphone.
         expect(imagery.options.attribution).toContain('Powered by');
+        expect(imagery.options.attribution).toMatch(/<span class="attr-more">.*Vantor.*TomTom.*OpenStreetMap/);
+        expect(labels.options.attribution).toBeUndefined();
         expect(labels.options).toMatchObject({ tileSize: 512, zoomOffset: -1, maxZoom: 20 });
         expect(h.tileLayers.some(({ url }) => url.includes('google.com'))).toBe(false);
     });
