@@ -828,17 +828,20 @@ export const GUIDE_MES_CIRCUITS = {
             html: `<p>Sur téléphone, Heripia s'ouvre sur la <strong>carte</strong>. En bas, la
                 liste des circuits de la partie affichée ; en haut, la recherche d'un lieu par
                 son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
-                <p><strong>Créer votre circuit</strong> : touchez un lieu, puis <strong>« Ajouter
-                au circuit »</strong> <span class="help-muted">(ou « Créer un circuit », dans la
-                liste des circuits)</span>. Vos lieux ajoutés, <strong>« Voir mon circuit »</strong>
-                montre les étapes : glissez-les par la poignée, ou touchez-en une pour la monter, la
-                descendre ou la retirer ; <strong>« Boucler »</strong> ramène au départ. Dès
+                <p><strong>Créer votre circuit</strong> : touchez <strong>« Créer »</strong>, en
+                bas <span class="help-muted">(si un lieu est affiché, il devient le
+                départ)</span>, puis, sur chaque lieu, <strong>« Ajouter au circuit »</strong>.
+                Relevez <strong>« Mon circuit »</strong> pour voir les étapes : glissez-les par la
+                poignée, ou touchez-en une pour la monter ou la descendre ; la poubelle la
+                retire ; <strong>« Boucler »</strong> ramène au départ. Dès
                 <strong>2 lieux</strong>, <strong>« Tracer »</strong> cherche l'itinéraire
                 <span class="help-muted">(il faut du réseau)</span> : choisissez
                 <strong>« Chemins »</strong>, avec moins de routes, ou
                 <strong>« Direct »</strong>, au plus court, changez le nom si vous voulez, puis
-                <strong>« Enregistrer »</strong>. En attendant, votre circuit est gardé, même si
-                vous en ouvrez un autre ou fermez Heripia. Pour changer un de vos circuits
+                <strong>« Enregistrer »</strong>. En attendant, votre brouillon est gardé, même si
+                vous fermez Heripia : la <strong>croix</strong> le met en pause,
+                <strong>« Reprendre »</strong> y revient. Avant le tracé, la distance est
+                <strong>à vol d'oiseau</strong> : à pied, comptez plus. Pour changer un de vos circuits
                 enregistrés, ouvrez-le et touchez <strong>« Modifier »</strong>.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre

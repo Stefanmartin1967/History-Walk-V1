@@ -539,11 +539,12 @@ describe('ouverture', () => {
         expect(icon.iconSize).toEqual([36, 36]);
     });
 
-    it('le dock : quatre boutons, chacun avec son mot ; Carte est l\'écran où l\'on est', () => {
+    it('le dock : quatre boutons, chacun avec son mot ; « Créer » à la place de « Carte »', async () => {
         openMap();
+        await settle();
         const words = [...document.querySelectorAll('.mmap-dock-btn span:not(.mmap-dock-dot)')].map((s) => s.textContent);
-        expect(words.filter(Boolean)).toEqual(['Carte', 'Filtre', 'Note', 'Menu']);
-        expect($('.mmap-dock-btn.is-active').getAttribute('aria-current')).toBe('page');
+        expect(words.filter(Boolean)).toEqual(['Créer', 'Filtre', 'Note', 'Menu']);
+        expect($('.mmap-dock-btn.is-active')).toBeNull();
     });
 
     it('carte indisponible : rien ne s\'ouvre', async () => {
@@ -2165,13 +2166,13 @@ describe('l\'écran d\'un circuit', () => {
         vi.restoreAllMocks();
     });
 
-    it('« ‹ Carte » et « Carte » du dock reviennent avant le circuit, aperçu et tiroir remonté compris', async () => {
+    it('« ‹ Carte » revient avant le circuit, aperçu et tiroir remonté compris', async () => {
         await openCircuitScreen();
         $('#mmap-cs-back').click();
         expect(go).toHaveBeenLastCalledWith(-1);
         csHandle().click();
         stepBtn(0).click();
-        $('#mmap-dock-map').click();
+        $('#mmap-cs-back').click();
         expect(go).toHaveBeenLastCalledWith(-3);
     });
 
@@ -2564,7 +2565,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
         runRafs();
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
         expect($('.pv-name').textContent).toBe('Lieu B'); // l'aperçu revient
-        expect($('#pv-visited').textContent).toContain('Marquer visité');
+        expect($('#pv-visited').textContent).toContain('Visité');
         setHash('#suivi'); // Back suivant : l'aperçu se ferme, le suivi continue
         mm.mobileMapBack();
         expect($('.pv-sheet')).toBeNull();
@@ -2801,14 +2802,14 @@ describe('l\'aperçu, début de la fiche, et son bouton selon le moment (PR 6)',
     const action = () => $('#pv-visited').textContent.trim();
     afterEach(() => { delete navigator.permissions; delete navigator.geolocation.getCurrentPosition; });
 
-    it('on prépare : « À voir » ; la position arrive sur la destination : « Marquer visité »', () => {
+    it('on prépare : « À voir » ; la position arrive sur la destination : « Visité »', () => {
         openMap();
         placeMarker('C').click();
         expect(action()).toBe('À voir');
         expect($('.pv-sheet').classList.contains('can-pull')).toBe(true);
         posBtn().click();
         fix(HOUMT_SOUK);
-        expect(action()).toBe('Marquer visité');
+        expect(action()).toBe('Visité');
         expect(h.pushMobileLevel.mock.calls.filter(([l]) => l === 'sheet')).toHaveLength(1);
     });
 
@@ -2829,7 +2830,7 @@ describe('l\'aperçu, début de la fiche, et son bouton selon le moment (PR 6)',
         await settle();
         await settle();
         expect(read).toHaveBeenCalledTimes(1);
-        expect(action()).toBe('Marquer visité');
+        expect(action()).toBe('Visité');
         expect(puck()).toEqual([]);
         expect(watchCount).toBe(0);
     });
@@ -3147,7 +3148,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
     const KEY = 'monCircuit_djerba';
     const mine = () => $('.mmap-drawer[aria-label="Mon circuit"]');
     const list = () => $('.mmap-drawer[aria-label="Circuits"]');
-    const pill = () => $('.mmap-dr-mine');
+    const dock = () => $('#mmap-dock-make');
     const addBtn = () => $('.cn-add');
     const names = () => [...mine().querySelectorAll('.cn-list .cartel-step-name')].map((s) => s.textContent);
     const peek = () => $('.cn-peek-main').textContent.trim();
@@ -3168,99 +3169,179 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         await settle();
     }
     function add(id) {
+        if (dock().getAttribute('aria-pressed') !== 'true') dock().click();
         placeMarker(id).click();
         addBtn().click();
         setHash('#carte');
         mm.mobileMapBack();
     }
+    const word = () => dock().textContent.trim();
 
-    it('ouvert à tous les visiteurs, comme sur PC', async () => {
+    it('sans rien préparer, l\'aperçu ne parle pas de circuit ; « Créer », pour tous', async () => {
         await open();
-        expect(pill().hidden).toBe(false);
+        expect(word()).toBe('Créer');
         placeMarker('A').click();
-        expect($('#pv-compose').hidden).toBe(false);
+        expect(addBtn()).toBeNull();
+        expect($('#pv-visited')).not.toBeNull();
+        expect($('#pv-fiche').textContent).toBe('Fiche');
     });
 
-    it('« Créer un circuit » : son tiroir baissé attend un premier lieu ; la croix rend la liste', async () => {
+    it('« Créer » : son tiroir baissé attend un premier lieu ; la croix rend la liste, sans rien dire', async () => {
         await open();
-        expect(pill().textContent).toBe('Créer un circuit');
-        pill().click();
+        dock().click();
         expect(list().hidden).toBe(true);
         expect(mine().hidden).toBe(false);
         expect(mine().dataset.height).toBe('low');
         expect(peek()).toContain('Touchez un premier lieu');
-        $('.cn-x').click();
+        expect(dock().classList.contains('is-active')).toBe(true);
+        h.showToast.mockClear();
+        $('.cn-peek [data-pause]').click();
         expect(list().hidden).toBe(false);
         expect(mine().hidden).toBe(true);
-        expect(h.confirm).not.toHaveBeenCalled();
+        expect(word()).toBe('Créer');
+        expect(h.showToast).not.toHaveBeenCalled();
     });
 
-    it('« Ajouter au circuit » : l\'aperçu reste ouvert, dit le rang, et le circuit s\'enregistre', async () => {
+    it('« Créer » depuis l\'aperçu d\'un lieu : il est le départ', async () => {
         await open();
-        placeMarker('A').click();
-        expect(addBtn().classList.contains('is-on')).toBe(false);
-        addBtn().click();
-        expect($('.pv-sheet')).not.toBeNull();
-        expect($('.cn-in').textContent).toContain('Voir mon circuit');
-        expect($('.cn-num').textContent).toBe('1');
-        expect(h.appState[KEY]).toMatchObject({ ids: ['A'], loop: false });
+        placeMarker('B').click();
+        dock().click();
+        expect(go).toHaveBeenLastCalledWith(-1);
         setHash('#carte');
         mm.mobileMapBack();
-        expect(mine().hidden).toBe(false);
+        expect($('.pv-sheet')).toBeNull();
+        expect(names()).toEqual(['Lieu B']);
+        expect(mine().dataset.height).toBe('low');
         expect(peek()).toContain('1 lieu');
-        placeMarker('B').click();
-        expect(addBtn().classList.contains('is-on')).toBe(true);
     });
 
-    // Un seul saut : de deux Back enchaînés, mobile-nav.js ignore le second.
-    function see(jump, hash) {
-        go.mockClear();
-        $('.cn-see').click();
-        expect(go.mock.calls).toEqual([[jump]]);
-        expect(back).not.toHaveBeenCalled();
-        setHash(hash);
+    it('« Créer » depuis l\'étape d\'un circuit : un nouveau circuit part de ce lieu', async () => {
+        h.allCircuits = [screenCircuit('HW-1', ['A', 'B'])];
+        await open();
+        mm.goHomeMap({ circuit: 'HW-1' });
+        await settle();
+        $('.cartel-step[data-step="1"]').click();
+        expect(addBtn()).toBeNull();
+        dock().click();
+        expect(go).toHaveBeenLastCalledWith(-2);
+        setHash('#carte');
         mm.mobileMapBack();
-        expect($('.pv-sheet')).toBeNull();
+        expect(csName()).toBeUndefined();
         expect(mine().hidden).toBe(false);
-        expect(mine().dataset.height).toBe('mid');
-    }
+        expect(h.appState[KEY]).toMatchObject({ ids: ['B'], circuitId: null });
+    });
 
-    it('« Voir mon circuit », dans l\'aperçu : il se ferme et les étapes se montrent', async () => {
+    it('« Créer » depuis le circuit qu\'on vient d\'enregistrer : le tiroir est baissé, pas sur les étapes', async () => {
+        h.allCircuits = [screenCircuit('HW-1', ['A', 'B'])];
+        await open();
+        mm.goHomeMap({ circuit: 'HW-1' });
+        await settle();
+        $('.cartel-step[data-step="1"]').click();
+        dock().click();
+        setHash('#mon-circuit'); // l'entrée des étapes, restée sous le circuit
+        go.mockClear();
+        mm.mobileMapBack();
+        expect(mine().dataset.height).toBe('low');
+        expect(go.mock.calls).toEqual([[-1]]);
+    });
+
+    it('« Ajouter au circuit » : l\'aperçu laisse la place à « Mon circuit », avec la distance', async () => {
         await open();
         add('A');
+        expect(peek()).toMatch(/Mon circuit1 lieu$/);
         placeMarker('B').click();
+        expect($('#pv-visited')).toBeNull();
+        go.mockClear();
         addBtn().click();
+        expect(go.mock.calls).toEqual([[-1]]);
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect($('.pv-sheet')).toBeNull();
+        expect(mine().dataset.height).toBe('low');
+        expect(peek()).toMatch(/2 lieux · \d+,\d km à vol d'oiseau$/);
+        expect(h.appState[KEY]).toMatchObject({ ids: ['A', 'B'], loop: false });
+    });
+
+    it('ajouté depuis les étapes : elles reviennent, sans entrée de plus', async () => {
+        await open();
+        add('A');
+        $('.cn-peek-main').click();
+        setHash('#mon-circuit');
+        placeMarker('B').click();
         h.pushMobileLevel.mockClear();
-        see(-1, '#carte');
-        expect(h.pushMobileLevel).toHaveBeenCalledWith('mon-circuit');
-        // Depuis les étapes : elles reviennent, sans entrée de plus.
-        placeMarker('C').click();
         addBtn().click();
-        h.pushMobileLevel.mockClear();
-        see(-1, '#mon-circuit');
+        setHash('#mon-circuit');
+        mm.mobileMapBack();
+        expect(mine().dataset.height).toBe('mid');
+        expect(names()).toEqual(['Lieu A', 'Lieu B']);
         expect(h.pushMobileLevel).not.toHaveBeenCalled();
     });
 
-    it('« Voir mon circuit » : un lieu venu de la recherche ne la rouvre pas', async () => {
+    // Un seul saut : de deux Back enchaînés, mobile-nav.js ignore le second.
+    it('ajouté depuis la recherche : elle ne se rouvre pas', async () => {
         await open();
         add('A');
         choosePlace('B');
+        go.mockClear();
         addBtn().click();
-        see(-2, '#carte');
+        expect(go.mock.calls).toEqual([[-2]]);
+        expect(back).not.toHaveBeenCalled();
+        setHash('#carte');
+        mm.mobileMapBack();
         expect(isSearching()).toBe(false);
+        expect(mine().hidden).toBe(false);
     });
 
-    it('« Retirer » dans l\'aperçu', async () => {
+    it('un lieu du circuit touché : « Dans le circuit » ; la poubelle le retire, « Annuler » le remet', async () => {
         await open();
         add('A');
         add('B');
         // Son numéro remplace son repère ; touché, il ouvre le même aperçu.
         expect(placeMarker('A')).toBeUndefined();
         h.markers.filter((m) => !m.removed && m.opts?.title === '1. Lieu A').at(-1).click();
-        $('.cn-in .cn-txt').click();
+        expect($('.cn-in').textContent).toBe('1Dans le circuit');
+        h.showToast.mockClear();
+        $('.cn-in .cn-bin').click();
         expect(placeMarker('A')).toBeDefined();
         expect(h.appState[KEY].ids).toEqual(['B']);
         expect(addBtn()).not.toBeNull();
+        const [message, , , action] = h.showToast.mock.calls[0];
+        expect(message).toContain('Lieu A');
+        action.onClick();
+        expect(h.appState[KEY].ids).toEqual(['A', 'B']);
+        expect($('.cn-in').textContent).toBe('1Dans le circuit');
+    });
+
+    it('la croix : la carte redevient propre, « Reprendre » rend les étapes et cadre dessus', async () => {
+        await open();
+        add('A');
+        add('B');
+        h.showToast.mockClear();
+        $('.cn-peek [data-pause]').click();
+        expect(h.showToast.mock.calls[0][0]).toBe('Votre brouillon est gardé.');
+        expect(list().hidden).toBe(false);
+        expect(word()).toBe('Reprendre');
+        placeMarker('A').click(); // son repère est revenu
+        expect(addBtn()).toBeNull();
+        expect($('#pv-visited')).not.toBeNull();
+        h.fitBounds.mockClear();
+        dock().click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(names()).toEqual(['Lieu A', 'Lieu B']); // le lieu affiché n'ajoute rien
+        expect(mine().dataset.height).toBe('mid');
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        expect(word()).toBe('Créer');
+    });
+
+    it('la croix, étapes montrées : leur entrée s\'en va', async () => {
+        await open();
+        add('A');
+        $('.cn-peek-main').click();
+        go.mockClear();
+        $('.cn-head [data-pause]').click();
+        expect(go.mock.calls).toEqual([[-1]]);
+        expect(mine().hidden).toBe(true);
     });
 
     it('ouvrir un autre circuit ne touche pas au circuit en préparation', async () => {
@@ -3284,29 +3365,6 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(h.appState[KEY].ids).toEqual(['A', 'B']);
     });
 
-    it('sur l\'écran d\'un circuit, l\'aperçu d\'une étape n\'a pas « Ajouter au circuit »', async () => {
-        h.allCircuits = [screenCircuit('HW-1')];
-        await open();
-        mm.goHomeMap({ circuit: 'HW-1' });
-        await settle();
-        $('.cartel-step[data-step="0"]').click();
-        expect($('.pv-sheet')).not.toBeNull();
-        expect($('#pv-compose').hidden).toBe(true);
-    });
-
-    it('« Circuits » rend la liste, « Mon circuit » y revient sur ses étapes', async () => {
-        await open();
-        add('A');
-        $('[data-circuits]').click();
-        expect(list().hidden).toBe(false);
-        expect(list().dataset.height).toBe('mid');
-        expect(pill().textContent).toBe('Mon circuit');
-        pill().click();
-        expect(mine().hidden).toBe(false);
-        expect(mine().dataset.height).toBe('mid');
-        expect(h.pushMobileLevel).toHaveBeenLastCalledWith('mon-circuit');
-    });
-
     it('le Back descend d\'un cran à la fois, et garde le circuit', async () => {
         await open();
         add('A');
@@ -3324,15 +3382,15 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(h.appState[KEY].ids).toEqual(['A']);
     });
 
-    it('repris le lendemain : « Reprendre mon circuit · commencé hier »', async () => {
-        await open({ ids: ['A', 'B'], loop: true, startedAt: Date.now() - 86400000 });
-        expect(mine().hidden).toBe(false);
-        expect(peek()).toContain('Reprendre mon circuit');
-        expect(peek()).toContain('2 lieux · commencé hier');
-        $('.cn-peek-main').click();
-        setHash('#carte');
-        mm.mobileMapBack();
-        expect(peek()).not.toContain('Reprendre');
+    it('Heripia rouvert : le brouillon attend, la carte n\'en montre rien', async () => {
+        await open({ ids: ['A', 'B'], loop: true });
+        expect(mine().hidden).toBe(true);
+        expect(list().hidden).toBe(false);
+        expect(placeMarker('A')).toBeDefined();
+        expect(word()).toBe('Reprendre');
+        dock().click();
+        expect(names()).toEqual(['Lieu A', 'Lieu B']);
+        expect(mine().dataset.height).toBe('mid');
     });
 
     it('le retour d\'une fiche rend ses étapes à leur hauteur', async () => {
@@ -3356,8 +3414,8 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
     // ─── Le tracé (PR 2) ───
 
     async function openSteps(ids = ['A', 'B'], more = {}) {
-        await open({ ids, loop: false, startedAt: Date.now(), ...more });
-        $('.cn-peek-main').click();
+        await open({ ids, loop: false, ...more });
+        dock().click();
         setHash('#mon-circuit');
     }
     async function trace() {
@@ -3480,7 +3538,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         await trace();
         h.markers.filter((m) => !m.removed && m.opts?.title === '1. Lieu A').at(-1).click();
         setHash('#sheet');
-        $('.cn-in .cn-txt').click();
+        $('.cn-in .cn-bin').click();
         back.mockClear();
         setHash('#mon-trace');
         mm.mobileMapBack();
@@ -3538,7 +3596,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         setHash('#carte');
         mm.mobileMapBack();
         expect(list().hidden).toBe(false);
-        expect(pill().textContent).toBe('Créer un circuit');
+        expect(word()).toBe('Créer');
     });
 
     // ─── « Modifier » un de ses circuits (PR 3) ───
@@ -3567,7 +3625,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(go).toHaveBeenLastCalledWith(-1);
         expect($('.mmap-cs')).toBeNull();
         expect(mine().dataset.height).toBe('mid');
-        expect($('.cn-head h2').textContent).toBe('Modifier2 lieux');
+        expect($('.cn-head h2').textContent).toMatch(/^Modifier mon circuit2 lieux · /);
         expect($('.cn-say').textContent).toContain('Vous modifiez « Ma balade »');
         expect($('.cn-return').hidden).toBe(false);
         expect(h.appState[KEY]).toMatchObject({ ids: ['A', 'B'], loop: true, name: 'Ma balade', circuitId: 'P1' });
@@ -3582,8 +3640,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         const waypoints = { ids: ['A', 'B', 'C'], passages: { 'A>B#0': [[33.805, 10.805]] } };
         await openOwn(own(['A', 'B', 'C'], { waypoints }));
         await edit();
-        $('.cn-list .cn-step:nth-child(3) .cn-main').click();
-        $('[data-act="remove"]').click();
+        $('.cn-list .cn-step:nth-child(3) .cn-bin').click();
         expect($('[data-trace]').textContent.trim()).toBe('Retracer');
         await trace();
         const [, bySeg, opts] = h.route.mock.calls[0];
@@ -3604,7 +3661,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect($('.cn-opt[aria-checked="true"]')).toBeNull();
     });
 
-    it('« Modifier », un autre circuit en préparation : la question d\'abord', async () => {
+    it('« Modifier », un autre brouillon : la question d\'abord', async () => {
         await openOwn(own(), { ids: ['C'], loop: false, startedAt: 1 });
         h.confirm.mockResolvedValueOnce(false);
         editBtn().click();
@@ -3650,7 +3707,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
     it('« Abandonner les changements » : le circuit enregistré reste', async () => {
         await openOwn(own());
         await edit();
-        $('[data-abandon]').click();
+        $('[data-delete]').click();
         await settle();
         expect(h.confirm.mock.calls.at(-1)[1]).toContain('reste comme il est');
         expect(h.appState[KEY]).toBeNull();
@@ -3668,15 +3725,15 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         expect(h.appState[KEY].ids).toEqual(['A', 'B']);
     });
 
-    it('« Abandonner » demande d\'abord ; « Garder » garde tout', async () => {
+    it('« Supprimer ce brouillon » demande d\'abord ; « Garder » garde tout', async () => {
         await open();
         add('A');
         $('.cn-peek-main').click();
         h.confirm.mockResolvedValueOnce(false);
-        $('[data-abandon]').click();
+        $('[data-delete]').click();
         await settle();
         expect(h.appState[KEY].ids).toEqual(['A']);
-        $('[data-abandon]').click();
+        $('[data-delete]').click();
         await settle();
         expect(h.appState[KEY]).toBeNull();
         expect(list().hidden).toBe(false);
@@ -3687,8 +3744,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         await open();
         add('A');
         $('.cn-peek-main').click();
-        $('.cn-main').click();
-        $('[data-act="remove"]').click();
+        $('.cn-bin').click();
         expect(mine().dataset.height).toBe('low');
         expect(go).toHaveBeenCalledWith(-1);
         expect(peek()).toContain('Touchez un premier lieu');

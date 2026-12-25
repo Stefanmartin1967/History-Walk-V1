@@ -11,7 +11,7 @@ vi.mock('../src/poi-icons.js', () => ({ getStepCategoryDisplay: () => ({ label: 
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id }));
 
-import { mountComposeDrawer, placesLabel, startedLabel, straightNote } from '../src/compose-drawer.js';
+import { mountComposeDrawer, placesLabel, straightNote } from '../src/compose-drawer.js';
 
 const steps = ['a', 'b', 'c'].map((id) => ({ id, name: `Lieu ${id}` }));
 const $ = (s) => document.querySelector(s);
@@ -21,10 +21,10 @@ let drawer;
 
 beforeEach(() => {
     document.body.innerHTML = '<div id="host"></div>';
-    opts = Object.fromEntries(['onRequestHeight', 'onCircuits', 'onQuit', 'onAbandon', 'onMove', 'onRemove', 'onLoop', 'onTrace', 'onVariant', 'onSteps', 'onName', 'onSave']
+    opts = Object.fromEntries(['onRequestHeight', 'onPause', 'onDelete', 'onMove', 'onRemove', 'onLoop', 'onTrace', 'onVariant', 'onSteps', 'onName', 'onSave']
         .map((k) => [k, vi.fn()]));
     drawer = mountComposeDrawer($('#host'), { ...opts, space: () => ({ screen: 780, below: 64, above: 8 }) });
-    drawer.render({ steps, loop: false, canLoop: true, resumed: '', trace: { status: 'none' }, showTrace: false });
+    drawer.render({ steps, loop: false, canLoop: true, distance: '', trace: { status: 'none' }, showTrace: false });
     drawer.setHeight('mid');
 });
 
@@ -32,13 +32,33 @@ describe('les mots', () => {
     it('le nombre de lieux', () => {
         expect([placesLabel(1), placesLabel(5)]).toEqual(['1 lieu', '5 lieux']);
     });
+});
 
-    it('la date, au jour près et non à 24 heures près', () => {
-        const now = new Date(2026, 11, 24, 0, 30);
-        expect(startedLabel(new Date(2026, 11, 24, 0, 5).getTime(), now)).toBe("commencé aujourd'hui");
-        expect(startedLabel(new Date(2026, 11, 23, 23, 50).getTime(), now)).toBe('commencé hier');
-        expect(startedLabel(new Date(2026, 11, 21, 12).getTime(), now)).toBe('commencé le 21 décembre');
-        expect(startedLabel(null, now)).toBe('');
+describe('la croix et la taille du circuit', () => {
+    const show = (more) => drawer.render({ steps, loop: false, canLoop: true, distance: "4,2 km à vol d'oiseau", trace: { status: 'none' }, showTrace: false, ...more });
+
+    it('le nombre de lieux et la distance, baissé comme dans les étapes', () => {
+        show();
+        expect($('.cn-peek-main small').textContent).toBe("3 lieux · 4,2 km à vol d'oiseau");
+        expect($('.cn-head h2 small').textContent).toBe("3 lieux · 4,2 km à vol d'oiseau");
+    });
+
+    it('la croix est là à toutes les hauteurs, et dit que le brouillon est gardé', () => {
+        show();
+        const [low, high] = document.querySelectorAll('[data-pause]');
+        expect(low.getAttribute('aria-label')).toContain('gardé');
+        low.click();
+        high.click();
+        expect(opts.onPause).toHaveBeenCalledTimes(2);
+        show({ steps: [] });
+        expect(low.getAttribute('aria-label')).toBe('Ne plus créer de circuit');
+    });
+
+    it('« Supprimer ce brouillon », ou « Abandonner les changements » d\'un circuit enregistré', () => {
+        show();
+        expect($('[data-delete]').textContent).toBe('Supprimer ce brouillon');
+        show({ editing: 'Ma balade' });
+        expect($('[data-delete]').textContent).toBe('Abandonner les changements');
     });
 });
 
@@ -51,10 +71,10 @@ describe('passages sans chemin connu', () => {
 });
 
 describe('les étapes', () => {
-    it('une étape touchée montre ses trois boutons ; touchée encore, elle se referme', () => {
+    it('une étape touchée montre « Monter » et « Descendre » ; touchée encore, elle se referme', () => {
         rows()[1].querySelector('.cn-main').click();
         expect(document.querySelectorAll('.cn-acts')).toHaveLength(1);
-        expect(rows()[1].textContent).toMatch(/Monter[\s\S]*Descendre[\s\S]*Retirer/);
+        expect(rows()[1].textContent).toMatch(/Monter[\s\S]*Descendre/);
         rows()[1].querySelector('.cn-main').click();
         expect($('.cn-acts')).toBeNull();
     });
@@ -63,7 +83,7 @@ describe('les étapes', () => {
         rows()[1].querySelector('.cn-main').click();
         $('[data-act="up"]').click();
         $('[data-act="down"]').click();
-        $('[data-act="remove"]').click();
+        rows()[1].querySelector('.cn-bin').click();
         expect(opts.onMove.mock.calls).toEqual([[1, 0], [1, 2]]);
         expect(opts.onRemove).toHaveBeenCalledWith('b');
         rows()[0].querySelector('.cn-main').click();
@@ -81,7 +101,7 @@ describe('les étapes', () => {
     });
 
     it('bouclé : le départ revient à la fin, hors de la liste qu\'on déplace', () => {
-        drawer.render({ steps, loop: true, canLoop: true, resumed: '', trace: { status: 'none' }, showTrace: false });
+        drawer.render({ steps, loop: true, canLoop: true, distance: '', trace: { status: 'none' }, showTrace: false });
         expect(rows()).toHaveLength(3);
         expect($('.cn-return').hidden).toBe(false);
         expect($('.cn-return').textContent).toMatch(/Lieu a[\s\S]*Retour au départ/);
@@ -90,7 +110,7 @@ describe('les étapes', () => {
     });
 
     it('un seul lieu : ni boucle ni tracé, et la phrase le dit', () => {
-        drawer.render({ steps: steps.slice(0, 1), loop: false, canLoop: false, resumed: '', trace: { status: 'none' }, showTrace: false });
+        drawer.render({ steps: steps.slice(0, 1), loop: false, canLoop: false, distance: '', trace: { status: 'none' }, showTrace: false });
         expect($('[data-loop]').disabled).toBe(true);
         expect($('[data-trace]').disabled).toBe(true);
         expect($('.cn-say').textContent).toBe('Ajoutez un deuxième lieu pour pouvoir tracer.');

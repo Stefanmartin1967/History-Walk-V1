@@ -45,7 +45,6 @@ export function hereLabel(n) {
  * @param {() => void} opts.onFilters le bouton des filtres
  * @param {(id: string) => void} opts.onRemoveFilter une puce touchée
  * @param {() => void} opts.onResetFilters « Tout réinitialiser », « Tout afficher »
- * @param {() => void} [opts.onMine] « Créer un circuit », ou « Mon circuit »
  */
 export function mountCircuitDrawer(host, opts) {
     const el = document.createElement('section');
@@ -58,7 +57,6 @@ export function mountCircuitDrawer(host, opts) {
                 <h2 class="mmap-dr-title"></h2>
                 <i data-lucide="chevron-up" class="mmap-dr-chev"></i>
                 <button type="button" class="mmap-dr-map"><i data-lucide="map"></i><span>Carte</span></button>
-                <button type="button" class="mmap-dr-map cn-pill mmap-dr-mine" hidden><i data-lucide="route"></i><span></span></button>
             </div>
         </div>
         <div class="mmap-dr-tools"></div>
@@ -70,14 +68,12 @@ export function mountCircuitDrawer(host, opts) {
     const grip = el.querySelector('.mmap-dr-grip');
     const handle = el.querySelector('.mmap-dr-handle');
     const title = el.querySelector('.mmap-dr-title');
-    const mapBtn = el.querySelector('.mmap-dr-map:not(.mmap-dr-mine)');
-    const mineBtn = el.querySelector('.mmap-dr-mine');
+    const mapBtn = el.querySelector('.mmap-dr-map');
     const tools = el.querySelector('.mmap-dr-tools');
     const list = el.querySelector('.mmap-dr-list');
 
     let data = { circuits: [], total: 0, hasAny: false, filters: [], emptyHint: '' };
     let listHtml = null;
-    let mineLabel = ''; // '' : pas de bouton
 
     const sheet = createDrawerSheet({
         el, grip, handle, host,
@@ -98,11 +94,8 @@ export function mountCircuitDrawer(host, opts) {
         title.innerHTML = height === 'high'
             ? `Circuits<small>${n} ici</small>`
             : escapeHtml(hereLabel(n));
-        el.querySelector('.mmap-dr-chev')?.toggleAttribute('hidden', height !== 'low' || !!mineLabel);
+        el.querySelector('.mmap-dr-chev')?.toggleAttribute('hidden', height !== 'low');
         mapBtn.hidden = height !== 'high';
-        // Remonté, « Carte » prend cette place.
-        mineBtn.hidden = height === 'high' || !mineLabel;
-        mineBtn.querySelector('span').textContent = mineLabel;
     }
 
     // Tiroir remonté : le bouton des filtres, une puce par filtre et « Tout
@@ -157,9 +150,6 @@ export function mountCircuitDrawer(host, opts) {
         if (afterDrag()) return;
         opts.onRequestHeight('mid');
     });
-    mineBtn.addEventListener('click', () => {
-        if (!afterDrag()) opts.onMine?.();
-    });
     tools.addEventListener('click', (e) => {
         if (e.target.closest('[data-filters]')) { opts.onFilters(); return; }
         const chip = e.target.closest('[data-remove]');
@@ -189,14 +179,6 @@ export function mountCircuitDrawer(host, opts) {
             renderHead();
             renderTools();
             renderList();
-        },
-        /**
-         * Le bouton du circuit qu'on prépare (24/12/2026).
-         * @param {string} label « Créer un circuit », « Mon circuit », ou '' : aucun
-         */
-        setMine(label) {
-            mineLabel = label;
-            renderHead();
         },
         /**
          * L'écran d'un circuit prend sa place (PR 4) : caché, il garde sa

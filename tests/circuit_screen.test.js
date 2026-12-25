@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
     setHidden: vi.fn(async () => {}),
     del: vi.fn(async () => ({ success: true })),
     confirm: vi.fn(async () => true),
+    restore: vi.fn(async () => {}),
     toast: vi.fn(),
     viewer: vi.fn(() => Promise.resolve()),
     polylines: [],
@@ -74,6 +75,7 @@ vi.mock('../src/circuit-actions.js', () => ({
     isOfficialCircuitId: (id) => String(id).startsWith('HW-'),
 }));
 vi.mock('../src/toast.js', () => ({ showToast: h.toast }));
+vi.mock('../src/circuit-trash-ui.js', () => ({ restoreDeletedCircuit: h.restore }));
 vi.mock('../src/modal.js', () => ({ showConfirm: h.confirm }));
 vi.mock('../src/ui-photo-viewer.js', () => ({ openPhotoViewer: h.viewer }));
 vi.mock('../src/walk-notes.js', () => ({
@@ -300,6 +302,12 @@ describe('les icônes de la page d\'aujourd\'hui', () => {
         expect(h.confirm).toHaveBeenCalled();
         expect(h.del).toHaveBeenCalledWith('mine');
         expect(opts.onDeleted).toHaveBeenCalledTimes(1);
+        // Pas de Corbeille sur le téléphone : « Annuler », dans le message.
+        const [message, , , action] = h.toast.mock.calls.at(-1);
+        expect(message).toBe('Circuit supprimé.');
+        expect(action.label).toBe('Annuler');
+        await action.onClick();
+        expect(h.restore).toHaveBeenCalledWith('mine');
     });
 
     it('fait et cacher : l\'action d\'aujourd\'hui, puis la liste suit', async () => {

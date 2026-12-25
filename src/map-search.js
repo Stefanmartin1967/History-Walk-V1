@@ -205,6 +205,11 @@ export function resetSearch() {
     if (_body) _body.innerHTML = '';
 }
 
+/** Un circuit supprimé, ou rendu : les résultats gardés suivent. */
+export function refreshSearch() {
+    if (_term) renderBody();
+}
+
 /** Ouvre le volet : champ vide et grille, ou le mot gardé et ses résultats. */
 export function showSearchPane() {
     if (!_pane) return;

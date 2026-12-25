@@ -14,12 +14,16 @@
 //
 // « Modifier » un de ses circuits (PR 3) : ses étapes se copient ici, avec son
 // id (circuitId) ; le circuit enregistré ne change qu'à « Enregistrer ».
+//
+// En pause (25/12/2026) : la croix met le brouillon de côté, « Reprendre » y
+// revient. La carte et les aperçus n'en montrent rien entre-temps. Heripia
+// rouvert, il est en pause.
 
 import { state, MAX_CIRCUIT_POINTS } from './state.js';
 import { getAppState, saveAppState } from './database.js';
 import { getPoiId } from './utils.js';
 
-const EMPTY = { active: false, ids: [], loop: false, startedAt: null, name: null, circuitId: null };
+const EMPTY = { active: false, ids: [], loop: false, name: null, circuitId: null };
 
 let _mapId = null; // la destination du brouillon en mémoire (null : pas encore lu)
 let _draft = { ...EMPTY };
@@ -28,8 +32,8 @@ const keyOf = (mapId) => `monCircuit_${mapId}`;
 const findPlace = (id) => state.loadedFeatures.find((f) => String(getPoiId(f)) === id);
 
 function save() {
-    const { ids, loop, startedAt, name, circuitId } = _draft;
-    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, startedAt, name, circuitId } : null)
+    const { ids, loop, name, circuitId } = _draft;
+    saveAppState(keyOf(_mapId), ids.length ? { ids, loop, name, circuitId } : null)
         .catch((e) => console.error('[MonCircuit] brouillon non enregistré :', e));
 }
 
@@ -46,34 +50,33 @@ export function isDraftReady() {
 
 /**
  * Lit le brouillon de la destination ouverte (une fois).
- * @returns {Promise<boolean>} true s'il y a des lieux à reprendre
  */
 export async function loadDraft() {
     const mapId = state.currentMapId;
-    if (!mapId || isDraftReady() || !state.loadedFeatures.length) return false;
+    if (!mapId || isDraftReady() || !state.loadedFeatures.length) return;
     let saved = null;
     try {
         saved = await getAppState(keyOf(mapId));
     } catch (e) {
         console.error('[MonCircuit] brouillon illisible :', e);
     }
-    if (mapId !== state.currentMapId || isDraftReady()) return false;
+    if (mapId !== state.currentMapId || isDraftReady()) return;
     _mapId = mapId;
     // Un lieu disparu depuis (supprimé, refusé) quitte la liste.
     const ids = (Array.isArray(saved?.ids) ? saved.ids.map(String) : []).filter(findPlace);
     _draft = ids.length
         ? {
-            active: true, ids, loop: saved.loop === true && ids.length > 1, startedAt: saved.startedAt || null,
+            active: false, ids, loop: saved.loop === true && ids.length > 1,
             name: saved.name || null, circuitId: saved.circuitId || null,
         }
         : { ...EMPTY };
-    return ids.length > 0;
 }
 
-/** On compose (même sans lieu encore : « Créer un circuit » vient d'être touché). */
-export const isComposing = () => _draft.active;
+/** On compose (même sans lieu encore : « Créer » vient d'être touché). */
+export const isComposing = () => isDraftReady() && _draft.active;
+/** Un brouillon attend : « Reprendre ». */
+export const isPaused = () => isDraftReady() && !_draft.active && _draft.ids.length > 0;
 export const isLoop = () => _draft.loop;
-export const startedAt = () => _draft.startedAt;
 /** Le nom tapé à la main ; null : le nom automatique. */
 export const draftName = () => _draft.name;
 /** Le circuit enregistré qu'on modifie ; null : un nouveau. */
@@ -96,8 +99,14 @@ export function isDraftFull() {
     return _draft.ids.length + (_draft.loop ? 1 : 0) >= MAX_CIRCUIT_POINTS;
 }
 
+/** « Créer », ou « Reprendre » : le brouillon en pause revient. */
 export function startDraft() {
-    if (!_draft.active) _draft = { ...EMPTY, active: true };
+    _draft = { ..._draft, active: true };
+}
+
+/** La croix : le brouillon attend. Sans aucun lieu, il n'y a rien à garder. */
+export function pauseDraft() {
+    _draft = _draft.ids.length ? { ..._draft, active: false } : { ...EMPTY };
 }
 
 /**
@@ -107,22 +116,33 @@ export function startDraft() {
  */
 export function editInDraft({ circuitId, ids, loop, name }) {
     _draft = { ...EMPTY };
-    change({ active: true, circuitId: String(circuitId), ids: ids.map(String), loop, name, startedAt: Date.now() });
+    change({ active: true, circuitId: String(circuitId), ids: ids.map(String), loop, name });
 }
 
 /** @returns {boolean} false si le lieu y est déjà, ou si le maximum est atteint */
 export function addToDraft(id) {
     if (indexInDraft(id) >= 0 || isDraftFull()) return false;
-    change({
-        active: true,
-        ids: [..._draft.ids, String(id)],
-        startedAt: _draft.ids.length ? _draft.startedAt : Date.now(),
-    });
+    change({ active: true, ids: [..._draft.ids, String(id)] });
     return true;
 }
 
+/**
+ * @param {string} id
+ * @returns {() => void} « Annuler » : le lieu revient à son rang, la boucle aussi
+ */
 export function removeFromDraft(id) {
+    const index = indexInDraft(id);
+    if (index < 0) return () => {};
+    const { loop } = _draft;
     change({ ids: _draft.ids.filter((x) => x !== String(id)) });
+    return () => {
+        // Brouillon supprimé ou enregistré entre-temps : il n'y a plus où le remettre.
+        if (!(isComposing() || isPaused()) || indexInDraft(id) >= 0 || isDraftFull()) return;
+        const ids = [..._draft.ids];
+        ids.splice(index, 0, String(id));
+        change({ ids });
+        if (loop) setLoop(true);
+    };
 }
 
 /** Déplace une étape de `from` à `to` (rangs de 0). */
@@ -143,7 +163,7 @@ export function setDraftName(name) {
     if (name !== _draft.name) change({ name });
 }
 
-/** « Abandonner ce circuit », ou la croix tant qu'il n'y a aucun lieu. */
+/** « Supprimer ce brouillon », ou le circuit enregistré. */
 export function clearDraft() {
     _draft = { ...EMPTY };
     save();

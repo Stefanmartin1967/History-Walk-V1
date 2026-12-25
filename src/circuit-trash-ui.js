@@ -141,7 +141,8 @@ function refreshCircuitList() {
     eventBus.emit('ui:render-explorer-list');
 }
 
-async function restoreDeletedCircuit(circuitId) {
+/** Sort un circuit de la Corbeille (aussi « Annuler », sur l'écran d'un circuit). */
+export async function restoreDeletedCircuit(circuitId) {
     const circuit = (state.myCircuits || []).find(c => String(c.id) === String(circuitId));
     const trashUpdatedAt = await restoreCircuit(circuitId);
     eventBus.emit('sync:local-change'); // synchro Google : la Corbeille suit

@@ -1721,6 +1721,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     line-height: 1.3;
 }
 .cn-x,
+.cn-bin,
 .cn-grip {
     flex-shrink: 0;
     width: 44px;
@@ -1733,10 +1734,17 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     color: var(--ink-soft);
     cursor: pointer;
 }
-.cn-x svg { width: 20px; height: 20px; }
+.cn-x { margin-right: -6px; }
+.cn-x svg,
+.cn-bin svg { width: 20px; height: 20px; }
 
-/* L'aperçu d'un lieu : « Ajouter au circuit », ou sa place dans le circuit. */
-.cn-add-row { padding: 8px 16px 0; }
+/* L'aperçu d'un lieu, pendant qu'on prépare : « Ajouter au circuit », ou sa
+   place dans le circuit, à la place de « Visité ». */
+.pv-compose {
+    flex: 3;
+    min-width: 0;
+}
+.pv-seen { color: var(--ok-fg, var(--ok)); }
 .cn-add {
     width: 100%;
     height: 46px;
@@ -1744,28 +1752,25 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border: 1.5px solid var(--cta-bg);
+    padding: 0;
+    border: 0;
     border-radius: 12px;
-    background: var(--surface);
-    color: var(--brand-ink);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-}
-.cn-add.is-on {
     background: var(--cta-bg);
     color: var(--cta-fg);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
 }
 .cn-add:disabled {
-    border-color: transparent;
     background: var(--surface-muted);
     color: var(--ink-soft);
     cursor: default;
 }
 .cn-add svg { width: 20px; height: 20px; }
 .cn-full {
-    margin: 6px 0 0;
+    margin: 2px 16px 4px;
     color: var(--ink-soft);
     font-size: 13px;
     line-height: 1.35;
@@ -1774,31 +1779,18 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     height: 46px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 4px 0 0;
+    gap: 8px;
+    padding: 0 0 0 9px;
     border-radius: 12px;
     background: var(--surface-muted);
-}
-.cn-see {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 0 0 9px;
-    border: 0;
-    border-radius: 12px;
-    background: none;
     color: var(--ink);
-    font: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
-    text-align: left;
-    cursor: pointer;
+    white-space: nowrap;
 }
-.cn-see svg { width: 18px; height: 18px; margin-left: -4px; }
+.cn-in .cn-bin { margin-left: auto; }
 .cn-num {
+    flex-shrink: 0;
     width: 28px;
     height: 28px;
     display: grid;
@@ -1841,7 +1833,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     line-height: 1.22;
 }
 .cn-head h2 small {
-    margin-left: 6px;
+    display: block;
     color: var(--ink-soft);
     font-size: 14px;
     font-weight: 400;
@@ -1855,9 +1847,9 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .cn-list { padding-bottom: 8px; }
 .cn-after { padding-top: 0; }
 .mmap-cs-steps .cartel-step.cn-step {
-    grid-template-columns: minmax(0, 1fr) 44px;
-    gap: 4px;
-    padding: 5px 4px 5px 9px;
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+    gap: 0;
+    padding: 5px 2px 5px 0;
 }
 .cn-main {
     min-height: 44px;
@@ -1874,6 +1866,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 }
 button.cn-main { cursor: pointer; }
 .cn-grip {
+    width: 36px;
     touch-action: none;           /* le doigt déplace l'étape, pas la liste */
     cursor: grab;
 }
@@ -1882,9 +1875,9 @@ button.cn-main { cursor: pointer; }
 .cn-acts {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    padding: 2px 5px 3px 0;
+    padding: 2px 7px 3px 9px;
 }
 .cn-act {
     height: 44px;
@@ -1922,7 +1915,7 @@ button.cn-main { cursor: pointer; }
 .cartel-step.cn-step.cn-gap > * { visibility: hidden; }
 .mmap-cs-steps .cartel-step.cn-return {
     grid-template-columns: minmax(0, 1fr);
-    padding: 5px 12px 5px 9px;
+    padding: 5px 12px 5px 36px;
     background: none;
 }
 .cn-say {
@@ -1945,11 +1938,11 @@ button.cn-main { cursor: pointer; }
     background: var(--surface);
 }
 .cn-foot .mmap-cs-cta {
-    flex: 3;
+    flex: 1;
     margin-top: 0;
 }
 .cn-sec {
-    flex: 2;
+    flex: 1;
     height: var(--control-h-lg);
     display: flex;
     align-items: center;

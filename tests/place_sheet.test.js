@@ -125,7 +125,7 @@ describe("openPlaceSheet : l'aperçu dans la carte qui l'ouvre", () => {
         expect(host.querySelector('#pv-photo').hidden).toBe(true);
     });
 
-    it('« Marquer visité » écrit vu et prévient la carte, sans fermer l\'aperçu', async () => {
+    it('« Visité » écrit vu et prévient la carte, sans fermer l\'aperçu', async () => {
         const onVisitedChange = vi.fn();
         openPlaceSheet(host, poi('A', 33.8, 10.9), { onVisitedChange });
         host.querySelector('#pv-visited').click();
@@ -184,9 +184,27 @@ describe('le bouton selon le moment : « À voir » quand on prépare', () => {
         expect(host.querySelector('#pv-visited').classList.contains('is-done')).toBe(true);
     });
 
-    it('sans `action` : « Marquer visité », comme les autres cartes', () => {
+    it('sans `action` : « Visité », comme les autres cartes', () => {
         openPlaceSheet(host, poi('A', 33.8, 10.9));
-        expect(host.querySelector('#pv-visited').textContent.trim()).toBe('Marquer visité');
+        expect(host.querySelector('#pv-visited').textContent.trim()).toBe('Visité');
+    });
+});
+
+describe('pendant qu\'on prépare un circuit (option `compose`)', () => {
+    const compose = (index, full = false) => ({ max: 30, state: () => ({ index, full }), onAdd: vi.fn(), onRemove: vi.fn() });
+
+    it('« Visité » n\'est plus qu\'une mention, seulement si le lieu l\'est', () => {
+        openPlaceSheet(host, poi('A', 33.8, 10.9, { vu: true }), { compose: compose(-1) });
+        expect(host.querySelector('#pv-visited')).toBeNull();
+        expect(host.querySelector('.pv-eyebrow').textContent).toBe('MOSQUÉE · Visité');
+        openPlaceSheet(host, poi('B', 33.8, 10.9), { compose: compose(-1) });
+        expect(host.querySelector('.pv-seen')).toBeNull();
+    });
+
+    it('au maximum : le bouton attend, une phrase dit pourquoi', () => {
+        openPlaceSheet(host, poi('A', 33.8, 10.9), { compose: compose(-1, true) });
+        expect(host.querySelector('.cn-add').disabled).toBe(true);
+        expect(host.querySelector('.cn-full').textContent).toContain('30 étapes');
     });
 });
 

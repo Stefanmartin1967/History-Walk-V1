@@ -3,8 +3,8 @@
 // Sorti de l'ancien suivi (mobile-follow.js, retiré à la PR 8b) le 06/12/2026
 // (PR 1 de la nouvelle carte du téléphone, mobile-map.js). L'aperçu
 // est celui d'aujourd'hui (variante A : compact, photo à gauche) : photo du lieu
-// (règle de la fiche, place-photo.js), nom, début de la description, « Marquer
-// visité », « Fiche ».
+// (règle de la fiche, place-photo.js), nom, début de la description, « Visité »,
+// « Fiche ».
 //
 // La carte qui l'ouvre donne l'élément où il se monte, la ligne du haut
 // (« ÉTAPE 2 / 5 », « À 350 M »…) et ce que font « Fiche » et un changement de
@@ -19,13 +19,13 @@
 //     geste vif) il monte jusqu'en haut, puis la fiche s'ouvre ; vers le bas,
 //     il se ferme ;
 //   - la poignée, la photo et le nom touchés ouvrent la fiche (planche 06a) ;
-//   - son bouton suit le moment (option `action`) : « Marquer visité » sur
+//   - son bouton suit le moment (option `action`) : « Visité » sur
 //     place, « À voir » quand on prépare (l'étoile de la fiche).
 // Les autres cartes gardent l'aperçu d'avant.
 //
-// « Ajouter au circuit » (option `compose`, 24/12/2026) : sur sa propre ligne,
-// au-dessus des deux boutons. L'aperçu reste ouvert ; le lieu
-// ajouté, la ligne mène aux étapes (« Voir mon circuit »).
+// Pendant qu'on prépare un circuit (option `compose`, 24/12/2026, revue le 25) :
+// « Ajouter au circuit », ou « Dans le circuit » et la poubelle, à la place de
+// « Visité », qui n'est plus qu'une mention près de la catégorie.
 //
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
@@ -79,7 +79,7 @@ export function distanceLead(fromLatLng, feature) {
     return formatDistance(calculateDistance(fromLatLng[0], fromLatLng[1], c[1], c[0]));
 }
 
-// Le bouton de l'aperçu : « Marquer visité » (le champ `vu`), ou « À voir »
+// Le bouton de l'aperçu : « Visité » (le champ `vu`), ou « À voir »
 // (l'étoile de la fiche, le champ `incontournable`, étoile pleine une fois
 // marqué).
 function actionField(action) {
@@ -88,14 +88,15 @@ function actionField(action) {
 
 function actionInner(action, on) {
     if (action === 'aVoir') return '<i data-lucide="star"></i><span>À voir</span>';
-    return `<i data-lucide="${on ? 'check-circle' : 'circle'}"></i><span>${on ? 'Visité' : 'Marquer visité'}</span>`;
+    return `<i data-lucide="${on ? 'check-circle' : 'circle'}"></i><span>Visité</span>`;
 }
 
-function sheetMarkup(feature, lead, action, pull) {
+function sheetMarkup(feature, lead, action, pull, compose) {
     const cat = (getPoiProp(feature, 'Catégorie') || 'Lieu').toString();
     const excerpt = (getPoiProp(feature, 'info_gpx')
         || getPoiProp(feature, 'description') || '').toString().trim();
     const on = !!getPoiProp(feature, actionField(action));
+    const seen = compose && !!getPoiProp(feature, 'vu');
     // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
     // publiée tout de suite ; à défaut, celle de l'appareil (hydratePhoto).
     // Sans photo, pas de cadre vide : le texte prend la largeur (maquette,
@@ -113,42 +114,42 @@ function sheetMarkup(feature, lead, action, pull) {
                 ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="" loading="lazy">` : ''}
             </div>
             <div class="pv-body">
-                <span class="pv-eyebrow">${lead ? `${lead} · ` : ''}${escapeHtml(cat.toUpperCase())}</span>
+                <span class="pv-eyebrow">${lead ? `${lead} · ` : ''}${escapeHtml(cat.toUpperCase())}${seen ? ' · <span class="pv-seen">Visité</span>' : ''}</span>
                 <div class="pv-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</div>
                 ${excerpt ? `<p class="pv-excerpt">${escapeHtml(excerpt)}</p>` : ''}
             </div>
         </div>
-        <div class="cn-add-row" id="pv-compose" hidden></div>
         <div class="pv-actions">
-            <button type="button" class="pv-visited${action === 'aVoir' ? ' is-star' : ''}${on ? ' is-done' : ''}" id="pv-visited"${action === 'aVoir' ? ` aria-pressed="${on}"` : ''}>
+            ${compose ? '<div class="pv-compose" id="pv-compose"></div>'
+        : `<button type="button" class="pv-visited${action === 'aVoir' ? ' is-star' : ''}${on ? ' is-done' : ''}" id="pv-visited" aria-pressed="${on}">
                 ${actionInner(action, on)}
-            </button>
-            <button type="button" class="pv-fiche" id="pv-fiche">
-                Fiche <i data-lucide="arrow-right"></i>
-            </button>
+            </button>`}
+            <button type="button" class="pv-fiche" id="pv-fiche">Fiche</button>
         </div>
     `;
 }
 
-// La ligne « Ajouter au circuit », ou « 3 · Voir mon circuit › · Retirer ».
+// « Ajouter au circuit », ou « 3 · Dans le circuit » et la poubelle.
 function renderCompose(feature, compose) {
-    const row = _el?.querySelector('#pv-compose');
-    if (!row || !compose) return;
-    const { index, composing, full } = compose.state(feature);
+    const slot = _el?.querySelector('#pv-compose');
+    if (!slot || !compose) return;
+    const { index, full } = compose.state(feature);
+    _el.querySelector('.cn-full')?.remove();
     if (index >= 0) {
-        row.innerHTML = `<div class="cn-in"><button type="button" class="cn-see" aria-label="Étape ${index + 1}. Voir mon circuit">`
-            + `<span class="cn-num">${index + 1}</span>Voir mon circuit<i data-lucide="chevron-right"></i></button>`
-            + '<button type="button" class="cn-txt" data-compose-toggle>Retirer</button></div>';
+        slot.innerHTML = `<div class="cn-in"><span class="cn-num">${index + 1}</span><span>Dans le circuit</span>`
+            + '<button type="button" class="cn-bin" aria-label="Retirer du circuit"><i data-lucide="trash-2"></i></button></div>';
     } else {
-        row.innerHTML = `<button type="button" data-compose-toggle class="cn-add${composing ? ' is-on' : ''}"${full ? ' disabled' : ''}>`
-            + '<i data-lucide="route"></i>Ajouter au circuit</button>'
-            + (full ? `<p class="cn-full">Votre circuit a déjà le maximum de ${compose.max} étapes.</p>` : '');
+        slot.innerHTML = `<button type="button" class="cn-add"${full ? ' disabled' : ''}>`
+            + '<i data-lucide="route"></i>Ajouter au circuit</button>';
+        if (full) {
+            _el.insertAdjacentHTML('beforeend',
+                `<p class="cn-full">Votre circuit a déjà le maximum de ${compose.max} étapes.</p>`);
+        }
     }
-    createIcons({ icons: appIcons, root: row });
-    row.hidden = false;
-    row.querySelector('.cn-see')?.addEventListener('click', () => compose.onSee());
-    row.querySelector('[data-compose-toggle]').addEventListener('click', () => {
-        compose.toggle(feature);
+    createIcons({ icons: appIcons, root: slot });
+    slot.querySelector('.cn-add')?.addEventListener('click', () => compose.onAdd(feature));
+    slot.querySelector('.cn-bin')?.addEventListener('click', () => {
+        compose.onRemove(feature);
         renderCompose(feature, compose);
     });
 }
@@ -162,14 +163,13 @@ function renderCompose(feature, compose) {
  * @param {(poiId: string) => void} [opts.onFiche] « Fiche » touché (et, avec
  *   `pull`, la poignée, la photo, le nom, ou l'aperçu tiré jusqu'en haut)
  * @param {(poiId: string, visited: boolean) => void} [opts.onVisitedChange] après un changement de « Visité »
- * @param {'visited'|'aVoir'} [opts.action] le bouton : « Marquer visité » (par
+ * @param {'visited'|'aVoir'} [opts.action] le bouton : « Visité » (par
  *   défaut), ou « À voir »
  * @param {boolean} [opts.pull] l'aperçu, début de la fiche, se tire (nouvelle carte)
- * @param {{state: (feature: object) => {index: number, composing: boolean, full: boolean},
- *   toggle: (feature: object) => void, onSee: () => void, max: number}} [opts.compose]
- *   le circuit qu'on prépare : le rang du lieu (-1 : absent), ce que fait le
- *   bouton, et « Voir mon circuit ». Sans lui,
- *   pas de ligne « Ajouter au circuit »
+ * @param {{state: (feature: object) => {index: number, full: boolean},
+ *   onAdd: (feature: object) => void, onRemove: (feature: object) => void, max: number}} [opts.compose]
+ *   le circuit qu'on prépare : le rang du lieu (-1 : absent), et ce que font
+ *   « Ajouter au circuit » et la poubelle. Sans lui, le bouton `action`
  * @param {boolean} [opts.pushLevel] false : son entrée d'historique est déjà là
  *   (retour de sa fiche)
  */
@@ -190,12 +190,12 @@ export function openPlaceSheet(host, feature, {
         host.classList.add('has-sheet'); // chaque carte décide de ses boutons sous l'aperçu
         _host = host;
     }
-    _el.innerHTML = sheetMarkup(feature, lead, action, pull);
+    _el.innerHTML = sheetMarkup(feature, lead, action, pull, compose);
     createIcons({ icons: appIcons, root: _el });
     renderCompose(feature, compose);
 
     const fiche = () => onFiche?.(poiId);
-    _el.querySelector('#pv-visited').addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
+    _el.querySelector('#pv-visited')?.addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
     _el.querySelector('#pv-fiche').addEventListener('click', fiche);
     if (pull) {
         // Planche 06a : la poignée « Ouvrir la fiche » ; la photo et le nom aussi.
@@ -234,7 +234,7 @@ function bindPull(el, openFiche) {
 
     el.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('.pv-actions, .cn-add-row') || _settleTimer) return;
+        if (e.target.closest('.pv-actions') || _settleTimer) return;
         const h0 = el.getBoundingClientRect().height;
         d = { id: e.pointerId, y0: e.clientY, h0, max: room(), dy: 0, moved: false, samples: [] };
     });
@@ -337,7 +337,7 @@ async function toggleAction(feature, action, onVisitedChange) {
         const btn = _el.querySelector('#pv-visited');
         if (btn) {
             btn.classList.toggle('is-done', next);
-            if (action === 'aVoir') btn.setAttribute('aria-pressed', String(next));
+            btn.setAttribute('aria-pressed', String(next));
             btn.innerHTML = actionInner(action, next);
             createIcons({ icons: appIcons, root: btn });
         }
