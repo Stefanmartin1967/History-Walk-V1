@@ -27,7 +27,7 @@ vi.mock('../src/state.js', () => {
         MAX_CIRCUIT_POINTS: 30,
         setCircuitCreationMode: vi.fn(),
         setEditingMode: vi.fn(v => { state.editingMode = v; }),
-        addPoiToCurrentCircuit: vi.fn(f => { state.currentCircuit.push(f); }),
+        addPoiToCurrentCircuit: vi.fn((f, i = state.currentCircuit.length) => { state.currentCircuit.splice(i, 0, f); }),
         resetCurrentCircuit: vi.fn(() => { state.currentCircuit = []; }),
         addMyCircuit: vi.fn(),
         updateMyCircuit: vi.fn(),
@@ -65,6 +65,7 @@ vi.mock('../src/ui-sidebar.js', () => ({
 vi.mock('../src/data.js', () => ({
     getPoiId: vi.fn(f => f?.properties?.HW_ID || f?.id),
     getPoiName: vi.fn(f => f?.properties?.name || 'Unknown'),
+    getPatrimonialName: vi.fn(f => f?.properties?.name || 'Unknown'),
     applyFilters: vi.fn(),
     recomputeVu: vi.fn()
 }));
@@ -95,7 +96,6 @@ vi.mock('../src/mobile-state.js', () => ({
 
 vi.mock('../src/circuit-view.js', () => ({
     renderCircuitList: vi.fn(),
-    updateControlButtons: vi.fn(),
     updateCircuitHeader: vi.fn(),
     updateCircuitForm: vi.fn()
 }));
@@ -131,6 +131,8 @@ vi.mock('../src/circuit-flags.js', () => ({
 
 import { state, setOfficialCircuitStatus, setTestedCircuit, addMyCircuit, setCurrentCircuit, setActiveCircuitId, setCircuitCreationMode } from '../src/state.js';
 import { DOM } from '../src/ui-dom.js';
+import { getOrthodromicDistance } from '../src/utils.js';
+import * as View from '../src/circuit-view.js';
 import { showToast } from '../src/toast.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData } from '../src/database.js';
 import { recomputeVu, applyFilters } from '../src/data.js';
@@ -144,6 +146,9 @@ import {
     generateCircuitName,
     getCircuitTitle,
     addPoiToCircuit,
+    renderCircuitPanel,
+    toggleLoop,
+    isLooped,
     convertToDraft,
     setCircuitVisitedState,
     loadCircuitFromIds,
@@ -400,6 +405,85 @@ describe('addPoiToCircuit', () => {
         expect(result).toBe(true);
         expect(state.currentCircuit).toContain(feature);
         expect(saveAppState).toHaveBeenCalledWith('currentCircuit', state.currentCircuit);
+    });
+
+    // Lieux sur une ligne (km = x), distances mesurées : la vraie règle de step-place.js.
+    describe('la place d\'un lieu ajouté', () => {
+        const at = (id, x) => ({ ...poi(id, id.toUpperCase()), x });
+        const ids = () => state.currentCircuit.map(f => f.properties.HW_ID);
+        beforeEach(() => {
+            getOrthodromicDistance.mockImplementation(list =>
+                list.slice(1).reduce((s, f, i) => s + Math.abs(f.x - list[i].x) * 1000, 0));
+        });
+        afterEach(() => { getOrthodromicDistance.mockImplementation(() => 0); });
+
+        it('entre deux étapes s\'il y raccourcit nettement ; « Mettre à la fin » le déplace', () => {
+            state.currentCircuit = [at('a', 0), at('b', 5)];
+            addPoiToCircuit(at('c', 2));
+            expect(ids()).toEqual(['a', 'c', 'b']);
+            const [message, , , action] = showToast.mock.calls.at(-1);
+            expect(message).toBe('Ajouté entre 1 et 2.');
+            action.onClick();
+            expect(ids()).toEqual(['a', 'b', 'c']);
+        });
+
+        it('sinon à la fin, sans message ; une boucle garde son retour en dernier', () => {
+            state.currentCircuit = [at('a', 0), at('b', 5)];
+            showToast.mockClear();
+            addPoiToCircuit(at('c', 8));
+            expect(ids()).toEqual(['a', 'b', 'c']);
+            expect(showToast).not.toHaveBeenCalled();
+            toggleLoop();
+            addPoiToCircuit(at('d', 9));
+            expect(ids().at(0)).toBe('a');
+            expect(ids().at(-1)).toBe('a');
+            expect(ids()).toHaveLength(5);
+        });
+
+        it('recliquer le départ boucle ; un lieu déjà présent repasse à la fin', () => {
+            state.currentCircuit = [at('a', 0), at('b', 5), at('c', 8)];
+            expect(addPoiToCircuit(at('b', 5))).toBe(true);
+            expect(ids()).toEqual(['a', 'b', 'c', 'b']);
+            expect(addPoiToCircuit(at('a', 0))).toBe(true);
+            expect(isLooped()).toBe(true);
+            expect(addPoiToCircuit(at('a', 0))).toBe(false);
+        });
+    });
+
+    it('étapes changées depuis le tracé : la distance repasse à vol d\'oiseau', () => {
+        const [a, b] = [poi('a'), poi('b')];
+        state.myCircuits = [{ id: 'c1', name: 'X', poiIds: ['a', 'z', 'b'], realTrack: [[0, 0], [1, 1]], ascend: 50 }];
+        state.activeCircuitId = 'c1';
+        state.editingMode = true;
+        state.routeBasisKey = 'a|z|b';
+        state.currentCircuit = [a, b];
+        renderCircuitPanel();
+        const shown = View.updateCircuitHeader.mock.calls.at(-1)[0];
+        expect(shown.distanceText).toContain('à vol d\'oiseau');
+        expect(shown.ascend).toBeNull();
+        expect(shown.hasChanges).toBe(true);
+    });
+
+    it('« Boucler » ajoute le retour, puis le retire ; rien sous deux lieux', () => {
+        state.currentCircuit = [poi('a')];
+        toggleLoop();
+        expect(state.currentCircuit).toHaveLength(1);
+        state.currentCircuit = [poi('a'), poi('b')];
+        toggleLoop();
+        expect(isLooped()).toBe(true);
+        toggleLoop();
+        expect(state.currentCircuit).toHaveLength(2);
+    });
+
+    it('une étape retirée revient à sa place avec « Annuler »', () => {
+        state.currentCircuit = [poi('a', 'A'), poi('b', 'B'), poi('c', 'C')];
+        renderCircuitPanel();
+        View.renderCircuitList.mock.calls.at(-1)[1].onAction('remove', 1);
+        expect(state.currentCircuit).toHaveLength(2);
+        const [message, , , action] = showToast.mock.calls.at(-1);
+        expect(message).toBe('« B » retiré du circuit.');
+        action.onClick();
+        expect(state.currentCircuit.map(f => f.properties.HW_ID)).toEqual(['a', 'b', 'c']);
     });
 
     it('dispatch l\'event circuit:updated après ajout', () => {
@@ -1192,8 +1276,7 @@ describe('updateCircuitMetadata — circuit OFFICIEL actif', () => {
         updateCircuitMetadata();
 
         const arg = updateCircuitHeader.mock.calls[0][0];
-        expect(arg.distanceText).toBe('7.7 km');
-        expect(arg.isRealTrack).toBe(true);
+        expect(arg.distanceText).toBe('7,7 km');
     });
 
     it('affiche le nom ENREGISTRÉ et non le nom auto-généré', () => {
@@ -1241,8 +1324,7 @@ describe('updateCircuitMetadata — circuit OFFICIEL actif', () => {
         updateCircuitMetadata();
 
         const arg = updateCircuitHeader.mock.calls[0][0];
-        expect(arg.distanceText).toBe('4.2 km');
+        expect(arg.distanceText).toBe('4,2 km');
         expect(arg.title).toBe('Mon circuit');
-        expect(arg.isRealTrack).toBe(true);
     });
 });

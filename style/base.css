@@ -100,11 +100,6 @@ body {
 #btn-delete-active-circuit {
     color: var(--danger);
 }
-/* Bouton lien GPX Studio (anchor : flex centré + no underline) */
-#btn-open-gpx-studio {
-    display: flex;
-    text-decoration: none;
-}
 
 /* ============== RICH POI MODAL ==============
    Migré V2 : la modale est créée par openHwModal({ size: 'lg', ... }).
@@ -1405,10 +1400,6 @@ textarea.editable-input {
     border-radius: 12px;
 }
 
-/* Couleurs au survol spécifiques (Optionnel - On garde pour feedback visuel mais plus subtil) */
-#btn-clear-circuit:hover { color: var(--danger); background: var(--danger-soft); }
-#btn-import-gpx:hover { color: var(--ok); background: var(--ok-soft); }
-#btn-loop-circuit:hover { color: var(--brand); background: var(--info-soft); }
 
 .circuit-polyline {
     stroke: var(--danger) !important; /* Rouge (Vol d'oiseau) */

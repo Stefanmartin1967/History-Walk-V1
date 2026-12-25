@@ -5,7 +5,7 @@ import { keepCircuitPhotosOffline } from './circuit-photos-offline.js';
 import { DOM } from './ui-dom.js';
 import { openDetailsPanel, collectPoiPhotoUrls } from './ui-details.js';
 import { switchSidebarTab } from './ui-sidebar.js';
-import { getPoiId, getPoiName, applyFilters, recomputeVu } from './data.js';
+import { getPoiId, getPoiName, getPatrimonialName, applyFilters, recomputeVu } from './data.js';
 import { getRealDistance, getOrthodromicDistance, getZoneFromCoords, getPoiProp } from './utils.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData, getPoiPhotos, getPendingAdminPhotos } from './database.js';
 import { isMobileView, isFollowActive } from './mobile-state.js';
@@ -33,6 +33,8 @@ import { rememberPublishedTrack } from './track-fingerprint.js';
 import { stampVisited } from './visited-state.js';
 import { setHeroPhoto } from './hero-photo.js';
 import { getPhotoFocus } from './photo-focus.js';
+import { bestPlace } from './step-place.js';
+import { formatKm } from './way-types.js';
 
 export function isCircuitTested(circuitId) {
     return state.testedCircuits[String(circuitId)] === true;
@@ -306,9 +308,50 @@ export async function loadCircuitDraft() {
     }
 }
 
-// --- FONCTION POUR AJOUTER UN POINT (La version robuste) ---
-// circuit.js
+// ─── Les étapes du circuit qu'on crée ou modifie (PC) ────────────────────────
 
+/** Le circuit revient-il à son départ (sa dernière étape est la première) ? */
+export function isLooped(steps = state.currentCircuit) {
+    return steps.length > 2 && getPoiId(steps[0]) === getPoiId(steps[steps.length - 1]);
+}
+
+// Les étapes ont changé : gardées, redessinées, annoncées.
+function stepsChanged() {
+    saveAppState('currentCircuit', state.currentCircuit);
+    saveCircuitDraft();
+    renderCircuitPanel();
+}
+
+/** « Boucler » : ajoute le retour au départ, ou le retire. */
+export function toggleLoop() {
+    const steps = state.currentCircuit;
+    if (isLooped()) steps.pop();
+    else if (steps.length >= 2 && steps.length < MAX_CIRCUIT_POINTS) addPoiToCurrentCircuit(steps[0]);
+    else return;
+    stepsChanged();
+}
+
+// Rangé entre deux étapes : on le dit, et un clic le met à la fin (avant le
+// retour au départ). Les mêmes mots que sur le téléphone (mobile-map.js).
+function sayPlaced(feature, index) {
+    const steps = state.currentCircuit;
+    showToast(`Ajouté entre ${index} et ${index + 1}.`, 'success', 6000, {
+        label: 'Mettre à la fin',
+        onClick: () => {
+            const from = steps.indexOf(feature);
+            if (state.currentCircuit !== steps || from < 0) return; // un autre circuit entre-temps
+            steps.splice(from, 1);
+            addPoiToCurrentCircuit(feature, isLooped() ? steps.length - 1 : steps.length);
+            stepsChanged();
+        },
+    });
+}
+
+/**
+ * Un lieu cliqué rejoint le circuit, là où il allonge le moins la marche
+ * (step-place.js). Recliquer le départ boucle ; un autre lieu déjà présent va à
+ * la fin : c'est un second passage, voulu.
+ */
 export function addPoiToCircuit(feature) {
     // 1. Sécurité : circuit chargé en lecture seule.
     // Exception : admin en mode édition (state.editingMode === true).
@@ -318,22 +361,25 @@ export function addPoiToCircuit(feature) {
     }
     
     // 2. Sécurités habituelles
-    if (state.currentCircuit.length > 0 && getPoiId(feature) === getPoiId(state.currentCircuit[state.currentCircuit.length - 1])) return false;
+    const loop = isLooped();
+    const steps = loop ? state.currentCircuit.slice(0, -1) : state.currentCircuit;
+    const id = getPoiId(feature);
+    if (steps.length > 0 && id === getPoiId(steps[steps.length - 1])) return false;
+    if (loop && id === getPoiId(steps[0])) return false; // on y revient déjà
     if (state.currentCircuit.length >= MAX_CIRCUIT_POINTS) {
         showToast(`Maximum de ${MAX_CIRCUIT_POINTS} points atteint.`, 'warning');
         return false;
     }
 
-    // 3. Ajout normal (Mode Brouillon)
-    addPoiToCurrentCircuit(feature);
-    saveAppState('currentCircuit', state.currentCircuit);
-    saveCircuitDraft(); // On met à jour le brouillon complet (avec description vide ou existante)
-    renderCircuitPanel(); 
-    notifyCircuitChanged();
+    // 3. Ajout, à sa place
+    const again = steps.some(f => getPoiId(f) === id);
+    const place = again || steps.length < 2 ? null : bestPlace(steps, feature, loop);
+    addPoiToCurrentCircuit(feature, place ? place.index : steps.length);
+    stepsChanged();
+    if (place && !place.atEnd) sayPlaced(feature, place.index);
     return true;
 }
 
-// circuit.js (extrait)
 // ─── Hero photo du panneau Circuit (PC) ─────────────────────────────────────
 // Cherche la première photo dispo parmi les POIs du circuit (URL publiée ou
 // blob local admin/user) et l'applique en background du .circuit-cover, avec
@@ -529,13 +575,6 @@ export function renderCircuitPanel() {
         },
     }, isOfficial);
 
-    // On met à jour les boutons
-    View.updateControlButtons({
-        cannotLoop: points.length === 0 || points.length >= MAX_CIRCUIT_POINTS,
-        isEmpty: points.length === 0,
-        isActive: !!state.activeCircuitId // On passe l'info si un circuit est chargé
-    });
-
     updateCircuitMetadata();
     notifyCircuitChanged(); // Cette fonction va maintenant choisir la bonne ligne !
 
@@ -582,7 +621,10 @@ export function updateCircuitMetadata(updateTitle = true) {
     // rustiné plus bas en `activeCircuitData || getActiveCircuit()`.
     const activeCircuitData = getActiveCircuit();
 
-    if (activeCircuitData && activeCircuitData.realTrack) {
+    // Étapes changées depuis le tracé : sa longueur et son D+ ne valent plus rien,
+    // la carte montre déjà le vol d'oiseau.
+    const stale = !!state.editingMode && state.routeBasisKey != null && currentPoiKey() !== state.routeBasisKey;
+    if (activeCircuitData && activeCircuitData.realTrack && !stale) {
         totalDistance = getRealDistance(activeCircuitData);
         isRealTrack = true;
     } else {
@@ -621,16 +663,16 @@ export function updateCircuitMetadata(updateTitle = true) {
     // D+ (dénivelé positif) BRouter du circuit actif, si stocké (tracé in-app).
     // null ou 0 → non affiché. Le contournement `|| getActiveCircuit()` a disparu :
     // `activeCircuitData` cherche désormais lui-même dans les deux listes.
-    const ascend = (activeCircuitData && Number.isFinite(activeCircuitData.ascend) && activeCircuitData.ascend > 0)
+    const ascend = (!stale && activeCircuitData && Number.isFinite(activeCircuitData.ascend) && activeCircuitData.ascend > 0)
         ? activeCircuitData.ascend : null;
 
     // 2. ENVOI À LA VUE (On ne touche plus au DOM ici)
     View.updateCircuitHeader({
         countText: `${state.currentCircuit.length}/${MAX_CIRCUIT_POINTS}`,
-        distanceText: (totalDistance / 1000).toFixed(1) + ' km',
+        // Les mêmes mots que sur le téléphone (Stefan, 25/12/2026).
+        distanceText: isRealTrack ? formatKm(totalDistance)
+            : state.currentCircuit.length > 1 ? `${formatKm(totalDistance)} à vol d'oiseau` : '',
         title: title,
-        iconType: isRealTrack ? 'footprints' : 'bird',
-        iconTitle: isRealTrack ? 'Distance du tracé réel' : "Distance à vol d'oiseau",
         isOfficial: isOfficialActive,
         isTested: isTestedActive,
         circuitId: state.activeCircuitId,
@@ -638,9 +680,34 @@ export function updateCircuitMetadata(updateTitle = true) {
         zoneName,
         description,
         canEditDescription: canEditCircuitInPlace(state.activeCircuitId),
-        isRealTrack,
+        hasChanges: hasUnsavedSteps(),
+        looped: isLooped(),
         ascend,
     });
+}
+
+// Une étape retirée : « Annuler » la remet à sa place.
+function sayRemoved(feature, index) {
+    const steps = state.currentCircuit;
+    showToast(`« ${getPatrimonialName(feature)} » retiré du circuit.`, 'success', 5000, {
+        label: 'Annuler',
+        onClick: () => {
+            if (state.currentCircuit !== steps || steps.length >= MAX_CIRCUIT_POINTS) return;
+            addPoiToCurrentCircuit(feature, Math.min(index, steps.length));
+            stepsChanged();
+        },
+    });
+}
+
+/**
+ * On modifie un circuit enregistré : ses étapes ou son nom diffèrent-ils de ce
+ * qui est enregistré ? (« Tracer » enregistre aussitôt.)
+ */
+function hasUnsavedSteps() {
+    const saved = state.editingMode ? getActiveCircuit() : null;
+    if (!saved) return false;
+    return (saved.poiIds || []).join('|') !== currentPoiKey()
+        || (!!state.customDraftName && state.customDraftName !== saved.name);
 }
 
 function handleCircuitAction(action, index) {
@@ -651,6 +718,7 @@ function handleCircuitAction(action, index) {
     } else if (action === 'remove') {
         const removedFeature = state.currentCircuit[index];
         state.currentCircuit.splice(index, 1);
+        sayRemoved(removedFeature, index);
 
         if (state.currentFeatureId !== null && getPoiId(state.loadedFeatures[state.currentFeatureId]) === getPoiId(removedFeature)) {
             setCurrentFeatureId(null);
@@ -711,11 +779,22 @@ export function isAutoNameOf(circuit, name) {
     return isAutoCircuitName(name, getPoiName(first), getPoiName(last), getPoiId(first) === getPoiId(last));
 }
 
+// Des drapeaux d'accès glissés (admin), pas encore enregistrés : fermer les
+// abandonne (teardownAllFlags), la question le dit.
+function lostFlags() {
+    const n = getDirtyCount();
+    if (!n) return '';
+    return n > 1 ? ` ${n} déplacements de drapeau non enregistrés seront perdus.`
+        : ' 1 déplacement de drapeau non enregistré sera perdu.';
+}
+
 // --- FONCTION POUR VIDER LE BROUILLON (Version Majordome + UI) ---
 export async function clearCircuit(withConfirmation = true) {
     // CAS 1 : On consulte un circuit enregistré (Mode Consultation)
     if (state.activeCircuitId) {
-        // Pas d'alerte, on "ferme" juste la vue
+        // Des étapes changées et pas enregistrées : on demande. Sinon on "ferme" juste la vue.
+        if (withConfirmation && hasUnsavedSteps() && !await showConfirm('Abandonner les changements ?',
+            'Le circuit enregistré reste comme il est.' + lostFlags(), 'Abandonner', 'Continuer', true)) return;
         eventBus.emit('circuit:toggle-selection-mode', { force: false }); // Cette fonction ferme déjà le panneau et nettoie la carte
         resetCurrentCircuit();
         setActiveCircuitId(null);
@@ -724,17 +803,10 @@ export async function clearCircuit(withConfirmation = true) {
         // CAS 2 : On est en mode Brouillon (Modification en cours)
         const hasPoints = state.currentCircuit.length > 0;
         if (withConfirmation && hasPoints) {
-            // Enrichit la confirmation si l'admin a glissé des drapeaux d'accès
-            // (hors focus) non encore enregistrés : teardownAllFlags (déclenché
-            // par toggle-selection-mode ci-dessous) les abandonnerait en silence.
-            const dirtyFlags = getDirtyCount();
-            let msg = "Voulez-vous vraiment réinitialiser ce brouillon ?";
-            if (dirtyFlags > 0) {
-                msg += dirtyFlags > 1
-                    ? ` ${dirtyFlags} déplacements de drapeau non enregistrés seront perdus.`
-                    : ` 1 déplacement de drapeau non enregistré sera perdu.`;
-            }
-            if (!await showConfirm("Réinitialiser", msg, "Réinitialiser", "Annuler", true)) return;
+            const n = new Set(state.currentCircuit.map(getPoiId)).size;
+            if (!await showConfirm('Supprimer ce brouillon ?',
+                `Sa liste (${n} lieu${n > 1 ? 'x' : ''}) sera effacée. Les lieux restent sur la carte.` + lostFlags(),
+                'Supprimer', 'Garder', true)) return;
         }
         resetCurrentCircuit();
         setActiveCircuitId(null);

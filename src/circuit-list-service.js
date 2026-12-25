@@ -135,12 +135,6 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
              if (computedZone) zoneName = computedZone;
         }
 
-        // --- ICON DETERMINATION ---
-        let iconName = 'bird';
-        if ((c.realTrack && c.realTrack.length > 0) || c.hasRealTrack) {
-            iconName = 'footprints';
-        }
-
         // --- PROXIMITY FROM HOME (au premier POI du circuit) ---
         // Infinity = calcul impossible (home non défini ou pas de POI valide)
         // → ces circuits glissent en fin de liste quand on trie par proximité.
@@ -171,7 +165,6 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
             _hasRestaurant: hasRestaurant,
             _isCompleted: isCompleted,
             _zoneName: zoneName,
-            _iconName: iconName,
             _poiCount: validPois.length,
             // Visited Count
             _visitedCount: validPois.filter(f => f.properties.userData?.vu).length,

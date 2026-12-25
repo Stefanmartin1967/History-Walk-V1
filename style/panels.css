@@ -2700,9 +2700,10 @@
    tokens sémantiques (handoff Claude Design 04/06/2026). */
 .trace-block { padding: 14px 20px 4px; }
 
-/* CTA primaire « Tracer l'itinéraire » */
+/* « Boucler » et « Tracer », côte à côte, même largeur (comme sur le téléphone) */
+.trace-actions { display: flex; align-items: center; gap: 10px; }
 .btn-trace {
-    width: 100%; border: 0; cursor: pointer;
+    flex: 1; min-width: 0; border: 0; cursor: pointer;
     height: 50px; border-radius: var(--radius-md);
     background: var(--cta-bg); color: var(--cta-fg);
     font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
@@ -2714,6 +2715,21 @@
 .btn-trace:active { transform: translateY(1px); }
 .btn-trace svg { width: 19px; height: 19px; }
 .btn-trace:disabled { opacity: 0.7; cursor: progress; }
+.trace-block > .btn-trace { width: 100%; }
+.trace-actions .btn-trace:disabled,
+.btn-loop:disabled { background: var(--surface-muted); border-color: transparent; color: var(--ink-soft); box-shadow: none; opacity: 1; cursor: default; }
+.btn-loop {
+    flex: 1; min-width: 0; height: 50px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: var(--radius-md);
+    background: var(--surface); color: var(--ink);
+    font-size: 15px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-loop:hover:not(:disabled) { background: var(--surface-muted); }
+.btn-loop[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.btn-loop svg { width: 18px; height: 18px; }
+.trace-status-actions .btn-loop { height: 40px; font-size: 13px; }
+.trace-status-actions .btn-loop svg { width: 15px; height: 15px; }
 .btn-trace .spin {
     width: 18px; height: 18px; border-radius: 50%;
     border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff;
@@ -2736,9 +2752,7 @@
 
 /* Carte d'état du tracé (après calcul) */
 /* overflow: VISIBLE (pas hidden) — sinon le menu ⋮ « Plus » (.more-pop, qui
-   s'ouvre vers le haut via bottom:100%) est ROGNÉ par cette carte : « Re-tracer
-   l'itinéraire » et « Affiner dans GPX Studio » devenaient invisibles/incliquables
-   (seul le dernier item, « Exporter le GPX », dépassait dans la zone visible).
+   s'ouvre vers le haut via bottom:100%) est ROGNÉ par cette carte.
    Le popover est display:none quand fermé → visible n'a aucun effet hors
    ouverture (zéro régression sur la carte). Bug trouvé 07/06/2026. */
 .trace-status {
@@ -2854,7 +2868,7 @@
 .btn-adjust:hover { background: color-mix(in oklab, var(--brand) 16%, var(--surface)); }
 .btn-adjust svg { width: 15px; height: 15px; }
 
-/* Menu « Plus » : Re-tracer / Exporter GPX / Affiner dans GPX Studio */
+/* Menu « Plus » : Itinéraire / Revenir au tracé précédent */
 .trace-more { position: relative; flex-shrink: 0; }
 .btn-more {
     width: 40px; height: 40px; border-radius: var(--radius-md);
@@ -2880,7 +2894,6 @@
 .more-pop .mp-item svg { width: 16px; height: 16px; color: var(--ink-soft); flex-shrink: 0; margin-top: 1px; }
 .more-pop .mp-item .mp-t { font-size: 13px; font-weight: 600; display: block; }
 .more-pop .mp-item .mp-d { font-size: 11px; color: var(--ink-soft); display: block; margin-top: 1px; line-height: 1.35; }
-.more-pop .mp-sep { height: 1px; background: var(--line); margin: 4px 2px; }
 
 /* Variante « échec partiel » du statut (registre info, jamais alarmant) */
 .trace-status.is-warn .trace-status-ico {
@@ -2909,7 +2922,6 @@
     display: inline-flex; align-items: center; gap: 5px;
 }
 .fail-note .fn-link svg { width: 13px; height: 13px; }
-.fail-note .fn-link.muted { color: var(--ink-soft); }
 
 /* Calques de référence — GPX guides (Wikiloc…) chargés en fond (PR3) ; une
    ligne par calque, à sa couleur, avec afficher / masquer et retirer (17/11/2026). */
@@ -3013,12 +3025,13 @@
     border-color: rgba(239, 68, 68, 0.25);
 }
 .cp-act svg { width: 18px; height: 18px; }
-.cp-act-divider {
-    width: 1px;
-    height: 20px;
-    background: var(--line);
-    margin: 0 2px;
+/* Sortir de la création, sous les étapes, en toutes lettres (comme .cn-txt du téléphone) */
+.cp-drop { display: flex; justify-content: center; padding: 4px 14px 14px; }
+.cp-drop-btn {
+    height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+    color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600;
 }
+.cp-drop-btn:hover { color: var(--danger); }
 
 /* ----------- 6. SELECTION BANNER (création + sélection ON) ----------- */
 .selection-banner {

@@ -41,16 +41,14 @@ export function initializeDomReferences() {
         'search-input', 'search-results', 'right-sidebar', 'sidebar-tabs',
         'details-panel', 'circuit-panel', 'circuit-steps-list', 'circuit-title-text', 'circuit-title-input', 
         'circuit-description', 'circuit-poi-count', 'circuit-distance',
-        'gpx-importer',
-        'btn-import-gpx', 'loader-overlay', 'btn-save-data', 'restore-loader',
+        'loader-overlay', 'btn-save-data', 'restore-loader',
         'mobile-container', 'mobile-main-container', 'mobile-nav', 'fullscreen-editor', 'editor-title',
         'editor-cancel-btn', 'editor-save-btn', 'editor-textarea', 'destination-loader',
         // photo-viewer/viewer-* supprimés : migration V2 vers ui-photo-viewer.openPhotoViewer.
         // btn-restore-data / btn-open-trash retirés du DOM en PR #514 (cleanup menu
         // Outils). Bouton « Sauvegarder » réintroduit en PR2 dissolution Mon Espace
         // (06/06/2026) — cf. btn-tools-backup ci-dessous.
-        'btn-loop-circuit',
-        'btn-clear-circuit', 'close-circuit-panel-btn',
+        'close-circuit-panel-btn',
         // 'btn-legend' retiré : la Légende vit maintenant dans les contrôles
         // de carte Leaflet (cf. LegendControl dans map.js, PR harmonisation PC).
         'btn-tools-menu', 'btn-bmc-topbar'
@@ -101,11 +99,6 @@ export function initializeDomReferences() {
     // template, ouverte/fermée via le toggle propre du kebab. L'état « disabled »
     // du bouton kebab quand le POI n'a pas d'info GPX est déjà géré par
     // `aria-disabled` dans le template — pas besoin d'override en JS.)
-
-    // (Export GPX : l'ancien handler du bouton barre #btn-export-gpx a été RETIRÉ
-    // le 07/06/2026 — doublon avec l'item « Exporter le GPX » du menu ⋮ du bloc
-    // tracé. C'est désormais ce dernier qui émet 'request-export-gpx' — cf.
-    // ui-circuit-routing.js.)
 
     // Bouton « Sauvegarder » du menu Outils — point d'entrée PC vers la
     // modale de sauvegarde (PR3 dissolution Mon Espace : openSaveModal V2

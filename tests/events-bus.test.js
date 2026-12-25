@@ -9,8 +9,6 @@ const h = vi.hoisted(() => ({
     loadCircuitById: vi.fn(() => Promise.resolve()),
     clearCircuit: vi.fn(),
     navigatePoiDetails: vi.fn(),
-    setCircuitIdToImportFor: vi.fn(),
-    gpxImporterClick: vi.fn(),
     applyFilters: vi.fn(),
     refreshVisitedFromCircuits: vi.fn(() => false),
 }));
@@ -23,8 +21,7 @@ vi.mock('../src/circuit.js', () => ({
     clearCircuit: (...a) => h.clearCircuit(...a),
     navigatePoiDetails: (...a) => h.navigatePoiDetails(...a),
 }));
-vi.mock('../src/state.js', () => ({ setCircuitIdToImportFor: (...a) => h.setCircuitIdToImportFor(...a) }));
-vi.mock('../src/ui-dom.js', () => ({ DOM: { gpxImporter: { click: (...a) => h.gpxImporterClick(...a) } } }));
+vi.mock('../src/state.js', () => ({ state: {} }));
 vi.mock('../src/data.js', () => ({ applyFilters: (...a) => h.applyFilters(...a) }));
 vi.mock('../src/visited-state.js', () => ({ refreshVisitedFromCircuits: (...a) => h.refreshVisitedFromCircuits(...a) }));
 
@@ -89,12 +86,6 @@ describe('events-bus — circuits', () => {
         h.refreshVisitedFromCircuits.mockReturnValueOnce(false);
         eventBus.emit('circuit:list-updated');
         expect(h.applyFilters).not.toHaveBeenCalled();
-    });
-
-    it('circuit:request-import → setCircuitIdToImportFor + clic sur l\'importeur GPX', () => {
-        eventBus.emit('circuit:request-import', 'circ-7');
-        expect(h.setCircuitIdToImportFor).toHaveBeenCalledWith('circ-7');
-        expect(h.gpxImporterClick).toHaveBeenCalledTimes(1);
     });
 });
 

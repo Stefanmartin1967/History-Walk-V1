@@ -3,7 +3,6 @@ import { DOM } from './ui-dom.js';
 import { switchSidebarTab } from './ui-sidebar.js';
 import { applyFilters } from './data.js';
 import { saveCircuit } from './database.js';
-import { generateAndDownloadGPX } from './gpx.js';
 import { isMobileView } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { showConfirm, openHwModal } from './modal.js';
@@ -185,79 +184,7 @@ export function setupCircuitEventListeners() {
         btnShare.addEventListener('click', generateCircuitQR);
     }
 
-    // 1. Bouton EXPORTER GPX — téléchargement explicite du circuit courant
-    // (tracé réel BRouter si présent, sinon vol d'oiseau). La SAUVEGARDE, elle,
-    // se fait via « Tracer l'itinéraire » (modèle routing in-app, 04/06/2026).
-    eventBus.on('request-export-gpx', async () => {
-        if (state.currentCircuit.length === 0) {
-            showToast('Aucun lieu à exporter.', 'warning');
-            return;
-        }
-        // Résolution centralisée : cherche dans myCircuits ET officialCircuits.
-        // Avant, un circuit OFFICIEL n'était jamais trouvé → `realTrack` partait à
-        // null → generateGPXString basculait en « Cas B » et exportait un GPX en
-        // VOL D'OISEAU au lieu de la trace réelle. Invisible juste après une
-        // création (le circuit est encore dans myCircuits), visible après un F5.
-        const active = getActiveCircuit();
-        // Même source que l'en-tête et l'enregistrement — pas le texte du DOM
-        // (nœud détaché après un renommage inline, cf. getCircuitTitle).
-        const name = getCircuitTitle(active);
-        // Description de l'auteur (la signature est ajoutée par generateGPXString).
-        // Avant le 14/09/2026, l'export passait une description VIDE : le GPX
-        // envoyé sur Wikiloc ne contenait jamais le texte du circuit.
-        const description = (active && active.description)
-            || (DOM.circuitDescription ? DOM.circuitDescription.value : '');
-        try {
-            await generateAndDownloadGPX(
-                state.currentCircuit,
-                state.activeCircuitId || name,
-                name,
-                description,
-                active ? active.realTrack : null
-            );
-        } catch (e) {
-            console.error('[circuit-editor] export GPX failed', e);
-            showToast("Erreur lors de l'export GPX.", 'error');
-        }
-    });
-
-    // 2. Bouton IMPORTER GPX
-    if (DOM.btnImportGpx) {
-        DOM.btnImportGpx.addEventListener('click', () => {
-
-            if (state.activeCircuitId) {
-                // CAS 1 : On est en mode actif -> On veut importer une trace réelle pour CE circuit
-                eventBus.emit('circuit:request-import', state.activeCircuitId);
-            } else {
-                // CAS 2 : On est en mode création -> On ouvre l'import GPX pour créer un nouveau circuit
-                if (DOM.gpxImporter) {
-                    DOM.gpxImporter.click();
-                } else {
-                    console.error("Élément DOM gpxImporter introuvable");
-                }
-            }
-        });
-    }
-
-    // BOUTON VIDER / FERMER
-    if (DOM.btnClearCircuit) {
-        DOM.btnClearCircuit.addEventListener('click', () => {
-            clearCircuit(true);
-        });
-    }
-    // 3. Bouton BOUCLER
-    if (DOM.btnLoopCircuit) {
-        DOM.btnLoopCircuit.addEventListener('click', () => {
-            if (state.currentCircuit.length > 0 && state.currentCircuit.length < MAX_CIRCUIT_POINTS) {
-                // Ajoute le 1er point à la fin pour fermer la boucle
-                addPoiToCircuit(state.currentCircuit[0]);
-            } else {
-                showToast("Impossible de boucler (Circuit vide ou plein)", "warning");
-            }
-        });
-    }
-
-    // 4. Description (Input texte)
+    // 1. Description (Input texte)
     if (DOM.circuitDescription) {
         DOM.circuitDescription.addEventListener('input', saveCircuitDraft);
     }
