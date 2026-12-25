@@ -61,8 +61,10 @@ function createStepElement(feature, index, totalPoints, callbacks, isOfficial) {
         const upDisabled = index === 0 ? 'is-disabled' : '';
         const downDisabled = index === totalPoints - 1 ? 'is-disabled' : '';
         html += `<div class="step-actions">
+            <span class="sa-moves">
             <button class="sa-btn ${upDisabled}" data-action="up" title="Monter" aria-label="Monter"><i data-lucide="chevron-up"></i></button>
             <button class="sa-btn ${downDisabled}" data-action="down" title="Descendre" aria-label="Descendre"><i data-lucide="chevron-down"></i></button>
+            </span>
             <button class="sa-btn danger" data-action="remove" title="Retirer du circuit" aria-label="Retirer du circuit"><i data-lucide="trash-2"></i></button>
         </div>`;
     }

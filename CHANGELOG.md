@@ -6,6 +6,9 @@
 
 ---
 
+- LES NOMS LONGS DANS LES ÉTAPES, SUR PC (v3.7.651). Vu par Stefan, 25/12/2026 : en créant un circuit, les boutons cachaient la fin du nom au survol.
+  - La poubelle est toujours visible à droite, comme sur le téléphone ; Monter et Descendre s'affichent à côté au survol, sans passer sur le nom.
+
 - LE BAS DE L'ÉCRAN DU TÉLÉPHONE (v3.7.650). « Chargé et pas vraiment bien organisé » (Stefan, 25/12/2026) ; version A de trois dessins.
   - L'échelle et la mention des sources sont centrées entre « Nouveau lieu » et la position, sans fond : texte foncé sur le plan, blanc sur le satellite.
   - La mention est plus courte ; un toucher la montre en entier.
