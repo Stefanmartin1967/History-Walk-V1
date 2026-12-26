@@ -47,7 +47,7 @@ vi.mock('../src/data.js', () => ({
     updatePoiCoordinates: vi.fn(),
 }));
 
-vi.mock('../src/tts.js', () => ({ speakText: vi.fn() }));
+vi.mock('../src/tts.js', () => ({ speakText: vi.fn(), followPlace: vi.fn() }));
 vi.mock('../src/mobile-state.js', () => ({
     isMobileView: vi.fn(() => false),
     pushMobileLevel: vi.fn(),

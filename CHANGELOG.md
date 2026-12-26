@@ -6,6 +6,10 @@
 
 ---
 
+- LA VOIX SUIT LE LIEU (v3.7.661). Stefan, 26/12/2026, après l'essai du haut-parleur sur le téléphone.
+  - Ouvrir la fiche pendant la lecture ne la coupe plus, revenir à l'aperçu non plus ; le haut-parleur affiché l'arrête.
+  - Passer à un autre lieu l'arrête, partout : sur PC, la voix continuait de lire le lieu d'avant.
+
 - LE HAUT-PARLEUR SUR L'APERÇU D'UN LIEU, SUR TÉLÉPHONE (v3.7.660). Idée de Stefan, 26/12/2026, après la balade de Farciennes.
   - Un bouton, entre « Visité » et « Fiche », lit la description à voix haute : plus besoin d'ouvrir la fiche ni de quitter l'itinéraire. Un second toucher arrête la lecture ; fermer l'aperçu ou toucher un autre lieu aussi.
   - Sans description à lire, pas de bouton.

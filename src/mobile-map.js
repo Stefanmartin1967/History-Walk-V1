@@ -133,6 +133,7 @@ import {
 import { pushMobileLevel, replaceMobileLevel, setCurrentView, setFollowActive } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
+import { followPlace } from './tts.js';
 import { gpsPuckIcon } from './gps-puck.js';
 import { getIconHtml } from './poi-icons.js';
 import { getActiveFilters, removeActiveFilter, resetAll } from './filter-panel.js';
@@ -658,10 +659,10 @@ export function mobileMapBack() {
  * @param {boolean} [opts.keepCircuit] une fiche, ou le suivi, quittent l'écran
  *   d'un circuit : il reste ouvert, pour revenir au retour
  */
-function closeMobileMap({ keepSearch = false, keepCircuit = false } = {}) {
+function closeMobileMap({ keepSearch = false, keepCircuit = false, keepVoice = false } = {}) {
     if (!_active) return;
     _active = false;
-    closeSheet();
+    closeSheet({ keepVoice });
     hideMapToast();
     _openSeq++;
     _startSeq++;
@@ -732,6 +733,8 @@ export function resumeMobileMap() {
     _resume = false;
     _rewinding = false;
     openMobileMap({ resume: true });
+    // La fiche fermée sans que son aperçu revienne : plus rien ne montre la lecture.
+    if (!isPlaceSheetOpen()) followPlace(null);
     const action = _afterResume;
     _afterResume = null;
     runHomeAction(action);
@@ -807,7 +810,7 @@ function leaveMapFor(kind, poiId = null) {
     const back = isPlaceSheetOpen() && _sheetCtx
         ? { base: sheetBase(), poiId: poiId ?? getPoiId(_sheetCtx.feature), ctx: _sheetCtx }
         : null;
-    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true });
+    closeMobileMap({ keepSearch: _searchLevel, keepCircuit: true, keepVoice: kind === 'fiche' });
     if (kind === 'view') eventBus.emit('mobile:switch-view', 'actions');
     _sheetBack = back;
     _resume = kind;
@@ -945,8 +948,8 @@ function revealAboveSheet(feature) {
     map.panTo(center, { animate: true, duration: 0.4 });
 }
 
-function closeSheet() {
-    closePlaceSheet();
+function closeSheet({ keepVoice = false } = {}) {
+    closePlaceSheet({ keepVoice });
     removeTempMarker();
     _sheetCtx = null;
 }
