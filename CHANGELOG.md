@@ -6,6 +6,11 @@
 
 ---
 
+- « ET AUTOUR » : LE FILTRE ZONE S'ÉLARGIT DE 0 À 5 KM, SUR PC (v3.7.655). Idée de Stefan, 26/12/2026.
+  - Une jauge dans la bande « Filtres actifs », à côté du nom de la zone. La distance part de la limite de la zone : à 0, c'est le filtre d'avant. Le nombre de lieux suit pendant qu'on glisse ; la carte suit quand on lâche.
+  - « Recentrer la vue » ramène sur la zone filtrée, au lieu de toute la destination.
+  - La carte ne se recadre plus sur la zone à chaque fiche enregistrée, seulement quand on choisit la zone ou qu'on l'élargit.
+
 - LES COORDONNÉES SE COPIENT EN OUVRANT MAPS OU OSM (v3.7.654). Idée de Stefan, 26/12/2026.
   - Depuis la fiche ou l'éditeur, « Maps » et « OSM » copient les coordonnées du lieu, puis ouvrent la carte. Pour tout le monde, sur PC et téléphone.
   - La ligne « GPS » et son bouton de copie quittent l'éditeur, où ils ne servaient plus. « Déplacer » et les liens restent.

@@ -704,6 +704,29 @@ body.mobile-mode .hw-active-filters { display: none; }
 .hw-filter-chip__remove:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .hw-filter-chip__remove:active { background: var(--brand); color: var(--on-brand-fg); }
 
+/* « Et autour » : la jauge de la puce Zone (zone-around.js). */
+.hw-zone-around {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-left: var(--space-2xs);
+    padding-left: var(--space-sm);
+    border-left: var(--border-filet);
+    color: var(--ink-soft);
+}
+.hw-zone-around input[type="range"] {
+    width: 120px;
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+.hw-zone-around input[type="range"]:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.hw-zone-around output {
+    min-width: 116px; /* la puce ne bouge pas pendant qu'on glisse */
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
 .hw-active-filters__clear {
     padding: var(--space-xs);
     border: 0;

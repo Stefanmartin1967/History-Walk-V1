@@ -11,6 +11,7 @@ import { state, setActiveFilters, POI_CATEGORIES } from './state.js';
 import { getGroups, getGroupForCategory } from './taxonomy.js';
 import { applyFilters, getFilteredFeatures } from './data.js';
 import { getZonesData } from './circuit-actions.js';
+import { setZoneAroundKm } from './zone-around.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { eventBus } from './events.js';
 
@@ -122,7 +123,7 @@ function refreshZonesList() {
 }
 
 function selectZone(zone) {
-    setActiveFilters({ ...state.activeFilters, zone });
+    setActiveFilters({ ...state.activeFilters, zone, zoneAround: null });
     applyFilters();
     refreshZonesList();
     closeZonesList();
@@ -604,10 +605,22 @@ export function showOnlyCandidates() {
     refreshAllMeta();
 }
 
+/** « Et autour » de la zone filtrée : le nombre de lieux que cela montrerait. */
+export function countZoneAround(km) {
+    setZoneAroundKm(km);
+    return getFilteredFeatures().length;
+}
+
+/** … et l'affiche. */
+export function applyZoneAround(km) {
+    setZoneAroundKm(km);
+    applyFilters();
+}
+
 export function removeActiveFilter(id) {
     const f = state.activeFilters || {};
     let patch = null;
-    if (id === 'zone') patch = { zone: null };
+    if (id === 'zone') patch = { zone: null, zoneAround: null };
     else if (id.startsWith('categorie:')) {
         const cat = id.slice('categorie:'.length);
         patch = { categories: (f.categories || []).filter(c => c !== cat) };
@@ -673,6 +686,7 @@ export function resetAll() {
     setActiveFilters({
         ...state.activeFilters,
         zone: null,
+        zoneAround: null,
         categories: [],
         vus: 'all',
         planifies: 'all',

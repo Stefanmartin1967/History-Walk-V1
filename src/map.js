@@ -9,6 +9,7 @@ import { eventBus } from './events.js';
 import { showToast } from './toast.js';
 import { getPoiId, getPatrimonialName } from './data.js';
 import { isCandidate } from './utils.js';
+import { getZoneAroundKm } from './zone-around.js';
 import { currentDestinationFrame } from './destination-frame.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { saveAppState } from './database.js';
@@ -713,10 +714,10 @@ export function refreshMapMarkers(visibleFeatures) {
     tempLayer.eachLayer(layer => markers.push(layer));
     state.geojsonLayer.addLayers(markers);
 
-    if (state.activeFilters.zone && state.geojsonLayer.getLayers().length > 0) {
-        const bounds = state.geojsonLayer.getBounds();
-        if (bounds.isValid()) map.flyToBounds(bounds.pad(0.1));
-    }
+    // La zone se cadre quand on la choisit ou qu'on l'élargit, pas à chaque
+    // passage des filtres : une fiche enregistrée ne déplace plus la carte.
+    const zoneKey = state.activeFilters.zone ? `${state.activeFilters.zone}|${getZoneAroundKm()}` : null;
+    if (zoneKey !== framedZone && (!zoneKey || frameZone())) framedZone = zoneKey;
 
     createIcons({ icons: appIcons });
 }
@@ -798,11 +799,24 @@ function rightSidebarOverlap() {
     return Math.max(0, Math.round(mapRight - sidebar.getBoundingClientRect().left));
 }
 
-// « Recentrer la vue » (et démarrage sans lieux ni startView) : le cadre des lieux
+let framedZone = null; // la zone (et son « autour ») déjà cadrée
+
+// Filtre Zone actif : cadre ses lieux. false s'il n'y a rien à cadrer.
+function frameZone() {
+    if (!state.activeFilters.zone || !state.geojsonLayer?.getLayers().length) return false;
+    const bounds = state.geojsonLayer.getBounds();
+    if (!bounds.isValid()) return false;
+    // En haut : la bande « Filtres actifs », et la hauteur d'un repère dessous.
+    map.flyToBounds(bounds, { paddingTopLeft: [80, 120], paddingBottomRight: [60, 40], maxZoom: 16 });
+    return true;
+}
+
+// « Recentrer la vue » : la zone filtrée, s'il y en a une. Sinon (et démarrage
+// sans lieux ni startView) : le cadre des lieux
 // de la destination (destination-frame.js) ; à défaut, pour une destination
 // encore vide, le cadre enregistré dans destinations.json.
 export function fitMapToContent() {
-    if (!map) return;
+    if (!map || frameZone()) return;
     const config = state.currentMapId && state.destinations?.maps?.[state.currentMapId];
     const frame = currentDestinationFrame() || config?.bounds;
     if (frame) fitFrame(frame);
