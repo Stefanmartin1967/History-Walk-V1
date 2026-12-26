@@ -6,6 +6,11 @@
 
 ---
 
+- LA LISTE DES CIRCUITS SUIT « ET AUTOUR », SUR PC (v3.7.659). Remarques de Stefan, 26/12/2026.
+  - Une zone élargie montre aussi les circuits qui partent à cette distance de sa limite, comme les lieux sur la carte ; avant, la liste s'arrêtait à la zone.
+  - Zone sans circuit : la liste le dit et propose « Voir toutes les zones ». Elle affichait « Vous n'avez pas encore de circuit ».
+  - « Créer » et « Continuer » ferment le panneau Filtres : la carte entière sert à choisir les lieux.
+
 - UN BROUILLON DE CIRCUIT NE SE PERD PLUS, SUR PC (v3.7.658). Stefan, 26/12/2026 : « ça efface tout sans prévenir ».
   - Tant qu'un circuit est en cours, « Créer » devient « Continuer » et ramène au brouillon, tel qu'on l'a laissé.
   - Ouvrir un autre circuit de la liste n'efface plus le brouillon, ni les changements non enregistrés d'un circuit qu'on modifie. « Modifier » un autre circuit demande d'abord.

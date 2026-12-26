@@ -719,6 +719,9 @@ export function setupFilterPanel() {
     eventBus.on('topbar:popup-opening', ({ id }) => {
         if (id === 'info') closeFilterPanel();
     });
+    // « Créer » ou « Continuer » un circuit : la carte entière sert à choisir les
+    // lieux ; la bande « Filtres actifs » prend le relais (Stefan, 26/12/2026).
+    eventBus.on('circuit:create-new', closeFilterPanel);
     const panel = document.getElementById(PANEL_ID);
     if (!panel) return;
 

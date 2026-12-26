@@ -40,8 +40,8 @@ export function hasZoneOutline(zone) {
     return !!zone && outlineOf(zone).rings.length > 0;
 }
 
-/** Le point est-il à moins de `km` de la limite de la zone ? */
-function isNearZone([lng, lat], zone, km) {
+/** Le point ([lng, lat]) est-il à moins de `km` de la limite de la zone ? */
+export function isNearZone([lng, lat], zone, km) {
     const { rings, box } = outlineOf(zone);
     if (!rings.length) return false;
     const kx = KM_PER_DEG * Math.cos(lat * Math.PI / 180);
