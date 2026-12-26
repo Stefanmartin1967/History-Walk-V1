@@ -3821,11 +3821,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-François-Xavier",
+        "Nom du site FR": "Église Saint-François-Xavier (Wainage)",
         "Catégorie": "Église",
         "osm_ref": "way/857743750",
-        "candidate": true,
         "HW_ID": "HW-01M616BS2219HW7WNCGR9A6SGM",
+        "Sous-type": "Catholique",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Église paroissiale du Wainage, quartier de Farciennes, rue des Écoles.\nSelon la fabrique d'église, l'église et sa cloche ont été consacrées le 19 décembre 1915 par le chanoine Lalieu, doyen de Charleroi, et la première messe y a été célébrée le 25 décembre. L'article Wikipédia consacré à Farciennes la dit de style néo-gothique, construite en 1916 d'après les plans des architectes J. et H. Dal.\nSelon l'unité pastorale, une grotte Notre-Dame de Lourdes a été élevée en 1937 au Wainage, sur la prairie qui longe le mur de la cure, et bénie le 1ᵉʳ mai 1938 ; la procession de bénédiction est partie de l'église.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Fabrique Saint-François-Xavier, « L'église St François Xavier de Farciennes-Wainage fête ses 100 ans », décembre 2015 | https://upnfatima.be/wp-content/uploads/2015/12/FABRIQUE.pdf\nWikipédia, « Farciennes » | https://fr.wikipedia.org/wiki/Farciennes\nUnité pastorale Notre-Dame de Fatima, « Farciennes Wainage » | https://upnfatima.be/about/un-peu-dhistoire/farciennes-wainage/",
+        "maps_ref": "https://maps.app.goo.gl/5cxVeZPfvhyvUhDm8",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Farciennes"
       }
     },
