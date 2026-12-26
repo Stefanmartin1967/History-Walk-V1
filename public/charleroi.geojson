@@ -50333,6 +50333,43 @@
         ],
         "Zone": "Aiseau-Presles"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5383266,
+          50.434394
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Tour du Roton",
+        "Catégorie": "Vestige industriel",
+        "Sous-type": "Mine",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Tour d'extraction en béton de l'ancien charbonnage du Roton, à Farciennes.\nSelon la commune de Farciennes, elle a été construite en 1959, lors de la modernisation du site, pour traiter 3 000 tonnes de charbon par jour ; elle culmine à 56 mètres. Le charbonnage, dont la concession remontait à 1801, a fermé le 30 septembre 1984 : c'était la dernière mine en activité en Wallonie.\nToujours selon la commune, un club de spéléologie s'y entraîne depuis 2013, et ses quatre faces sont éclairées la nuit depuis septembre 2024.\nUn article de La DH de septembre 2026 annonce sa transformation : l'enveloppe extérieure doit être reconstruite, avec un chantier prévu à partir du début de 2027 au plus tard et jusqu'en 2028.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Commune de Farciennes, « Tour du Roton » | https://www.farciennes.be/vivre-a-farciennes/patrimoine-historique/tour-du-roton\nLa DH, « À Farciennes, la reconversion de la tour du Roton franchit une étape décisive », 28 septembre 2026 | https://www.dhnet.be/regions/charleroi/2026/09/28/a-farciennes-la-reconversion-de-la-tour-du-roton-franchit-une-etape-decisive-transformer-ce-symbole-du-passe-en-un-levier-de-prosperite-FFEPML22ABAYXNHFUAA3BOZFJY/",
+        "osm_ref": "way/227323668",
+        "maps_ref": "https://maps.app.goo.gl/XzaLZAnWHskted2p7",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-26",
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MARK0HSAWBXXDFRPMTBTKNJY",
+        "accessPoint": [
+          4.5385258,
+          50.4340747
+        ],
+        "Zone": "Farciennes"
+      }
     }
   ]
 }
