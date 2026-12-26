@@ -60,6 +60,7 @@ vi.mock('leaflet', () => ({
     }
 }));
 
+import { setZonesData } from '../src/zones.js';
 import { state } from '../src/state.js';
 import { isCircuitCompleted } from '../src/circuit.js';
 import { getZoneFromCoords, getRealDistance, getOrthodromicDistance } from '../src/utils.js';
@@ -397,6 +398,22 @@ describe('circuit-list-service', () => {
             const r = getProcessedCircuits('date_desc', false, 'Nord');
 
             expect(r.map(c => c.id)).toEqual(['m1']);
+        });
+
+        it('« Et autour » garde aussi les circuits qui partent près de la zone', () => {
+            const square = [[9.9, 34.9], [10.1, 34.9], [10.1, 35.1], [9.9, 35.1], [9.9, 34.9]];
+            setZonesData({ features: [{ properties: { name: 'Nord' }, geometry: { type: 'Polygon', coordinates: [square] } }] });
+            state.myCircuits = [
+                { id: 'in', name: 'A', realTrack: [[35, 10]] },
+                { id: 'near', name: 'B', realTrack: [[35.12, 10]] }, // 2,2 km au nord de la limite
+                { id: 'far', name: 'C', realTrack: [[36, 10]] }
+            ];
+            getZoneFromCoords.mockImplementation((lat) => (lat === 35 ? 'Nord' : 'Ailleurs'));
+            const ids = (km) => getProcessedCircuits('date_asc', false, 'Nord', null, 'visible', km).map(c => c.id);
+
+            expect(ids(0)).toEqual(['in']);
+            expect(ids(2)).toEqual(['in']);
+            expect(ids(3)).toEqual(['in', 'near']);
         });
 
         it('filterPoiId garde les circuits contenant le POI', () => {

@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { getPoiId } from './data.js';
 import { isCircuitCompleted } from './circuit.js';
 import { getZoneFromCoords, getRealDistance, getOrthodromicDistance, getPoiProp } from './utils.js';
+import { isNearZone } from './zone-around.js';
 import L from 'leaflet';
 
 /**
@@ -43,9 +44,11 @@ export function formatUnseenLabel(circuit) {
  * @param {string|null} filterPoiId - If provided, only show circuits containing this POI
  * @param {string} visibility - 'visible' (défaut, exclut hiddenCircuitIds) | 'hidden' (seulement
  *                              les cachés) | 'all' (tout, ignore la blacklist). Refonte V2 PR2.
+ * @param {number} aroundKm - « Et autour » : garde aussi les circuits qui partent à moins de tant
+ *                            de km de la limite de filterZone (zone-around.js).
  * @returns {Array} List of enriched circuit objects
  */
-export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false, filterZone = null, filterPoiId = null, visibility = 'visible') {
+export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false, filterZone = null, filterPoiId = null, visibility = 'visible', aroundKm = 0) {
     // 1. Data Prep : Fusion des circuits officiels et utilisateur (Sans doublons)
     // Filtre Mon Espace V2 (refonte 14/05/2026) : blacklist `hiddenCircuitIds`
     // applique aux deux types (officiels ET perso).
@@ -123,17 +126,11 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
         const isCompleted = isCircuitCompleted(c);
 
         // --- ZONE CALCULATION ---
-        let zoneName = c.zone || "Inconnue"; // Default or stored
-        if (validPois.length > 0) {
-             const firstPoi = validPois[0];
-             const [lng, lat] = firstPoi.geometry.coordinates;
-             const computedZone = getZoneFromCoords(lat, lng);
-             if (computedZone) zoneName = computedZone;
-        } else if (c.realTrack && c.realTrack.length > 0) {
-             const [lat, lng] = c.realTrack[0];
-             const computedZone = getZoneFromCoords(lat, lng);
-             if (computedZone) zoneName = computedZone;
-        }
+        // Le départ : premier lieu, sinon premier point du tracé ([lng, lat]).
+        let start = null;
+        if (validPois.length > 0) start = validPois[0].geometry.coordinates;
+        else if (c.realTrack && c.realTrack.length > 0) start = [c.realTrack[0][1], c.realTrack[0][0]];
+        const zoneName = (start && getZoneFromCoords(start[1], start[0])) || c.zone || "Inconnue";
 
         // --- PROXIMITY FROM HOME (au premier POI du circuit) ---
         // Infinity = calcul impossible (home non défini ou pas de POI valide)
@@ -141,17 +138,9 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
         let proximity = Infinity;
         const home = state.homeLocation;
         if (home && typeof home.lat === 'number' && typeof home.lng === 'number') {
-            let startCoords = null;
-            if (validPois.length > 0) {
-                const [lng, lat] = validPois[0].geometry.coordinates;
-                startCoords = { lat, lng };
-            } else if (c.realTrack && c.realTrack.length > 0) {
-                const [lat, lng] = c.realTrack[0];
-                startCoords = { lat, lng };
-            }
-            if (startCoords) {
+            if (start) {
                 proximity = L.latLng(home.lat, home.lng)
-                    .distanceTo(L.latLng(startCoords.lat, startCoords.lng));
+                    .distanceTo(L.latLng(start[1], start[0]));
             }
         }
 
@@ -165,6 +154,7 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
             _hasRestaurant: hasRestaurant,
             _isCompleted: isCompleted,
             _zoneName: zoneName,
+            _start: start,
             _poiCount: validPois.length,
             // Visited Count
             _visitedCount: validPois.filter(f => f.properties.userData?.vu).length,
@@ -181,7 +171,8 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
     }
 
     if (filterZone) {
-        enrichedCircuits = enrichedCircuits.filter(c => c._zoneName === filterZone);
+        enrichedCircuits = enrichedCircuits.filter(c => c._zoneName === filterZone
+            || (aroundKm > 0 && c._start && isNearZone(c._start, filterZone, aroundKm)));
     }
 
     if (filterPoiId) {

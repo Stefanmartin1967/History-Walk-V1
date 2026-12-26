@@ -30,6 +30,8 @@ import { switchSidebarTab } from './ui-sidebar.js';
 import { isMobileView } from './mobile-state.js';
 import { configureHelp, helpButton } from './help-popover.js';
 import { GUIDE_CIRCUIT, GUIDE_MES_CIRCUITS } from './help-content.js';
+import { getZoneAroundKm } from './zone-around.js';
+import { selectZone } from './filter-panel.js';
 import { getPendingDraft } from './circuit-draft.js';
 import { openCircuitTrash, getTrashedCount } from './circuit-trash-ui.js';
 
@@ -623,7 +625,7 @@ export function renderExplorerList() {
     // Le cas 'done' est filtré par nous (post-service) car le service ne le connaît pas.
     const baseSortMode = getBaseCircuitSort(currentSort);
     const legacyFilterTodo = filterCompletion === 'todo';
-    let circuits = getProcessedCircuits(baseSortMode, legacyFilterTodo, globalZoneFilter, filterPoiId, filterVisibility);
+    let circuits = getProcessedCircuits(baseSortMode, legacyFilterTodo, globalZoneFilter, filterPoiId, filterVisibility, getZoneAroundKm());
 
     // Filtre completion 'done' : circuits déjà marqués fait
     if (filterCompletion === 'done') {
@@ -703,24 +705,32 @@ export function renderExplorerList() {
     if (circuits.length === 0) {
         // hasActiveFilters inclut désormais le filtre POI (chip "Filtré par X")
         // sinon le message "Vous n'avez pas encore de circuit" s'affichait à tort.
-        const hasActiveFilters = countActiveFilters() > 0 || !!searchQuery.trim() || !!filterPoiId;
+        const listFilters = countActiveFilters() > 0 || !!searchQuery.trim();
+        const hasActiveFilters = listFilters || !!filterPoiId || !!globalZoneFilter;
         // Le lieu est le seul filtre : sa croix suffit. « Tout réinitialiser » ferait
         // plus que ça sans le dire (tri, zone de la carte ; Stefan, 26/12/2026).
-        const onlyPlace = !!filterPoiId && countActiveFilters() === 0 && !searchQuery.trim() && !state.activeFilters?.zone;
+        const onlyPlace = !!filterPoiId && !listFilters && !globalZoneFilter;
+        // La zone est le seul filtre : on le dit, et on propose de l'enlever, elle.
+        const onlyZone = !!globalZoneFilter && !listFilters && !filterPoiId;
+        const km = getZoneAroundKm();
+        const zoneHint = globalZoneFilter ? `${km ? `à moins de ${String(km).replace('.', ',')} km de` : 'dans'} la zone <strong>${escapeXml(globalZoneFilter)}</strong>` : '';
         const hint = filterPoiId && currentPoiFeature
-            ? `Aucun circuit ne contient <strong>${escapeXml(getPatrimonialName(currentPoiFeature))}</strong>. Retire le filtre pour tout voir.`
-            : pickEmptyHint();
+            ? `Aucun circuit ne contient <strong>${escapeXml(getPatrimonialName(currentPoiFeature))}</strong>${zoneHint && ` ${zoneHint}`}. Retire le filtre pour tout voir.`
+            : onlyZone ? `Aucun circuit ${zoneHint}.` : pickEmptyHint();
         const empty = document.createElement('div');
         empty.className = 'va-empty';
         empty.innerHTML = `
             <div class="icon-wrap"><i data-lucide="map"></i></div>
             <h4>Aucun circuit</h4>
-            <p>${hasActiveFilters ? hint : 'Vous n\'avez pas encore de circuit. Créez-en un avec le bouton +.'}</p>
-            ${hasActiveFilters && !onlyPlace ? `<button class="btn-reset" type="button" id="mc-empty-reset">
+            <p>${hasActiveFilters ? hint : 'Vous n\'avez pas encore de circuit. Créez-en un avec le bouton « Créer ».'}</p>
+            ${onlyZone ? `<button class="btn-reset" type="button" id="mc-empty-zones">
+                <i data-lucide="globe"></i>Voir toutes les zones
+            </button>` : hasActiveFilters && !onlyPlace ? `<button class="btn-reset" type="button" id="mc-empty-reset">
                 <i data-lucide="rotate-ccw"></i>Tout réinitialiser
             </button>` : ''}
         `;
         listContainer.appendChild(empty);
+        document.getElementById('mc-empty-zones')?.addEventListener('click', () => selectZone(null));
         document.getElementById('mc-empty-reset')?.addEventListener('click', resetAllFilters);
         createIcons({ icons: appIcons, root: listContainer });
         updateExplorerCount(0);
