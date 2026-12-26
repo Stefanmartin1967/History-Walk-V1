@@ -4393,11 +4393,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame-de-Fátima de Pironchamps",
+        "Nom du site FR": "Chapelle Notre-Dame de Fátima (Pironchamps)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1414858884",
-        "candidate": true,
         "HW_ID": "HW-01M616BSV8W2738HPQEG1EAMH5",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle dédiée à Notre-Dame de Fátima, rue du Bois, à Pironchamps (Farciennes).\nSelon l'article Wikipédia qui lui est consacré, le curé de Pironchamps l'a fait construire en 1947, à l'occasion du passage en Belgique de la « Vierge pèlerine », une réplique de la statue de Fátima ; elle fut le premier lieu de culte dédié à Notre-Dame de Fátima en Belgique.\nLe même article décrit un bâtiment rectangulaire de dimension modeste, au pignon surmonté d'une statue de la Vierge, et, autour du domaine, un chemin de croix dont les stations, en azulejos (carreaux de faïence portugais), sont un don du sanctuaire de Fátima.\nL'unité pastorale Notre-Dame de Fatima, qui réunit les paroisses de Châtelineau et de Farciennes, y organise des célébrations.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Chapelle Notre-Dame-de-Fátima de Pironchamps » | https://fr.wikipedia.org/wiki/Chapelle_Notre-Dame-de-F%C3%A1tima_de_Pironchamps\nUnité pastorale Notre-Dame de Fatima, « Horaire des célébrations » | https://upnfatima.be/about/horaire-des-celebrations/",
+        "maps_ref": "https://maps.app.goo.gl/HgWy9ht9ej6P4eXy9",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Farciennes"
       }
     },
