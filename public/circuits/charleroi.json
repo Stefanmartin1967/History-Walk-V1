@@ -232,8 +232,8 @@
   },
   {
     "id": "HW-01MARJB92QW3Y5AHVVH4N50YPV",
-    "name": "Boucle autour d'Église Saint-François-Xavier",
-    "file": "charleroi/Boucle autour d'Église Saint-François-Xavier.gpx",
+    "name": "Boucle autour d'Église Saint-François-Xavier (Wainage)",
+    "file": "charleroi/Boucle autour d'Église Saint-François-Xavier (Wainage).gpx",
     "description": "",
     "distance": "5.1 km",
     "isOfficial": true,
@@ -250,7 +250,7 @@
       "HW-01M616BS2219HW7WNCGR9A6SGM"
     ],
     "trackHash": "154-6d5801dd",
-    "stepsHash": "8-3d581767",
+    "stepsHash": "8-2d9e8195",
     "ascend": 71,
     "routing": {
       "variant": "chemins",
