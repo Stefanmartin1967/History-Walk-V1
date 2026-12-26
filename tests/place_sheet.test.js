@@ -327,6 +327,14 @@ describe('l\'aperçu qu\'on tire pour la fiche (option `pull`)', () => {
         expect(onFiche).toHaveBeenCalledWith('A');
     });
 
+    it('un autre lieu affiché ensuite : tiré, c\'est sa fiche qui s\'ouvre', () => {
+        openPlaceSheet(host, poi('B', 33.81, 10.91), { onFiche, pull: true });
+        drag(-200);
+        vi.advanceTimersByTime(300);
+        expect(onFiche).toHaveBeenCalledTimes(1);
+        expect(onFiche).toHaveBeenCalledWith('B');
+    });
+
     it('tiré un peu : il reprend sa place ; d\'un geste vif : la fiche', () => {
         drag(-60);
         vi.advanceTimersByTime(300);

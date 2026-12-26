@@ -6,6 +6,9 @@
 
 ---
 
+- LE VOLET RELEVÉ OUVRE LA FICHE DU LIEU AFFICHÉ, SUR TÉLÉPHONE (v3.7.662). Trouvé par Stefan, 26/12/2026.
+  - Tirer l'aperçu vers le haut ouvrait la fiche du premier lieu touché, même après être passé à un autre ; la lecture à voix haute s'arrêtait donc aux lieux suivants. Le bouton « Fiche », la poignée et le nom ouvraient la bonne.
+
 - LA VOIX SUIT LE LIEU (v3.7.661). Stefan, 26/12/2026, après l'essai du haut-parleur sur le téléphone.
   - Ouvrir la fiche pendant la lecture ne la coupe plus, revenir à l'aperçu non plus ; le haut-parleur affiché l'arrête.
   - Passer à un autre lieu l'arrête, partout : sur PC, la voix continuait de lire le lieu d'avant.
