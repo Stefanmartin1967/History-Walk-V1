@@ -17,18 +17,46 @@ import Sortable from 'sortablejs';
 // sépia (.cartel-step-cat) SEULEMENT si absente du nom (isCategoryInName) — donc
 // un circuit de mosquées n'écrit pas « Mosquée » sur chaque « Mosquée X ».
 
+/** Le nom d'une étape, et sa catégorie quand le nom ne la dit pas. */
+function stepTexts(feature) {
+    const cat = getStepCategoryDisplay(feature);
+    // Catégorie affichée SEULEMENT si absente du nom (cf. isCategoryInName) : un
+    // circuit de mosquées n'affiche pas « Mosquée » sur chaque « Mosquée X ».
+    return { name: getPatrimonialName(feature), cat: isCategoryInName(feature, cat.label) ? '' : cat.label };
+}
+
+function stepBodyHtml({ name, cat }) {
+    return `<span class="cartel-step-name" dir="auto">${escapeXml(name)}</span>`
+        + (cat ? `<span class="cartel-step-cat">${escapeXml(cat)}</span>` : '');
+}
+
+/**
+ * Les étapes déjà affichées suivent une fiche renommée ou changée de catégorie,
+ * sans redessiner la liste (Stefan, 26/12/2026 : l'ancien nom y restait).
+ * @returns {boolean} true si une étape a changé
+ */
+export function refreshStepTexts(points) {
+    let changed = false;
+    DOM.circuitStepsList?.querySelectorAll('.cartel-step[data-index]').forEach((step) => {
+        const feature = points?.[Number(step.dataset.index)];
+        const body = step.querySelector('.cartel-step-body');
+        if (!feature || !body) return;
+        const texts = stepTexts(feature);
+        if (body.querySelector('.cartel-step-name')?.textContent === String(texts.name)
+            && (body.querySelector('.cartel-step-cat')?.textContent || '') === texts.cat) return;
+        body.innerHTML = sanitizeHTML(stepBodyHtml(texts));
+        changed = true;
+    });
+    return changed;
+}
+
 /**
  * Génère une étape de timeline V2.
  * En consultation : juste num + body + cat (read-only)
  * En création : handle + num + body + cat + actions (chevrons + remove)
  */
 function createStepElement(feature, index, totalPoints, callbacks, isOfficial) {
-    const poiName = getPatrimonialName(feature);
-    const cat = getStepCategoryDisplay(feature);
     const isVisited = getPoiProp(feature, 'vu');
-    // Catégorie affichée SEULEMENT si absente du nom (cf. isCategoryInName) : un
-    // circuit de mosquées n'affiche pas « Mosquée » sur chaque « Mosquée X ».
-    const showCat = !isCategoryInName(feature, cat.label);
     // Mode édition (poignée + boutons) UNIQUEMENT si :
     //  - brouillon en cours (pas d'activeCircuitId), OU
     //  - on a cliqué "Modifier" (state.editingMode).
@@ -52,10 +80,7 @@ function createStepElement(feature, index, totalPoints, callbacks, isOfficial) {
     }
 
     html += stepNumHtml(index + 1, isVisited);
-    html += `<span class="cartel-step-body">`;
-    html += `<span class="cartel-step-name" dir="auto">${escapeXml(poiName)}</span>`;
-    if (showCat) html += `<span class="cartel-step-cat">${escapeXml(cat.label)}</span>`;
-    html += `</span>`;
+    html += `<span class="cartel-step-body">${stepBodyHtml(stepTexts(feature))}</span>`;
 
     if (isCreate) {
         const upDisabled = index === 0 ? 'is-disabled' : '';

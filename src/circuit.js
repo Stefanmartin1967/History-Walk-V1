@@ -584,6 +584,11 @@ export function renderCircuitPanel() {
     applyCircuitHero();
 }
 
+/** Une fiche a changé : le circuit ouvert suit (étapes, et titre s'il en vient). */
+export function refreshCircuitNames() {
+    if (View.refreshStepTexts(state.currentCircuit)) updateCircuitMetadata();
+}
+
 /**
  * Titre du circuit courant — SOURCE UNIQUE pour l'en-tête, l'enregistrement
  * et l'export GPX.

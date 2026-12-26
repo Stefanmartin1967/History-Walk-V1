@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
     applyFilters: vi.fn(),
     refreshVisitedFromCircuits: vi.fn(() => false),
     refreshStepsVisited: vi.fn(),
+    refreshCircuitNames: vi.fn(),
 }));
 
 vi.mock('../src/mobile-state.js', () => ({ isMobileView: (...a) => h.isMobileView(...a) }));
@@ -22,6 +23,7 @@ vi.mock('../src/circuit.js', () => ({
     loadCircuitById: (...a) => h.loadCircuitById(...a),
     clearCircuit: (...a) => h.clearCircuit(...a),
     navigatePoiDetails: (...a) => h.navigatePoiDetails(...a),
+    refreshCircuitNames: (...a) => h.refreshCircuitNames(...a),
 }));
 vi.mock('../src/state.js', () => ({ state: { currentCircuit: [{ properties: { vu: true } }, { properties: {} }] } }));
 vi.mock('../src/step-number.js', () => ({ refreshStepsVisited: (...a) => h.refreshStepsVisited(...a) }));
@@ -58,6 +60,7 @@ describe('events-bus — data:filtered', () => {
         eventBus.emit('data:filtered', []);
         const isVisited = h.refreshStepsVisited.mock.calls[0][1];
         expect([isVisited(0), !!isVisited(1), !!isVisited(9)]).toEqual([true, false, false]);
+        expect(h.refreshCircuitNames).toHaveBeenCalledTimes(1); // et un lieu renommé
     });
 });
 
