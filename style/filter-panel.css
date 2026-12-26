@@ -727,6 +727,19 @@ body.mobile-mode .hw-active-filters { display: none; }
     font-variant-numeric: tabular-nums;
 }
 
+/* La même, sous la zone dans le panneau : toute la largeur, sur deux lignes. */
+.hw-fp-zone-around .hw-zone-around {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-xs) var(--space-sm);
+    margin: var(--space-sm) 0 0;
+    padding: 0 var(--space-2xs);
+    border-left: 0;
+    font-size: 14px;
+}
+.hw-fp-zone-around .hw-zone-around input[type="range"] { grid-row: 2; grid-column: 1 / -1; width: 100%; }
+.hw-fp-zone-around .hw-zone-around output { min-width: 0; }
+
 .hw-active-filters__clear {
     padding: var(--space-xs);
     border: 0;

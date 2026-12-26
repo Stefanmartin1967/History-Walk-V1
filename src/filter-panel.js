@@ -11,7 +11,7 @@ import { state, setActiveFilters, POI_CATEGORIES } from './state.js';
 import { getGroups, getGroupForCategory } from './taxonomy.js';
 import { applyFilters, getFilteredFeatures } from './data.js';
 import { getZonesData } from './circuit-actions.js';
-import { setZoneAroundKm } from './zone-around.js';
+import { zoneGaugeHtml, bindZoneGauge, keepGaugeFocus } from './zone-gauge.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { eventBus } from './events.js';
 
@@ -50,6 +50,7 @@ function buildPanelHtml() {
                     <span class="hw-fp-select-icon"><i data-lucide="chevron-down"></i></span>
                 </button>
                 <div class="hw-fp-zones-list" id="hw-fp-zones-list"></div>
+                <div class="hw-fp-zone-around" id="hw-fp-zone-around"></div>
             `, { collapsed: true })}
 
             ${buildSection('categories', 'Type de lieu', `
@@ -120,6 +121,12 @@ function refreshZonesList() {
     });
 
     valueEl.textContent = currentZone || 'Toutes les zones';
+}
+
+// « Et autour », sous la zone choisie (zone-gauge.js).
+function refreshZoneGauge() {
+    const host = document.getElementById('hw-fp-zone-around');
+    if (host) keepGaugeFocus(host, () => { host.innerHTML = zoneGaugeHtml(getFilteredFeatures().length); });
 }
 
 function selectZone(zone) {
@@ -605,18 +612,6 @@ export function showOnlyCandidates() {
     refreshAllMeta();
 }
 
-/** « Et autour » de la zone filtrée : le nombre de lieux que cela montrerait. */
-export function countZoneAround(km) {
-    setZoneAroundKm(km);
-    return getFilteredFeatures().length;
-}
-
-/** … et l'affiche. */
-export function applyZoneAround(km) {
-    setZoneAroundKm(km);
-    applyFilters();
-}
-
 export function removeActiveFilter(id) {
     const f = state.activeFilters || {};
     let patch = null;
@@ -722,6 +717,7 @@ export function openFilterPanel() {
     populateParcoursSection();
     populateFicheSection();
     refreshZonesList();
+    refreshZoneGauge();
     refreshAllMeta();
     createIcons({ icons: appIcons });
 }
@@ -772,6 +768,11 @@ export function setupFilterPanel() {
         toggleZonesList();
     });
 
+    // Glisser la jauge ne doit pas glisser la carte, dessous.
+    const gaugeHost = panel.querySelector('#hw-fp-zone-around');
+    L.DomEvent.disableClickPropagation(gaugeHost);
+    bindZoneGauge(gaugeHost);
+
     panel.querySelector('#hw-fp-reset')?.addEventListener('click', resetAll);
 
     // Si l'état des filtres change ailleurs (ex: anciens boutons topbar),
@@ -779,6 +780,7 @@ export function setupFilterPanel() {
     eventBus.on('data:filtered', () => {
         if (panel.classList.contains('is-open')) {
             refreshZonesList();
+            refreshZoneGauge();
             populateCategoriesSection();
             populateParcoursSection();
             populateFicheSection();

@@ -806,8 +806,11 @@ function frameZone() {
     if (!state.activeFilters.zone || !state.geojsonLayer?.getLayers().length) return false;
     const bounds = state.geojsonLayer.getBounds();
     if (!bounds.isValid()) return false;
-    // En haut : la bande « Filtres actifs », et la hauteur d'un repère dessous.
-    map.flyToBounds(bounds, { paddingTopLeft: [80, 120], paddingBottomRight: [60, 40], maxZoom: 16 });
+    // À gauche : le panneau Filtres, s'il est ouvert. En haut : la bande
+    // « Filtres actifs », et la hauteur d'un repère dessous.
+    const panel = document.querySelector('#hw-filter-panel.is-open');
+    const left = panel ? panel.offsetLeft + panel.offsetWidth + 40 : 80;
+    map.flyToBounds(bounds, { paddingTopLeft: [left, 120], paddingBottomRight: [60, 40], maxZoom: 16 });
     return true;
 }
 
