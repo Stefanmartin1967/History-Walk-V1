@@ -53,6 +53,7 @@ const CLICK_AFTER_DRAG_MS = 400; // le clic qui suit un glissement ne compte pas
 let _el = null;      // l'aperçu (null = fermé)
 let _host = null;    // l'élément de la carte où il est monté
 let _poiId = null;   // lieu affiché
+let _openFiche = null; // ouvre la fiche du lieu affiché (le geste, posé une fois, suit le lieu)
 let _objUrl = null;  // objectURL d'une photo de l'appareil (à révoquer)
 let _settleTimer = null;
 
@@ -209,6 +210,7 @@ export function openPlaceSheet(host, feature, {
     renderCompose(feature, compose);
 
     const fiche = () => onFiche?.(poiId);
+    _openFiche = fiche;
     _el.querySelector('#pv-visited')?.addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
     _el.querySelector('#pv-fiche').addEventListener('click', fiche);
     const speakBtn = _el.querySelector('#pv-speak');
@@ -221,7 +223,7 @@ export function openPlaceSheet(host, feature, {
         _el.querySelector('#pv-close').addEventListener('click', tap);
         _el.querySelector('#pv-photo').addEventListener('click', tap);
         _el.querySelector('.pv-name').addEventListener('click', tap);
-        if (firstOpen) bindPull(_el, fiche);
+        if (firstOpen) bindPull(_el, () => _openFiche?.());
     } else {
         _el.querySelector('#pv-close').addEventListener('click', () => history.back());
     }
@@ -373,6 +375,7 @@ export function closePlaceSheet({ keepVoice = false } = {}) {
     if (_el && _el.parentNode) _el.parentNode.removeChild(_el);
     _el = null;
     _poiId = null;
+    _openFiche = null;
     _drag = { afterDrag: () => false };
     if (_host) _host.classList.remove('has-sheet');
     _host = null;
