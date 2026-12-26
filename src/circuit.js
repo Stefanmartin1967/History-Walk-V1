@@ -6,7 +6,7 @@ import { DOM } from './ui-dom.js';
 import { openDetailsPanel, collectPoiPhotoUrls } from './ui-details.js';
 import { switchSidebarTab } from './ui-sidebar.js';
 import { getPoiId, getPoiName, getPatrimonialName, applyFilters, recomputeVu } from './data.js';
-import { getRealDistance, getOrthodromicDistance, getZoneFromCoords, getPoiProp } from './utils.js';
+import { getRealDistance, getOrthodromicDistance, getZoneFromCoords, getPoiProp, escapeXml } from './utils.js';
 import { getAppState, saveAppState, saveCircuit, batchSavePoiData, getPoiPhotos, getPendingAdminPhotos } from './database.js';
 import { isMobileView, isFollowActive } from './mobile-state.js';
 import * as View from './circuit-view.js';
@@ -27,6 +27,7 @@ import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlac
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
 import { autoCircuitBaseName, withDe, isAutoCircuitName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
+import { writeCircuitDraft, noteCircuitDraft, getPendingDraft, ownsDraft } from './circuit-draft.js';
 import { removePreviousTraceUnlessFor } from './circuit-reference-layer.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { rememberPublishedTrack } from './track-fingerprint.js';
@@ -210,7 +211,7 @@ export async function saveCircuitDraft() {
                 retourCout: getVal('transport-retour-cout')
             }
         };
-        await saveAppState(`circuitDraft_${state.currentMapId}`, circuitData);
+        await writeCircuitDraft(circuitData);
     } catch (error) {
         console.error("Erreur lors de la sauvegarde du brouillon:", error);
     }
@@ -228,19 +229,17 @@ export async function saveCircuitDraft() {
  * @param {object} draft Brouillon lu en appState (poiIds non vide, circuitId posé).
  */
 async function resumeCircuitEdit(draft) {
-    const draftKey = `circuitDraft_${state.currentMapId}`;
     const target = findCircuitById(draft.circuitId);
     if (!target) {
         console.warn(`[Circuit] Brouillon lié à un circuit introuvable (${draft.circuitId}) — conservé, non restauré.`);
         return;
     }
     if (target.isOfficial && !state.isAdmin) {
-        await saveAppState(draftKey, null);
+        await writeCircuitDraft(null);
         return;
     }
 
-    // Ouverture normale (tracé chargé au besoin, officiel compris) — elle vide
-    // le brouillon au passage (clearCircuit), d'où la réécriture en fin.
+    // Ouverture normale (tracé chargé au besoin, officiel compris).
     await loadCircuitById(target.id);
     if (String(state.activeCircuitId) !== String(target.id)) return; // chargement supplanté
 
@@ -270,6 +269,7 @@ export async function loadCircuitDraft() {
     if (!state.currentMapId || state.loadedFeatures.length === 0) return;
     try {
         const savedData = await getAppState(`circuitDraft_${state.currentMapId}`);
+        noteCircuitDraft(savedData);
         if (savedData && Array.isArray(savedData.poiIds) && savedData.poiIds.length > 0 && savedData.circuitId) {
             await resumeCircuitEdit(savedData);
             return;
@@ -278,19 +278,11 @@ export async function loadCircuitDraft() {
             setCurrentCircuit(savedData.poiIds.map(id => state.loadedFeatures.find(feature => getPoiId(feature) === id)).filter(Boolean));
             setCustomDraftName(savedData.customDraftName || null);
 
-            if (DOM.circuitTitleText) {
-                DOM.circuitTitleText.textContent = state.customDraftName || generateCircuitName();
-            }
-
-            if (DOM.circuitDescription) DOM.circuitDescription.value = savedData.description || '';
-
-            const tAllerTemps = document.getElementById('transport-aller-temps');
-            if (tAllerTemps && savedData.transport) {
-                tAllerTemps.value = savedData.transport.allerTemps || '';
-                document.getElementById('transport-aller-cout').value = savedData.transport.allerCout || '';
-                document.getElementById('transport-retour-temps').value = savedData.transport.retourTemps || '';
-                document.getElementById('transport-retour-cout').value = savedData.transport.retourCout || '';
-            }
+            View.updateCircuitForm({
+                name: state.customDraftName || generateCircuitName(),
+                description: savedData.description,
+                transport: savedData.transport,
+            });
 
             if (state.currentCircuit.length > 0) {
                 // Reprise d'un brouillon en cours → on s'assure d'être en mode
@@ -304,8 +296,45 @@ export async function loadCircuitDraft() {
         }
     } catch (e) {
         console.error("Erreur lors du chargement du brouillon sauvegardé:", e);
-        await saveAppState(`circuitDraft_${state.currentMapId}`, null);
+        await writeCircuitDraft(null);
     }
+}
+
+/**
+ * « Continuer » (Mes Circuits, PC) : revient au brouillon, tel qu'on l'a laissé.
+ * S'il est encore à l'écran, on rouvre juste son onglet.
+ */
+export async function continueDraft() {
+    if (ownsDraft()) {
+        switchSidebarTab('circuit');
+        return;
+    }
+    cancelPendingCircuitLoad();
+    await clearCircuit(false); // un circuit qu'on regarde : le brouillon reste
+    await loadCircuitDraft();
+    const points = state.currentCircuit.map(f => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
+    if (points.length) eventBus.emit('map:fit-bounds-to-points', { points, options: { padding: [50, 50], maxZoom: 16 } });
+}
+
+/**
+ * « Modifier » le circuit qu'on regarde, alors qu'un brouillon attend : le sien,
+ * on y revient ; celui d'un autre, on demande, car il n'y en a qu'un à la fois.
+ */
+export async function startEditing() {
+    const pending = getPendingDraft();
+    if (pending) {
+        if (pending.circuitId && String(pending.circuitId) === String(state.activeCircuitId)) {
+            await continueDraft();
+            return;
+        }
+        const n = new Set(pending.poiIds).size;
+        const name = pending.customDraftName || findCircuitById(pending.circuitId)?.name
+            || autoCircuitNameFor(pending.poiIds.map(id => state.loadedFeatures.find(f => getPoiId(f) === id)).filter(Boolean));
+        if (!await showConfirm('Un autre circuit est en cours',
+            `« ${escapeXml(name)} » (${n} lieu${n > 1 ? 'x' : ''}) n'est pas enregistré. Si vous modifiez celui-ci, ${pending.circuitId ? 'ses changements seront perdus' : 'il sera effacé'}.`,
+            'Modifier celui-ci', 'Garder l\'autre', true)) return;
+    }
+    convertToDraft();
 }
 
 // ─── Les étapes du circuit qu'on crée ou modifie (PC) ────────────────────────
@@ -795,7 +824,10 @@ function lostFlags() {
 
 // --- FONCTION POUR VIDER LE BROUILLON (Version Majordome + UI) ---
 /** @returns {Promise<boolean>} false si l'utilisateur a renoncé */
-export async function clearCircuit(withConfirmation = true) {
+export async function clearCircuit(withConfirmation = true, { keepDraft = false } = {}) {
+    // Un circuit qu'on regarde ne touche pas au brouillon qui attend.
+    const dropDraft = ownsDraft() && !(keepDraft && getPendingDraft());
+
     // CAS 1 : On consulte un circuit enregistré (Mode Consultation)
     if (state.activeCircuitId) {
         // Des étapes changées et pas enregistrées : on demande. Sinon on "ferme" juste la vue.
@@ -826,13 +858,13 @@ export async function clearCircuit(withConfirmation = true) {
     }
 
     // NETTOYAGE COMMUN (IMPORTANT pour éviter les fantômes)
-    if(DOM.circuitDescription) DOM.circuitDescription.value = '';
-    if(DOM.circuitTitleText) DOM.circuitTitleText.textContent = 'Nouveau Circuit';
+    // Transport compris : le brouillon suivant le reprenait du circuit d'avant.
+    View.updateCircuitForm({ name: 'Nouveau Circuit' });
     
     setCustomDraftName(null);
 
     // On vide le brouillon persistant
-    await saveAppState(`circuitDraft_${state.currentMapId}`, null);
+    if (dropDraft) await writeCircuitDraft(null);
     await saveAppState('currentCircuit', []);
 
     renderCircuitPanel();
@@ -1082,6 +1114,11 @@ export async function reloadMissingTraceOnReconnect() {
 }
 onNetworkBack(reloadMissingTraceOnReconnect);
 
+async function leaveForAnotherCircuit() {
+    if (ownsDraft()) await saveCircuitDraft();
+    await clearCircuit(false, { keepDraft: true });
+}
+
 export async function loadCircuitById(id) {
     const loadToken = ++pendingCircuitLoadSeq;
     // Sanitization: Ensure ID is a string for strict equality checks
@@ -1115,8 +1152,9 @@ export async function loadCircuitById(id) {
     // fraîchement réinitialisé avec le circuit consulté.
     if (loadToken !== pendingCircuitLoadSeq) return;
 
-    // 1. Nettoyage de l'ancien état (sans confirmation)
-    await clearCircuit(false);
+    // 1. Nettoyage de l'ancien état. Le circuit qu'on créait ou modifiait reste
+    // en brouillon : « Continuer » y ramène.
+    await leaveForAnotherCircuit();
 
     // 2. Mise à jour de l'état
     setActiveCircuitId(id);
@@ -1268,7 +1306,7 @@ export async function loadCircuitFromIds(inputString, importedName = null) {
     }
 
     // 4. CHARGEMENT (Activer le circuit nouvellement créé)
-    await clearCircuit(false);
+    await leaveForAnotherCircuit();
 
     setActiveCircuitId(newCircuitId);
     setCurrentCircuit(resolvedFeatures);

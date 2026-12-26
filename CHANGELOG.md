@@ -6,6 +6,12 @@
 
 ---
 
+- UN BROUILLON DE CIRCUIT NE SE PERD PLUS, SUR PC (v3.7.658). Stefan, 26/12/2026 : « ça efface tout sans prévenir ».
+  - Tant qu'un circuit est en cours, « Créer » devient « Continuer » et ramène au brouillon, tel qu'on l'a laissé.
+  - Ouvrir un autre circuit de la liste n'efface plus le brouillon, ni les changements non enregistrés d'un circuit qu'on modifie. « Modifier » un autre circuit demande d'abord.
+  - Un nouveau circuit ne reprend plus le transport du circuit regardé juste avant.
+  - « Mes Circuits » filtré par un lieu qui n'est dans aucun circuit : la croix seule. « Tout réinitialiser », qui efface aussi le tri et la zone, reste quand plusieurs filtres se cumulent.
+
 - CHANGER DE ZONE DEPUIS LA BANDE, ET « ET AUTOUR » JUSQU'À 10 KM (v3.7.657). Demandes de Stefan, 26/12/2026.
   - Dans la bande « Filtres actifs », un clic sur le nom de la zone ouvre la liste des zones, sans rouvrir le panneau Filtres.
   - Un champ pour taper en tête de la liste, dans la bande et dans le panneau ; Entrée choisit la première zone trouvée. Les noms accentués sont rangés à leur place (Écaussinnes n'est plus à la fin).

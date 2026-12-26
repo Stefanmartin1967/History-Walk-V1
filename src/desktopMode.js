@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { applyFilters } from './data.js';
-import { clearCircuit, cancelPendingCircuitLoad } from './circuit.js';
+import { clearCircuit, cancelPendingCircuitLoad, continueDraft } from './circuit.js';
+import { getPendingDraft } from './circuit-draft.js';
 import { toggleCircuitCreationMode } from './ui-circuit-editor.js';
 import { map } from './map.js';
 import { addPoiFeature, getPoiId, updatePoiData } from './data.js';
@@ -442,6 +443,12 @@ function enterCircuitCreationMode() {
 // toggleCircuitCreationMode(true) (re)pose le mode — re-cliquer (+) en mode déjà
 // actif redémarre simplement une création vierge. Le polymorphisme du drapeau
 // sera nettoyé dans une PR refactor dédiée.
+// Un brouillon attend : on y revient, on ne repart jamais de zéro par-dessus
+// (Stefan, 26/12/2026 : « ça efface tout sans prévenir »).
 eventBus.on('circuit:create-new', () => {
+    if (getPendingDraft()) {
+        void continueDraft();
+        return;
+    }
     enterCircuitCreationMode();
 });

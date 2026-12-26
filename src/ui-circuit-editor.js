@@ -21,7 +21,7 @@ import {
     saveCircuitDraft,
     addPoiToCircuit,
     clearCircuit,
-    convertToDraft,
+    startEditing,
     generateCircuitName,
     getCircuitTitle,
     updateCircuitMetadata,
@@ -220,7 +220,7 @@ export function setupCircuitEventListeners() {
         btnModify.addEventListener('click', () => {
             // Édition en place (son circuit, ou un officiel pour l'admin) ou copie
             // « (modifié) » (officiel chez un non-admin) : règle dans convertToDraft.
-            convertToDraft();
+            void startEditing();
         });
     }
 

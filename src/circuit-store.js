@@ -13,8 +13,9 @@
 //
 // Module FEUILLE (state + database) : importable partout sans cycle.
 import { state, setOfficialCircuits, addMyCircuit, updateMyCircuit, removeMyCircuit } from './state.js';
-import { saveCircuit, deleteCircuitById, getAppState, saveAppState, getAllCircuitsForMap } from './database.js';
+import { saveCircuit, deleteCircuitById, getAppState, getAllCircuitsForMap } from './database.js';
 import { eventBus } from './events.js';
+import { writeCircuitDraft } from './circuit-draft.js';
 
 /**
  * Écrit un circuit en IndexedDB PUIS le pose en mémoire, à sa place unique.
@@ -144,9 +145,8 @@ async function forgetLocalCopy(id) {
     await deleteCircuitById(sid);
     if ((state.myCircuits || []).some(c => String(c.id) === sid)) removeMyCircuit(sid);
 
-    const draftKey = `circuitDraft_${state.currentMapId}`;
-    const draft = await getAppState(draftKey);
+    const draft = await getAppState(`circuitDraft_${state.currentMapId}`);
     if (draft && draft.circuitId != null && String(draft.circuitId) === sid) {
-        await saveAppState(draftKey, null);
+        await writeCircuitDraft(null);
     }
 }
