@@ -52,7 +52,7 @@ export function onHwBack() {
     // posés sur elle. Ce Back retrouve l'entrée où l'on était sur la carte
     // (#carte, #sheet, #circuit…), et la carte revient où on l'a laissée.
     if (getResumeMobileMap()) {
-        if (state.currentFeatureId !== null) closeDetailsPanel();
+        if (state.currentFeatureId !== null) closeDetailsPanel({ keepVoice: true });
         resumeMobileMap();
         return;
     }

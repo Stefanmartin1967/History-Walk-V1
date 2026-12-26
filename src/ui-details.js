@@ -1,7 +1,7 @@
 import { state, setCurrentFeatureId, setCurrentCircuitIndex, setPoiFilterFromSearch } from './state.js';
 import { getPoiId, getPatrimonialName, updatePoiData, updatePoiCoordinates } from './data.js';
 import { eventBus } from './events.js';
-import { speakText } from './tts.js';
+import { speakText, followPlace } from './tts.js';
 import { isMobileView, pushMobileLevel, animateContainer, setMobileHeaderSlot, setMobileViewFooter } from './mobile-state.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
@@ -721,9 +721,10 @@ function setupDetailsEventListeners(poiId) {
              // data.js). userData prioritaire sur props comme partout.
              const all = { ...props, ...userData };
              const textToRead = (all.description || '').trim() || 'Pas de description.';
-             speakText(textToRead, btn);
+             speakText(textToRead, btn, poiId);
         });
     });
+    followPlace(poiId, speakBtns[0] || null);
 
     // --- Bouton soft delete ---
     const softDeleteBtn = document.getElementById('btn-soft-delete');
@@ -832,9 +833,10 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
     }
 }
 
-export function closeDetailsPanel() {
+/** @param {{keepVoice?: boolean}} [opts] la carte revient, peut-être avec l'aperçu de ce lieu : elle décide de la lecture */
+export function closeDetailsPanel({ keepVoice = false } = {}) {
     eventBus.emit('map:clear-highlights');
-    if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    if (!keepVoice) followPlace(null);
 
     setCurrentFeatureId(null);
     if (mobileClose) {

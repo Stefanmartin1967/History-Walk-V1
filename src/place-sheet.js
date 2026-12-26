@@ -29,8 +29,8 @@
 // « Visité », qui n'est plus qu'une mention près de la catégorie.
 //
 // Le haut-parleur (26/12/2026, essai de Farciennes) lit la description sans
-// ouvrir la fiche ni quitter l'itinéraire. Un autre lieu, ou l'aperçu fermé,
-// arrête la lecture ; le même lieu réaffiché (la position arrive) ne la coupe pas.
+// ouvrir la fiche ni quitter l'itinéraire. La voix suit le lieu, jusque dans sa
+// fiche et au retour ; un autre lieu, ou l'aperçu fermé, l'arrête (tts.js).
 //
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
@@ -40,7 +40,7 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, getPoiProp, calculateDistance } from './utils.js';
 import { pushMobileLevel } from './mobile-state.js';
 import { isDescriptionVisible } from './description-visibility.js';
-import { speakText, isSpeaking, stopSpeaking } from './tts.js';
+import { speakText, followPlace } from './tts.js';
 
 const DRAG_SLOP = 6;       // px : en deçà, c'est un toucher, pas un glissement
 const FLING = 0.5;         // px/ms : un geste vif décide seul
@@ -193,9 +193,6 @@ export function openPlaceSheet(host, feature, {
 } = {}) {
     if (!host || !feature) return;
     const poiId = getPoiId(feature);
-    // Le même lieu réaffiché pendant la lecture garde son bouton, qui l'arrête.
-    const speaking = _el && _poiId === poiId && isSpeaking() ? _el.querySelector('#pv-speak') : null;
-    if (!speaking) stopSpeaking();
     _poiId = poiId;
     revokeObjUrl();
 
@@ -215,8 +212,8 @@ export function openPlaceSheet(host, feature, {
     _el.querySelector('#pv-visited')?.addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
     _el.querySelector('#pv-fiche').addEventListener('click', fiche);
     const speakBtn = _el.querySelector('#pv-speak');
-    if (speaking && speakBtn) speakBtn.replaceWith(speaking);
-    else speakBtn?.addEventListener('click', () => speakText(String(getPoiProp(feature, 'description')).trim(), speakBtn));
+    speakBtn?.addEventListener('click', () => speakText(String(getPoiProp(feature, 'description')).trim(), speakBtn, poiId));
+    followPlace(poiId, speakBtn);
     if (pull) {
         // Planche 06a : la poignée « Ouvrir la fiche » ; la photo et le nom aussi.
         // Un clic qui suit un glissement ne compte pas.
@@ -365,9 +362,12 @@ async function toggleAction(feature, action, onVisitedChange) {
     if (field === 'vu') onVisitedChange?.(poiId, next);
 }
 
-/** Ferme l'aperçu, sans toucher à l'historique (la carte vient de recevoir le Back). */
-export function closePlaceSheet() {
-    if (_el) stopSpeaking();
+/**
+ * Ferme l'aperçu, sans toucher à l'historique (la carte vient de recevoir le Back).
+ * @param {{keepVoice?: boolean}} [opts] sa fiche s'ouvre : la lecture continue
+ */
+export function closePlaceSheet({ keepVoice = false } = {}) {
+    if (_el && !keepVoice) followPlace(null);
     revokeObjUrl();
     if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
     if (_el && _el.parentNode) _el.parentNode.removeChild(_el);

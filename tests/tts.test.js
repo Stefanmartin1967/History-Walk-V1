@@ -7,7 +7,7 @@ vi.mock('../src/toast.js', () => ({
 }));
 
 import { showToast } from '../src/toast.js';
-import { speakText } from '../src/tts.js';
+import { speakText, followPlace } from '../src/tts.js';
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -93,5 +93,47 @@ describe('speakText', () => {
         expect(synthMock.speak).not.toHaveBeenCalled();
         // L'icône "play" (triangle <polygon>) est restaurée
         expect(button.innerHTML).toContain('polygon');
+    });
+});
+
+describe('followPlace : la voix suit le lieu', () => {
+    let synth;
+    const btn = () => document.createElement('button');
+    beforeEach(() => {
+        synth = { speaking: false, last: null, speak: vi.fn((u) => { synth.speaking = true; synth.last = u; u.onstart?.(); }), cancel: vi.fn(() => { synth.speaking = false; }) };
+        vi.stubGlobal('speechSynthesis', synth);
+        vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(t) { this.text = t; } });
+    });
+
+    it('le même lieu ailleurs : la lecture continue, le nouveau bouton la montre jusqu\'à la fin', () => {
+        const a = btn(); const b = btn();
+        speakText('Texte', a, 'A');
+        followPlace('A', b);
+        expect(synth.cancel).not.toHaveBeenCalled();
+        expect(b.innerHTML).toContain('<line');
+        synth.speaking = false;
+        synth.last.onend();
+        expect(b.innerHTML).toContain('<path');
+    });
+
+    it('un autre lieu, ou plus aucun : la lecture s\'arrête', () => {
+        speakText('Texte', btn(), 'A');
+        followPlace('B', btn());
+        expect(synth.speaking).toBe(false);
+        speakText('Texte', btn(), 'A');
+        followPlace(null);
+        expect(synth.speaking).toBe(false);
+    });
+
+    it('la fin tardive d\'une lecture arrêtée ne touche pas la suivante', () => {
+        const b = btn();
+        speakText('Un', btn(), 'A');
+        const first = synth.last;
+        followPlace('B', b);
+        speakText('Deux', b, 'B');
+        first.onend();
+        expect(b.innerHTML).toContain('<line');
+        followPlace('B', b);
+        expect(synth.speaking).toBe(true);
     });
 });

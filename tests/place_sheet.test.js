@@ -121,6 +121,19 @@ describe('le haut-parleur : la description lue sans ouvrir la fiche', () => {
         expect(synth.speaking).toBe(false);
     });
 
+    it('sa fiche s\'ouvre : la lecture continue, et l\'aperçu revenu l\'arrête', () => {
+        openPlaceSheet(host, lu('A'));
+        host.querySelector('#pv-speak').click();
+        closePlaceSheet({ keepVoice: true });
+        expect(synth.speaking).toBe(true);
+        openPlaceSheet(host, lu('A'));
+        expect(synth.speaking).toBe(true);
+        expect(host.querySelector('#pv-speak').innerHTML).toContain('<line');
+        host.querySelector('#pv-speak').click();
+        expect(synth.speaking).toBe(false);
+        expect(host.querySelector('#pv-speak').innerHTML).not.toContain('<line');
+    });
+
     it('le même lieu réaffiché ne coupe pas la lecture, et son bouton l\'arrête encore', () => {
         openPlaceSheet(host, lu('A'));
         host.querySelector('#pv-speak').click();
