@@ -6,6 +6,10 @@
 
 ---
 
+- LES PETITS RONDS S'OUVRENT SUR PLACE PENDANT LA CRÉATION D'UN CIRCUIT, SUR PC (v3.7.663). Remarque de Stefan, 26/12/2026 : le clic séparait les lieux, « mais zoome sur cette mini zone ».
+  - Jusqu'à 8 lieux à moins de 1 km : ils s'écartent autour du rond, la carte ne bouge pas, et l'éventail reste ouvert pour en ajouter plusieurs. Un clic à côté, ou un zoom, le referme.
+  - Un groupe plus gros ou plus étalé zoome toujours ; la consultation et le panneau « Itinéraire » ne changent pas.
+
 - LE VOLET RELEVÉ OUVRE LA FICHE DU LIEU AFFICHÉ, SUR TÉLÉPHONE (v3.7.662). Trouvé par Stefan, 26/12/2026.
   - Tirer l'aperçu vers le haut ouvrait la fiche du premier lieu touché, même après être passé à un autre ; la lecture à voix haute s'arrêtait donc aux lieux suivants. Le bouton « Fiche », la poignée et le nom ouvraient la bonne.
 
