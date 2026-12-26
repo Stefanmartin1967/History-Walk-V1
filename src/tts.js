@@ -1,5 +1,6 @@
 // tts.js — Text-To-Speech (lecture vocale d'un texte via window.speechSynthesis).
-// Utilisé par le bouton "Lire" sur la fiche POI (ui-details.js).
+// Utilisé par le bouton "Lire" de la fiche POI (ui-details.js) et par celui de
+// l'aperçu d'un lieu sur le téléphone (place-sheet.js).
 import { showToast } from './toast.js';
 
 export function speakText(text, button) {
@@ -40,4 +41,14 @@ export function speakText(text, button) {
     utterance.onerror = resetIcon;
 
     window.speechSynthesis.speak(utterance);
+}
+
+/** Une lecture est-elle en cours ? */
+export function isSpeaking() {
+    return !!window.speechSynthesis?.speaking;
+}
+
+/** Arrête la lecture en cours, s'il y en a une. */
+export function stopSpeaking() {
+    if (isSpeaking()) window.speechSynthesis.cancel();
 }

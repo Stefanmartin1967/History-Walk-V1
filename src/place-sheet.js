@@ -28,6 +28,10 @@
 // poubelle. À la place de
 // « Visité », qui n'est plus qu'une mention près de la catégorie.
 //
+// Le haut-parleur (26/12/2026, essai de Farciennes) lit la description sans
+// ouvrir la fiche ni quitter l'itinéraire. Un autre lieu, ou l'aperçu fermé,
+// arrête la lecture ; le même lieu réaffiché (la position arrive) ne la coupe pas.
+//
 // Un seul aperçu à la fois : les deux cartes ne sont jamais ouvertes ensemble.
 
 import { updatePoiData, getPatrimonialName } from './data.js';
@@ -35,6 +39,8 @@ import { publishedPhotos, unpublishedPhoto } from './place-photo.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, getPoiProp, calculateDistance } from './utils.js';
 import { pushMobileLevel } from './mobile-state.js';
+import { isDescriptionVisible } from './description-visibility.js';
+import { speakText, isSpeaking, stopSpeaking } from './tts.js';
 
 const DRAG_SLOP = 6;       // px : en deçà, c'est un toucher, pas un glissement
 const FLING = 0.5;         // px/ms : un geste vif décide seul
@@ -94,8 +100,11 @@ function actionInner(action, on) {
 
 function sheetMarkup(feature, lead, action, pull, compose) {
     const cat = (getPoiProp(feature, 'Catégorie') || 'Lieu').toString();
+    // Une description pas encore publiée ne se montre pas à un visiteur : même
+    // règle que la fiche.
+    const readable = isDescriptionVisible(feature);
     const excerpt = (getPoiProp(feature, 'info_gpx')
-        || getPoiProp(feature, 'description') || '').toString().trim();
+        || (readable && getPoiProp(feature, 'description')) || '').toString().trim();
     const on = !!getPoiProp(feature, actionField(action));
     const seen = compose && !!getPoiProp(feature, 'vu');
     // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo
@@ -125,6 +134,7 @@ function sheetMarkup(feature, lead, action, pull, compose) {
         : `<button type="button" class="pv-visited${action === 'aVoir' ? ' is-star' : ''}${on ? ' is-done' : ''}" id="pv-visited" aria-pressed="${on}">
                 ${actionInner(action, on)}
             </button>`}
+            ${readable ? '<button type="button" class="pv-speak" id="pv-speak" aria-label="Lire la description à voix haute"><i data-lucide="volume-2"></i></button>' : ''}
             <button type="button" class="pv-fiche" id="pv-fiche">Fiche</button>
         </div>
     `;
@@ -183,6 +193,9 @@ export function openPlaceSheet(host, feature, {
 } = {}) {
     if (!host || !feature) return;
     const poiId = getPoiId(feature);
+    // Le même lieu réaffiché pendant la lecture garde son bouton, qui l'arrête.
+    const speaking = _el && _poiId === poiId && isSpeaking() ? _el.querySelector('#pv-speak') : null;
+    if (!speaking) stopSpeaking();
     _poiId = poiId;
     revokeObjUrl();
 
@@ -201,6 +214,9 @@ export function openPlaceSheet(host, feature, {
     const fiche = () => onFiche?.(poiId);
     _el.querySelector('#pv-visited')?.addEventListener('click', () => toggleAction(feature, action, onVisitedChange));
     _el.querySelector('#pv-fiche').addEventListener('click', fiche);
+    const speakBtn = _el.querySelector('#pv-speak');
+    if (speaking && speakBtn) speakBtn.replaceWith(speaking);
+    else speakBtn?.addEventListener('click', () => speakText(String(getPoiProp(feature, 'description')).trim(), speakBtn));
     if (pull) {
         // Planche 06a : la poignée « Ouvrir la fiche » ; la photo et le nom aussi.
         // Un clic qui suit un glissement ne compte pas.
@@ -351,6 +367,7 @@ async function toggleAction(feature, action, onVisitedChange) {
 
 /** Ferme l'aperçu, sans toucher à l'historique (la carte vient de recevoir le Back). */
 export function closePlaceSheet() {
+    if (_el) stopSpeaking();
     revokeObjUrl();
     if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
     if (_el && _el.parentNode) _el.parentNode.removeChild(_el);

@@ -6,6 +6,11 @@
 
 ---
 
+- LE HAUT-PARLEUR SUR L'APERÇU D'UN LIEU, SUR TÉLÉPHONE (v3.7.660). Idée de Stefan, 26/12/2026, après la balade de Farciennes.
+  - Un bouton, entre « Visité » et « Fiche », lit la description à voix haute : plus besoin d'ouvrir la fiche ni de quitter l'itinéraire. Un second toucher arrête la lecture ; fermer l'aperçu ou toucher un autre lieu aussi.
+  - Sans description à lire, pas de bouton.
+  - Corrigé : l'aperçu montrait aux visiteurs le début des descriptions pas encore publiées, que la fiche leur cache.
+
 - LA LISTE DES CIRCUITS SUIT « ET AUTOUR », SUR PC (v3.7.659). Remarques de Stefan, 26/12/2026.
   - Une zone élargie montre aussi les circuits qui partent à cette distance de sa limite, comme les lieux sur la carte ; avant, la liste s'arrêtait à la zone.
   - Zone sans circuit : la liste le dit et propose « Voir toutes les zones ». Elle affichait « Vous n'avez pas encore de circuit ».
