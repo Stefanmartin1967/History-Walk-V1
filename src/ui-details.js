@@ -6,6 +6,7 @@ import { isMobileView, pushMobileLevel, animateContainer, setMobileHeaderSlot, s
 import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
 import { buildDetailsPanelHtml as buildHTML, heroPhotoCountHtml } from './templates.js';
+import { copyCoordsForMap } from './copy-coords.js';
 import { sanitizeHTML, openPoiOnMap, commonsCategoryUrl, getPoiProp, getDerivedZone } from './utils.js';
 import { openPhotoGrid, downloadAllPhotos } from './ui-photo-grid.js';
 import { showConfirm } from './modal.js';
@@ -608,19 +609,20 @@ function setupDetailsEventListeners(poiId) {
     setupHelpButton();
 
     // --- Boutons "Voir sur Maps / OSM" (par coordonnées, cf. openPoiOnMap) ---
+    // Les coordonnées sont copiées avant que la carte s'ouvre (copy-coords.js).
+    const openOn = (provider) => {
+        const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
+        const [lng, lat] = feature?.geometry?.coordinates || [];
+        copyCoordsForMap(lat, lng);
+        if (!openPoiOnMap(feature, provider)) showToast('Coordonnées introuvables.', 'error');
+    };
     const gmapsBtn = document.getElementById('open-gmaps-btn');
     if (gmapsBtn) {
-        gmapsBtn.addEventListener('click', () => {
-            const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
-            if (!openPoiOnMap(feature, 'gmaps')) showToast('Coordonnées introuvables.', 'error');
-        });
+        gmapsBtn.addEventListener('click', () => openOn('gmaps'));
     }
     const osmBtn = document.getElementById('open-osm-btn');
     if (osmBtn) {
-        osmBtn.addEventListener('click', () => {
-            const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
-            if (!openPoiOnMap(feature, 'osm')) showToast('Coordonnées introuvables.', 'error');
-        });
+        osmBtn.addEventListener('click', () => openOn('osm'));
     }
 
     // --- Bouton "Déplacer marqueur" (PC drag pin) ---

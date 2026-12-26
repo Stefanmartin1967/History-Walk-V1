@@ -6,6 +6,10 @@
 
 ---
 
+- LES COORDONNÉES SE COPIENT EN OUVRANT MAPS OU OSM (v3.7.654). Idée de Stefan, 26/12/2026.
+  - Depuis la fiche ou l'éditeur, « Maps » et « OSM » copient les coordonnées du lieu, puis ouvrent la carte. Pour tout le monde, sur PC et téléphone.
+  - La ligne « GPS » et son bouton de copie quittent l'éditeur, où ils ne servaient plus. « Déplacer » et les liens restent.
+
 - UN LIEU RENOMMÉ SUIT DANS LE CIRCUIT OUVERT, SUR PC (v3.7.653). Vu par Stefan, 26/12/2026.
   - Après l'enregistrement d'une fiche, ses étapes prennent aussitôt le nouveau nom et la nouvelle catégorie ; avant, il fallait rouvrir le circuit.
   - Le titre suit aussi, quand il vient du nom du premier ou du dernier lieu. Un titre enregistré ne change pas tout seul.
