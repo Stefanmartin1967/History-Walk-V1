@@ -1,4 +1,4 @@
-// zone-gauge.js — la jauge « Et autour » (0 à 5 km, zone-around.js), la même à
+// zone-gauge.js — la jauge « Et autour » (0 à 10 km, zone-around.js), la même à
 // deux endroits : sous la zone dans le panneau Filtres, là où on la cherche
 // (Stefan, 26/12/2026), et dans la bande « Filtres actifs » panneau fermé.
 //

@@ -11,13 +11,18 @@ vi.mock('../src/filter-panel.js', () => ({
     getActiveFilters: vi.fn(() => active),
     removeActiveFilter: vi.fn(),
     resetAll: vi.fn(),
+    selectZone: vi.fn(),
 }));
 const data = vi.hoisted(() => ({ applyFilters: vi.fn(), getFilteredFeatures: vi.fn(() => Array(48).fill({})) }));
 vi.mock('../src/data.js', () => data);
+const zones = vi.hoisted(() => ({ list: ['Farciennes', 'Midoun', 'Écaussinnes'] }));
+vi.mock('../src/circuit-actions.js', () => ({
+    getZonesData: () => ({ totalVisible: 99, sortedZones: zones.list, zoneCounts: Object.fromEntries(zones.list.map((z, i) => [z, i + 1])) }),
+}));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 
 import { setupActiveFiltersBand } from '../src/active-filters-band.js';
-import { removeActiveFilter, resetAll } from '../src/filter-panel.js';
+import { removeActiveFilter, resetAll, selectZone } from '../src/filter-panel.js';
 import { eventBus } from '../src/events.js';
 import { state } from '../src/state.js';
 import { setZonesData } from '../src/zones.js';
@@ -55,6 +60,41 @@ describe('bande « Filtres actifs »', () => {
         expect(removeActiveFilter).toHaveBeenCalledWith('vus');
         band().querySelector('[data-clear]').click();
         expect(resetAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('le nom de la zone ouvre la liste ; un choix, Échap ou un clic ailleurs la ferme', () => {
+        active = [{ id: 'zone', label: 'Zone : Midoun' }];
+        setupActiveFiltersBand();
+        const menu = () => band().querySelector('#hw-zone-menu');
+        const open = () => band().querySelector('[data-zone-switch]').click();
+        open();
+        expect(menu().hidden).toBe(false);
+        expect([...menu().querySelectorAll('.hw-fp-zone-btn')].map((b) => b.textContent)).toEqual(['Toutes les zones99', 'Écaussinnes3', 'Farciennes1', 'Midoun2']);
+        menu().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(menu().hidden).toBe(true);
+        open();
+        document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        expect(menu().hidden).toBe(true);
+        open();
+        menu().querySelector('[data-zone="Farciennes"]').click();
+        expect(selectZone).toHaveBeenCalledWith('Farciennes');
+        menu().querySelector('[data-all]').click();
+        expect(selectZone).toHaveBeenLastCalledWith(null);
+    });
+
+    it('longue liste : on tape, sans accents, et Entrée choisit', () => {
+        zones.list = ['Farciennes', 'Écaussinnes', 'Le Roeulx', 'Nivelles', 'Mettet', 'Namur', 'Dinant', 'Binche', 'Yvoir', 'Saint-Farcien', 'Anhée'];
+        active = [{ id: 'zone', label: 'Zone : Namur' }];
+        setupActiveFiltersBand();
+        band().querySelector('[data-zone-switch]').click();
+        const field = band().querySelector('.hw-fp-zone-field');
+        const type = (v) => { field.value = v; field.dispatchEvent(new Event('input')); return [...band().querySelectorAll('[data-zone]')].map((b) => b.dataset.zone); };
+        expect(document.activeElement).toBe(field);
+        expect(type('ecau')).toEqual(['Écaussinnes']);
+        expect(type('xyz')).toEqual([]);
+        expect(type('farc')).toEqual(['Farciennes', 'Saint-Farcien']); // ce qui commence ainsi d'abord
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(selectZone).toHaveBeenCalledWith('Farciennes');
     });
 
     it('« et autour » : le compte suit la jauge, la carte quand on lâche', () => {

@@ -10,7 +10,7 @@ import L from 'leaflet';
 import { state, setActiveFilters, POI_CATEGORIES } from './state.js';
 import { getGroups, getGroupForCategory } from './taxonomy.js';
 import { applyFilters, getFilteredFeatures } from './data.js';
-import { getZonesData } from './circuit-actions.js';
+import { renderZonePicker } from './zone-picker.js';
 import { zoneGaugeHtml, bindZoneGauge, keepGaugeFocus } from './zone-gauge.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { eventBus } from './events.js';
@@ -91,36 +91,13 @@ function buildSection(id, title, content, { collapsed = false, active = false } 
 
 // ─── Section Localisation ─────────────────────────────────────────────────
 
+// La zone choisie, et la liste si elle est ouverte (zone-picker.js).
 function refreshZonesList() {
     const list = document.getElementById('hw-fp-zones-list');
     const valueEl = document.getElementById('hw-fp-zone-value');
     if (!list || !valueEl) return;
-
-    const data = getZonesData();
-    const currentZone = state.activeFilters.zone;
-
-    list.innerHTML = '';
-    if (!data || data.sortedZones.length === 0) {
-        list.innerHTML = '<button class="hw-fp-zone-btn" disabled>Aucune zone visible</button>';
-        valueEl.textContent = 'Toutes les zones';
-        return;
-    }
-
-    const allBtn = document.createElement('button');
-    allBtn.className = 'hw-fp-zone-btn' + (currentZone === null ? ' is-current' : '');
-    allBtn.innerHTML = `<span>Toutes les zones</span><span class="hw-fp-zone-count">${data.totalVisible}</span>`;
-    allBtn.addEventListener('click', () => selectZone(null));
-    list.appendChild(allBtn);
-
-    data.sortedZones.forEach(zone => {
-        const btn = document.createElement('button');
-        btn.className = 'hw-fp-zone-btn' + (currentZone === zone ? ' is-current' : '');
-        btn.innerHTML = `<span>${escapeHtml(zone)}</span><span class="hw-fp-zone-count">${data.zoneCounts[zone]}</span>`;
-        btn.addEventListener('click', () => selectZone(zone));
-        list.appendChild(btn);
-    });
-
-    valueEl.textContent = currentZone || 'Toutes les zones';
+    valueEl.textContent = state.activeFilters.zone || 'Toutes les zones';
+    if (list.classList.contains('is-open')) renderZonePicker(list, selectZone, { keep: true });
 }
 
 // « Et autour », sous la zone choisie (zone-gauge.js).
@@ -129,11 +106,12 @@ function refreshZoneGauge() {
     if (host) keepGaugeFocus(host, () => { host.innerHTML = zoneGaugeHtml(getFilteredFeatures().length); });
 }
 
-function selectZone(zone) {
+// Aussi depuis la bande « Filtres actifs » (active-filters-band.js).
+export function selectZone(zone) {
     setActiveFilters({ ...state.activeFilters, zone, zoneAround: null });
+    closeZonesList();
     applyFilters();
     refreshZonesList();
-    closeZonesList();
     refreshAllMeta();
 }
 
@@ -141,7 +119,7 @@ function toggleZonesList() {
     const list = document.getElementById('hw-fp-zones-list');
     if (!list) return;
     list.classList.toggle('is-open');
-    if (list.classList.contains('is-open')) refreshZonesList();
+    if (list.classList.contains('is-open')) renderZonePicker(list, selectZone);
 }
 
 function closeZonesList() {

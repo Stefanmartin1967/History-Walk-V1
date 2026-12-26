@@ -704,6 +704,57 @@ body.mobile-mode .hw-active-filters { display: none; }
 .hw-filter-chip__remove:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .hw-filter-chip__remove:active { background: var(--brand); color: var(--on-brand-fg); }
 
+/* Le nom de la zone ouvre la liste des zones, sous la puce (zone-picker.js). */
+.hw-filter-chip:has(.hw-zone-switch) { position: relative; }
+.hw-zone-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-left: calc(-1 * var(--space-xs));
+    padding: var(--space-2xs) var(--space-xs);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.hw-zone-switch svg { width: 14px; height: 14px; color: var(--ink-soft); }
+.hw-zone-switch:hover { background: var(--brand-soft); color: var(--brand-ink); }
+.hw-zone-switch:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.hw-zone-menu {
+    position: absolute;
+    top: calc(100% + var(--space-xs));
+    left: 0;
+    width: 260px;
+    max-height: 340px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+.hw-zone-menu[hidden] { display: none; }
+
+/* Champ « Taper une zone… », en tête des deux listes. */
+.hw-fp-zone-field {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+}
+.hw-fp-zone-field::placeholder { color: var(--ink-soft); }
+.hw-fp-zone-field:focus { outline: none; border-bottom-color: var(--brand); }
+.hw-fp-zone-none { margin: 0; padding: 9px 12px; color: var(--ink-soft); font-size: 14px; }
+
 /* « Et autour » : la jauge de la puce Zone (zone-around.js). */
 .hw-zone-around {
     display: inline-flex;
@@ -715,7 +766,7 @@ body.mobile-mode .hw-active-filters { display: none; }
     color: var(--ink-soft);
 }
 .hw-zone-around input[type="range"] {
-    width: 120px;
+    width: 180px;
     margin: 0;
     accent-color: var(--brand);
     cursor: pointer;
