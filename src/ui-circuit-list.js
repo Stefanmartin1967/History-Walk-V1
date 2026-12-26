@@ -30,6 +30,7 @@ import { switchSidebarTab } from './ui-sidebar.js';
 import { isMobileView } from './mobile-state.js';
 import { configureHelp, helpButton } from './help-popover.js';
 import { GUIDE_CIRCUIT, GUIDE_MES_CIRCUITS } from './help-content.js';
+import { getPendingDraft } from './circuit-draft.js';
 import { openCircuitTrash, getTrashedCount } from './circuit-trash-ui.js';
 
 // Aide « ? » : le patron rend l'icône circle-help via createIcons. Idempotent
@@ -67,6 +68,11 @@ export function initCircuitListUI() {
         if (document.getElementById('explorer-list')) renderAll();
     });
     eventBus.on('ui:render-explorer-list', () => renderAll());
+    // Le bouton seul : redessiner la barre ferait perdre la recherche en cours.
+    eventBus.on('circuit:draft-changed', () => {
+        const btn = document.getElementById('mc-btn-new');
+        if (btn) fillNewButton(btn);
+    });
 
     // Click extérieur ferme le panneau filtres
     document.addEventListener('click', (e) => {
@@ -111,9 +117,7 @@ function renderToolbar() {
             <i data-lucide="sliders-horizontal"></i>
             ${n > 0 ? `<span class="badge-n">${n}</span>` : ''}
         </button>
-        <button class="mc-tool-btn mc-tool-btn--new" id="mc-btn-new" title="Créer un circuit" aria-label="Créer un circuit">
-            <i data-lucide="plus"></i><span>Créer</span>
-        </button>
+        <button class="mc-tool-btn mc-tool-btn--new" id="mc-btn-new"></button>
         ${trashCount > 0 ? `
         <button class="mc-tool-btn" id="mc-btn-trash" title="Corbeille (${trashCount})" aria-label="Corbeille (${trashCount} circuit${trashCount > 1 ? 's' : ''} supprimé${trashCount > 1 ? 's' : ''})">
             <i data-lucide="trash-2"></i>
@@ -124,6 +128,7 @@ function renderToolbar() {
             <i data-lucide="x"></i>
         </button>` : ''}
     `;
+    fillNewButton(document.getElementById('mc-btn-new'));
     createIcons({ icons: appIcons, root: toolbar });
 
     // Aide « ? » : deux portes distinctes (cf. discussion 06/06/2026, contre l'option onglets).
@@ -177,6 +182,16 @@ function renderToolbar() {
         if (sidebar) sidebar.style.display = 'none';
         document.body.classList.remove('sidebar-open');
     });
+}
+
+// « Créer », ou « Continuer » tant qu'un circuit est en cours (Stefan, 26/12/2026).
+function fillNewButton(btn) {
+    const draft = getPendingDraft();
+    const label = draft ? 'Continuer le circuit en cours' : 'Créer un circuit';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = draft ? '<i data-lucide="pencil"></i><span>Continuer</span>' : '<i data-lucide="plus"></i><span>Créer</span>';
+    createIcons({ icons: appIcons, root: btn });
 }
 
 // ─── Panneau filtres ──────────────────────────────────────────────────────
@@ -689,6 +704,9 @@ export function renderExplorerList() {
         // hasActiveFilters inclut désormais le filtre POI (chip "Filtré par X")
         // sinon le message "Vous n'avez pas encore de circuit" s'affichait à tort.
         const hasActiveFilters = countActiveFilters() > 0 || !!searchQuery.trim() || !!filterPoiId;
+        // Le lieu est le seul filtre : sa croix suffit. « Tout réinitialiser » ferait
+        // plus que ça sans le dire (tri, zone de la carte ; Stefan, 26/12/2026).
+        const onlyPlace = !!filterPoiId && countActiveFilters() === 0 && !searchQuery.trim() && !state.activeFilters?.zone;
         const hint = filterPoiId && currentPoiFeature
             ? `Aucun circuit ne contient <strong>${escapeXml(getPatrimonialName(currentPoiFeature))}</strong>. Retire le filtre pour tout voir.`
             : pickEmptyHint();
@@ -698,7 +716,7 @@ export function renderExplorerList() {
             <div class="icon-wrap"><i data-lucide="map"></i></div>
             <h4>Aucun circuit</h4>
             <p>${hasActiveFilters ? hint : 'Vous n\'avez pas encore de circuit. Créez-en un avec le bouton +.'}</p>
-            ${hasActiveFilters ? `<button class="btn-reset" type="button" id="mc-empty-reset">
+            ${hasActiveFilters && !onlyPlace ? `<button class="btn-reset" type="button" id="mc-empty-reset">
                 <i data-lucide="rotate-ccw"></i>Tout réinitialiser
             </button>` : ''}
         `;

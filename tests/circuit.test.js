@@ -73,6 +73,7 @@ vi.mock('../src/data.js', () => ({
 vi.mock('../src/utils.js', () => ({
     getRealDistance: vi.fn(() => 0),
     getOrthodromicDistance: vi.fn(() => 0),
+    escapeXml: (s) => String(s),
     // Réimplémentation locale de getPoiProp (cf. src/utils.js).
     getPoiProp: (feature, key) => {
         const p = feature?.properties;
@@ -157,10 +158,15 @@ import {
     refreshActiveCircuitAfterSync,
     saveCircuitDraft,
     loadCircuitDraft,
+    continueDraft,
+    startEditing,
+    clearCircuit,
     updateCircuitMetadata
 } from '../src/circuit.js';
 import { fetchWithTimeout } from '../src/net.js';
 import { keepCircuitPhotosOffline } from '../src/circuit-photos-offline.js';
+import { showConfirm } from '../src/modal.js';
+import { getPendingDraft, noteCircuitDraft } from '../src/circuit-draft.js';
 import { updateCircuitHeader } from '../src/circuit-view.js';
 import { getRealDistance, getOrthodromicDistance } from '../src/utils.js';
 
@@ -1232,6 +1238,70 @@ describe('brouillon lié à son circuit', () => {
 
         expect(state.activeCircuitId).toBeNull();
         expect(draftWrites()).toEqual([[DRAFT_KEY, null]]);
+    });
+
+    // Stefan, 26/12/2026 : « ça efface tout sans prévenir ».
+    it('ouvrir un autre circuit garde la création en cours, et « Continuer » y ramène', async () => {
+        const p1 = poi('p1'), p2 = poi('p2');
+        state.loadedFeatures = [p1, p2];
+        state.myCircuits = [{ id: 'B', name: 'B', poiIds: ['p2'], realTrack: [[1, 1], [2, 2]] }];
+        state.currentCircuit = [p1];
+
+        await loadCircuitById('B');
+
+        expect(state.activeCircuitId).toBe('B');
+        expect(draftWrites().at(-1)[1]).toMatchObject({ circuitId: null, poiIds: ['p1'] });
+        expect(getPendingDraft()).toMatchObject({ poiIds: ['p1'] });
+
+        // Fermer le circuit qu'on regardait n'y touche pas non plus.
+        getAppState.mockResolvedValue(getPendingDraft());
+        saveAppState.mockClear();
+        await continueDraft();
+        expect(draftWrites().filter(([, v]) => v === null)).toHaveLength(0);
+        expect(state.activeCircuitId).toBeNull();
+        expect(setCurrentCircuit).toHaveBeenLastCalledWith([p1]);
+    });
+
+    it('ouvrir un autre circuit garde les changements non enregistrés ; sans changement, rien à garder', async () => {
+        const p1 = poi('p1'), p2 = poi('p2');
+        state.loadedFeatures = [p1, p2];
+        const track = [[1, 1], [2, 2]];
+        state.myCircuits = [{ id: 'A', name: 'A', poiIds: ['p1'], realTrack: track }, { id: 'B', name: 'B', poiIds: ['p2'], realTrack: track }];
+        state.activeCircuitId = 'A';
+        state.editingMode = true;
+        state.currentCircuit = [p1, p2];
+        await loadCircuitById('B');
+        expect(getPendingDraft()).toMatchObject({ circuitId: 'A', poiIds: ['p1', 'p2'] });
+
+        state.activeCircuitId = 'A';
+        state.editingMode = true;
+        state.currentCircuit = [p1];
+        await loadCircuitById('B');
+        expect(getPendingDraft()).toBeNull();
+    });
+
+    it("« Modifier » un autre circuit demande avant d'effacer le brouillon", async () => {
+        const p1 = poi('p1');
+        state.loadedFeatures = [p1];
+        state.myCircuits = [{ id: 'B', name: 'B', poiIds: ['p1'] }];
+        noteCircuitDraft({ circuitId: null, poiIds: ['p1'] });
+        state.activeCircuitId = 'B';
+        state.editingMode = false;
+        showConfirm.mockResolvedValueOnce(false);
+        await startEditing();
+        expect(state.editingMode).toBe(false);
+        showConfirm.mockResolvedValueOnce(true);
+        await startEditing();
+        expect(state.editingMode).toBe(true);
+    });
+
+    it('supprimer le brouillon le supprime vraiment', async () => {
+        state.currentCircuit = [poi('p1')];
+        await saveCircuitDraft();
+        expect(getPendingDraft()).not.toBeNull();
+        await clearCircuit(false);
+        expect(draftWrites().at(-1)[1]).toBeNull();
+        expect(getPendingDraft()).toBeNull();
     });
 
     it('loadCircuitDraft : brouillon ancien sans circuitId → création restaurée comme avant', async () => {

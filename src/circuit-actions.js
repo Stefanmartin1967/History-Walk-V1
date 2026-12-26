@@ -9,6 +9,7 @@ import { circuitWaypointsFor, storedWaypoints } from './circuit-waypoints.js';
 import { findCircuitWithSameName } from './circuit-name.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { persistCircuit } from './circuit-store.js';
+import { writeCircuitDraft } from './circuit-draft.js';
 import { clearCircuit, setCircuitVisitedState, getCircuitTitle, saveCircuitDraft } from './circuit.js';
 import { applyFilters, getPoiId, passesUserFilters, passesStructuralFilters, buildPlannedPoiSet } from './data.js';
 import { isMobileView } from './mobile-state.js';
@@ -440,7 +441,7 @@ export async function saveAndExportCircuit(realTrack = null, { stayInCreation = 
             setCircuitCreationMode(false);
             setEditingMode(false);
             // Retour en consultation : plus rien à reprendre au boot.
-            await saveAppState(`circuitDraft_${state.currentMapId}`, null);
+            if (draftMatches) await writeCircuitDraft(null);
             // Re-render le panneau pour que data-mode passe en 'consult'.
             try {
                 const { applyCircuitMode } = await import('./circuit-view.js');
