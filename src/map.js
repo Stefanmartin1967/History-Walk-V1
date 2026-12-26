@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 import { state, setOrthodromicPolyline, setRealTrackPolyline, setGeojsonLayer, setDraggingMarkerId } from './state.js';
 import { addPoiToCircuit, isCircuitCompleted } from './circuit.js';
+import { bindClusterFan, isPickingPlaces } from './cluster-fan.js';
 import { openDetailsPanel } from './ui-details.js';
 import { eventBus } from './events.js';
 import { showToast } from './toast.js';
@@ -497,11 +498,11 @@ export function handleMarkerClick(feature) {
     //  - Mode création actif ET
     //  - On est réellement en train d'éditer (brouillon OU admin en mode édition).
     // Refactor PR2 (15/05/2026) : drapeau renommé en isCircuitCreationMode. La
-    // nuance `inEditMode` reste utile pour distinguer création vierge / édition
+    // nuance du mode édition reste utile pour distinguer création vierge / édition
     // admin d'un officiel — `convertToDraft` ne met pas (encore) le flag de
     // création quand l'admin clique « Modifier ».
-    const inEditMode = !state.activeCircuitId || state.editingMode;
-    if (state.isCircuitCreationMode && inEditMode) {
+    // (isPickingPlaces, cluster-fan.js : les ronds suivent la même règle.)
+    if (isPickingPlaces()) {
         // --- MODE SELECTION (ON) ---
         // On délègue toute la logique (ajout, bouclage, limitation) à addPoiToCircuit
         addPoiToCircuit(feature);
@@ -669,12 +670,15 @@ export function refreshMapMarkers(visibleFeatures) {
         // Toutes les icônes POI sont désormais des SVG inline (poi-icons.js),
         // donc pas besoin de re-déclencher createIcons sur l'animation des
         // clusters — les icônes apparaissent immédiatement dans le DOM.
-        setGeojsonLayer(L.markerClusterGroup({
+        // Pendant la création d'un circuit, les petits ronds s'ouvrent sur place
+        // (cluster-fan.js).
+        setGeojsonLayer(bindClusterFan(L.markerClusterGroup({
             spiderfyOnMaxZoom: true,
             showCoverageOnHover: false,
             chunkedLoading: true,
-            maxClusterRadius: 50
-        }).addTo(map));
+            maxClusterRadius: 50,
+            spiderLegPolylineOptions: { weight: 2, color: '#222', opacity: 0.65 },
+        })).addTo(map));
     } else {
         state.geojsonLayer.clearLayers();
     }
