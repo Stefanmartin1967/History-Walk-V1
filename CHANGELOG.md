@@ -6,6 +6,10 @@
 
 ---
 
+- UN LIEU RENOMMÉ SUIT DANS LE CIRCUIT OUVERT, SUR PC (v3.7.653). Vu par Stefan, 26/12/2026.
+  - Après l'enregistrement d'une fiche, ses étapes prennent aussitôt le nouveau nom et la nouvelle catégorie ; avant, il fallait rouvrir le circuit.
+  - Le titre suit aussi, quand il vient du nom du premier ou du dernier lieu. Un titre enregistré ne change pas tout seul.
+
 - « CRÉER » UN CIRCUIT, ET LES MISES À JOUR, SUR PC (v3.7.652). Vus par Stefan, 25/12/2026.
   - Dans « Mes Circuits », le (+) gris devient un bouton « Créer » en couleur, le mot du téléphone.
   - « Ne plus créer de circuit », « Supprimer ce brouillon », « Abandonner les changements » et « Fermer ce circuit » ramènent à « Mes Circuits ».

@@ -10,7 +10,7 @@ import { isMobileView } from './mobile-state.js';
 import { refreshMapMarkers } from './map.js';
 import { populateCircuitsMenu } from './ui-filters.js';
 import { refreshVisitedFromCircuits } from './visited-state.js';
-import { loadCircuitById, clearCircuit, navigatePoiDetails, renderCircuitPanel } from './circuit.js';
+import { loadCircuitById, clearCircuit, navigatePoiDetails, renderCircuitPanel, refreshCircuitNames } from './circuit.js';
 import { state } from './state.js';
 import { applyFilters } from './data.js';
 import { getPoiProp } from './utils.js';
@@ -26,6 +26,8 @@ export function setupEventBusListeners() {
             // les étapes (avant le 25/12/2026, il fallait rouvrir le circuit).
             refreshStepsVisited(document.getElementById('circuit-panel'),
                 (i) => getPoiProp(state.currentCircuit?.[i], 'vu'));
+            // Un lieu renommé aussi (26/12/2026).
+            refreshCircuitNames();
             // Anciens menus dropdown #zonesMenu / #categoriesMenu retirés en
             // PR 3 (refonte topbar). Le panneau de filtres unifié se rafraîchit
             // tout seul via son propre listener data:filtered.
