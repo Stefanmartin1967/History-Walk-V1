@@ -1773,9 +1773,17 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 
 /* L'aperçu d'un lieu, pendant qu'on prépare : « Ajouter au circuit », ou sa
    place dans le circuit, à la place de « Visité ». */
+/* Avec le haut-parleur, la largeur de son contenu d'abord (la poubelle doit
+   rester visible à 360 px) : c'est « Fiche » qui cède la place. */
 .pv-compose {
-    flex: 3;
+    flex: 3 1 auto;
     min-width: 0;
+}
+.pv-compose ~ .pv-fiche { min-width: 60px; }
+.pv-compose .cn-in > span:not(.cn-num) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .pv-seen { color: var(--ok-fg, var(--ok)); }
 .cn-add {

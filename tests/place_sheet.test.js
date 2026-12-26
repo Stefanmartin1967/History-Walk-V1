@@ -32,6 +32,10 @@ vi.mock('../src/utils.js', async () => {
         calculateDistance: real.calculateDistance,
     };
 });
+vi.mock('../src/description-visibility.js', () => ({
+    isDescriptionVisible: (f) => !!f.properties.description && f.properties.descriptionPublic !== false,
+}));
+vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 vi.mock('../src/mobile-state.js', () => ({ pushMobileLevel: h.pushMobileLevel }));
 
 import {
@@ -72,6 +76,59 @@ describe('distanceLead', () => {
     it('au-delà : en kilomètres, une décimale, virgule française', () => {
         // 0,011° de latitude : environ 1,2 km
         expect(distanceLead([33.8110, 10.9000], lieu)).toBe('À 1,2 KM');
+    });
+});
+
+describe('le haut-parleur : la description lue sans ouvrir la fiche', () => {
+    const synth = { speaking: false, speak: vi.fn(), cancel: vi.fn() };
+    const lu = (id, extra = {}) => poi(id, 33.8, 10.9, { description: `Texte ${id}`, ...extra });
+
+    beforeEach(() => {
+        synth.speaking = false;
+        synth.speak = vi.fn(() => { synth.speaking = true; });
+        synth.cancel = vi.fn(() => { synth.speaking = false; });
+        vi.stubGlobal('speechSynthesis', synth);
+        vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(t) { this.text = t; } });
+    });
+    afterEach(() => { closePlaceSheet(); vi.unstubAllGlobals(); });
+
+    it('lit la description, même quand une Info GPX est affichée, puis un second toucher arrête', () => {
+        const onFiche = vi.fn();
+        openPlaceSheet(host, lu('A', { info_gpx: 'Texte court' }), { onFiche });
+        host.querySelector('#pv-speak').click();
+        expect(synth.speak.mock.calls[0][0].text).toBe('Texte A');
+        host.querySelector('#pv-speak').click();
+        expect(synth.cancel).toHaveBeenCalledTimes(1);
+        expect(synth.speak).toHaveBeenCalledTimes(1);
+        expect(onFiche).not.toHaveBeenCalled();
+    });
+
+    it('sans description, ou pas encore publiée pour ce visiteur : ni bouton, ni extrait', () => {
+        openPlaceSheet(host, poi('A', 33.8, 10.9));
+        expect(host.querySelector('#pv-speak')).toBeNull();
+        openPlaceSheet(host, lu('B', { descriptionPublic: false }));
+        expect(host.querySelector('#pv-speak')).toBeNull();
+        expect(host.querySelector('.pv-excerpt')).toBeNull();
+    });
+
+    it('un autre lieu, ou l\'aperçu fermé, arrête la lecture', () => {
+        openPlaceSheet(host, lu('A'));
+        host.querySelector('#pv-speak').click();
+        openPlaceSheet(host, lu('B'));
+        expect(synth.speaking).toBe(false);
+        host.querySelector('#pv-speak').click();
+        closePlaceSheet();
+        expect(synth.speaking).toBe(false);
+    });
+
+    it('le même lieu réaffiché ne coupe pas la lecture, et son bouton l\'arrête encore', () => {
+        openPlaceSheet(host, lu('A'));
+        host.querySelector('#pv-speak').click();
+        openPlaceSheet(host, lu('A'), { action: 'aVoir' });
+        expect(synth.speaking).toBe(true);
+        host.querySelector('#pv-speak').click();
+        expect(synth.speaking).toBe(false);
+        expect(synth.speak).toHaveBeenCalledTimes(1);
     });
 });
 

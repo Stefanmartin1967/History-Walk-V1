@@ -873,7 +873,8 @@ export const GUIDE_MES_CIRCUITS = {
                 un substitut.</p>
                 <p><strong>Sans circuit</strong> : touchez l'<strong>icône de position</strong>
                 sur la carte. Elle se centre sur vous, avec les lieux Heripia des environs.
-                Touchez un lieu : son aperçu dit à quelle distance il se trouve.</p>
+                Touchez un lieu : son aperçu dit à quelle distance il se trouve, et son
+                <strong>haut-parleur</strong> lit la description sans ouvrir la fiche.</p>
                 <p><strong>Une note en marchant</strong> : <strong>« Note »</strong>, dans le dock
                 de la carte, ou au centre du bas pendant le suivi. Écrivez (ou dictez) un mot :
                 un passage barré, un lieu à ajouter au circuit… Heripia y ajoute l'endroit,
