@@ -21,10 +21,11 @@ import { recordPlaceDeletion } from './google-sync.js';
 import { showToast } from './toast.js';
 import { noteCandidatePosition, ORIG_KEY } from './candidate-edits.js';
 import { forgetNote } from './note-sync.js';
-import { getPoiId, getPoiName, getPoiProp, generateHWID, getDerivedZone, isCandidate, isOsmChecked, isMapsChecked, applyMovedPosition } from './utils.js';
+import { getPoiId, getPoiName, getPoiProp, generateHWID, isCandidate, isOsmChecked, isMapsChecked, applyMovedPosition } from './utils.js';
 import { addRejected, removeRejected, pendingRejected } from './rejected.js';
 import { savePendingRejected } from './rejected-store.js';
 import { deleteZoneCacheEntry } from './zones.js';
+import { passesZoneFilter } from './zone-around.js';
 import { addToDraft, getMigrationId, getAdminDraft } from './admin-control-center.js';
 import { getDomainFromUrl } from './url-utils.js';
 import { PERSONAL_KEYS } from './config.js';
@@ -547,7 +548,7 @@ export function passesStructuralFilters(feature, { skipZone = false, skipCategor
     if (!feature) return false;
     const props = { ...feature.properties, ...feature.properties.userData };
 
-    if (!skipZone && state.activeFilters.zone && getDerivedZone(feature) !== state.activeFilters.zone) return false;
+    if (!skipZone && !passesZoneFilter(feature)) return false;
     if (!skipCategories && state.activeFilters.categories && state.activeFilters.categories.length > 0) {
         if (!state.activeFilters.categories.includes(props['Catégorie'])) return false;
     }

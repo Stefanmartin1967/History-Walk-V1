@@ -11,12 +11,16 @@ vi.mock('../src/filter-panel.js', () => ({
     getActiveFilters: vi.fn(() => active),
     removeActiveFilter: vi.fn(),
     resetAll: vi.fn(),
+    countZoneAround: vi.fn(() => 48),
+    applyZoneAround: vi.fn(),
 }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 
 import { setupActiveFiltersBand } from '../src/active-filters-band.js';
-import { removeActiveFilter, resetAll } from '../src/filter-panel.js';
+import { removeActiveFilter, resetAll, applyZoneAround } from '../src/filter-panel.js';
 import { eventBus } from '../src/events.js';
+import { state } from '../src/state.js';
+import { setZonesData } from '../src/zones.js';
 
 const band = () => document.getElementById('hw-active-filters');
 
@@ -51,6 +55,28 @@ describe('bande « Filtres actifs »', () => {
         expect(removeActiveFilter).toHaveBeenCalledWith('vus');
         band().querySelector('[data-clear]').click();
         expect(resetAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('« et autour » : le compte suit la jauge, la carte quand on lâche', () => {
+        setZonesData({ features: [{ properties: { name: 'Midoun' }, geometry: { type: 'Polygon', coordinates: [[[10, 33], [11, 33], [11, 34], [10, 33]]] } }] });
+        state.activeFilters = { zone: 'Midoun' };
+        active = [{ id: 'zone', label: 'Zone : Midoun' }];
+        setupActiveFiltersBand();
+        eventBus.emit('data:filtered', [{}]);
+        const gauge = () => band().querySelector('[data-around]');
+        const text = () => band().querySelector('output').textContent;
+        expect(text()).toBe('0 km · 1 lieu');
+        gauge().focus();
+        gauge().value = '2.5';
+        gauge().dispatchEvent(new Event('input', { bubbles: true }));
+        expect(text()).toBe('2,5 km · 48 lieux');
+        expect(applyZoneAround).not.toHaveBeenCalled();
+        gauge().dispatchEvent(new Event('change', { bubbles: true }));
+        expect(applyZoneAround).toHaveBeenCalledWith(2.5);
+        eventBus.emit('data:filtered', [{}, {}]);
+        expect(document.activeElement).toBe(gauge()); // les flèches du clavier y restent
+        setZonesData(null);
+        state.activeFilters = {};
     });
 
     it('se met à jour à chaque data:filtered', () => {
