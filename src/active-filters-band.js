@@ -12,9 +12,8 @@
 // masquée ici par CSS (body.mobile-mode).
 
 import L from 'leaflet';
-import { getActiveFilters, removeActiveFilter, resetAll, countZoneAround, applyZoneAround } from './filter-panel.js';
-import { AROUND_MAX_KM, getZoneAroundKm, hasZoneOutline } from './zone-around.js';
-import { state } from './state.js';
+import { getActiveFilters, removeActiveFilter, resetAll } from './filter-panel.js';
+import { zoneGaugeHtml, bindZoneGauge, keepGaugeFocus } from './zone-gauge.js';
 import { eventBus } from './events.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
@@ -29,24 +28,7 @@ function escapeHtml(s) {
         .replace(/'/g, '&#39;');
 }
 
-// « Et autour » : 0 à 5 km comptés depuis la limite de la zone (zone-around.js).
-const kmText = (km) => `${String(km).replace('.', ',')} km`;
-const aroundText = (km, count) => `${kmText(km)} · ${count} ${count > 1 ? 'lieux' : 'lieu'}`;
-
-function aroundHtml(count) {
-    const zone = state.activeFilters?.zone;
-    if (!hasZoneOutline(zone)) return '';
-    const km = getZoneAroundKm();
-    return `<label class="hw-zone-around" title="Montrer aussi les lieux proches de la limite de la zone">
-                    <span>Et autour</span>
-                    <input type="range" data-around min="0" max="${AROUND_MAX_KM}" step="0.5" value="${km}"
-                           aria-label="Et autour de ${escapeHtml(zone)}" aria-valuetext="${aroundText(km, count)}">
-                    <output>${aroundText(km, count)}</output>
-                </label>`;
-}
-
 function render(band, visible = []) {
-    const onGauge = !!document.activeElement?.matches?.('[data-around]');
     const filters = getActiveFilters();
     band.hidden = filters.length === 0;
     if (filters.length === 0) { band.innerHTML = ''; return; }
@@ -54,14 +36,12 @@ function render(band, visible = []) {
         <span class="hw-active-filters__label">Filtres actifs</span>
         ${filters.map(({ id, label }) => `
             <span class="hw-filter-chip">
-                <span>${escapeHtml(label)}</span>${id === 'zone' ? aroundHtml(visible.length) : ''}
+                <span>${escapeHtml(label)}</span>${id === 'zone' ? zoneGaugeHtml(visible.length) : ''}
                 <button type="button" class="hw-filter-chip__remove" data-remove="${escapeHtml(id)}"
                         aria-label="Retirer le filtre ${escapeHtml(label)}"><i data-lucide="x"></i></button>
             </span>`).join('')}
         <button type="button" class="hw-active-filters__clear" data-clear>Tout réinitialiser</button>`;
     createIcons({ icons: appIcons, root: band });
-    // La jauge vient d'être redessinée : les flèches du clavier y restent.
-    if (onGauge) band.querySelector('[data-around]')?.focus();
 }
 
 // Après un retrait, la puce cliquée n'existe plus : le focus clavier passe à la
@@ -97,18 +77,8 @@ export function setupActiveFiltersBand() {
         }
     });
 
-    // On glisse : le nombre de lieux suit. On lâche : la carte suit.
-    band.addEventListener('input', (e) => {
-        if (!e.target.matches('[data-around]')) return;
-        const km = Number(e.target.value);
-        const text = aroundText(km, countZoneAround(km));
-        e.target.setAttribute('aria-valuetext', text);
-        band.querySelector('.hw-zone-around output').textContent = text;
-    });
-    band.addEventListener('change', (e) => {
-        if (e.target.matches('[data-around]')) applyZoneAround(Number(e.target.value));
-    });
+    bindZoneGauge(band);
 
-    eventBus.on('data:filtered', (visible) => render(band, visible));
+    eventBus.on('data:filtered', (visible) => keepGaugeFocus(band, () => render(band, visible)));
     render(band);
 }

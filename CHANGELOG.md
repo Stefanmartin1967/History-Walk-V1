@@ -6,6 +6,10 @@
 
 ---
 
+- « ET AUTOUR » AUSSI DANS LE PANNEAU FILTRES (v3.7.656). Stefan, 26/12/2026 : « elle est où la jauge ? » — le panneau ouvert cachait la bande où elle était.
+  - La même jauge sous la zone choisie, dans le panneau. Ce qu'on règle à un endroit se lit à l'autre.
+  - La carte cadre la zone à droite du panneau ouvert : il ne cache plus de lieux.
+
 - « ET AUTOUR » : LE FILTRE ZONE S'ÉLARGIT DE 0 À 5 KM, SUR PC (v3.7.655). Idée de Stefan, 26/12/2026.
   - Une jauge dans la bande « Filtres actifs », à côté du nom de la zone. La distance part de la limite de la zone : à 0, c'est le filtre d'avant. Le nombre de lieux suit pendant qu'on glisse ; la carte suit quand on lâche.
   - « Recentrer la vue » ramène sur la zone filtrée, au lieu de toute la destination.
