@@ -723,11 +723,23 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Sainte-Cathérine",
-        "Catégorie": "Monument",
+        "Nom du site FR": "Ancien puits de mine Sainte-Catherine",
+        "Catégorie": "Vestige industriel",
         "osm_ref": "node/6521384219",
-        "candidate": true,
         "HW_ID": "HW-01M616BN8BQ2TNGXGBJQP4T02A",
+        "Sous-type": "Mine",
+        "Accès": "Extérieur seulement",
+        "description": "Emplacement d'un ancien puits de mine de Farciennes, à environ 85 mètres de la Tour du Roton.\nOpenStreetMap y indique un puits de charbonnage disparu et un mémorial, sous le nom de « Sainte-Cathérine ».\nSelon la commune de Farciennes, la mine de Sainte-Catherine a été réunie à celle du Roton en 1853 ; son puits était l'un des deux sièges d'extraction de la société à Farciennes, avec celui des Aulniats.\nLa présence d'un mémorial reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Commune de Farciennes, « Tour du Roton » | https://www.farciennes.be/vivre-a-farciennes/patrimoine-historique/tour-du-roton",
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Farciennes"
       }
     },
