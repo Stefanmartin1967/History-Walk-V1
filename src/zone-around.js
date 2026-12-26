@@ -10,7 +10,7 @@ import { state, setActiveFilter } from './state.js';
 import { zonesData } from './zones.js';
 import { getDerivedZone } from './utils.js';
 
-export const AROUND_MAX_KM = 5;
+export const AROUND_MAX_KM = 10; // à 5, Vresse-sur-Semois ne montre que 15 lieux
 const KM_PER_DEG = 111.2;
 
 // Limite de la dernière zone demandée : ses anneaux, et le cadre qui les tient.

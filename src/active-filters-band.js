@@ -12,7 +12,8 @@
 // masquée ici par CSS (body.mobile-mode).
 
 import L from 'leaflet';
-import { getActiveFilters, removeActiveFilter, resetAll } from './filter-panel.js';
+import { getActiveFilters, removeActiveFilter, resetAll, selectZone } from './filter-panel.js';
+import { renderZonePicker } from './zone-picker.js';
 import { zoneGaugeHtml, bindZoneGauge, keepGaugeFocus } from './zone-gauge.js';
 import { eventBus } from './events.js';
 import { createIcons, appIcons } from './lucide-icons.js';
@@ -28,6 +29,26 @@ function escapeHtml(s) {
         .replace(/'/g, '&#39;');
 }
 
+// Le nom de la zone ouvre la liste des zones, dessous : en changer ne demande
+// plus de rouvrir le panneau Filtres.
+function zoneHtml(label) {
+    return `<button type="button" class="hw-zone-switch" data-zone-switch aria-expanded="false" aria-controls="hw-zone-menu"
+                        title="Changer de zone"><span>${escapeHtml(label)}</span><i data-lucide="chevron-down"></i></button>
+                <div class="hw-zone-menu" id="hw-zone-menu" hidden></div>`;
+}
+
+function toggleZoneMenu(band, open) {
+    const menu = band.querySelector('#hw-zone-menu');
+    if (!menu || menu.hidden === !open) return;
+    menu.hidden = !open;
+    band.querySelector('[data-zone-switch]').setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    renderZonePicker(menu, (zone) => {
+        selectZone(zone); // la bande se redessine, la liste avec
+        (band.querySelector('[data-zone-switch]') || document.getElementById('hw-topbar-filters-btn'))?.focus();
+    });
+}
+
 function render(band, visible = []) {
     const filters = getActiveFilters();
     band.hidden = filters.length === 0;
@@ -36,7 +57,7 @@ function render(band, visible = []) {
         <span class="hw-active-filters__label">Filtres actifs</span>
         ${filters.map(({ id, label }) => `
             <span class="hw-filter-chip">
-                <span>${escapeHtml(label)}</span>${id === 'zone' ? zoneGaugeHtml(visible.length) : ''}
+                ${id === 'zone' ? zoneHtml(label) + zoneGaugeHtml(visible.length) : `<span>${escapeHtml(label)}</span>`}
                 <button type="button" class="hw-filter-chip__remove" data-remove="${escapeHtml(id)}"
                         aria-label="Retirer le filtre ${escapeHtml(label)}"><i data-lucide="x"></i></button>
             </span>`).join('')}
@@ -76,6 +97,20 @@ export function setupActiveFiltersBand() {
             if (byKeyboard) restoreFocus(band);
         }
     });
+
+    band.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-zone-switch]')) return;
+        toggleZoneMenu(band, band.querySelector('#hw-zone-menu').hidden);
+    });
+    band.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || band.querySelector('#hw-zone-menu')?.hidden !== false) return;
+        e.stopPropagation();
+        toggleZoneMenu(band, false);
+        band.querySelector('[data-zone-switch]').focus();
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest?.('#hw-zone-menu, [data-zone-switch]')) toggleZoneMenu(band, false);
+    }, true);
 
     bindZoneGauge(band);
 

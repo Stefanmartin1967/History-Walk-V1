@@ -6,6 +6,11 @@
 
 ---
 
+- CHANGER DE ZONE DEPUIS LA BANDE, ET « ET AUTOUR » JUSQU'À 10 KM (v3.7.657). Demandes de Stefan, 26/12/2026.
+  - Dans la bande « Filtres actifs », un clic sur le nom de la zone ouvre la liste des zones, sans rouvrir le panneau Filtres.
+  - Un champ pour taper en tête de la liste, dans la bande et dans le panneau ; Entrée choisit la première zone trouvée. Les noms accentués sont rangés à leur place (Écaussinnes n'est plus à la fin).
+  - La jauge monte à 10 km : à la campagne, 5 km montraient peu de lieux (Vresse-sur-Semois : 15).
+
 - « ET AUTOUR » AUSSI DANS LE PANNEAU FILTRES (v3.7.656). Stefan, 26/12/2026 : « elle est où la jauge ? » — le panneau ouvert cachait la bande où elle était.
   - La même jauge sous la zone choisie, dans le panneau. Ce qu'on règle à un endroit se lit à l'autre.
   - La carte cadre la zone à droite du panneau ouvert : il ne cache plus de lieux.
