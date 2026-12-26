@@ -999,6 +999,8 @@ export const GUIDE_LIRE_LIEU = {
                     <li><strong>Google</strong> : recherche web sur le nom du lieu.</li>
                     <li><strong>Maps</strong> : ouvre Google Maps centré sur le lieu.</li>
                     <li><strong>OSM</strong> : ouvre OpenStreetMap au même endroit.</li>
+                    <li><em>Maps</em> et <em>OSM</em> <strong>copient aussi les coordonnées</strong>
+                        du lieu : il ne reste qu'à les coller où vous voulez.</li>
                     <li><strong>Éditer</strong> : ouvre la fiche d'édition complète pour modifier
                         le nom, la description, la catégorie… <strong>Vos modifications restent
                         sur votre appareil.</strong></li>

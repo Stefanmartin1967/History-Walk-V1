@@ -6,6 +6,7 @@ import { buildNewPlaceSuggestion } from './suggestion-email.js';
 import { getActiveDestinationCurrency, countryDialCode } from './countries.js';
 import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
+import { copyCoordsForMap } from './copy-coords.js';
 import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, normalizeCommonsCategory, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
 import { addPoiFeature } from './data.js';
 import { saveAppState } from './database.js';
@@ -34,7 +35,6 @@ configureHelp({ renderIcons: (root) => createIcons({ icons: appIcons, root }) })
 const DOM_IDS = {
     MODAL: 'rich-poi-modal',
     TITLE: 'rich-poi-modal-title',
-    COORDS: 'rich-poi-coords',
     INPUTS: {
         NAME_FR: 'rich-poi-name-fr',
         NAME_AR: 'rich-poi-name-ar',
@@ -320,20 +320,15 @@ const RICH_POI_BODY_HTML = `
         <input type="file" id="rich-work-file" class="is-hidden" accept="image/*" multiple>
     </div>
 
-    <!-- GPS footer : déplacer + coords + liens carte (réunif A3f) -->
+    <!-- Déplacer + liens carte (Maps et OSM copient les coordonnées, copy-coords.js) -->
     <div class="rich-poi-gps-footer">
         <button id="btn-rich-move-marker" class="btn btn-ghost" title="Déplacer le marqueur" aria-label="Déplacer le marqueur" type="button">
             <i data-lucide="move"></i><span>Déplacer</span>
         </button>
-        <!-- Coordonnées : un clic les copie (format « lat, lng », celui que Google
-             Maps accepte tel quel dans sa barre de recherche). -->
-        <button id="btn-rich-copy-coords" class="rich-coords-copy" type="button" title="Copier les coordonnées" aria-label="Copier les coordonnées">
-            <span>📍 GPS : <span id="rich-poi-coords">...</span></span><i data-lucide="copy"></i>
-        </button>
         <span class="rich-poi-map-links">
             <button id="btn-rich-web-search" class="rich-maplink" type="button" title="Rechercher sur Google" aria-label="Rechercher sur Google"><i data-lucide="search"></i>Google</button>
-            <button id="btn-rich-open-gmaps" class="rich-maplink" type="button" title="Voir sur Google Maps" aria-label="Voir sur Google Maps"><i data-lucide="map-pin"></i>Maps</button>
-            <button id="btn-rich-open-osm" class="rich-maplink" type="button" title="Voir sur OpenStreetMap" aria-label="Voir sur OpenStreetMap"><i data-lucide="map"></i>OSM</button>
+            <button id="btn-rich-open-gmaps" class="rich-maplink" type="button" title="Voir sur Google Maps, coordonnées copiées" aria-label="Voir sur Google Maps"><i data-lucide="map-pin"></i>Maps</button>
+            <button id="btn-rich-open-osm" class="rich-maplink" type="button" title="Voir sur OpenStreetMap, coordonnées copiées" aria-label="Voir sur OpenStreetMap"><i data-lucide="map"></i>OSM</button>
         </span>
     </div>
 </div>
@@ -451,10 +446,6 @@ export const RichEditor = {
         // et « Jalel checké » masquée jusqu'à ce qu'une catégorie soit choisie.
         syncCategoryDependentUi("");
 
-        // Affichage coords
-        const coordsEl = document.getElementById(DOM_IDS.COORDS);
-        if (coordsEl) coordsEl.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-
         // Hide navigation in create mode
         const navControls = document.getElementById(DOM_IDS.NAV_CONTROLS);
         if (navControls) navControls.classList.add('is-hidden');
@@ -570,13 +561,6 @@ export const RichEditor = {
           showTerrainRow(mark);
           updateCandidateFooter(cand || !!mark); }
 
-        // Affichage coords
-        const coordsEl = document.getElementById(DOM_IDS.COORDS);
-        if (coordsEl && feature.geometry) {
-            const [lng, lat] = feature.geometry.coordinates;
-            coordsEl.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        }
-
         updateNavigationControls(poiId);
         // APRÈS tous les setters (y compris syncAllCheckedFromRefs et originalOsmState,
         // que readEditorForm lit) : c'est l'état de référence de handleSave.
@@ -632,23 +616,9 @@ function getCurrentEditorCoords() {
 }
 
 // Ouvre la position courante du lieu sur Google Maps / OSM (réunif A3f, parité DM).
-function copyEditorCoords() {
-    const text = (document.getElementById(DOM_IDS.COORDS)?.textContent || '').trim();
-    if (!/^-?\d+(\.\d+)?, -?\d+(\.\d+)?$/.test(text)) {
-        showToast("Position du lieu indisponible.", "warning");
-        return;
-    }
-    if (!navigator.clipboard?.writeText) {
-        showToast("Copie impossible dans ce navigateur.", "error");
-        return;
-    }
-    navigator.clipboard.writeText(text).then(
-        () => showToast(`Coordonnées copiées : ${text}`, "success", 2500),
-        () => showToast("Copie impossible.", "error")
-    );
-}
-
 function openEditorCoordsOnMap(provider) {
+    const c = getCurrentEditorCoords();
+    if (c) copyCoordsForMap(c.lat, c.lng);
     // On lit l'input EN DIRECT (pas la feature) — l'admin vient peut-être de
     // coller la référence sans avoir encore enregistré, et le geste naturel
     // est de vérifier ce qu'il a collé. Repli coordonnées si vide/invalide.
@@ -660,7 +630,6 @@ function openEditorCoordsOnMap(provider) {
         const url = mapsPlaceUrl(getValue(DOM_IDS.INPUTS.MAPS_REF));
         if (url) { window.open(url, '_blank', 'noopener,noreferrer'); return; }
     }
-    const c = getCurrentEditorCoords();
     if (!c) { showToast("Position du lieu indisponible.", "warning"); return; }
     openCoordsOnMap(c.lat, c.lng, provider);
 }
@@ -675,8 +644,6 @@ async function handleMove() {
     // Helper to update coords in Rich Editor UI and state
     const updateEditorCoords = (lat, lng) => {
         currentDraftCoords = { lat, lng };
-        const coordsEl = document.getElementById(DOM_IDS.COORDS);
-        if (coordsEl) coordsEl.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
 
         // Auto-update Zone if possible
         const autoZone = getZoneFromCoords(lat, lng);
@@ -798,10 +765,6 @@ function bindModalEvents() {
 
     // Move Marker
     document.getElementById(DOM_IDS.BTNS.MOVE)?.addEventListener('click', handleMove);
-
-    // Copier les coordonnées affichées (celles du formulaire, donc la nouvelle
-    // position après un « Déplacer » pas encore enregistré).
-    document.getElementById('btn-rich-copy-coords')?.addEventListener('click', copyEditorCoords);
 
     // Google : le nom et le quartier SAISIS (pas ceux enregistrés) — marche donc
     // pendant un renommage et en création. Même requête que la fiche (web-search.js).
