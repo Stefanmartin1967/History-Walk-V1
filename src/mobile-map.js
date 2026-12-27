@@ -179,6 +179,7 @@ import { routePoints } from './circuit-routing.js';
 import { isOffline } from './network-status.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
+import { createApproach, buzzApproach } from './place-approach.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock,
@@ -219,6 +220,7 @@ let _resume = false;       // 'fiche' | 'view' : une fiche, ou le Menu, posés s
 let _rewinding = false;    // ce Back est demandé (goHomeMap), la carte revient
 let _afterResume = null;   // la suite, une fois la carte revenue : 'filters', 'note', { circuit }, { place }
 let _sheetCtx = null;      // l'aperçu ouvert : { kind: 'place'|'step', feature, index }
+let _sheetAuto = false;    // il s'est ouvert tout seul, à l'approche du lieu : sans entrée d'historique
 let _sheetBack = null;     // la fiche ouverte depuis l'aperçu : { base, poiId, ctx } (PR 6)
 let _readLatLng = null;    // la position lue une fois, sans rien demander (déjà autorisée)
 let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
@@ -616,6 +618,8 @@ export function mobileMapBack() {
         if (!_stopConfirmed) {
             pushMobileLevel('suivi');
             if (_fw.isAsking()) _fw.closeAsk();
+            // L'aperçu ouvert tout seul n'a pas d'entrée à lui : le Back le ferme.
+            else if (_sheetAuto) closeSheet();
             else askStopFollow();
             return;
         }
@@ -891,6 +895,7 @@ function pastilleIcon(cluster) {
 
 function openSheet(feature, { pushLevel = true, reveal = true } = {}) {
     if (!_active || !_bottom) return;
+    keepAutoSheet();
     if (_tempMarker && _tempMarker.poiId !== String(getPoiId(feature))) removeTempMarker();
     _sheetCtx = { kind: 'place', feature, index: -1 };
     // Monté sous l'icône de position, qui reste juste au-dessus de lui.
@@ -955,6 +960,7 @@ function revealAboveSheet(feature) {
 }
 
 function closeSheet({ keepVoice = false } = {}) {
+    releaseAutoSheet();
     closePlaceSheet({ keepVoice });
     removeTempMarker();
     _sheetCtx = null;
@@ -999,6 +1005,7 @@ function showPlaceOnMap(feature, { pushLevel = true, move = true } = {}) {
 function exitToFiche(poiId) {
     const index = state.loadedFeatures.findIndex(f => getPoiId(f) === poiId);
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
+    keepAutoSheet();
     leaveMapFor('fiche', poiId);
     openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
 }
@@ -1248,10 +1255,12 @@ function resetSheetHeight() {
 
 // Un lieu du circuit touché, sur la carte ou dans les étapes : son aperçu à la
 // place du tiroir, « ÉTAPE 3 / 9 » comme dans le suivi.
-function openStep(index, { pushLevel = true, reveal = true } = {}) {
+function openStep(index, { pushLevel = true, reveal = true, auto = false } = {}) {
     const steps = state.currentCircuit || [];
     const feature = steps[index];
     if (!feature || !_bottom) return;
+    if (!auto) keepAutoSheet();
+    _fwRun?.approach?.see(String(getPoiId(feature)));
     _sheetCtx = { kind: 'step', feature, index };
     openPlaceSheet(_bottom, feature, {
         lead: `ÉTAPE ${index + 1} / ${steps.length}`,
@@ -1368,6 +1377,11 @@ function followCircuit() {
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
         hadFix: false,  // une position est arrivée depuis le début du suivi
+        // Le lieu dont on approche : son aperçu s'ouvre (place-approach.js).
+        approach: track ? createApproach(steps.map((f, i) => {
+            const c = f.geometry.coordinates;
+            return { id: String(getPoiId(f)), points: [places[i], [c[1], c[0]]] };
+        }), track) : null,
         blocks: [],     // les passages bloqués signalés : centres des zones à éviter
         detour: null,   // le détour affiché ou en calcul (searchDetour)
     };
@@ -1515,6 +1529,7 @@ function followPosition(ll) {
     const off = !!(s?.off && !s.toStart);
     _fwAlarm.set(off);
     if (!off) _fw.setMuted(false);
+    approachPlace(run, ll, s);
     const far = isFarFromDestination(ll);
     // Pas de pointillé de l'autre bout du monde : la carte reste sur la
     // destination (planche 09).
@@ -1540,7 +1555,8 @@ function followPosition(ll) {
         return;
     }
     if (next === 'go') { recenterFollow(); return; }
-    if (_posState !== 'on' || isPlaceSheetOpen()) return;
+    // Ouvert tout seul, l'aperçu n'arrête pas la carte : elle suit au-dessus de lui.
+    if (_posState !== 'on' || (isPlaceSheetOpen() && !_sheetAuto)) return;
     if (s?.toStart && !far) {
         // Les deux restent en vue jusqu'au tracé.
         const visible = visibleBounds(currentCover());
@@ -1551,6 +1567,50 @@ function followPosition(ll) {
     // au zoom de la marche, comme un suivi qui commence sur le tracé.
     if (wasGuided && s && !s.toStart) { flyToPosition(ll); return; }
     if (!followBounds().contains(ll)) map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
+}
+
+// ─── À L'APPROCHE D'UN LIEU ───────────────────────────────────────────────────
+// Son aperçu s'ouvre à 30 m, une fois, et se referme en s'éloignant
+// (place-approach.js). Il ne prend pas d'entrée d'historique tant qu'on n'y
+// touche pas : personne n'a demandé à l'ouvrir. « Note » reste au-dessus de lui.
+
+const APPROACH_ACC_M = 40; // une position moins sûre n'annonce rien
+
+function approachPlace(run, ll, s) {
+    if (!run.approach || !s) return;
+    const sheet = _bottom.querySelector('.pv-sheet');
+    if (sheet?.matches('.is-dragging, .is-settling')) return;
+    const quiet = s.off || !!s.toStart || !!run.detour || _noteLevel || _fw.isAsking()
+        || (sheet && !_sheetAuto) || _lastAcc > APPROACH_ACC_M;
+    const change = run.approach.update(ll, quiet);
+    if (change?.close) closeSheet();
+    if (!change?.open) return;
+    const index = (state.currentCircuit || []).findIndex(f => String(getPoiId(f)) === change.open);
+    if (index < 0) return;
+    openStep(index, { pushLevel: false, reveal: false, auto: true });
+    _bottom.classList.add('is-auto');
+    // Touché (écouter, lire) : il reste. « Visité » ne le retient pas.
+    if (!_sheetAuto) {
+        _bottom.querySelector('.pv-sheet')?.addEventListener('click', (e) => {
+            if (!e.target.closest('#pv-visited')) keepAutoSheet();
+        });
+    }
+    _sheetAuto = true;
+    buzzApproach();
+}
+
+function releaseAutoSheet() {
+    if (!_sheetAuto) return;
+    _sheetAuto = false;
+    _bottom?.classList.remove('is-auto');
+    _fwRun?.approach?.release();
+}
+
+// Le marcheur s'en sert : c'est un aperçu comme un autre, que le Back ferme.
+function keepAutoSheet() {
+    if (!_sheetAuto) return;
+    releaseAutoSheet();
+    pushMobileLevel('sheet');
 }
 
 // ─── PASSAGE BLOQUÉ ───────────────────────────────────────────────────────────

@@ -860,7 +860,10 @@ export const GUIDE_MES_CIRCUITS = {
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
                 distance pour y arriver, le long du tracé)</span>. Après quelques dizaines de mètres, le nom du
                 circuit <strong>se replie</strong> pour laisser voir la carte ; touchez le tableau pour le
-                revoir. À plus de 50 m du tracé, il
+                revoir. À environ 30 m d'un lieu du circuit, son <strong>aperçu s'ouvre tout
+                seul</strong>, une fois, avec une vibration brève <span class="help-muted">(pas sur
+                iPhone)</span> ; il se referme quand vous vous éloignez, sauf si vous vous en servez.
+                À plus de 50 m du tracé, il
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
                 son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez
                 dehors ; un pointillé vous relie au point le plus proche du tracé, et la
