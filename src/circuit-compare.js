@@ -2,7 +2,8 @@
 //
 // Au premier tracé, puis à chaque clic sur « Itinéraire », l'auteur compare deux
 // variantes calculées en même temps — Direct (le calcul historique) et Chemins
-// (pistes et sentiers préférés, avec une force réglable) — et pose ses POINTS DE
+// (pistes et sentiers préférés, avec une force réglable) — et une troisième, Rues
+// (moins de chemins), calculée seulement s'il la choisit. Il pose ses POINTS DE
 // PASSAGE dans le même panneau, puis enregistre une variante. C'est le seul
 // endroit où l'on règle le tracé (l'ancienne barre « Édition du tracé » est
 // retirée, PR B du 14/11/2026). Handoff Claude Design du
@@ -18,7 +19,7 @@
 //
 // Points de passage : « Poser un point » est actif dès l'ouverture. Un point
 // posé, glissé ou retiré recalcule son seul passage : tout de suite pour la
-// variante choisie ; pour l'autre, en arrière-plan avec BRouter de ce PC, à la
+// variante choisie ; pour les autres déjà calculées, en arrière-plan avec BRouter de ce PC, à la
 // demande avec brouter.de (« Pas à jour » · Recalculer). Avec « éviter de
 // repasser », toute la variante est recalculée (chaque passage évite les
 // précédents) ; avec brouter.de aussi, en une seule demande (il refuse les
@@ -29,8 +30,8 @@
 //
 // Les DRAPEAUX D'ACCÈS se glissent pendant que le panneau est ouvert
 // (circuit-flags.js les déverrouille tant que state.routePanelOpen) : glisser un
-// drapeau recalcule les deux passages qui touchent ce lieu, pour les deux
-// variantes, sur sa position glissée.
+// drapeau recalcule les deux passages qui touchent ce lieu, pour les
+// variantes calculées, sur sa position glissée.
 //
 // Rouvert sur un circuit tracé, le panneau rappelle ce qui est enregistré ;
 // tant que rien n'a changé (variante, réglages, points, drapeaux), il n'y a
@@ -59,7 +60,9 @@ import { importReferenceGpx, referenceLayers } from './circuit-reference-layer.j
 import { straightRatio, buildLineIndex, followShare, FORCED_RATIO } from './passage-measure.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
-const VARIANTS = ['direct', 'chemins'];
+const VARIANTS = ['direct', 'chemins', 'rues'];
+// Calculée seulement quand on la choisit (27/12/2026) : l'ouverture reste aussi rapide.
+const ON_DEMAND = 'rues';
 // Écart en dessous duquel on affiche « = » (seuils du banc d'essai).
 const KM_THRESHOLD_M = 50;
 const ASCEND_THRESHOLD_M = 5;
@@ -101,7 +104,7 @@ const newPointId = () => `cvp_${++_pid}`;
  * @param {Object[]} o.features  Lieux du circuit, dans l'ordre (≥ 2).
  * @param {{variant: string, force?: number}} o.initial  Variante présélectionnée et force.
  * @param {Object} [o.waypointsBySeg]  Points de passage enregistrés ({ [passage]: [{lat, lng}] }) :
- *   le panneau part d'eux, les deux variantes passent par eux (circuit-waypoints.js).
+ *   le panneau part d'eux, les variantes passent par eux (circuit-waypoints.js).
  * @param {{routing: Object, distanceKm: number}|null} [o.saved]  Tracé enregistré qui
  *   correspond aux lieux actuels (variante connue), ou null : premier tracé, tracé
  *   périmé, variante pas mémorisée → toujours quelque chose à enregistrer.
@@ -120,16 +123,16 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
         selected: init.variant,
         // Force mémorisée si le circuit l'a (même s'il est en Direct), sinon 1.
         force: normalizeRouting({ variant: 'chemins', force: initial?.force ?? DEFAULT_FORCE }).force,
-        // « Éviter de repasser » (vaut pour les deux variantes) et son poids.
+        // « Éviter de repasser » (vaut pour toutes les variantes) et son poids.
         avoid: init.avoid === true,
         weight: init.weight || DEFAULT_AVOID_WEIGHT,
         adjustOpen: false,
         addMode: true, // décision de Stefan (13/11/2026) : actif dès l'ouverture
         hover: null,
         fitted: false,
-        runs: { direct: newRun(), chemins: newRun() },
-        tok: { direct: 0, chemins: 0 },
-        lines: { direct: null, chemins: null },
+        runs: Object.fromEntries(VARIANTS.map(v => [v, newRun(v === ON_DEMAND && v !== init.variant ? 'idle' : 'pending')])),
+        tok: Object.fromEntries(VARIANTS.map(v => [v, 0])),
+        lines: Object.fromEntries(VARIANTS.map(v => [v, null])),
         markers: null,
         handles: null,     // calque des poignées du tracé choisi
         suppressClick: false, // un tracé tiré : le clic qui suit n'est pas un point
@@ -159,7 +162,7 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
     cv.engine = await resolveEngine({ local: state.isAdmin });
     if (!cv) return; // annulé pendant la sonde
     renderEngine();
-    VARIANTS.forEach(v => compute(v));
+    computeAll();
     watchEngine();
 }
 
@@ -224,10 +227,11 @@ eventBus.on('circuit-flag:moved', ({ poiId } = {}) => {
     if (segs.length) pointsChanged(segs);
 });
 
-function newRun() {
+function newRun(status = 'pending') {
+    // idle : pas encore demandée (Rues).
     // busy : passages en cours de recalcul après un point ; stale : pas recalculée
     // depuis les derniers points (brouter.de, à la demande).
-    return { status: 'pending', result: null, stats: null, progress: null, error: null, busy: 0, stale: false };
+    return { status, result: null, stats: null, progress: null, error: null, busy: 0, stale: false };
 }
 
 // --- Points de passage -----------------------------------------------------
@@ -276,18 +280,18 @@ function clearPassage(seg) {
 }
 
 // Points changés sur ces passages : la variante choisie suit tout de suite ;
-// l'autre en arrière-plan (BRouter de ce PC) ou à la demande (brouter.de).
+// les autres déjà calculées en arrière-plan (BRouter de ce PC) ou à la demande (brouter.de).
 function pointsChanged(segs) {
     drawMarkers();
     drawHandles();
-    const other = VARIANTS.find(v => v !== cv.selected);
     updatePassages(cv.selected, segs);
-    const o = cv.runs[other];
-    // Un calcul complet en cours de l'autre reprendra ces points à son arrivée.
-    if (o.result && o.status !== 'pending' && o.status !== 'failed') {
+    VARIANTS.filter(v => v !== cv.selected).forEach(other => {
+        const o = cv.runs[other];
+        // Sans résultat : son calcul complet, en cours ou à venir, prendra ces points.
+        if (!o.result) return;
         if (cv.engine && cv.engine.key === 'local') updatePassages(other, segs);
         else o.stale = true;
-    }
+    });
     render();
 }
 
@@ -496,6 +500,12 @@ function routingFor(variant) {
     return normalizeRouting({ variant, force: cv.force, avoid: cv.avoid, weight: cv.weight });
 }
 
+// Toutes les variantes déjà demandées ; Rues attend qu'on la choisisse.
+function computeAll() {
+    if (!cv.engine) return; // moteur pas encore trouvé : l'ouverture s'en charge
+    VARIANTS.filter(v => cv.runs[v].status !== 'idle').forEach(v => compute(v));
+}
+
 async function compute(variant) {
     const session = cv;
     const run = session.runs[variant];
@@ -539,10 +549,12 @@ async function compute(variant) {
         const late = keys.map((_, seg) => seg).filter(seg => segKey(seg) !== keys[seg]);
         if (late.length) updatePassages(variant, late);
     }
-    // La variante sélectionnée a échoué alors que l'autre tient : on passe à l'autre.
+    // La variante sélectionnée a échoué alors qu'une autre tient : on y passe, de
+    // préférence une à jour des derniers points.
     if (run.status === 'failed' && session.selected === variant) {
-        const other = VARIANTS.find(v => v !== variant);
-        if (session.runs[other].status !== 'failed') session.selected = other;
+        const others = VARIANTS.filter(v => v !== variant && !['failed', 'idle'].includes(session.runs[v].status));
+        const other = others.find(v => !session.runs[v].stale) || others[0];
+        if (other) { useVariant(other); return; }
     }
     restyleLines();
     render();
@@ -578,7 +590,7 @@ function statsOf(result) {
 
 // Tant que le panneau calcule avec brouter.de, BRouter de ce PC est cherché :
 // Stefan l'oublie parfois, et devait rafraîchir Heripia après l'avoir lancé
-// (23/12/2026). Trouvé, les deux variantes sont recalculées sur lui ; les points
+// (23/12/2026). Trouvé, les variantes sont recalculées sur lui ; les points
 // et les drapeaux restent. Admin seulement (cf. resolveEngine).
 function watchEngine() {
     if (!state.isAdmin) return;
@@ -596,11 +608,11 @@ function watchEngine() {
 function switchEngine(engine) {
     cv.engine = engine;
     renderEngine();
-    VARIANTS.forEach(v => compute(v));
+    computeAll();
 }
 
 // Réessayer une variante en échec. Si le moteur a changé entre-temps (BRouter de
-// ce PC relancé ou arrêté), les deux variantes sont recalculées sur le nouveau.
+// ce PC relancé ou arrêté), toutes sont recalculées sur le nouveau.
 async function retry(variant) {
     const session = cv;
     const engine = await resolveEngine({ local: state.isAdmin });
@@ -642,10 +654,10 @@ function removeLine(variant) {
     if (l) { l.group.remove(); cv.lines[variant] = null; }
 }
 
-// Sélectionnée (ou survolée) : dessus et pleine ; l'autre : dessous, plus fine.
+// Sélectionnée (ou survolée) : dessus et pleine ; les autres : dessous, plus fines.
 function restyleLines() {
     if (!cv) return;
-    const strong = cv.hover || cv.selected;
+    const strong = cv.lines[cv.hover] ? cv.hover : cv.selected;
     const order = VARIANTS.filter(v => v !== strong).concat(strong);
     order.forEach(v => {
         const l = cv.lines[v];
@@ -685,7 +697,7 @@ function buildPanel() {
             <p class="cv-saved" hidden></p>
             <div class="cv-cards" role="radiogroup" aria-label="Variantes d'itinéraire"></div>
             <p class="cv-legend" hidden>Écarts avec Direct : <span class="cv-delta cv-delta--mieux">mieux</span><span class="cv-delta cv-delta--moins">moins bien</span></p>
-            <p class="cv-slow cv-slow--other" hidden><i data-lucide="clock"></i><span>BRouter de ce PC ne répond pas : chaque point ne recalcule que la variante choisie. Les écarts reviennent quand l'autre est recalculée.</span></p>
+            <p class="cv-slow cv-slow--other" hidden><i data-lucide="clock"></i><span>BRouter de ce PC ne répond pas : chaque point ne recalcule que la variante choisie. Les écarts reviennent quand vous recalculez Direct.</span></p>
             <div class="pp">
                 <div class="pp-head"><span class="pp-ring" aria-hidden="true"></span>Points de passage<span class="pp-count"></span></div>
                 <div class="pp-body">
@@ -694,7 +706,7 @@ function buildPanel() {
                         <button class="pp-tool" type="button" data-act="ways" aria-pressed="true"><i data-lucide="route"></i>Voies</button>
                         <button class="pp-tool" type="button" data-act="layer" title="Ajouter un calque de référence (GPX guide)"><i data-lucide="layers"></i>Calque</button>
                     </div>
-                    <p class="pp-hint">Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Les deux variantes passent par vos points.</p>
+                    <p class="pp-hint">Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Toutes les variantes passent par vos points.</p>
                     <ul class="pp-list"></ul>
                 </div>
             </div>
@@ -723,7 +735,7 @@ function buildPanel() {
                             <label class="cv-row-l" for="cv-avoid">Éviter de repasser</label>
                             <span class="cv-switch"><input id="cv-avoid" type="checkbox" role="switch"><span aria-hidden="true"></span></span>
                         </div>
-                        <p class="cv-row-hint">Ne pas revenir par la même voie quand une autre existe. Vaut pour les deux variantes.</p>
+                        <p class="cv-row-hint">Ne pas revenir par la même voie quand une autre existe. Vaut pour toutes les variantes.</p>
                         <p class="cv-slow cv-slow--avoid" hidden><i data-lucide="clock"></i><span>Plus lent avec brouter.de : chaque passage est demandé à part.</span></p>
                     </div>
                     <div class="cv-row cv-row--weight">
@@ -733,7 +745,7 @@ function buildPanel() {
                         </div>
                         <p class="cv-row-hint">Fort : quitte à faire de gros détours. S'il n'y a pas d'autre voie, le tracé repasse quand même.</p>
                     </div>
-                    <p class="cv-row-hint">La force recalcule Chemins ; « éviter de repasser » et son poids recalculent les deux.</p>
+                    <p class="cv-row-hint">La force recalcule Chemins ; « éviter de repasser » et son poids recalculent toutes les variantes affichées.</p>
                 </div>
             </div>
             <p class="cv-engine"></p>
@@ -806,7 +818,7 @@ function onPanelClick(e) {
         if (!cv.avoid || w === cv.weight) return;
         cv.weight = w;
         syncAdjust();
-        VARIANTS.forEach(v => compute(v));
+        computeAll();
         return;
     }
     if (act === 'adjust') {
@@ -831,7 +843,7 @@ function onPanelChange(e) {
     if (e.target.id === 'cv-avoid') {
         cv.avoid = e.target.checked;
         syncAdjust();
-        VARIANTS.forEach(v => compute(v));
+        computeAll();
     }
 }
 
@@ -855,9 +867,16 @@ function setHover(variant) {
 
 function select(variant) {
     if (!cv || cv.runs[variant].status === 'failed' || cv.selected === variant) return;
+    useVariant(variant);
+}
+
+function useVariant(variant) {
     cv.selected = variant;
-    // Variante pas à jour de vos derniers points : on la recalcule en la choisissant.
-    if (cv.runs[variant].stale) compute(variant);
+    const run = cv.runs[variant];
+    // Jamais calculée (Rues), ou pas à jour de vos derniers points : on la calcule en
+    // la choisissant. Moteur pas encore trouvé : l'ouverture la calculera avec les autres.
+    if (run.status === 'idle') run.status = 'pending';
+    if (cv.engine && (run.stale || (run.status === 'pending' && !cv.tok[variant]))) compute(variant);
     restyleLines();
     drawZone();
     drawHandles();
@@ -1008,7 +1027,8 @@ function cardHtml(variant) {
     const run = cv.runs[variant];
     const selected = cv.selected === variant;
     const label = ROUTING_VARIANTS[variant].label;
-    const tag = variant === 'chemins' ? `<span class="cv-tag">force ${fmtForce(cv.force)}</span>` : '';
+    const tag = variant === 'chemins' ? `<span class="cv-tag">force ${fmtForce(cv.force)}</span>`
+        : variant === 'rues' ? '<span class="cv-tag">moins de chemins</span>' : '';
 
     if (run.status === 'failed') {
         const top = `<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span><span class="cv-tag">non calculée</span></div>`;
@@ -1024,6 +1044,9 @@ function cardHtml(variant) {
     const radio = `<input type="radio" name="cv-variant" value="${variant}"${selected ? ' checked' : ''}>`;
     const spin = '<span class="cv-updating"><span class="cv-spin"></span>Mise à jour…</span>';
 
+    if (run.status === 'idle') {
+        return `<label class="${cls}" data-variant="${variant}">${radio}<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span><span class="cv-mini">moins de chemins · à calculer</span></div></label>`;
+    }
     if (run.status === 'pending') {
         const prog = run.progress ? ` · passage ${run.progress.done} sur ${run.progress.total}` : '…';
         const top = `<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span>${tag}</div>`;

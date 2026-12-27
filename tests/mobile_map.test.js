@@ -3838,6 +3838,7 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         await trace();
         expect(h.route).not.toHaveBeenCalled();
         expect(option('direct').getAttribute('aria-checked')).toBe('true');
+        expect(option('rues')).toBeNull();
         expect($('.cn-name textarea').value).toBe('Ma balade');
     });
 
@@ -3855,6 +3856,17 @@ describe('« Mon circuit », le circuit qu\'on prépare', () => {
         result().querySelector('[data-save-mine]').click();
         await settle();
         expect(h.saveTraced.mock.calls[0][1]).toMatchObject({ circuitId: 'P1', name: 'Ma balade' });
+    });
+
+    it('« Modifier » un circuit tracé avec Rues : proposée, et retracée ainsi', async () => {
+        await openOwn(own(['A', 'B', 'C'], { routing: { variant: 'rues' } }));
+        await edit();
+        await trace();
+        expect(option('rues').getAttribute('aria-checked')).toBe('true');
+        mm.mobileMapBack();
+        $('.cn-list .cn-step:nth-child(3) .cn-bin').click();
+        await trace();
+        expect(h.route.mock.calls[0][2].routing.variant).toBe('rues');
     });
 
     it('« Modifier » : un nom automatique suit les étapes ; un tracé importé se garde', async () => {

@@ -14,9 +14,9 @@
 // re-tracé (Stefan, 25/12/2026).
 //
 // « Tracer » et « Itinéraire » ouvrent le même panneau (circuit-compare.js) :
-// deux variantes calculées SEGMENT PAR SEGMENT, points de passage et drapeaux
+// variantes calculées SEGMENT PAR SEGMENT, points de passage et drapeaux
 // d'accès réglés au même endroit, puis « Enregistrer avec … » pose le realTrack
-// et sauvegarde (en restant en création). Rouvrir recalcule les deux variantes
+// et sauvegarde (en restant en création). Rouvrir recalcule les variantes
 // (décision de Stefan, 13/11/2026). Un segment non routable retombe en ligne
 // droite (échec partiel) → note furet + segment pointillé.
 // Handoff Claude Design 04/06/2026 + modèle cycle de vie du tracé 05/06/2026 ;
@@ -110,7 +110,7 @@ export function updateTraceBlock() {
                 <div class="trace-status-head">
                     <div class="trace-status-ico"><i data-lucide="route"></i></div>
                     <div class="trace-status-txt">
-                        <h4>Itinéraire en cours <span class="trace-pill">2 variantes</span></h4>
+                        <h4>Itinéraire en cours <span class="trace-pill">3 variantes</span></h4>
                         <p>Posez vos points, comparez, puis enregistrez.</p>
                     </div>
                 </div>
@@ -429,7 +429,7 @@ function traceFailed(e) {
 }
 
 // Ouvre le panneau « Itinéraire » : le tracé en place (et ses passages droits)
-// s'efface le temps de la comparaison, les deux variantes le remplacent. Les
+// s'efface le temps de la comparaison, les variantes le remplacent. Les
 // drapeaux d'accès se déverrouillent tant qu'il est ouvert (circuit-flags).
 function startCompare(ctx) {
     compareKey = currentPoiKey();

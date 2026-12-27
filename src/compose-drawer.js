@@ -30,6 +30,8 @@ import { createDrawerSheet } from './drawer-gesture.js';
 const VARIANTS = [
     { id: 'chemins', label: 'Chemins', hint: 'Moins de routes' },
     { id: 'direct', label: 'Direct', hint: 'Au plus court' },
+    // Proposée seulement pour un circuit tracé ainsi sur PC (panneau Itinéraire).
+    { id: 'rues', label: 'Rues', hint: 'Moins de chemins' },
 ];
 
 // Ce qui empêche de tracer. « Votre brouillon est gardé » : rien n'est perdu.
@@ -124,7 +126,7 @@ export function createComposeLayer(map, onPlace) {
  * @param {(id: string) => void} opts.onRemove
  * @param {(on: boolean) => void} opts.onLoop
  * @param {() => void} opts.onTrace « Tracer », « Retracer » ou « Voir le tracé »
- * @param {(variant: 'chemins'|'direct') => void} opts.onVariant une variante, ou « Réessayer »
+ * @param {(variant: 'chemins'|'direct'|'rues') => void} opts.onVariant une variante, ou « Réessayer »
  * @param {() => void} opts.onSteps « Étapes », ou « Annuler » pendant le calcul
  * @param {(name: string) => void} opts.onName le nom tapé ; '' : le nom automatique
  * @param {() => void} opts.onSave
@@ -303,7 +305,7 @@ export function mountComposeDrawer(host, opts) {
             || (variant === 'saved' ? 'Le tracé enregistré. Chemins ou Direct en calculent un autre.' : '');
         $('.cn-note').hidden = !note;
         $('.cn-note span').textContent = note;
-        $('.cn-choice').innerHTML = VARIANTS.map(({ id, label, hint }) => {
+        $('.cn-choice').innerHTML = VARIANTS.filter(({ id }) => id !== 'rues' || [variant, pending].includes(id) || km[id] || failed[id]).map(({ id, label, hint }) => {
             const small = pending === id ? 'Calcul en cours…' : failed[id] ? 'Échec · Réessayer' : hint;
             return `<button type="button" class="cn-opt" role="radio" data-variant="${id}" aria-checked="${id === variant}">
                 <i data-lucide="${id === variant ? 'circle-dot' : 'circle'}"></i>

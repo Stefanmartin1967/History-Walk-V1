@@ -2454,7 +2454,10 @@ function openMineTrace() {
     if (_mineHeight === 'high') replaceMobileLevel(MINE_TRACE);
     else pushMobileLevel(MINE_TRACE);
     _mineTrace = true;
-    if (mineTrace().status !== 'done') traceMine(editedCircuit()?.routing?.variant === 'direct' ? 'direct' : 'chemins');
+    if (mineTrace().status !== 'done') {
+        const saved = editedCircuit()?.routing?.variant;
+        traceMine(['direct', 'rues'].includes(saved) ? saved : 'chemins');
+    }
     renderMine();
     applyMineHeight('mid');
     drawMine();

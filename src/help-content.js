@@ -260,8 +260,8 @@ export const HELP_TRACER = {
         <p>Il remplace le trait <strong>« à vol d'oiseau »</strong> (la ligne droite entre
         vos lieux) par une <strong>trace réellement marchable</strong>, et donne la
         <strong>vraie distance</strong>.</p>
-        <p>Deux variantes vous sont proposées, <strong>Direct</strong> et
-        <strong>Chemins</strong> : vous retenez celle qui convient.</p>`,
+        <p>Trois variantes vous sont proposées, <strong>Direct</strong>,
+        <strong>Chemins</strong> et <strong>Rues</strong> : vous retenez celle qui convient.</p>`,
 };
 
 /* === ANCRE — « ? » sur les calques de référence === */
@@ -378,15 +378,17 @@ export const GUIDE_CIRCUIT = {
                 chemins piétons</strong> : il transforme le trait « à vol d'oiseau » en
                 <strong>trace réellement marchable</strong>.</p>
                 <p>Le panneau <strong>« Itinéraire »</strong> s'ouvre à gauche de la carte
-                avec deux variantes : <strong>Direct</strong> <span class="help-muted">(le plus
-                court raisonnable)</span> et <strong>Chemins</strong> <span class="help-muted">(préfère
-                pistes et sentiers, un peu plus long)</span>. Pour chacune : distance, D+,
+                avec trois variantes : <strong>Direct</strong> <span class="help-muted">(le plus
+                court raisonnable)</span>, <strong>Chemins</strong> <span class="help-muted">(préfère
+                pistes et sentiers, un peu plus long)</span> et <strong>Rues</strong>
+                <span class="help-muted">(moins de chemins, plus de rues et de petites routes ;
+                calculée seulement si vous la choisissez)</span>. Pour chacune : distance, D+,
                 kilomètres <strong>repassés</strong> et kilomètres par type de voie ; les écarts de
                 Chemins avec Direct sont marqués <strong>mieux</strong> ou <strong>moins
                 bien</strong>. <strong>« Ajuster »</strong> règle la <strong>force</strong> de
                 Chemins <span class="help-muted">(0 sans effet, 1 par défaut, 3 très
                 fort)</span> et <strong>« Éviter de repasser »</strong> : ne pas revenir par la
-                même voie quand une autre existe, pour les deux variantes, avec un
+                même voie quand une autre existe, pour toutes les variantes, avec un
                 <strong>poids</strong> <span class="help-muted">(léger, net, fort : gros
                 détours)</span>. Chaque passage est alors tracé à son tour, ce qui est plus lent
                 avec brouter.de.</p>
@@ -396,9 +398,9 @@ export const GUIDE_CIRCUIT = {
                 le tracé jusqu'à elle</strong> <span class="help-muted">(par une poignée ou par le
                 tracé lui-même)</span> : un point s'y pose et le tracé y passe. Pour garder un
                 endroit tel quel, cliquez dessus ; cliquez un point pour le retirer. Les points sont
-                <strong>numérotés</strong> dans l'ordre du parcours. Les deux
+                <strong>numérotés</strong> dans l'ordre du parcours. Toutes les
                 variantes passent par vos points : la variante choisie suit tout de suite ;
-                l'autre se met à jour en arrière-plan avec BRouter de ce PC, ou affiche
+                les autres se mettent à jour en arrière-plan avec BRouter de ce PC, ou affichent
                 <strong>« Pas à jour »</strong> avec brouter.de <span class="help-muted">(bouton
                 « Recalculer »)</span>. <strong>« Voies »</strong> montre toutes les voies autour,
                 <strong>« Calque »</strong> ajoute une trace GPX en fond, et la liste des passages
@@ -414,7 +416,7 @@ export const GUIDE_CIRCUIT = {
                 surligne en orange les morceaux qui s'en écartent : là, rien ne prouve que le
                 chemin existe.</p>
                 <p>Choisissez une variante <span class="help-muted">(cliquez sa carte)</span>,
-                puis <strong>« Enregistrer avec Direct / Chemins »</strong> : tracé, variante et
+                puis <strong>« Enregistrer avec Direct / Chemins / Rues »</strong> : tracé, variante et
                 points sont enregistrés ensemble. <strong>« Annuler »</strong> ne change rien. La variante retenue est rappelée sous le tracé, avec le moteur :
                 <strong>BRouter de ce PC</strong> s'il tourne sur votre ordinateur, sinon
                 <strong>brouter.de</strong>.</p>
@@ -428,7 +430,7 @@ export const GUIDE_CIRCUIT = {
         {
             heading: `5 · Ajuster le tracé`,
             html: `<ul class="help-list">
-                    <li><strong>« Itinéraire »</strong> : rouvre le panneau. Les deux variantes
+                    <li><strong>« Itinéraire »</strong> : rouvre le panneau. Les variantes
                         sont <strong>recalculées</strong>, en passant par vos points de passage ;
                         une ligne <strong>« Enregistré : »</strong> rappelle la variante, la force,
                         les points et la distance. Tant que vous ne changez rien, le bouton dit
@@ -445,7 +447,7 @@ export const GUIDE_CIRCUIT = {
                         autres appareils.</li>
                     <li><strong>Drapeaux d'accès</strong> <span class="help-muted">(là où le
                         tracé rejoint un lieu)</span> : panneau ouvert, ils se glissent. Déplacer
-                        un drapeau recalcule les deux passages qui touchent ce lieu, pour les deux
+                        un drapeau recalcule les deux passages qui touchent ce lieu, pour toutes les
                         variantes. « Enregistrer avec … » garde sa nouvelle place ; « Annuler » le
                         remet où il était.</li>
                     <li><strong>« Annuler »</strong> après avoir posé, déplacé ou retiré des
