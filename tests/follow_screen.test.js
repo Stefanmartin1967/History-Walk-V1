@@ -35,7 +35,7 @@ describe('mountFollowScreen', () => {
         document.body.innerHTML = '<div class="mmap-ui"></div>';
         host = document.querySelector('.mmap-ui');
         g.inApp = '';
-        opts = { name: 'Circuit de Mosquée Sidi Salem', zone: 'Bou Melel', onClose: vi.fn(), onHelp: vi.fn(), onRetry: vi.fn() };
+        opts = { name: 'Circuit de Mosquée Sidi Salem', zone: 'Bou Melel', onClose: vi.fn(), onHelp: vi.fn(), onRetry: vi.fn(), onDetourSkip: vi.fn(), onDetourRetry: vi.fn(), onDetourClose: vi.fn() };
         fw = mountFollowScreen(host, opts);
     });
 
@@ -45,6 +45,22 @@ describe('mountFollowScreen', () => {
         q('[data-close]').click();
         expect(opts.onClose).toHaveBeenCalledTimes(1);
         expect(q('[data-board]').hidden).toBe(true);
+    });
+
+    it('le détour d\'un passage bloqué : son texte, ses boutons, la croix', () => {
+        expect(q('[data-detour]').hidden).toBe(true);
+        fw.setDetour({ text: 'Détour de 1,8 km vers 6 · Chapelle', skip: true });
+        expect(q('[data-detour]').hidden).toBe(false);
+        expect(q('[data-detour-t]').textContent).toBe('Détour de 1,8 km vers 6 · Chapelle');
+        expect(q('[data-detour-retry]').hidden).toBe(true);
+        q('[data-detour-skip]').click();
+        q('[data-detour-close]').click();
+        expect(opts.onDetourSkip).toHaveBeenCalledTimes(1);
+        expect(opts.onDetourClose).toHaveBeenCalledTimes(1);
+        fw.setDetour({ text: 'Recherche…' });
+        expect(q('[data-detour-acts]').hidden).toBe(true);
+        fw.setDetour(null);
+        expect(q('[data-detour]').hidden).toBe(true);
     });
 
     it('avant le tracé : « Départ à 2,1 km, vers l\'est » (planche 08)', () => {

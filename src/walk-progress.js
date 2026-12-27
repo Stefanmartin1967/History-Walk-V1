@@ -59,7 +59,8 @@ const LOOP_M = 100;
 const M_PER_DEG_LAT = 110540;
 const mPerDegLon = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
 
-function dist(a, b) {
+/** Distance approchée (m) entre deux points [lat, lon]. */
+export function metersBetween(a, b) {
     return Math.hypot((a[1] - b[1]) * mPerDegLon((a[0] + b[0]) / 2), (a[0] - b[0]) * M_PER_DEG_LAT);
 }
 
@@ -73,7 +74,7 @@ export function prepareTrack(track) {
     const pts = track.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
     if (pts.length < 2) return null;
     const cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + metersBetween(pts[i - 1], pts[i]));
     return { pts, cum, total: cum[cum.length - 1] };
 }
 
@@ -233,11 +234,11 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
     // (premier et dernier lieu de la boucle) une seule fois.
     function rotate(hit) {
         const { pts, total } = prep;
-        const gap = dist(pts[pts.length - 1], pts[0]);
+        const gap = metersBetween(pts[pts.length - 1], pts[0]);
         const rotated = [hit.point, ...pts.slice(hit.i + 1), ...pts.slice(0, hit.i + 1), hit.point];
         const shift = (a) => (a >= hit.along ? a - hit.along : a + total - hit.along + gap);
         const n = places.length;
-        const loopPlaces = n > 1 && dist(places[0], places[n - 1]) <= LOOP_M;
+        const loopPlaces = n > 1 && metersBetween(places[0], places[n - 1]) <= LOOP_M;
         const kept = alongs
             .map((a, i) => ({ a: shift(a), i }))
             .filter(({ i }) => !(loopPlaces && i === n - 1))
@@ -253,6 +254,18 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
 
     return {
         get total() { return prep.total; },
+        /** La progression le long du tracé (m), null avant le départ. */
+        get along() { return along; },
+        /**
+         * Le parcours tel qu'on le fait (une boucle commencée ailleurs a tourné),
+         * pour « Passage bloqué » (blocked-way.js).
+         * @returns {{prep: object, stops: Array<{index: number, along: number}>}}
+         */
+        course() {
+            return { prep, stops: alongs.map((a, i) => ({ index: order[i], along: a })) };
+        },
+        /** Où est `p` le long du tracé (m), dans la suite de la marche. */
+        alongOf(p) { return locateOnTrack(p, prep, along).along; },
         /**
          * « Commencer ici » : la marche part du dernier point du tracé où l'on
          * était, loin du départ.
@@ -260,7 +273,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
          */
         startHere() {
             if (!here) return false;
-            const loop = dist(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
+            const loop = metersBetween(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
             if (loop) rotate(here);
             else begin(here);
             return true;
@@ -291,7 +304,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
             else if (along != null) passed = alongs.length;
             // Pas encore commencé : le départ, à vol d'oiseau (06/12/2026).
             const toStart = guideToStart && along == null
-                ? { m: dist(p, start), direction: directionWord(p, start), point: start }
+                ? { m: metersBetween(p, start), direction: directionWord(p, start), point: start }
                 : null;
             return {
                 done,

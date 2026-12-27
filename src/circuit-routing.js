@@ -251,6 +251,8 @@ function toLonLats(points) {
  *   ({ [passage]: [{lat, lng}] }) des passages recalculés (circuit-waypoints.js).
  * @property {boolean} [patient]  routePoints : réessaie tous les refus passagers et
  *   attend la réponse plus longtemps (routeWholeCircuit).
+ * @property {Array<{lat: number, lng: number, radius: number}>} [nogos]  routePoints : zones
+ *   interdites (« Passage bloqué », blocked-way.js), rayon en mètres.
  * @property {AbortSignal} [signal]  « Annuler » : arrête la demande et les attentes
  *   (erreur avec `kind` 'aborted').
  */
@@ -296,7 +298,7 @@ const abortedError = () => routingError('Calcul annulé.', 'aborted');
  *   `realTrack` au format [[lat, lon], …], prêt à être posé sur `circuit.realTrack`.
  * @throws {Error} message lisible si réseau KO ou tracé absent.
  */
-export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false, signal } = {}) {
+export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false, nogos = [], signal } = {}) {
     if (!Array.isArray(points) || points.length < 2) {
         throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
     }
@@ -305,7 +307,10 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
     const avoid = r.avoid && avoidTrack
         ? avoidPolylinesQuery(avoidTrack, points, r.weight, local ? AVOID_MAX_POINTS.local : AVOID_MAX_POINTS.public)
         : '';
-    const url = `${base}?lonlats=${toLonLats(points)}${routingQuery(r)}${avoid}&format=geojson&alternativeidx=0`;
+    const zones = nogos.length
+        ? `&nogos=${nogos.map(z => `${z.lng.toFixed(6)},${z.lat.toFixed(6)},${Math.round(z.radius)}`).join('|')}`
+        : '';
+    const url = `${base}?lonlats=${toLonLats(points)}${routingQuery(r)}${avoid}${zones}&format=geojson&alternativeidx=0`;
 
     let resp;
     for (let attempt = 0; ; attempt++) {

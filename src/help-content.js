@@ -865,7 +865,11 @@ export const GUIDE_MES_CIRCUITS = {
                 jusqu'au retour sur le tracé, sans les trois notes. Le son suit le
                 <strong>volume multimédia</strong> du téléphone, et ne sonne que l'écran allumé,
                 Heripia devant <span class="help-muted">(sur iPhone, pas de vibration, et le mode
-                silencieux coupe le son)</span>. Heripia n'enregistre pas votre marche : ni vitesse, ni
+                silencieux coupe le son)</span>. Un chemin coupé ? Devant l'obstacle, touchez
+                <strong>« Passage bloqué »</strong> : Heripia note l'endroit et montre un détour vers le
+                prochain lieu, en magenta <span class="help-muted">(avec du réseau)</span>.
+                <strong>« Passer ce lieu »</strong> vise le suivant. L'alarme sonne pendant le détour :
+                coupez-la avec le haut-parleur. Heripia n'enregistre pas votre marche : ni vitesse, ni
                 dénivelé parcouru.</p>
                 <p><strong>⚠️ Encore en test.</strong> Le suivi fonctionne, mais nous n'avons
                 pas terminé toutes les vérifications terrain. <strong>Gardez votre application

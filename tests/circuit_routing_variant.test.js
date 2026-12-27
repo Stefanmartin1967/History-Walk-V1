@@ -121,6 +121,12 @@ describe('resolveEngine', () => {
         expect((await resolveEngine()).key).toBe('local');
     });
 
+    it('les zones interdites partent dans la demande (« Passage bloqué »)', async () => {
+        globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+        await expect(routePoints(POINTS, { nogos: [{ lat: 50.43, lng: 4.53, radius: 25 }, { lat: 50.44, lng: 4.54, radius: 25 }] })).rejects.toThrow();
+        expect(globalThis.fetch.mock.calls[0][0]).toContain('&nogos=4.530000,50.430000,25|4.540000,50.440000,25&');
+    });
+
     it('un échec du PC en cours de calcul fait ressonder', async () => {
         globalThis.fetch = vi.fn().mockResolvedValue({ ok: true });
         await resolveEngine();
