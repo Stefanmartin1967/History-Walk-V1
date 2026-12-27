@@ -392,10 +392,10 @@ export const GUIDE_CIRCUIT = {
                 avec brouter.de.</p>
                 <p>Dans le même panneau, <strong>« Points de passage »</strong> : « Poser un
                 point » est actif dès l'ouverture. Le tracé choisi porte des
-                <strong>poignées</strong> à ses tournants : <strong>tirez une poignée, ou le tracé
-                lui-même</strong>, vers le chemin voulu. Le point tiré devient un point de passage,
-                et ses deux poignées voisines aussi, pour que seul ce bout change. Un clic sur le
-                tracé pose un point ; cliquez un point pour le retirer. Les points sont
+                <strong>poignées</strong> à ses tournants. <strong>Cliquez dans la rue voulue, ou tirez
+                le tracé jusqu'à elle</strong> <span class="help-muted">(par une poignée ou par le
+                tracé lui-même)</span> : un point s'y pose et le tracé y passe. Pour garder un
+                endroit tel quel, cliquez dessus ; cliquez un point pour le retirer. Les points sont
                 <strong>numérotés</strong> dans l'ordre du parcours. Les deux
                 variantes passent par vos points : la variante choisie suit tout de suite ;
                 l'autre se met à jour en arrière-plan avec BRouter de ce PC, ou affiche

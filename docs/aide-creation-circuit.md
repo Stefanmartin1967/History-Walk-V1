@@ -72,10 +72,10 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
   gros détours)*. Chaque passage est alors tracé à son tour, plus lentement avec
   brouter.de.
 - Dans le même panneau, **« Points de passage »** : « Poser un point » est actif dès
-  l'ouverture. Le tracé choisi porte des **poignées** à ses tournants : **tirez une poignée,
-  ou le tracé lui-même**, vers le chemin voulu. Le point tiré devient un point de passage,
-  et ses deux poignées voisines aussi, pour que seul ce bout change. Un clic sur le tracé
-  pose un point ; cliquez un point pour le retirer. Les points sont **numérotés** dans l'ordre du
+  l'ouverture. Le tracé choisi porte des **poignées** à ses tournants. **Cliquez dans la rue
+  voulue, ou tirez le tracé jusqu'à elle** *(par une poignée ou par le tracé lui-même)* : un
+  point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus ;
+  cliquez un point pour le retirer. Les points sont **numérotés** dans l'ordre du
   parcours. Les deux variantes passent par vos points : la
   variante choisie suit tout de suite ; l'autre se met à jour en arrière-plan avec BRouter
   de ce PC, ou affiche **« Pas à jour »** avec brouter.de *(bouton « Recalculer »)*.

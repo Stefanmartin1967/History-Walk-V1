@@ -11,9 +11,10 @@
 // Itinéraire »).
 //
 // Comme GPX Studio (vidéo de Stefan, 13/11/2026) : des POIGNÉES aux tournants
-// du tracé choisi — en glisser une la change en point de passage, ses deux
-// voisines aussi, pour que seul ce bout bouge — et on peut APPUYER SUR LE TRACÉ
-// ET TIRER : le point suit la souris, posé au relâché, voisines épinglées.
+// du tracé choisi — en glisser une la change en point de passage — et on peut
+// APPUYER SUR LE TRACÉ ET TIRER : le point suit la souris, posé au relâché. Un
+// geste = UN point (27/12/2026) : les deux poignées voisines étaient épinglées
+// aussi, souvent sur le bout qu'un détour quitte, et le tracé y repassait.
 //
 // Points de passage : « Poser un point » est actif dès l'ouverture. Un point
 // posé, glissé ou retiré recalcule son seul passage : tout de suite pour la
@@ -52,7 +53,7 @@ import {
 } from './circuit-routing.js';
 import { WAY_KEYS, repassedMeters, compareToDirect, WAY_BETTER, formatKmDelta } from './route-stats.js';
 import { WAY_CATEGORIES, formatKm } from './way-types.js';
-import { nearestPassage, insertionIndex, locateOnTrack, turningPoints, pinsAround } from './passage-order.js';
+import { nearestPassage, insertionIndex, pullPoint, turningPoints } from './passage-order.js';
 import { paintZoneWaysLoading } from './circuit-way-types.js';
 import { importReferenceGpx, referenceLayers } from './circuit-reference-layer.js';
 import { straightRatio, buildLineIndex, followShare, FORCED_RATIO } from './passage-measure.js';
@@ -131,7 +132,6 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
         lines: { direct: null, chemins: null },
         markers: null,
         handles: null,     // calque des poignées du tracé choisi
-        handleData: {},    // { [passage]: [{lat, lng, along}] }
         suppressClick: false, // un tracé tiré : le clic qui suit n'est pas un point
         dragCleanup: null,
         zone: null,
@@ -372,14 +372,12 @@ function meters(a, b) {
 function drawHandles() {
     if (!cv || !cv.handles) return;
     cv.handles.clearLayers();
-    cv.handleData = {};
     const segs = selectedSegments();
     if (!segs) return;
     segs.forEach((s, seg) => {
         if (!s || !s.ok) return;
         const pts = cv.points.filter(p => p.seg === seg);
         const hs = turningPoints(s.coords).filter(h => !pts.some(p => meters(p, h) < 40));
-        cv.handleData[seg] = hs;
         hs.forEach(h => {
             const m = L.marker([h.lat, h.lng], {
                 draggable: true, zIndexOffset: 1200, title: 'Glisser pour reprendre le tracé',
@@ -392,36 +390,11 @@ function drawHandles() {
 }
 
 // Reprend le tracé du passage `seg` : un point part de `anchor` (sur le tracé)
-// et va en `to`. Les poignées voisines deviennent des points elles aussi, pour
-// que seul ce bout du passage change — sauf si un point posé tient déjà ce côté.
+// et va en `to`. Lui seul est posé ; pour garder un endroit, on clique dessus.
 function pullFrom(seg, anchor, to) {
-    const segs = selectedSegments();
-    const coords = segs?.[seg]?.coords;
+    const coords = selectedSegments()?.[seg]?.coords;
     if (!coords) return;
-    const here = locateOnTrack(coords, anchor);
-    if (!here) return;
-    const alongs = [];
-    let from = 0;
-    cv.points.filter(p => p.seg === seg).forEach(p => {
-        const hit = locateOnTrack(coords, p, from);
-        if (hit) { alongs.push(hit.along); from = hit.idx; }
-    });
-    // La poignée tirée elle-même n'est pas sa propre voisine (sa position
-    // recalculée sur le tracé peut différer de quelques centimètres).
-    const others = (cv.handleData[seg] || []).filter(h => h !== anchor && Math.abs(h.along - here.along) > 5);
-    const { before, after } = pinsAround(others, alongs, here.along);
-    // Chaque point est rangé à sa place sur le tracé actuel, puis le point tiré
-    // part à sa nouvelle position.
-    const add = (pos) => {
-        const pt = { id: newPointId(), seg, lat: pos.lat, lng: pos.lng };
-        cv.points.splice(insertionIndex(cv.points, seg, coords, pos), 0, pt);
-        return pt;
-    };
-    if (before) add(before);
-    const moved = add({ lat: anchor.lat, lng: anchor.lng });
-    if (after) add(after);
-    moved.lat = to.lat;
-    moved.lng = to.lng;
+    cv.points = pullPoint(cv.points, seg, coords, anchor, { id: newPointId(), lat: to.lat, lng: to.lng });
     pointsChanged([seg]);
 }
 
@@ -721,7 +694,7 @@ function buildPanel() {
                         <button class="pp-tool" type="button" data-act="ways" aria-pressed="true"><i data-lucide="route"></i>Voies</button>
                         <button class="pp-tool" type="button" data-act="layer" title="Ajouter un calque de référence (GPX guide)"><i data-lucide="layers"></i>Calque</button>
                     </div>
-                    <p class="pp-hint">Tirez le tracé ou une de ses poignées vers le chemin voulu ; un clic sur le tracé pose un point. Cliquez un point pour le retirer. Les deux variantes passent par vos points.</p>
+                    <p class="pp-hint">Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Les deux variantes passent par vos points.</p>
                     <ul class="pp-list"></ul>
                 </div>
             </div>

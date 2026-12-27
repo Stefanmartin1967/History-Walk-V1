@@ -97,8 +97,7 @@ export function insertionIndex(list, seg, coords, p) {
 // --- Poignées le long du tracé (13/11/2026) ---------------------------------
 // Comme GPX Studio : des poignées discrètes aux tournants du tracé de la
 // variante choisie, qu'on glisse pour le reprendre à la main. Glisser une
-// poignée la change en point de passage ; ses deux voisines aussi, pour que
-// seul ce bout du passage bouge (le reste est tenu par elles).
+// poignée la change en point de passage, elle seule (27/12/2026).
 
 // Douglas-Peucker sur des points projetés en mètres : indices gardés.
 function simplifyIdx(P, tol) {
@@ -162,23 +161,18 @@ export function turningPoints(coords, { tolerance = 25, minGap = 120, endGap = 8
 }
 
 /**
- * Voisines à épingler autour d'une position `along` du passage : la poignée
- * juste avant et juste après, sauf si un point de passage (ou un bout du
- * passage) est plus près — il tient déjà le tracé de ce côté.
- * @param {{along:number}[]} handles     Poignées du passage.
- * @param {number[]} pointAlongs         Position des points de passage déjà posés.
- * @param {number} along
- * @returns {{before: Object|null, after: Object|null}}
+ * Tracé tiré : ajoute le seul point `point` au passage `seg`, rangé là où le
+ * tracé a été SAISI (`anchor`), pas là où il est lâché. Sur une boucle, le lâcher
+ * peut tomber près d'un autre bout du même passage.
+ * @param {{seg:number, lat:number, lng:number}[]} list  Tous les points, dans l'ordre.
+ * @param {number} seg
+ * @param {number[][]} coords  Tracé actuel du passage.
+ * @param {{lat:number, lng:number}} anchor
+ * @param {{id:*, lat:number, lng:number}} point
+ * @returns {Object[]} nouvelle liste
  */
-export function pinsAround(handles, pointAlongs, along) {
-    const below = (list) => list.filter(a => a < along);
-    const above = (list) => list.filter(a => a > along);
-    const hb = handles.filter(h => h.along < along).pop() || null;
-    const ha = handles.find(h => h.along > along) || null;
-    const pb = Math.max(0, ...below(pointAlongs));
-    const pa = Math.min(Infinity, ...above(pointAlongs));
-    return {
-        before: hb && hb.along > pb ? hb : null,
-        after: ha && ha.along < pa ? ha : null,
-    };
+export function pullPoint(list, seg, coords, anchor, point) {
+    const out = (list || []).slice();
+    out.splice(insertionIndex(out, seg, coords, anchor), 0, { ...point, seg });
+    return out;
 }

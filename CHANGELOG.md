@@ -6,6 +6,11 @@
 
 ---
 
+- TIRER LE TRACÉ NE POSE QU'UN SEUL POINT (v3.7.667). Vu en corrigeant le circuit de Trazegnies à deux, validé par Stefan, 27/12/2026.
+  - Tirer le tracé ou une poignée épinglait aussi les deux poignées voisines (v3.7.532). Pour un détour, l'une tombait souvent sur le bout à quitter, et le tracé y repassait. Seul le point tiré est posé, rangé là où le tracé a été saisi (`pullPoint` remplace `pinsAround`).
+  - Contrepartie : un autre bout du même passage peut changer. Un clic dessus le fixe.
+  - Le panneau et l'aide disent qu'on peut cliquer directement dans la rue voulue.
+
 - LE CHIFFRE SUR « NOTE » S'EN VA QUAND LA NOTE EST PARTIE, SUR TÉLÉPHONE (v3.7.666). Vu sur une capture de Stefan, 27/12/2026.
   - Il compte les notes qui attendent le réseau, mais restait à 1 après un envoi réussi : seule la création était annoncée, pas l'envoi.
 
