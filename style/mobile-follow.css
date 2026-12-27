@@ -19,7 +19,7 @@
     display: flex; align-items: flex-start; gap: 10px;
 }
 .follow-title-card {
-    flex: 1; min-width: 0;
+    flex: 1; min-width: 0; position: relative;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     border-radius: var(--radius-lg, 14px);
@@ -53,6 +53,14 @@
 }
 .follow-close:active { background: var(--surface-muted); }
 .follow-close svg { width: 20px; height: 20px; }
+
+/* En marche, la carte se replie sur le tableau (27/12/2026) : la croix passe au
+   bout de sa première ligne. */
+.follow-title-card.is-folded .follow-head-txt,
+.follow-title-card.is-folded .wake-chip { display: none; }
+.follow-title-card.is-folded .follow-head { position: absolute; top: 9px; right: 12px; }
+.follow-title-card.is-folded .walk-board { margin-top: 0; padding-top: 0; border-top: 0; }
+.follow-title-card.is-folded .wb-row { padding-right: 34px; }
 
 /* ============================================================
    4. « Suivre ce circuit » (écran d'un circuit) : sans trace, une note

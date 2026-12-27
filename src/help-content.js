@@ -858,7 +858,9 @@ export const GUIDE_MES_CIRCUITS = {
                 boucle se fait alors en entier et se termine où vous avez commencé. Ensuite, le
                 tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
-                distance pour y arriver, le long du tracé)</span>. À plus de 50 m du tracé, il
+                distance pour y arriver, le long du tracé)</span>. Après quelques dizaines de mètres, le nom du
+                circuit <strong>se replie</strong> pour laisser voir la carte ; touchez le tableau pour le
+                revoir. À plus de 50 m du tracé, il
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
                 son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez
                 dehors ; un pointillé vous relie au point le plus proche du tracé, et la
@@ -868,7 +870,7 @@ export const GUIDE_MES_CIRCUITS = {
                 <strong>volume multimédia</strong> du téléphone, et ne sonne que l'écran allumé,
                 Heripia devant <span class="help-muted">(sur iPhone, pas de vibration, et le mode
                 silencieux coupe le son)</span>. Un chemin coupé ? Devant l'obstacle, touchez
-                <strong>« Passage bloqué »</strong> : Heripia note l'endroit et montre un détour vers le
+                <strong>« Bloqué »</strong> : Heripia note l'endroit et montre un détour vers le
                 prochain lieu, en magenta <span class="help-muted">(avec du réseau)</span>.
                 <strong>« Suivre le détour »</strong> vous y guide : l'alarme ne sonne plus que si vous le
                 quittez, et la marche reprend sur le circuit quand vous le rejoignez.

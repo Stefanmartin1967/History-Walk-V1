@@ -359,7 +359,7 @@ function buildOverlay() {
             <div class="mmap-ctl-row">
                 <button type="button" class="mmap-ctl mmap-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
                 <button type="button" class="mmap-ctl mmap-fw-note" id="mmap-fw-note" aria-label="Prendre une note"><i data-lucide="notebook-pen"></i><span>Note</span><span class="mmap-note-badge" data-note-badge hidden></span></button>
-                <button type="button" class="mmap-ctl mmap-fw-block" id="mmap-fw-block" hidden><i data-lucide="alert-triangle"></i><span>Passage bloqué</span></button>
+                <button type="button" class="mmap-ctl mmap-fw-block" id="mmap-fw-block" aria-label="Passage bloqué" hidden><i data-lucide="alert-triangle"></i><span>Bloqué</span></button>
                 <div class="mmap-fw-ctl" id="mmap-fw-ctl"></div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>

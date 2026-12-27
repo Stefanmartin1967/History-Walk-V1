@@ -47,6 +47,30 @@ describe('mountFollowScreen', () => {
         expect(q('[data-board]').hidden).toBe(true);
     });
 
+    it('le nom se replie après 50 m sur le tracé, une seule fois', () => {
+        const folded = () => q('.follow-title-card').classList.contains('is-folded');
+        q('.follow-title').click(); // pas encore de tableau : rien à replier
+        expect(folded()).toBe(false);
+        fw.setBoard({ ...base, done: 80, toStart: { m: 200, direction: 'l\'est', point: [0, 0] } }, names);
+        fw.setBoard({ ...base, done: 80, off: true, offM: 90 }, names);
+        fw.setBoard({ ...base, done: 49 }, names);
+        expect(folded()).toBe(false);
+        fw.setBoard({ ...base, done: 50 }, names);
+        expect(folded()).toBe(true);
+        q('[data-board]').click();
+        expect(folded()).toBe(false);
+        fw.setBoard({ ...base, done: 300 }, names);
+        expect(folded()).toBe(false); // déplié d'un toucher : il le reste
+        q('.follow-title').click();
+        expect(folded()).toBe(true);
+        fw.setGps('unavailable');
+        expect(folded()).toBe(false); // sans tableau, le nom revient
+        fw.setBoard({ ...base, done: 310 }, names);
+        expect(folded()).toBe(true);
+        q('[data-close]').click();
+        expect(folded()).toBe(true); // la croix ne déplie pas
+    });
+
     it('le détour d\'un passage bloqué : son texte, ses boutons, la croix', () => {
         expect(q('[data-detour]').hidden).toBe(true);
         fw.setDetour({ text: 'Détour de 1,8 km vers 6 · Chapelle', skip: true });

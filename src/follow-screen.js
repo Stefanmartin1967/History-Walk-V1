@@ -17,6 +17,9 @@
 // « Départ à… », « Commencer ici » quand on est sur le tracé loin du départ,
 // et « Itinéraire » (en voiture, vers le départ) quand il est loin.
 //
+// En marche, la carte du titre se replie sur son tableau (demande de Stefan,
+// 27/12/2026) : le nom ne sert qu'au départ. Un toucher la déplie ou la replie.
+//
 // Ce module dessine ; mobile-map.js tient la position, la carte et l'historique.
 
 import L from 'leaflet';
@@ -27,6 +30,8 @@ import { formatDistance } from './walk-progress.js';
 
 // Au-delà, le départ se rejoint plutôt en voiture : « Itinéraire » s'affiche.
 export const CAR_FROM_M = 1000;
+// Marché sur le tracé, au-delà : le nom du circuit se replie.
+export const FOLD_FROM_M = 50;
 import { arrowPositions, metersPerPixel } from './follow-arrows.js';
 import { inAppGeoSentence } from './geo-permission.js';
 
@@ -155,6 +160,22 @@ export function mountFollowScreen(host, opts) {
     const $ = (sel) => top.querySelector(sel);
     const board = $('[data-board]');
     let inviteHelp = false; // le bouton principal de l'encadré ouvre l'aide
+    const card = $('.follow-title-card');
+    let folded = false;     // le nom replié
+    let foldChosen = false; // déjà replié une fois, ou réglé d'un toucher : plus rien d'automatique
+
+    // Sans tableau (pas de position), il ne resterait que la croix : le nom reste.
+    function syncFold() {
+        card.classList.toggle('is-folded', folded && !board.hidden);
+    }
+    function fold(on) {
+        folded = on;
+        foldChosen = true;
+        syncFold();
+    }
+    card.addEventListener('click', (e) => {
+        if (!board.hidden && !e.target.closest('button')) fold(!folded);
+    });
 
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
     $('[data-start-here]').addEventListener('click', opts.onStartHere);
@@ -198,9 +219,11 @@ export function mountFollowScreen(host, opts) {
          * @param {(index: number) => string} placeName le nom d'un lieu du circuit
          */
         setBoard(s, placeName) {
-            if (!s) { board.hidden = true; return; }
+            if (!s) { board.hidden = true; syncFold(); return; }
             board.hidden = false;
             const guiding = !!s.toStart;
+            if (!foldChosen && !guiding && !s.off && s.done >= FOLD_FROM_M) fold(true);
+            else syncFold();
             board.classList.toggle('is-off', s.off && !guiding);
             $('[data-done]').textContent = formatDistance(s.done);
             $('[data-left]').textContent = formatDistance(s.left);
@@ -255,6 +278,7 @@ export function mountFollowScreen(host, opts) {
                 fillInvite(name === 'blocked');
                 // Sans position, le tableau n'a plus rien à dire de vrai.
                 board.hidden = true;
+                syncFold();
             }
             host.classList.toggle('has-invite', noPosition);
         },
