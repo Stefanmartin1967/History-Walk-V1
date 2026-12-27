@@ -173,12 +173,15 @@ import { saveTracedCircuit } from './circuit-actions.js';
 import { getActiveCircuit, circuitHasTrace, findCircuitById } from './circuit-lookup.js';
 import { circuitWaypointsFor, savedToBySeg } from './circuit-waypoints.js';
 import { detectInAppBrowser } from './in-app-browser.js';
-import { createWalkTracker } from './walk-progress.js';
+import { createWalkTracker, formatDistance } from './walk-progress.js';
+import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, locateOnDetour, BLOCK_RADIUS_M } from './blocked-way.js';
+import { routePoints } from './circuit-routing.js';
+import { isOffline } from './network-status.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
-    mountFollowScreen, createFollowArrows, createGuideLine, createWakeLock,
+    mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock,
 } from './follow-screen.js';
 import { showNewPlaceModal } from './mobile-new-place.js';
 import { RichEditor } from './richEditor.js';
@@ -273,6 +276,7 @@ let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitt
                            // { tracker, track, start, prevPos, last, hadFix }
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
+let _fwDetour = null;      // le tracé du détour, et les endroits bloqués
 let _fwWake = null;        // l'écran maintenu allumé
 let _fwAlarm = null;       // le son hors du tracé, et son rappel
 let _stopConfirmed = false; // la croix ou « Arrêter » : le Back qui suit arrête le suivi sans question
@@ -355,6 +359,7 @@ function buildOverlay() {
             <div class="mmap-ctl-row">
                 <button type="button" class="mmap-ctl mmap-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
                 <button type="button" class="mmap-ctl mmap-fw-note" id="mmap-fw-note" aria-label="Prendre une note"><i data-lucide="notebook-pen"></i><span>Note</span><span class="mmap-note-badge" data-note-badge hidden></span></button>
+                <button type="button" class="mmap-ctl mmap-fw-block" id="mmap-fw-block" hidden><i data-lucide="alert-triangle"></i><span>Passage bloqué</span></button>
                 <div class="mmap-fw-ctl" id="mmap-fw-ctl"></div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>
@@ -405,6 +410,7 @@ function buildOverlay() {
     overlay.querySelector('#mmap-add-place').addEventListener('click', addPlace);
     // « Note » : au centre du bas pendant le suivi, dans le dock sinon.
     overlay.querySelector('#mmap-fw-note').addEventListener('click', takeNote);
+    overlay.querySelector('#mmap-fw-block').addEventListener('click', reportBlockedWay);
     // « ‹ Carte » : la carte comme on l'avait laissée.
     overlay.querySelector('#mmap-cs-back').addEventListener('click', leaveCircuit);
     // « Créer », ou « Reprendre », à la place de « Carte » (25/12/2026) : la
@@ -1362,6 +1368,8 @@ function followCircuit() {
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
         hadFix: false,  // une position est arrivée depuis le début du suivi
+        blocks: [],     // les passages bloqués signalés : centres des zones à éviter
+        detour: null,   // le détour affiché ou en calcul (searchDetour)
     };
     setFollowActive(true);
     pushMobileLevel('suivi');
@@ -1387,15 +1395,21 @@ function showFollow() {
         onRetry: retryPosition,
         onStartHere: startFollowHere,
         onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
+        onDetourSkip: skipDetourPlace,
+        onDetourRetry: searchDetour,
+        onDetourClose: clearDetour,
         onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
     _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
+    _fwDetour = createDetourLine(map);
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
     _fwWake.start();
     _fw.setGps('acquiring');
     if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
+    refreshBlockButton();
+    showDetour();
     // Le bouton des fonds passe en tête de la colonne de droite : sa place
     // habituelle, en haut à droite, est sous la carte du titre (essai de
     // terrain du 18/12/2026 ; la planche 08 le cachait).
@@ -1441,9 +1455,11 @@ function closeFollowScreen() {
     _fw.remove();
     _fwArrows.remove();
     _fwLine.remove();
+    _fwDetour.remove();
     _fw = null;
     _fwArrows = null;
     _fwLine = null;
+    _fwDetour = null;
     _fwWake = null;
     _fwAlarm = null;
     if (_overlay) {
@@ -1467,6 +1483,7 @@ function endFollow() {
 function endFollowRun() {
     if (!_fwRun) return;
     const prev = _fwRun.prevPos;
+    _fwRun.detour?.abort?.abort();
     _fwRun = null;
     _stopConfirmed = false;
     setFollowActive(false);
@@ -1485,6 +1502,8 @@ function followPosition(ll) {
     const s = run.tracker ? run.tracker.update(ll) : null;
     run.last = s;
     _fw.setBoard(s, stepName);
+    refreshBlockButton();
+    leaveDetourOnceBack();
     // Hors du tracé (pas en allant au départ) : le son, puis son rappel.
     const off = !!(s?.off && !s.toStart);
     _fwAlarm.set(off);
@@ -1525,6 +1544,164 @@ function followPosition(ll) {
     // au zoom de la marche, comme un suivi qui commence sur le tracé.
     if (wasGuided && s && !s.toStart) { flyToPosition(ll); return; }
     if (!followBounds().contains(ll)) map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
+}
+
+// ─── PASSAGE BLOQUÉ ───────────────────────────────────────────────────────────
+// Un geste devant l'obstacle (validé par Stefan le 27/12/2026, après la balade
+// de Farciennes) : la note part avec l'endroit exact, et un détour vers le
+// prochain lieu s'affiche. Le circuit n'est pas modifié. Calcul : blocked-way.js.
+
+// Une fois la marche commencée : avant, il n'y a ni « devant » ni prochain lieu.
+function refreshBlockButton() {
+    const btn = _overlay?.querySelector('#mmap-fw-block');
+    if (btn) btn.hidden = _fwRun?.tracker?.along == null;
+}
+
+async function reportBlockedWay() {
+    const run = _fwRun;
+    if (!_fw || run?.tracker?.along == null) return;
+    if (!_lastLatLng || Date.now() - _lastFixAt >= NOTE_FRESH_MS) {
+        showMapToast({ icon: 'locate', title: 'Position pas encore disponible…', text: 'Rien n\'est noté : réessayez dans un instant.' });
+        return;
+    }
+    const here = _lastLatLng;
+    const { prep } = run.tracker.course();
+    let after = run.tracker.alongOf(here);
+    // Bloqué sur le détour lui-même : l'obstacle est devant soi sur le détour,
+    // et l'on vise toujours au-delà du premier endroit.
+    const onDetour = run.last?.off && run.detour?.track ? locateOnDetour(here, run.detour.track) : null;
+    let block;
+    if (onDetour && onDetour.distM <= 50) {
+        block = blockAhead(here, onDetour.prep, onDetour.along);
+        after = run.detour.after;
+    } else {
+        block = blockAhead(here, prep, after);
+        if (block) after = block.along;
+    }
+    const known = !!block && isKnownBlock(run.blocks, block.point);
+    if (block && !known) run.blocks.push(block.point);
+    if (!known) void saveBlockedNote(here, _lastAcc);
+    const from = Math.max(after, onDetour ? run.detour.target?.along ?? 0 : 0);
+    run.detour?.abort?.abort();
+    const targets = block ? detourTargets(run.tracker.course(), after, run.blocks).filter((t) => t.along >= from) : [];
+    run.detour = { after, targets, target: targets[0] || null, track: null, status: 'none' };
+    void searchDetour();
+}
+
+async function saveBlockedNote(latLng, accuracy) {
+    const circuit = getActiveCircuit();
+    try {
+        const how = await addWalkNote(newWalkNote({
+            text: 'Passage bloqué',
+            mapId: state.currentMapId,
+            latLng,
+            accuracy,
+            circuit: circuit ? { id: circuit.id, name: circuit.name } : null,
+        }));
+        if (!_active) return;
+        showMapToast({
+            icon: 'check',
+            title: 'Passage bloqué noté',
+            text: how === 'sent' ? 'Envoyé vers le PC.' : how === 'pending' ? 'La note partira dès qu\'il y aura du réseau.' : 'Note gardée sur ce téléphone.',
+        });
+    } catch (e) {
+        console.error('[WalkNotes] passage bloqué non noté :', e);
+        showMapToast({ icon: 'alert-triangle', title: 'Note non enregistrée', text: 'Réessayez avec « Note ».' });
+    }
+}
+
+// Le détour vers le lieu visé, de la position du moment.
+async function searchDetour() {
+    const run = _fwRun;
+    const d = run?.detour;
+    if (!d) return;
+    d.abort?.abort();
+    d.track = null;
+    if (!d.target) { d.status = 'none'; showDetour(); return; }
+    if (isOffline()) { d.status = 'network'; showDetour(); return; }
+    const abort = new AbortController();
+    d.abort = abort;
+    d.status = 'loading';
+    showDetour();
+    const here = _lastLatLng;
+    const lonLat = (p) => [p[1], p[0]];
+    try {
+        const saved = getActiveCircuit()?.routing;
+        const res = await routePoints([lonLat(here), lonLat(d.target.point)], {
+            routing: saved ? { variant: saved.variant, force: saved.force } : undefined,
+            nogos: zonesToAvoid(here, run.blocks),
+            patient: true,
+            signal: abort.signal,
+        });
+        if (abort.signal.aborted) return;
+        d.track = res.realTrack;
+        d.meters = res.distanceKm * 1000;
+        d.status = 'ready';
+    } catch (e) {
+        if (abort.signal.aborted) return;
+        console.warn('[Détour]', e.message);
+        d.status = e.kind === 'network' || e.kind === 'busy' ? e.kind : 'refused';
+    }
+    if (_fwRun !== run || run.detour !== d) return;
+    showDetour();
+    if (d.track && _fw) fitDetour(d.track);
+}
+
+// « Passer ce lieu » : lui aussi inaccessible, le détour vise le suivant.
+function skipDetourPlace() {
+    const d = _fwRun?.detour;
+    if (!d) return;
+    d.targets = d.targets.slice(1);
+    d.target = d.targets[0] || null;
+    void searchDetour();
+}
+
+function clearDetour() {
+    if (!_fwRun?.detour) return;
+    _fwRun.detour.abort?.abort();
+    _fwRun.detour = null;
+    showDetour();
+}
+
+// De retour sur le circuit, après l'endroit bloqué : le détour a servi.
+function leaveDetourOnceBack() {
+    const run = _fwRun;
+    if (!run.detour || !run.last || run.last.off) return;
+    if (run.tracker.along > run.detour.after + BLOCK_RADIUS_M) clearDetour();
+}
+
+function detourView(d) {
+    const to = !d.target ? '' : d.target.index == null ? 'l\'arrivée' : `${d.target.index + 1} · ${stepName(d.target.index)}`;
+    const skip = d.targets.length > 1;
+    switch (d.status) {
+        case 'loading': return { text: `Recherche d'un détour vers ${to}…` };
+        case 'ready': return { text: `Détour de ${formatDistance(d.meters)} vers ${to}`, skip };
+        case 'network': return { text: 'Pas de réseau : pas de détour.', retry: true };
+        case 'busy': return { text: 'Le calcul d\'itinéraire est trop demandé en ce moment.', retry: true };
+        case 'refused': return { text: `Pas de détour trouvé vers ${to}.`, retry: true, skip };
+        default: return { text: 'Pas de détour à proposer d\'ici.' };
+    }
+}
+
+function showDetour() {
+    if (!_fw) return;
+    const d = _fwRun?.detour;
+    _fw.setDetour(d ? detourView(d) : null);
+    _fwDetour.show(d?.track || null, d ? _fwRun.blocks : []);
+}
+
+// Le détour en entier ; la carte reste libre, l'icône de position la ramène.
+function fitDetour(track) {
+    const size = map.getSize();
+    if (!size || !(size.y > 0) || isPlaceSheetOpen()) return;
+    setPosState('free');
+    map.fitBounds(L.latLngBounds(track), {
+        paddingTopLeft: [32, headBottom() + 32],
+        paddingBottomRight: [80, currentCover() + 48],
+        maxZoom: 17,
+        animate: true,
+        duration: 0.5,
+    });
 }
 
 // La position et le départ cadrés entre la carte du titre et le bas de

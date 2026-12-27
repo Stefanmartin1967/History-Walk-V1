@@ -6,6 +6,11 @@
 
 ---
 
+- « PASSAGE BLOQUÉ » PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.664). Balade de Stefan à Farciennes, 26/12/2026 : des travaux coupaient le circuit.
+  - Un toucher devant l'obstacle : la note « Passage bloqué » part avec l'endroit exact et le circuit, sans rien écrire.
+  - Un détour vers le prochain lieu s'affiche en magenta, avec sa distance ; il évite l'endroit bloqué. « Passer ce lieu » vise le suivant. Un second passage bloqué, sur le détour, s'ajoute au premier.
+  - Sans réseau, la note est gardée, sans détour. Le circuit n'est pas modifié. L'alarme « Hors du tracé » sonne encore pendant le détour (à venir) ; le haut-parleur la coupe.
+
 - LES PETITS RONDS S'OUVRENT SUR PLACE PENDANT LA CRÉATION D'UN CIRCUIT, SUR PC (v3.7.663). Remarque de Stefan, 26/12/2026 : le clic séparait les lieux, « mais zoome sur cette mini zone ».
   - Jusqu'à 8 lieux à moins de 1 km : ils s'écartent autour du rond, la carte ne bouge pas, et l'éventail reste ouvert pour en ajouter plusieurs. Un clic à côté, ou un zoom, le referme.
   - Un groupe plus gros ou plus étalé zoome toujours ; la consultation et le panneau « Itinéraire » ne changent pas.

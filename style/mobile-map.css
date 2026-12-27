@@ -1161,6 +1161,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
    (19/12/2026, Design 1A). Hors du suivi, « Nouveau lieu » reste en bas à
    gauche, et « Note » est dans le dock. */
 .mmap-fw-ctl,
+.mmap-fw-block,
 .mmap-fw-note {
     display: none;
 }
@@ -1186,6 +1187,26 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     grid-column: 3;
     grid-row: 1;
 }
+/* « Passage bloqué » (27/12/2026) : à gauche, au-dessus de « Nouveau lieu ». */
+.mmap-ui.is-follow .mmap-fw-block:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    grid-column: 1 / 3;
+    grid-row: 1;
+    justify-self: start;
+    width: auto;
+    padding: 0 13px 0 11px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.mmap-fw-block svg {
+    width: 19px;
+    height: 19px;
+    color: var(--warn-fg);
+}
 .mmap-ui.is-follow .mmap-add {
     grid-column: 1;
     grid-row: 2;
@@ -1205,6 +1226,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-add,
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-note,
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-block:not([hidden]),
 .mmap-ui.is-follow.has-invite .mmap-ctl-row,
 .mmap-ui.is-follow.has-ask .mmap-ctl-row {
     display: none;

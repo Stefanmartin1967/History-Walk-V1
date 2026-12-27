@@ -52,6 +52,9 @@ export function followTitle(name) {
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
  * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
+ * @param {() => void} opts.onDetourSkip « Passer ce lieu » : le détour vise le suivant
+ * @param {() => void} opts.onDetourRetry « Réessayer » le détour
+ * @param {() => void} opts.onDetourClose retirer le détour
  * @param {() => void} opts.onMute le son hors du tracé coupé, jusqu'au retour sur le tracé
  */
 export function mountFollowScreen(host, opts) {
@@ -93,6 +96,17 @@ export function mountFollowScreen(host, opts) {
                     <i data-lucide="alert-triangle"></i>
                     <span><b>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
                     <button type="button" class="wb-mute" data-mute aria-label="Couper le son jusqu'au retour sur le tracé"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
+                </div>
+                <div class="wb-detour" data-detour hidden>
+                    <div class="wb-detour-row">
+                        <i data-lucide="split"></i>
+                        <span data-detour-t></span>
+                        <button type="button" class="wb-detour-x" data-detour-close aria-label="Retirer le détour"><i data-lucide="x"></i></button>
+                    </div>
+                    <div class="wb-start-acts" data-detour-acts>
+                        <button type="button" class="wb-start-btn" data-detour-retry><span>Réessayer</span></button>
+                        <button type="button" class="wb-start-btn" data-detour-skip><span>Passer ce lieu</span></button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -144,6 +158,9 @@ export function mountFollowScreen(host, opts) {
     $('[data-start-here]').addEventListener('click', opts.onStartHere);
     $('[data-start-car]').addEventListener('click', opts.onStartCar);
     $('[data-mute]').addEventListener('click', opts.onMute);
+    $('[data-detour-close]').addEventListener('click', opts.onDetourClose);
+    $('[data-detour-retry]').addEventListener('click', opts.onDetourRetry);
+    $('[data-detour-skip]').addEventListener('click', opts.onDetourSkip);
     invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
         if (inviteHelp) opts.onHelp();
         else opts.onRetry();
@@ -205,6 +222,18 @@ export function mountFollowScreen(host, opts) {
                 $('[data-name]').textContent = placeName(next.index);
                 $('[data-in]').textContent = formatDistance(next.inM);
             }
+        },
+        /**
+         * Le détour d'un passage bloqué, sous le tableau, ou rien.
+         * @param {{text: string, retry?: boolean, skip?: boolean}|null} d
+         */
+        setDetour(d) {
+            $('[data-detour]').hidden = !d;
+            if (!d) return;
+            $('[data-detour-t]').textContent = d.text;
+            $('[data-detour-retry]').hidden = !d.retry;
+            $('[data-detour-skip]').hidden = !d.skip;
+            $('[data-detour-acts]').hidden = !d.retry && !d.skip;
         },
         /**
          * L'état de la position : 'acquiring' | 'live' | 'blocked' (bloquée) |
@@ -342,6 +371,34 @@ export function createGuideLine(map) {
         },
         clear() {
             group.clearLayers();
+        },
+        remove() {
+            group.remove();
+        },
+    };
+}
+
+/**
+ * Le détour d'un passage bloqué : son tracé, d'une autre couleur que le
+ * circuit, et les endroits signalés. Rendu SVG, comme le pointillé.
+ * @param {L.Map} map
+ * @returns {{show: (track: number[][]|null, blocks: number[][]) => void, remove: () => void}}
+ */
+export function createDetourLine(map) {
+    const group = L.layerGroup().addTo(map);
+    return {
+        show(track, blocks) {
+            group.clearLayers();
+            if (track) {
+                ['follow-detour-halo', 'follow-detour-line'].forEach((className) => {
+                    L.polyline(track, { className, interactive: false, renderer: trackRenderer() }).addTo(group);
+                });
+            }
+            blocks.forEach((b) => {
+                L.circleMarker(b, {
+                    className: 'follow-block-dot', radius: 8, interactive: false, renderer: trackRenderer(),
+                }).addTo(group);
+            });
         },
         remove() {
             group.remove();

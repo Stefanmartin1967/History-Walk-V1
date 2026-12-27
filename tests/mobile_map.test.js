@@ -51,6 +51,7 @@ const h = vi.hoisted(() => {
         },
         appState: {},        // IndexedDB : le circuit qu'on prépare
         route: vi.fn(),      // brouter.de
+        detour: vi.fn(),     // brouter.de, le détour d'un passage bloqué
         saveTraced: vi.fn(),
         destName: 'Djerba',
         filtered: [],
@@ -291,6 +292,7 @@ vi.mock('../src/map-filters.js', () => ({
 }));
 vi.mock('../src/circuit-routing.js', () => ({
     routeWholeCircuit: h.route,
+    routePoints: h.detour,
     resolveEngine: async () => ({ key: 'brouter.de', base: 'https://brouter.de/brouter' }),
     normalizeRouting: (r) => ({ ...(r.force ? { force: r.force } : {}), variant: r.variant }),
     anchorOf: (f) => f.geometry.coordinates,
@@ -3138,6 +3140,65 @@ describe('la note de balade', () => {
             expect(note.accuracy).toBe(10);
             expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
             back.mockRestore();
+        });
+
+        describe('« Passage bloqué » (27/12/2026)', () => {
+            const at = (k) => ({ latitude: 33.80 - 0.05 * k, longitude: 10.90 - 0.05 * k }); // le long du 1er tronçon
+            const row = () => $('.mmap-follow [data-detour]');
+            const rowText = () => $('.mmap-follow [data-detour-t]').textContent;
+            async function walk() {
+                await startFollowing();
+                h.addNote.mockClear();
+                h.detour.mockReset();
+                h.detour.mockResolvedValue({ realTrack: [[33.79, 10.89], [33.70, 10.80]], distanceKm: 1.763 });
+                expect($('#mmap-fw-block').hidden).toBe(true);
+                fix(at(0.0002));
+                fix(at(0.01));
+            }
+
+            it('la note part avec l\'endroit, et le détour vise le prochain lieu en évitant la zone', async () => {
+                await walk();
+                expect($('#mmap-fw-block').hidden).toBe(false);
+                $('#mmap-fw-block').click();
+                expect(rowText()).toContain('Recherche d\'un détour');
+                await settle();
+                expect(h.addNote).toHaveBeenCalledTimes(1);
+                expect(h.addNote.mock.calls[0][0]).toMatchObject({ text: 'Passage bloqué', accuracy: 10, circuit: { id: 'c1', name: 'Circuit c1' } });
+                const [points, opts] = h.detour.mock.calls[0];
+                expect(points).toHaveLength(2);
+                expect(opts.nogos).toHaveLength(1);
+                expect(rowText()).toMatch(/^Détour de 1,8 km vers /);
+                expect(posBtn().classList.contains('is-on')).toBe(false); // le détour en entier
+                // Le même endroit retouché : pas de seconde note.
+                $('#mmap-fw-block').click();
+                await settle();
+                expect(h.addNote).toHaveBeenCalledTimes(1);
+                expect(h.detour).toHaveBeenCalledTimes(2);
+            });
+
+            it('de retour sur le circuit, plus loin : le détour s\'en va', async () => {
+                await walk();
+                $('#mmap-fw-block').click();
+                await settle();
+                fix(at(0.012));
+                expect(row().hidden).toBe(false); // encore devant l'obstacle
+                fix(at(0.5));
+                expect(row().hidden).toBe(true);
+            });
+
+            it('échec, « Réessayer », puis la croix', async () => {
+                await walk();
+                h.detour.mockRejectedValueOnce(Object.assign(new Error('x'), { kind: 'network' }));
+                $('#mmap-fw-block').click();
+                await settle();
+                expect(rowText()).toContain('Pas de réseau');
+                expect(h.addNote).toHaveBeenCalledTimes(1);
+                $('.mmap-follow [data-detour-retry]').click();
+                await settle();
+                expect(rowText()).toMatch(/^Détour de/);
+                $('.mmap-follow [data-detour-close]').click();
+                expect(row().hidden).toBe(true);
+            });
         });
 
         it('le Back ferme la feuille ; le suivi continue, sans « Arrêter le suivi ? »', async () => {
