@@ -500,11 +500,20 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Potale (Cimetière de Trazegnies)",
         "Catégorie": "Potale",
         "osm_ref": "node/3760159512",
-        "candidate": true,
         "HW_ID": "HW-01M616BN2DT65803Z6W14PZY9R",
+        "description": "Potale au bord est du cimetière de Trazegnies.\nOpenStreetMap y indique une potale, sans nom. Sa présence reste à confirmer sur place.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": true,
+        "introuvableCarte": true,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Courcelles"
       }
     },
