@@ -513,7 +513,7 @@ function openTraceChoose(conflict, onDone) {
     const el = root.querySelector('#sync-trace-map');
     if (!el || (here.length < 2 && theirs.length < 2)) return;
     const mini = L.map(el, { zoomControl: true, attributionControl: true });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap', maxZoom: 19, crossOrigin: true,
     }).addTo(mini);
     const lines = [];

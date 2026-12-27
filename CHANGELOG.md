@@ -6,6 +6,14 @@
 
 ---
 
+- PROTÉGER LE TRAVAIL, ET RESPECTER LES RÈGLES DES AUTRES (v3.7.672). Décisions de Stefan du 27/12/2026, avant de retirer le `noindex` (toujours en place).
+  - Textes de droits validés par Stefan : Mentions légales, Conditions d'utilisation, bas de chaque page de lieu. Plus de « propriété exclusive » ; OpenStreetMap et l'ODbL cités pour les données des lieux.
+  - `robots.txt` : entraînement des IA refusé ; recherche, citations et aperçus Facebook libres.
+  - Fichiers de lieux et de zones en ligne : mention et licence d'OpenStreetMap, posées à la construction (`stamp-data-license.mjs`), sans toucher aux données.
+  - Fond Voyager gardé 30 jours au plus hors ligne (conditions de CARTO), depuis la dernière fois où il a été vu avec du réseau, à une semaine près. Les tuiles gardées avant sont effacées à la mise à jour.
+  - « Plan » et « Plan (FR) » ne sont plus gardés hors ligne ; adresse de « Plan » sans sous-domaine, comme OpenStreetMap le demande.
+  - Conditions d'Esri lues : satellite toujours pas gardé ; les Conditions d'utilisation engagent les visiteurs à les respecter.
+
 - LA CARTE DANS LE SENS DE LA MARCHE, PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.671). Demande de Stefan, validée le 27/12/2026 (abandonnée le 06/11, redemandée après deux balades).
   - L'icône de position passe de « nord en haut » (comme avant, et d'office) à « sens de la marche » ; le choix est retenu.
   - Tournée, la carte met la position plus bas, pour voir devant soi. Les numéros des lieux restent droits ; les noms de rue, dessinés dans le fond, tournent.

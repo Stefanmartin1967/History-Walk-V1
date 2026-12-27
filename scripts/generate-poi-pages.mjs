@@ -150,6 +150,7 @@ dt{color:var(--ink-soft);font-weight:600}dd{margin:0}
 .osm-link{display:block;text-align:center;font-size:.9rem;color:var(--brand);margin-top:12px}
 .source{color:var(--ink-soft);font-size:.85rem;margin-top:16px}.source a{color:var(--brand)}
 footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:24px 20px}
+footer a{color:inherit}
 `.trim();
 
 const isFullUrl = (photo) => /^https:\/\//i.test(photo);
@@ -245,7 +246,7 @@ ${nameAr ? `    <p class="name-ar" dir="rtl" lang="ar">${escapeHtml(nameAr)}</p>
     </div>
 ${infos.length ? `    <dl>\n${infos.map(([k, v]) => `      <dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('\n')}\n    </dl>\n` : ''}    <a class="cta" href="/?poi=${encodeURIComponent(p.HW_ID)}">Voir sur la carte Heripia</a>
 ${osmUrl ? `    <a class="osm-link" href="${escapeHtml(osmUrl)}" rel="nofollow noopener" target="_blank">Voir sur OpenStreetMap</a>\n` : ''}${sourceBlock}  </main>
-  <footer>© Heripia — découverte du patrimoine à pied</footer>
+  <footer>© Stefan Martin, Heripia. Textes et photos : <a href="/conditions.html">tous droits réservés</a>, sauf mention contraire. Données des lieux : en partie © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL).</footer>
 </body>
 </html>
 `;

@@ -1921,7 +1921,7 @@ function initConflictMap(container, item) {
     if (!c || !el) return;
     try {
         _conflictMap = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19, attribution: '© OpenStreetMap',
         }).addTo(_conflictMap);
         L.polyline([c.online, c.local], { className: 'cc-conflict-line', interactive: false }).addTo(_conflictMap);

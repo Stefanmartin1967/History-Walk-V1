@@ -23,19 +23,15 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
 // Exécute le script comme le ferait le service worker, avec un `self` et un
 // `caches` factices, puis déclenche 'activate'. Renvoie la promesse confiée à
-// waitUntil. Le cache des tuiles factice contient les adresses `tileUrls`.
-function runActivate(deleteImpl = async () => true, tileUrls = []) {
+// waitUntil.
+function runActivate(deleteImpl = async () => true) {
     const listeners = {};
     const self = { addEventListener: (type, fn) => { listeners[type] = fn; } };
-    const tiles = {
-        keys: vi.fn(async () => tileUrls.map((url) => ({ url }))),
-        delete: vi.fn(async () => true),
-    };
-    const caches = { delete: vi.fn(deleteImpl), open: vi.fn(async () => tiles) };
+    const caches = { delete: vi.fn(deleteImpl) };
     new Function('self', 'caches', read('public/sw-cleanup.js'))(self, caches);
     let pending;
     listeners.activate({ waitUntil: (promise) => { pending = promise; } });
-    return { caches, tiles, pending };
+    return { caches, pending };
 }
 
 describe('sw-cleanup.js — activation du service worker', () => {
@@ -45,20 +41,10 @@ describe('sw-cleanup.js — activation du service worker', () => {
         expect(caches.delete).toHaveBeenCalledWith('map-tiles');
     });
 
-    it('retire les tuiles Google du cache des tuiles, et seulement elles', async () => {
-        const google = [
-            'https://mt0.google.com/vt/lyrs=y&x=2171&y=1638&z=12',
-            'https://mt3.google.com/vt/lyrs=y&x=4343&y=3277&z=13',
-        ];
-        const { caches, tiles, pending } = runActivate(undefined, [
-            google[0],
-            'https://a.basemaps.cartocdn.com/rastertiles/voyager/12/2171/1638.png?key=k',
-            google[1],
-            'https://b.tile.openstreetmap.org/12/2171/1638.png',
-        ]);
+    it('supprime `map-tiles-cors` : tuiles sans date, et tuiles OSM (27/12/2026)', async () => {
+        const { caches, pending } = runActivate();
         await pending;
-        expect(caches.open).toHaveBeenCalledWith('map-tiles-cors');
-        expect(tiles.delete.mock.calls.map(([request]) => request.url)).toEqual(google);
+        expect(caches.delete).toHaveBeenCalledWith('map-tiles-cors');
     });
 
     it("un échec de suppression ne fait pas échouer l'activation", async () => {
@@ -85,7 +71,7 @@ describe('sw-cleanup.js — gardes de configuration (vite.config.js)', () => {
         await pending;
         const deleted = caches.delete.mock.calls.map(([name]) => name);
         const live = [...config.matchAll(/cacheName:\s*'([^']+)'/g)].map((m) => m[1]);
-        expect(live).toContain('map-tiles-cors');
+        expect(live).toContain('map-tiles-voyager');
         expect(deleted.filter((name) => live.includes(name))).toEqual([]);
     });
 });

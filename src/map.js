@@ -84,14 +84,15 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     // Esri le 06/12/2026). Sans cette option, Leaflet crée des <img> sans
     // crossorigin, les tuiles arrivent en réponses « opaques » et Chrome compte
     // chacune ~7,8 Mo dans le stockage du site (mesuré), au lieu de quelques
-    // Ko : 2,2 Go affichés pour heripia.com. Mise en cache : `map-tiles-cors`
-    // (vite.config.js), sauf le Satellite. Si un serveur retirait un jour cet
+    // Ko : 2,2 Go affichés pour heripia.com. Mise en cache : `map-tiles-voyager`
+    // (vite.config.js), pour Voyager seulement. Si un serveur retirait un jour cet
     // en-tête, ses tuiles ne s'afficheraient plus : retirer l'option de SA
     // couche (tuiles de nouveau affichées, mais plus gardées hors-ligne, le
     // cache n'acceptant que les réponses CORS).
 
-    // 1. Couche "Plan" (OpenStreetMap) - Très léger
-    const planLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // 1. Couche "Plan" (OpenStreetMap) - Très léger. Adresse sans {s} et pas de
+    //    hors-ligne : politique d'usage de ses tuiles (relue le 27/12/2026).
+    const planLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         crossOrigin: true,
         // Le Satellite monte à z20, pas OSM/Voyager (tuiles jusqu'à z19). Sans
@@ -135,8 +136,9 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     //    les retirer.
     //
     //    Pas gardé hors-ligne : absent du cache du service worker
-    //    (vite.config.js), faute de savoir ce que les conditions d'Esri
-    //    permettent.
+    //    (vite.config.js). Les conditions d'Esri (E204, lues le 27/12/2026) ne
+    //    permettent pas plus que ses en-têtes, un jour. Elles demandent aussi que
+    //    nos Conditions d'utilisation engagent les visiteurs (conditions.html).
     const ESRI_KEY = 'AAPTa4in21bQZzeYWlbQ18e2WRQ..m-LDmMgzdgQMlvKGtQaIGxVqQCxvKXvzZYWLg90dnNgjirq8eZkrUF1SKCrVhP4ezkPWue8LEZFuGsJhu05VrdKMM-_NXEhDy0mMB7Ux6LiJVROuHg6IW3qo3ReDb5E6eg0DYhOJt-RDNM9QCFnWNAzNs3pJuVCC5gp2oCewvcyVe0FCKPUWYxVs7Easzh_8Gs0YomkHzmmOQymOtQnNUopRtzB39M5-PeJY2ntu4quBwUsl7aNJBg..AT1_1yexTegG';
     const esriImageryUrl = `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_KEY}`;
     const esriImageryLayer = L.tileLayer(esriImageryUrl, {
@@ -182,7 +184,7 @@ export function initMap(initialCenter = DEFAULT_CENTER, initialZoom = DEFAULT_ZO
     //    français là où OSM les renseigne (utile en Tunisie ex-protectorat, où
     //    le `name` local est en arabe). Tuiles jusqu'à z19 (maxNativeZoom=19,
     //    agrandies au-delà — même garde anti-grisé z20 que Plan/Voyager).
-    //    Domaine ajouté à la CSP img-src/connect-src + au cache SW (vite.config).
+    //    Domaine ajouté à la CSP img-src/connect-src ; pas gardé hors-ligne.
     const planFrLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
         maxNativeZoom: 19,
         maxZoom: 20,

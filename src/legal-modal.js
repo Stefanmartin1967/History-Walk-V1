@@ -18,12 +18,25 @@ export function showLegalNoticeModal() {
             Tous droits réservés.</p>
 
         <h3>Propriété intellectuelle</h3>
-        <p>Le contenu de cette application (textes, descriptions, photos personnelles,
-            fiches de lieux, recherches historiques) est la propriété exclusive de l'auteur.
-            Toute reproduction, modification ou utilisation sans autorisation écrite
-            préalable est interdite.</p>
+        <p>Les textes, les photos et les circuits publiés par Heripia sont l'œuvre de
+            ${COPYRIGHT_HOLDER}, sauf mention contraire. Tous droits réservés.</p>
+        <p>Vous pouvez partager un lien vers Heripia et citer un court extrait, en indiquant
+            « Heripia » et un lien vers la page. Toute autre reproduction demande un accord écrit.</p>
+        <p>L'utilisation de ces contenus pour entraîner des systèmes d'intelligence artificielle
+            est refusée. Les moteurs de recherche et les assistants qui citent Heripia avec un
+            lien sont les bienvenus.</p>
+        <p>Certaines informations viennent de personnes qui ont accepté qu'Heripia les utilise.
+            Leur accord vaut pour Heripia seulement : pour reprendre leur travail, adressez-vous
+            à elles. Les sources sont indiquées sur chaque fiche.</p>
 
-        <h3>Données cartographiques</h3>
+        <h3>Données des lieux</h3>
+        <p>Les noms, positions et types des lieux, ainsi que les tracés des circuits, s'appuient
+            en partie sur <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
+            © les contributeurs d'OpenStreetMap. Ces données sont disponibles sous licence
+            <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a>.
+            Les descriptions et les photos n'en font pas partie.</p>
+
+        <h3>Fonds de carte</h3>
         <p>Les fonds de carte « Voyager » (par défaut, rendu par
             <a href="https://carto.com/" target="_blank" rel="noopener noreferrer">CARTO</a>),
             « Plan » et « Plan (FR) » (rendu par

@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 // Sans `crossOrigin`, Leaflet crée des <img> sans attribut crossorigin : les
 // tuiles arrivent en réponses opaques, que Chrome compte ~7,8 Mo chacune dans
 // le stockage du site (2,2 Go constatés le 18/10/2026 pour heripia.com). Le
-// cache du service worker (`map-tiles-cors`) n'accepte plus que les réponses
+// cache du service worker (`map-tiles-voyager`) n'accepte plus que les réponses
 // 200 : une couche sans CORS ne serait plus gardée hors-ligne.
 // ============================================================================
 
