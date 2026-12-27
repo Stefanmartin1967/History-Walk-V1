@@ -266,6 +266,11 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
         },
         /** Où est `p` le long du tracé (m), dans la suite de la marche. */
         alongOf(p) { return locateOnTrack(p, prep, along).along; },
+        /** Le circuit rejoint plus loin, au bout d'un détour : les lieux d'avant sont passés. */
+        resumeAt(a) {
+            along = a;
+            off = false;
+        },
         /**
          * « Commencer ici » : la marche part du dernier point du tracé où l'on
          * était, loin du départ.

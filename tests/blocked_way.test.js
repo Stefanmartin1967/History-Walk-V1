@@ -2,7 +2,7 @@
 // la zone à éviter, et quel lieu viser.
 
 import { describe, it, expect } from 'vitest';
-import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, locateOnDetour, pointAt, BLOCK_RADIUS_M } from '../src/blocked-way.js';
+import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, createDetourWalk, pointAt, BLOCK_RADIUS_M } from '../src/blocked-way.js';
 import { createWalkTracker, prepareTrack, metersBetween } from '../src/walk-progress.js';
 
 const M = 1 / 110540; // un mètre de latitude
@@ -72,11 +72,62 @@ describe('le lieu visé', () => {
 });
 
 describe('sur le détour', () => {
-    it('où l\'on est, et à quelle distance de lui', () => {
-        const at = locateOnDetour(north(120), [north(0), north(400)]);
-        expect(at.along).toBeCloseTo(120, 0);
-        expect(at.distM).toBeLessThan(1);
-        expect(locateOnDetour(north(0), null)).toBeNull();
+    // Le circuit monte au nord ; bloqué à 340 m, le détour passe 200 m à l'est
+    // et revient au lieu visé, à 1000 m, par le circuit depuis 800 m.
+    const p = (n, e = 0) => [50 + n * M, 4.5 + e / (111320 * Math.cos(50 * Math.PI / 180))];
+    const target = { index: 1, along: 1000, point: p(1000) };
+    const walk = () => createDetourWalk([p(300), p(300, 200), p(800, 200), p(800), p(1000)], prepareTrack(TRACK), 340, target);
+    it('dessus : ce qu\'il reste, ni alarme ni retour', () => {
+        const w = walk();
+        expect(w.update(p(300)).left).toBeCloseTo(1100, -1);
+        const s = w.update(p(500, 200));
+        expect(s).toMatchObject({ off: false, back: null });
+        expect(s.left).toBeCloseTo(700, -1);
+    });
+    it('quitté : dit la distance et la direction du détour', () => {
+        const w = walk();
+        w.update(p(500, 200));
+        const s = w.update(p(500, 280));
+        expect(s.off).toBe(true);
+        expect(s.offM).toBeCloseTo(80, 0);
+        expect(s.direction).toBe('l\'ouest');
+        expect(w.update(p(500, 240)).off).toBe(true); // encore trop loin
+        expect(w.update(p(500, 230)).off).toBe(false);
+    });
+    it('le circuit rejoint : après 30 m le long de lui, pas en le touchant', () => {
+        const w = walk();
+        w.update(p(800, 100));
+        expect(w.update(p(800)).back).toBeNull();
+        expect(w.update(p(815)).back).toBeNull();
+        expect(w.update(p(835)).back).toBeCloseTo(835, 0);
+    });
+    it('traversé : le détour continue', () => {
+        const w = walk();
+        [40, 20, 0, -20, -40].forEach((e) => expect(w.update(p(700, e)).back).toBeNull());
+    });
+    it('rejoint ailleurs que par le détour : pas d\'alarme sur le circuit', () => {
+        const w = walk();
+        expect(w.update(p(600)).off).toBe(false);
+        expect(w.update(p(640)).back).toBeCloseTo(640, 0);
+    });
+    it('avant l\'endroit bloqué, le circuit ne compte pas', () => {
+        const w = walk();
+        [100, 140, 180, 220].forEach((n) => expect(w.update(p(n)).back).toBeNull());
+        expect(w.update(p(200)).off).toBe(true);
+    });
+    it('le lieu visé atteint', () => {
+        expect(walk().update(p(985, 10)).back).toBe(1000);
+    });
+    it('un circuit qui reprend plus loin : les lieux d\'avant sont passés', () => {
+        const t = walkedTo(300);
+        t.resumeAt(835);
+        const s = t.update(p(835));
+        expect(s.off).toBe(false);
+        expect(s.next.index).toBe(2);
+        expect(s.next.inM).toBeCloseTo(365, 0);
+    });
+    it('sans tracé, rien', () => {
+        expect(createDetourWalk(null, prepareTrack(TRACK), 340, target)).toBeNull();
     });
     it('pointAt : borné au tracé', () => {
         const prep = prepareTrack(TRACK);

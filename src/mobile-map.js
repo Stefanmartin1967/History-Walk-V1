@@ -174,7 +174,7 @@ import { getActiveCircuit, circuitHasTrace, findCircuitById } from './circuit-lo
 import { circuitWaypointsFor, savedToBySeg } from './circuit-waypoints.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker, formatDistance } from './walk-progress.js';
-import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, locateOnDetour, BLOCK_RADIUS_M } from './blocked-way.js';
+import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, createDetourWalk, BLOCK_RADIUS_M } from './blocked-way.js';
 import { routePoints } from './circuit-routing.js';
 import { isOffline } from './network-status.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
@@ -1395,9 +1395,10 @@ function showFollow() {
         onRetry: retryPosition,
         onStartHere: startFollowHere,
         onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
+        onDetourGo: followDetour,
         onDetourSkip: skipDetourPlace,
         onDetourRetry: searchDetour,
-        onDetourClose: clearDetour,
+        onDetourClose: refuseDetour,
         onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
     _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
@@ -1499,12 +1500,18 @@ function followPosition(ll) {
     run.hadFix = true;
     _fw.setGps('live');
     const wasGuided = !!run.last?.toStart;
-    const s = run.tracker ? run.tracker.update(ll) : null;
+    const s = run.tracker ? boardState(run, ll) : null;
     run.last = s;
     _fw.setBoard(s, stepName);
     refreshBlockButton();
     leaveDetourOnceBack();
-    // Hors du tracé (pas en allant au départ) : le son, puis son rappel.
+    // Le détour s'éloigne du circuit et l'on est dessus : on le suit, bouton
+    // touché ou pas. La carte ne quitte la vue d'ensemble qu'en chemin.
+    if (run.detour?.following) {
+        if (!run.detour.engaged && run.detour.walked >= DETOUR_ENGAGED_M) followDetour();
+        _fw.setDetour(detourView(run.detour));
+    }
+    // Hors du tracé, ou du détour suivi (pas en allant au départ) : le son, puis son rappel.
     const off = !!(s?.off && !s.toStart);
     _fwAlarm.set(off);
     if (!off) _fw.setMuted(false);
@@ -1551,6 +1558,41 @@ function followPosition(ll) {
 // de Farciennes) : la note part avec l'endroit exact, et un détour vers le
 // prochain lieu s'affiche. Le circuit n'est pas modifié. Calcul : blocked-way.js.
 
+// Marché sur le détour sans toucher « Suivre le détour » : la carte le suit.
+const DETOUR_ENGAGED_M = 40;
+
+// L'état du tableau : le circuit ; ou le détour, tant qu'on le suit (27/12/2026).
+// Le circuit attend alors là où on l'a quitté : ni « Hors du tracé », ni retour
+// vers l'endroit bloqué. Rejoint plus loin, il reprend de là.
+function boardState(run, ll) {
+    const { tracker } = run;
+    const d = run.detour;
+    let w = d?.walk ? d.walk.update(ll) : null;
+    if (w && d.following && w.back != null) {
+        tracker.resumeAt(w.back);
+        clearDetour();
+        showMapToast({ icon: 'check', title: 'De retour sur le circuit' });
+        w = null;
+    }
+    if (!run.detour?.following) {
+        const s = tracker.update(ll);
+        if (!w || w.off || !s.off || s.toStart) return s;
+        d.following = true; // sur le détour, et plus sur le circuit
+    }
+    const { prep } = tracker.course();
+    const done = run.last?.done || 0;
+    const base = { done, share: run.last?.share || 0, next: null, toStart: null, canStartHere: false, detour: true };
+    // Un autre détour se calcule, pour l'avoir trouvé bloqué lui aussi.
+    if (!w) return { ...base, left: run.last?.left || 0, off: false };
+    d.left = w.left;
+    d.start ??= w.along;
+    d.walked = w.along - d.start;
+    return {
+        ...base, left: w.left + Math.max(0, prep.total - d.target.along),
+        off: w.off, offM: w.offM, nearest: w.nearest, direction: w.direction,
+    };
+}
+
 // Une fois la marche commencée : avant, il n'y a ni « devant » ni prochain lieu.
 function refreshBlockButton() {
     const btn = _overlay?.querySelector('#mmap-fw-block');
@@ -1569,10 +1611,12 @@ async function reportBlockedWay() {
     let after = run.tracker.alongOf(here);
     // Bloqué sur le détour lui-même : l'obstacle est devant soi sur le détour,
     // et l'on vise toujours au-delà du premier endroit.
-    const onDetour = run.last?.off && run.detour?.track ? locateOnDetour(here, run.detour.track) : null;
+    const walk = run.detour?.following ? run.detour.walk : null;
+    const at = walk?.update(here);
+    const onDetour = !!at && !at.off;
     let block;
-    if (onDetour && onDetour.distM <= 50) {
-        block = blockAhead(here, onDetour.prep, onDetour.along);
+    if (onDetour) {
+        block = blockAhead(here, walk.prep, at.along);
         after = run.detour.after;
     } else {
         block = blockAhead(here, prep, after);
@@ -1584,7 +1628,11 @@ async function reportBlockedWay() {
     const from = Math.max(after, onDetour ? run.detour.target?.along ?? 0 : 0);
     run.detour?.abort?.abort();
     const targets = block ? detourTargets(run.tracker.course(), after, run.blocks).filter((t) => t.along >= from) : [];
-    run.detour = { after, targets, target: targets[0] || null, track: null, status: 'none' };
+    // following : on le suit (alarme et tableau) ; engaged : la carte aussi.
+    run.detour = {
+        after, targets, target: targets[0] || null, track: null, status: 'none',
+        walk: null, following: !!run.detour?.following, engaged: false,
+    };
     void searchDetour();
 }
 
@@ -1617,8 +1665,12 @@ async function searchDetour() {
     if (!d) return;
     d.abort?.abort();
     d.track = null;
-    if (!d.target) { d.status = 'none'; showDetour(); return; }
-    if (isOffline()) { d.status = 'network'; showDetour(); return; }
+    d.walk = null;
+    d.engaged = false;
+    d.start = undefined;
+    // Sans détour à suivre, le tableau et l'alarme reviennent au circuit.
+    if (!d.target) { d.status = 'none'; d.following = false; showDetour(); return; }
+    if (isOffline()) { d.status = 'network'; d.following = false; showDetour(); return; }
     const abort = new AbortController();
     d.abort = abort;
     d.status = 'loading';
@@ -1636,11 +1688,14 @@ async function searchDetour() {
         if (abort.signal.aborted) return;
         d.track = res.realTrack;
         d.meters = res.distanceKm * 1000;
+        d.left = d.meters;
+        d.walk = createDetourWalk(res.realTrack, run.tracker.course().prep, d.after, d.target);
         d.status = 'ready';
     } catch (e) {
         if (abort.signal.aborted) return;
         console.warn('[Détour]', e.message);
         d.status = e.kind === 'network' || e.kind === 'busy' ? e.kind : 'refused';
+        d.following = false;
     }
     if (_fwRun !== run || run.detour !== d) return;
     showDetour();
@@ -1663,10 +1718,32 @@ function clearDetour() {
     showDetour();
 }
 
-// De retour sur le circuit, après l'endroit bloqué : le détour a servi.
+// « Suivre le détour » : la carte quitte la vue d'ensemble et suit la position.
+function followDetour() {
+    const d = _fwRun?.detour;
+    if (!d?.walk) return;
+    const already = d.following;
+    d.following = true;
+    d.engaged = true;
+    _fw.setDetour(detourView(d));
+    if (!_lastLatLng) return;
+    if (!already) followPosition(_lastLatLng);
+    if (isPlaceSheetOpen()) return;
+    setPosState('on');
+    flyToPosition(_lastLatLng);
+}
+
+// La croix : le tableau et l'alarme reviennent au circuit, tout de suite.
+function refuseDetour() {
+    const following = _fwRun?.detour?.following;
+    clearDetour();
+    if (following && _lastLatLng) followPosition(_lastLatLng);
+}
+
+// De retour sur le circuit, après l'endroit bloqué, sans avoir suivi le détour.
 function leaveDetourOnceBack() {
     const run = _fwRun;
-    if (!run.detour || !run.last || run.last.off) return;
+    if (!run.detour || run.detour.following || !run.last || run.last.off) return;
     if (run.tracker.along > run.detour.after + BLOCK_RADIUS_M) clearDetour();
 }
 
@@ -1675,8 +1752,17 @@ function detourView(d) {
     const skip = d.targets.length > 1;
     switch (d.status) {
         case 'loading': return { text: `Recherche d'un détour vers ${to}…` };
-        case 'ready': return { text: `Détour de ${formatDistance(d.meters)} vers ${to}`, skip };
-        case 'network': return { text: 'Pas de réseau : pas de détour.', retry: true };
+        case 'ready': return {
+            text: d.following
+                ? `Détour : encore ${formatDistance(d.left)} vers ${to}`
+                : `Détour de ${formatDistance(d.meters)} vers ${to}`,
+            go: !d.engaged,
+            skip,
+        };
+        case 'network': return {
+            text: isOffline() ? 'Pas de réseau : pas de détour.' : 'Le calcul du détour ne répond pas.',
+            retry: true,
+        };
         case 'busy': return { text: 'Le calcul d\'itinéraire est trop demandé en ce moment.', retry: true };
         case 'refused': return { text: `Pas de détour trouvé vers ${to}.`, retry: true, skip };
         default: return { text: 'Pas de détour à proposer d\'ici.' };
@@ -1801,7 +1887,7 @@ async function addPlace() {
 // les a toutes passées. Rien hors du tracé ou avant le départ : le PC calcule.
 function nextStepNow() {
     const s = _fwRun?.last;
-    if (!s || s.off || s.toStart) return null;
+    if (!s || s.off || s.toStart || s.detour) return null;
     if (!s.next) return TERRAIN_END;
     const step = _fwRun.steps?.[s.next.index];
     return step ? String(getPoiId(step)) : null;

@@ -35,7 +35,7 @@ describe('mountFollowScreen', () => {
         document.body.innerHTML = '<div class="mmap-ui"></div>';
         host = document.querySelector('.mmap-ui');
         g.inApp = '';
-        opts = { name: 'Circuit de Mosquée Sidi Salem', zone: 'Bou Melel', onClose: vi.fn(), onHelp: vi.fn(), onRetry: vi.fn(), onDetourSkip: vi.fn(), onDetourRetry: vi.fn(), onDetourClose: vi.fn() };
+        opts = { name: 'Circuit de Mosquée Sidi Salem', zone: 'Bou Melel', onClose: vi.fn(), onHelp: vi.fn(), onRetry: vi.fn(), onDetourGo: vi.fn(), onDetourSkip: vi.fn(), onDetourRetry: vi.fn(), onDetourClose: vi.fn() };
         fw = mountFollowScreen(host, opts);
     });
 
@@ -57,6 +57,10 @@ describe('mountFollowScreen', () => {
         q('[data-detour-close]').click();
         expect(opts.onDetourSkip).toHaveBeenCalledTimes(1);
         expect(opts.onDetourClose).toHaveBeenCalledTimes(1);
+        expect(q('[data-detour-go]').hidden).toBe(true);
+        fw.setDetour({ text: 'Détour', go: true });
+        q('[data-detour-go]').click();
+        expect(opts.onDetourGo).toHaveBeenCalledTimes(1);
         fw.setDetour({ text: 'Recherche…' });
         expect(q('[data-detour-acts]').hidden).toBe(true);
         fw.setDetour(null);
@@ -84,6 +88,16 @@ describe('mountFollowScreen', () => {
         expect(q('[data-name]').textContent).toBe('Marché aux poissons');
         expect(q('[data-in]').textContent).toBe('350 m');
         expect(q('[data-bar]').style.width).toBe('17%');
+    });
+
+    it('sur un détour : pas de prochain lieu ; quitté, « Hors du détour »', () => {
+        const s = { ...base, done: 1200, detour: true, next: null };
+        fw.setBoard(s, names);
+        ['[data-next]', '[data-end]', '[data-off]'].forEach((sel) => expect(q(sel).hidden).toBe(true));
+        fw.setBoard({ ...s, off: true, offM: 80, direction: 'l\'ouest' }, names);
+        expect(q('[data-off]').textContent).toContain('Hors du détour');
+        fw.setBoard({ ...base, done: 1200, off: true, offM: 80, direction: 'l\'ouest' }, names);
+        expect(q('[data-off]').textContent).toContain('Hors du tracé');
     });
 
     it('hors du tracé, ensuite : l\'avertissement d\'aujourd\'hui', () => {

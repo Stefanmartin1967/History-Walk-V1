@@ -12,7 +12,9 @@
 //
 // Module pur : coordonnées [lat, lon].
 
-import { metersBetween, prepareTrack, locateOnTrack } from './walk-progress.js';
+import {
+    metersBetween, prepareTrack, locateOnTrack, directionWord, OFF_TRACK_M, OFF_TRACK_BACK_M,
+} from './walk-progress.js';
 
 /** Rayon de la zone à éviter. */
 export const BLOCK_RADIUS_M = 25;
@@ -24,6 +26,12 @@ const AHEAD_TO_M = 120;
 const AHEAD_STEP_M = 5;
 // Deux signalements au même endroit : un seul passage bloqué.
 const SAME_BLOCK_M = 20;
+// Le circuit est rejoint quand on avance de REJOIN_M le long de lui sans s'en
+// écarter de plus de ON_CIRCUIT_M : le traverser ne suffit pas.
+const ON_CIRCUIT_M = 25;
+const REJOIN_M = 30;
+// Le lieu visé manqué de peu : on cherche encore le circuit un peu après lui.
+const PAST_TARGET_M = 100;
 
 /** Le point d'un tracé préparé à `along` mètres de son début. */
 export function pointAt(prep, along) {
@@ -83,10 +91,58 @@ export function zonesToAvoid(here, blocks) {
         .map((b) => ({ lat: b[0], lng: b[1], radius: BLOCK_RADIUS_M }));
 }
 
-/** Où l'on est sur un détour ({ prep, along, distM }), ou null sans tracé. */
-export function locateOnDetour(here, track) {
-    const prep = prepareTrack(track);
-    if (!prep) return null;
-    const hit = locateOnTrack(here, prep);
-    return { prep, along: hit.along, distM: hit.distM };
+/** Le bout d'un tracé préparé, entre deux distances (null s'il est vide). */
+function slice(prep, from, to) {
+    if (to - from < 1) return null;
+    const inside = prep.pts.filter((_, i) => prep.cum[i] > from && prep.cum[i] < to);
+    return prepareTrack([pointAt(prep, from), ...inside, pointAt(prep, to)]);
+}
+
+/**
+ * La marche sur un détour (27/12/2026) : où l'on en est, si on l'a quitté, et
+ * quand le circuit est rejoint. Seul compte le circuit d'après l'endroit bloqué
+ * et jusqu'au lieu visé : le croiser ailleurs ne termine pas le détour.
+ * @param {number[][]} track le détour
+ * @param {object} prep le circuit (tracker.course().prep)
+ * @param {number} after l'endroit bloqué, le long du circuit (m)
+ * @param {{along: number, point: number[]}} target le lieu visé
+ */
+export function createDetourWalk(track, prep, after, target) {
+    const detour = prepareTrack(track);
+    if (!detour) return null;
+    const from = after + BLOCK_RADIUS_M;
+    const rest = slice(prep, from, Math.min(prep.total, target.along + PAST_TARGET_M));
+    let along = null;
+    let off = false;
+    let joined = null; // où l'on a retrouvé le circuit : { from, along }
+    return {
+        prep: detour,
+        /**
+         * @returns {{along: number, left: number, off: boolean, offM: number,
+         *   nearest: number[], direction: string, back: number|null}}
+         *   `back` : le circuit est rejoint, à cette distance de son début
+         */
+        update(p) {
+            const hit = locateOnTrack(p, detour, along);
+            along = hit.along;
+            let back = null;
+            let nearCircuit = false;
+            const c = rest && locateOnTrack(p, rest, joined?.along ?? null);
+            if (c) {
+                nearCircuit = c.distM <= OFF_TRACK_BACK_M;
+                if (c.distM <= ON_CIRCUIT_M) {
+                    joined = { from: joined?.from ?? c.along, along: c.along };
+                    if (c.along - joined.from >= REJOIN_M) back = from + c.along;
+                } else {
+                    joined = null;
+                }
+            }
+            if (back == null && metersBetween(p, target.point) <= ON_CIRCUIT_M) back = target.along;
+            off = !nearCircuit && hit.distM > (off ? OFF_TRACK_BACK_M : OFF_TRACK_M);
+            return {
+                along, left: detour.total - along, off, offM: hit.distM,
+                nearest: hit.point, direction: directionWord(p, hit.point), back,
+            };
+        },
+    };
 }

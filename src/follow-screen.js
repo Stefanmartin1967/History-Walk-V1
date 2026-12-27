@@ -52,6 +52,7 @@ export function followTitle(name) {
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
  * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
+ * @param {() => void} opts.onDetourGo « Suivre le détour »
  * @param {() => void} opts.onDetourSkip « Passer ce lieu » : le détour vise le suivant
  * @param {() => void} opts.onDetourRetry « Réessayer » le détour
  * @param {() => void} opts.onDetourClose retirer le détour
@@ -94,7 +95,7 @@ export function mountFollowScreen(host, opts) {
                 <div class="wb-end" data-end hidden><i data-lucide="flag"></i> Tous les lieux sont passés</div>
                 <div class="wb-off" data-off hidden>
                     <i data-lucide="alert-triangle"></i>
-                    <span><b>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
+                    <span><b data-off-t>Hors du tracé</b> · à <span data-off-m></span>, vers <span data-off-dir></span></span>
                     <button type="button" class="wb-mute" data-mute aria-label="Couper le son jusqu'au retour sur le tracé"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
                 </div>
                 <div class="wb-detour" data-detour hidden>
@@ -104,6 +105,7 @@ export function mountFollowScreen(host, opts) {
                         <button type="button" class="wb-detour-x" data-detour-close aria-label="Retirer le détour"><i data-lucide="x"></i></button>
                     </div>
                     <div class="wb-start-acts" data-detour-acts>
+                        <button type="button" class="wb-start-btn is-primary" data-detour-go><span>Suivre le détour</span></button>
                         <button type="button" class="wb-start-btn" data-detour-retry><span>Réessayer</span></button>
                         <button type="button" class="wb-start-btn" data-detour-skip><span>Passer ce lieu</span></button>
                     </div>
@@ -159,6 +161,7 @@ export function mountFollowScreen(host, opts) {
     $('[data-start-car]').addEventListener('click', opts.onStartCar);
     $('[data-mute]').addEventListener('click', opts.onMute);
     $('[data-detour-close]').addEventListener('click', opts.onDetourClose);
+    $('[data-detour-go]').addEventListener('click', opts.onDetourGo);
     $('[data-detour-retry]').addEventListener('click', opts.onDetourRetry);
     $('[data-detour-skip]').addEventListener('click', opts.onDetourSkip);
     invite.querySelector('[data-invite-btn]').addEventListener('click', () => {
@@ -189,6 +192,8 @@ export function mountFollowScreen(host, opts) {
         el: top,
         /**
          * Le tableau de marche (walk-progress.js), ou rien encore.
+         * Sur un détour (s.detour), le prochain lieu est dit par la ligne du
+         * détour ; « Hors du détour » remplace « Hors du tracé ».
          * @param {object|null} s l'état du tableau
          * @param {(index: number) => string} placeName le nom d'un lieu du circuit
          */
@@ -203,8 +208,8 @@ export function mountFollowScreen(host, opts) {
             $('[data-bar]').style.width = `${Math.round(Math.min(1, s.share) * 100)}%`;
             const next = s.next;
             $('[data-start]').hidden = !guiding;
-            $('[data-next]').hidden = guiding || s.off || !next;
-            $('[data-end]').hidden = guiding || s.off || !!next || s.done === 0;
+            $('[data-next]').hidden = guiding || s.off || s.detour || !next;
+            $('[data-end]').hidden = guiding || s.off || s.detour || !!next || s.done === 0;
             $('[data-off]').hidden = guiding || !s.off;
             const here = guiding && !!s.canStartHere;
             const car = guiding && s.toStart.m >= CAR_FROM_M;
@@ -215,6 +220,7 @@ export function mountFollowScreen(host, opts) {
                 $('[data-start-m]').textContent = formatDistance(s.toStart.m);
                 $('[data-start-dir]').textContent = s.toStart.direction;
             } else if (s.off) {
+                $('[data-off-t]').textContent = s.detour ? 'Hors du détour' : 'Hors du tracé';
                 $('[data-off-m]').textContent = formatDistance(s.offM);
                 $('[data-off-dir]').textContent = s.direction;
             } else if (next) {
@@ -225,15 +231,16 @@ export function mountFollowScreen(host, opts) {
         },
         /**
          * Le détour d'un passage bloqué, sous le tableau, ou rien.
-         * @param {{text: string, retry?: boolean, skip?: boolean}|null} d
+         * @param {{text: string, go?: boolean, retry?: boolean, skip?: boolean}|null} d
          */
         setDetour(d) {
             $('[data-detour]').hidden = !d;
             if (!d) return;
             $('[data-detour-t]').textContent = d.text;
+            $('[data-detour-go]').hidden = !d.go;
             $('[data-detour-retry]').hidden = !d.retry;
             $('[data-detour-skip]').hidden = !d.skip;
-            $('[data-detour-acts]').hidden = !d.retry && !d.skip;
+            $('[data-detour-acts]').hidden = !d.go && !d.retry && !d.skip;
         },
         /**
          * L'état de la position : 'acquiring' | 'live' | 'blocked' (bloquée) |
