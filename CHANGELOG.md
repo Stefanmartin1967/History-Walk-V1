@@ -6,6 +6,11 @@
 
 ---
 
+- LE NOM DU CIRCUIT SE REPLIE EN MARCHANT, ET « BLOQUÉ » EN UN MOT, SUR TÉLÉPHONE (v3.7.669). Idées de Stefan pendant une balade, validées le 27/12/2026.
+  - Après 50 m sur le tracé, le nom, la zone et « Écran maintenu allumé » se replient une fois ; restent le tableau et la croix. Un toucher sur la carte du haut les ramène ou les replie, et rien ne bouge plus tout seul ensuite.
+  - Sans position, le tableau disparaît et le nom revient.
+  - Le bouton « Passage bloqué » dit « Bloqué » ; la note garde « Passage bloqué ».
+
 - « RUES », UNE TROISIÈME VARIANTE DANS LE PANNEAU ITINÉRAIRE (v3.7.668). Demande de Stefan, validée le 27/12/2026 : certains marcheurs évitent les chemins.
   - Moins de chemins, plus de rues et de petites routes : `hiking-mountain` avec `Offroad_factor=-1`, fixe. Mesuré sur 8 circuits de Wallonie : environ 40 % de chemins en moins que Direct, même distance.
   - Elle n'est calculée que si on la choisit. Chemins reste la variante proposée d'abord.
