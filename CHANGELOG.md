@@ -6,6 +6,11 @@
 
 ---
 
+- LE DÉTOUR SE SUIT, SUR TÉLÉPHONE (v3.7.665). Suite de « Passage bloqué », validée par Stefan, 27/12/2026.
+  - « Suivre le détour », ou simplement marcher dessus : l'alarme se tait et ne sonne que si on le quitte (« Hors du détour »). Le tableau dit ce qu'il reste jusqu'au lieu visé, au lieu de ramener vers le passage bloqué.
+  - Le circuit rejoint après l'obstacle, ou le lieu visé atteint, le suivi normal reprend de là (« De retour sur le circuit »). Traverser le circuit ne suffit pas.
+  - La croix retire le détour : le tableau et l'alarme reviennent au circuit.
+
 - « PASSAGE BLOQUÉ » PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.664). Balade de Stefan à Farciennes, 26/12/2026 : des travaux coupaient le circuit.
   - Un toucher devant l'obstacle : la note « Passage bloqué » part avec l'endroit exact et le circuit, sans rien écrire.
   - Un détour vers le prochain lieu s'affiche en magenta, avec sa distance ; il évite l'endroit bloqué. « Passer ce lieu » vise le suivant. Un second passage bloqué, sur le détour, s'ajoute au premier.

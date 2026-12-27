@@ -3186,12 +3186,100 @@ describe('la note de balade', () => {
                 expect(row().hidden).toBe(true);
             });
 
+            // Le détour part vers l'est, loin du circuit, et finit au 2e lieu.
+            describe('suivi', () => {
+                const east = { latitude: 33.7995, longitude: 10.95 };
+                const nowhere = { latitude: 33.78, longitude: 10.95 };
+                const goBtn = () => $('.mmap-follow [data-detour-go]');
+                const off = () => $('.mmap-follow [data-off]');
+                const board = () => $('.mmap-follow [data-board]').textContent;
+                async function detour() {
+                    await walk();
+                    h.detour.mockResolvedValue({ realTrack: [[33.7995, 10.8995], [33.7995, 11], [33.70, 10.80]], distanceKm: 20 });
+                    $('#mmap-fw-block').click();
+                    await settle();
+                    h.playAlarm.mockClear();
+                }
+
+                it('« Suivre le détour » : la carte revient sur soi, l\'alarme se tait', async () => {
+                    await detour();
+                    expect(goBtn().hidden).toBe(false);
+                    goBtn().click();
+                    expect(goBtn().hidden).toBe(true);
+                    expect(posBtn().classList.contains('is-on')).toBe(true);
+                    expect(h.flyTo).toHaveBeenCalled();
+                    expect(rowText()).toMatch(/^Détour : encore /);
+                    fix(east);
+                    expect(h.playAlarm).not.toHaveBeenCalled();
+                    expect(off().hidden).toBe(true);
+                    expect($('.mmap-follow [data-next]').hidden).toBe(true);
+                });
+
+                it('sans toucher le bouton : marcher dessus suffit', async () => {
+                    await detour();
+                    fix({ latitude: 33.7995, longitude: 10.9015 });
+                    fix(east);
+                    expect(h.playAlarm).not.toHaveBeenCalled();
+                    expect(rowText()).toMatch(/^Détour : encore /);
+                    expect(goBtn().hidden).toBe(true);
+                    expect(posBtn().classList.contains('is-on')).toBe(true);
+                });
+
+                it('quitté : l\'alarme sonne, « Hors du détour »', async () => {
+                    await detour();
+                    goBtn().click();
+                    fix(east);
+                    fix(nowhere);
+                    expect(h.playAlarm).toHaveBeenCalledTimes(1);
+                    expect(off().hidden).toBe(false);
+                    expect(board()).toContain('Hors du détour');
+                });
+
+                it('le circuit rejoint : le suivi normal reprend', async () => {
+                    await detour();
+                    goBtn().click();
+                    fix(east);
+                    fix(at(0.5));
+                    expect(row().hidden).toBe(false);
+                    fix(at(0.52));
+                    expect(row().hidden).toBe(true);
+                    expect(off().hidden).toBe(true);
+                    expect($('.mmap-follow [data-next]').hidden).toBe(false);
+                    expect(h.playAlarm).not.toHaveBeenCalled();
+                });
+
+                it('la croix : l\'alarme et le tableau reviennent au circuit', async () => {
+                    await detour();
+                    goBtn().click();
+                    fix(east);
+                    $('.mmap-follow [data-detour-close]').click();
+                    expect(row().hidden).toBe(true);
+                    expect(board()).toContain('Hors du tracé');
+                    expect(h.playAlarm).toHaveBeenCalledTimes(1);
+                });
+
+                it('bloqué aussi sur le détour : pas d\'alarme pendant le nouveau calcul ; en échec, elle revient', async () => {
+                    await detour();
+                    goBtn().click();
+                    fix(east);
+                    h.detour.mockRejectedValueOnce(Object.assign(new Error('x'), { kind: 'network' }));
+                    $('#mmap-fw-block').click();
+                    fix(east);
+                    expect(h.playAlarm).not.toHaveBeenCalled();
+                    await settle();
+                    expect(h.detour.mock.calls.at(-1)[1].nogos).toHaveLength(2);
+                    expect(h.addNote).toHaveBeenCalledTimes(2);
+                    fix(east);
+                    expect(h.playAlarm).toHaveBeenCalledTimes(1);
+                });
+            });
+
             it('échec, « Réessayer », puis la croix', async () => {
                 await walk();
                 h.detour.mockRejectedValueOnce(Object.assign(new Error('x'), { kind: 'network' }));
                 $('#mmap-fw-block').click();
                 await settle();
-                expect(rowText()).toContain('Pas de réseau');
+                expect(rowText()).toBe('Le calcul du détour ne répond pas.');
                 expect(h.addNote).toHaveBeenCalledTimes(1);
                 $('.mmap-follow [data-detour-retry]').click();
                 await settle();
