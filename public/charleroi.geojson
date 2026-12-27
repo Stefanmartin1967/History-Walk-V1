@@ -518,7 +518,7 @@
         "Catégorie": "Chapelle",
         "osm_ref": "node/3760159512",
         "HW_ID": "HW-01M616BN2DT65803Z6W14PZY9R",
-        "description": "Calvaire au bord est du cimetière de Trazegnies.\nSur place, c'est un petit édifice en briques, ouvert à l'avant, qui abrite un Christ en croix.\nJuste à côté se trouve un monument aux victimes de la catastrophe minière du 11 mai 1950.",
+        "description": "Calvaire au bord est du cimetière de Trazegnies.\nSur place, c'est un petit édifice en briques, ouvert à l'avant, qui abrite un Christ en croix.\nJuste à côté se trouve un monument aux victimes de la catastrophe minière du 11 mai 1950, avec une statue de mineur.\nSelon la commune de Courcelles, un coup de grisou au puits n° 6 du charbonnage de Mariemont-Bascoup fit ce jour-là 39 victimes, venues de Belgique, d'Ukraine, de Pologne, d'Italie, de Russie, de France et d'Allemagne. Vingt-quatre d'entre elles reposent dans ce cimetière, côte à côte.\nYvon Sturbois, le dernier survivant, fit poser sur le monument une plaque à la mémoire de ses compagnons. Il est mort en 2007.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": true,
@@ -531,11 +531,13 @@
         "Zone": "Courcelles",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "Source": "Observation sur place, le 27 décembre 2026",
+        "Source": "Commune de Courcelles, « Coup de grisou Trazegnies - 11 mai 1950 » | https://www.courcelles.eu/courcelles-eu/information/coup-de-grisou-trazegnies-11-mai-1950\nInscriptions du monument et observation sur place, le 27 décembre 2026",
         "photos": [
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384536139.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384538394.jpg",
-          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384540677.jpg"
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384540677.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798387172702.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798387174640.jpg"
         ]
       }
     },
