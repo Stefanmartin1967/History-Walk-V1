@@ -48,6 +48,7 @@ import { initTokenCache } from './github-sync.js';
 import { initOverpassKey } from './overpass-key.js';
 
 import { loadAndInitializeMap } from './app-startup.js';
+import { dropOldTiles } from './tile-retention.js';
 import { countVisit } from './audience.js';
 import { setupWelcomeActions } from './welcome-actions.js';
 import { showVersionNoteIfNeeded } from './version-note.js';
@@ -208,6 +209,9 @@ async function initializeApp() {
         // Mesure d'audience anonyme (GoatCounter) : une visite par ouverture,
         // jamais en admin ni hors ligne (cf. audience.js et confidentialite.html).
         countVisit();
+
+        // Tuiles CARTO gardées depuis 30 jours : effacées (cf. tile-retention.js)
+        dropOldTiles();
 
         // Câblage du choix d'usage (bouton « Que faire ? » de la topbar)
         setupWelcomeActions();

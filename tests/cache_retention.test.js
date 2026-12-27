@@ -30,7 +30,7 @@ const routes = code.split(/urlPattern:/).slice(1).map((text) => ({
 describe('vite.config.js — durée de conservation des caches', () => {
     it('lit bien toutes les routes du service worker', () => {
         expect(routes.map((r) => r.name)).toEqual(
-            expect.arrayContaining(['geojson-data', 'app-data', 'circuit-traces', 'map-tiles-cors', 'poi-photos']),
+            expect.arrayContaining(['geojson-data', 'app-data', 'circuit-traces', 'map-tiles-voyager', 'poi-photos']),
         );
     });
 

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { tileAgePlugin } from './scripts/tile-cache-plugin.mjs';
 import { resolve } from 'path'; // 1. Ajout de l'import pour gérer les chemins
 
 export default defineConfig({
@@ -67,7 +68,9 @@ export default defineConfig({
         // n'arriverait : tests/sw_cleanup.test.js le garde.
         importScripts: ['sw-cleanup.js'],
         // Durée de conservation (20/10/2026) : AUCUNE route n'a d'âge maximal
-        // (option maxAgeSeconds de Workbox). Workbox 7.4 s'en sert de deux façons,
+        // (option maxAgeSeconds de Workbox). Seules les tuiles CARTO ont une durée,
+        // 30 jours, par leurs conditions, tenue sans cette option
+        // (tile-cache-plugin.mjs, 27/12/2026). Workbox 7.4 s'en sert de deux façons,
         // mesurées hors-ligne avec des copies vieillies de 31 jours (v3.7.442) :
         //  - une copie dont l'en-tête `Date` dépasse l'âge (lisible pour nos
         //    fichiers, même origine) est refusée puis supprimée, réseau ou pas :
@@ -146,8 +149,8 @@ export default defineConfig({
             },
           },
           {
-            // Tuiles de carte (CARTO « Voyager » par défaut, OSM « Plan », OSM
-            // France « Plan (FR) ») : StaleWhileRevalidate —
+            // Tuiles de carte (CARTO « Voyager », le fond par défaut, et lui seul) :
+            // StaleWhileRevalidate —
             // la tuile en cache s'affiche tout de suite, et le service worker la
             // redemande en arrière-plan pour l'affichage suivant. Une tuile vue une
             // fois reste dispo hors ligne : c'est ce qui permet le « pack terrain »
@@ -158,7 +161,13 @@ export default defineConfig({
             // Le « Satellite » (Esri, depuis le 06/12/2026) n'est pas gardé : absent
             // du motif, faute de savoir ce que les conditions d'Esri permettent
             // (cf. map.js). Les tuiles Google gardées avant sont effacées par
-            // public/sw-cleanup.js.
+            // public/sw-cleanup.js. Conditions d'Esri lues le 27/12/2026 (E204,
+            // art. 3.1.d.6) : pas de copie au-delà de ce que ses en-têtes permettent,
+            // un jour. À ne pas ajouter ici.
+            // « Plan » (OSM) et « Plan (FR) » (OSM France) n'y sont plus non plus
+            // depuis le 27/12/2026 : OSM interdit l'usage hors ligne de ses tuiles ;
+            // OSM France n'en dit rien, exclu par prudence. Ils passent par le cache
+            // HTTP du navigateur, comme sur n'importe quel site.
             //
             // Jusqu'à v3.7.440, CacheFirst : une tuile vue au moins une fois tous
             // les 30 jours n'était JAMAIS redemandée. L'expiration de Workbox remet
@@ -167,12 +176,12 @@ export default defineConfig({
             // OSM, style, tuile tamponnée : tout restait figé.
             //
             // La redemande passe par le cache HTTP du navigateur, qui suit les
-            // en-têtes de chaque serveur (relevés le 19/10/2026 : CARTO 30 jours,
-            // OSM et OSM France de quelques minutes à un jour). Tant
+            // en-têtes du serveur (CARTO : 30 jours), sauf une tuile gardée depuis
+            // plus de 7 jours, toujours redemandée (tile-cache-plugin.mjs). Tant
             // qu'une tuile y est fraîche, rien ne part sur le réseau ; ensuite,
             // requête conditionnelle (ETag), réponse 304 sans image si la tuile n'a
             // pas changé. La charge des serveurs est donc celle d'un navigateur sans
-            // service worker, ce que demande la politique d'usage des tuiles OSM.
+            // service worker.
             // Une redemande en erreur (404, panne) ne remplace pas la tuile en
             // cache ; une tuile 200 fautive (ex. tamponnée par CARTO) la
             // remplacerait, et serait corrigée de la même façon ensuite.
@@ -189,21 +198,23 @@ export default defineConfig({
             // Nom changé (`map-tiles` → `map-tiles-cors`) : une tuile opaque déjà
             // en cache, resservie à une <img crossorigin>, ne s'affiche PAS (mesuré
             // sur les 4 serveurs). L'ancien cache est supprimé à l'activation du SW
-            // par public/sw-cleanup.js (cf. importScripts plus haut).
+            // par public/sw-cleanup.js (cf. importScripts plus haut). Renommé encore
+            // le 27/12/2026 (`map-tiles-voyager`) : les tuiles d'avant n'ont pas de
+            // date, et celles d'OSM doivent partir.
             //
-            // Pas d'âge maximal (cf. « Durée de conservation » plus haut) : jusqu'à
-            // v3.7.442, une tuile restée 30 jours sans être affichée était
-            // supprimée, donc un pack préparé en octobre aurait disparu en mars.
+            // 30 jours au plus, exigés par CARTO : un circuit se prépare, ou se
+            // rouvre avec du réseau, dans les 30 jours avant de partir.
             // maxEntries 1000 (256 jusqu'à v3.7.442) : un circuit préparé, c'est
             // environ 28 tuiles (suivi mobile, mesuré le 20/10/2026), soit ~600
             // pour les 21 circuits de Djerba. 1000 tuiles Voyager ≈ 5 Mo (le
             // Satellite n'y entre plus depuis le 06/12/2026). purgeOnQuotaError : ce
             // cache, le plus facile à reconstituer, part en premier si le quota
             // sature.
-            urlPattern: /^https:\/\/(?:[a-c]\.tile\.openstreetmap\.org|[a-c]\.tile\.openstreetmap\.fr|[a-d]\.basemaps\.cartocdn\.com)\//,
+            urlPattern: /^https:\/\/[a-d]\.basemaps\.cartocdn\.com\//,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'map-tiles-cors',
+              cacheName: 'map-tiles-voyager',
+              plugins: [tileAgePlugin],
               cacheableResponse: { statuses: [200] },
               expiration: {
                 maxEntries: 1000,

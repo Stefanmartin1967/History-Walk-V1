@@ -1,17 +1,35 @@
 # Heripia — robots.txt
 #
-# Accès LIBRE pour tous les robots. Le site reste hors des moteurs de recherche
-# grâce à la balise <meta name="robots" content="noindex, nofollow"> (index.html),
-# PAS via un Disallow.
+# Décidé le 27/12/2026 : les moteurs de recherche, les assistants qui citent
+# Heripia avec un lien et les aperçus de partage sont les bienvenus ;
+# l'entraînement des IA est refusé (voir https://heripia.com/conditions.html).
 #
-# Pourquoi pas de Disallow :
-#  - un Disallow empêche le robot de LIRE le noindex (Google peut alors lister
-#    l'URL sans en voir le contenu) -> le noindex seul est plus efficace ;
-#  - surtout, un Disallow bloquait les aperçus de partage social : Facebook
-#    respecte le robots.txt ET le met en cache tres longtemps (~24 h+, sans
-#    moyen de forcer le rafraichissement) -> apercus casses et imprevisibles
-#    (403 "robots.txt block" dans le Sharing Debugger malgre l'exception FB).
+# Un robot nommé ici suit SON groupe ; tous les autres suivent « * », ouvert.
+# Noms lus dans la documentation de chaque société le 27/12/2026, sauf
+# Bytespider (ByteDance), dont nous n'avons pas lu de page officielle.
+#  - Google-Extended et Applebot-Extended ne sont pas des robots : ils règlent
+#    seulement l'usage pour l'IA. La recherche de Google et d'Apple n'est pas
+#    touchée. (Google-Extended règle aussi les citations dans Gemini.)
+#  - meta-externalagent n'est pas facebookexternalhit, qui fait les aperçus de
+#    partage et reste libre.
+#  - Restent libres, exprès : OAI-SearchBot, ChatGPT-User, Claude-SearchBot,
+#    Claude-User, PerplexityBot, MistralAI-Index, Amzn-SearchBot, meta-webindexer.
 #
-# Au lancement public : retirer le <meta noindex> (ce fichier peut rester tel quel).
+# Le site reste hors des moteurs de recherche grâce à la balise
+# <meta name="robots" content="noindex, nofollow">, PAS via un Disallow : un
+# Disallow empêcherait de lire cette balise, et Facebook, qui garde ce fichier
+# en mémoire plus d'un jour, ne montrerait plus les aperçus (vu en mai 2026).
+# Ne jamais fermer « * ».
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: CCBot
+User-agent: MistralAI-Training
+User-agent: Bytespider
+Disallow: /
+
 User-agent: *
 Disallow:
