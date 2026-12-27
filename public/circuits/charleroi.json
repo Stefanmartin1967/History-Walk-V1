@@ -282,7 +282,7 @@
     "name": "Boucle autour d'Église Saint-Martin (Trazegnies)",
     "file": "charleroi/Boucle autour d'Église Saint-Martin (Trazegnies).gpx",
     "description": "",
-    "distance": "5.0 km",
+    "distance": "2.7 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Courcelles",
@@ -290,14 +290,15 @@
       "HW-01MAV5P3GT5BZDQ2F796M43VYY",
       "HW-01M616BMZPJSN8WDT9KR2NKZD1",
       "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
-      "HW-01M616BN1QP41Q5GRYMXQKQ6QG",
       "HW-01M616BN2DT65803Z6W14PZY9R",
       "HW-01M616BQK0Q8AC5F12R8FCREQ0",
+      "HW-01MAW4744KVNCDQ6TBCX4JERFW",
+      "HW-01M616BN04AKDMMS18SX8S5EXN",
       "HW-01MAV5P3GT5BZDQ2F796M43VYY"
     ],
-    "trackHash": "178-1e72d2a0",
-    "stepsHash": "7-959627ea",
-    "ascend": 57,
+    "trackHash": "124-1ed79f37",
+    "stepsHash": "8-809e08b6",
+    "ascend": 16,
     "routing": {
       "variant": "chemins",
       "force": 3
@@ -307,23 +308,22 @@
         "HW-01MAV5P3GT5BZDQ2F796M43VYY",
         "HW-01M616BMZPJSN8WDT9KR2NKZD1",
         "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
-        "HW-01M616BN1QP41Q5GRYMXQKQ6QG",
         "HW-01M616BN2DT65803Z6W14PZY9R",
         "HW-01M616BQK0Q8AC5F12R8FCREQ0",
+        "HW-01MAW4744KVNCDQ6TBCX4JERFW",
+        "HW-01M616BN04AKDMMS18SX8S5EXN",
         "HW-01MAV5P3GT5BZDQ2F796M43VYY"
       ],
       "passages": {
-        "HW-01M616BMZPJSN8WDT9KR2NKZD1>HW-01M616BN0XGT9N8XV9T8AAJ3CS#0": [
+        "HW-01M616BN0XGT9N8XV9T8AAJ3CS>HW-01M616BN2DT65803Z6W14PZY9R#0": [
           [
-            50.46804,
-            4.322543
+            50.472009,
+            4.329194
           ],
           [
-            50.470742,
-            4.316623
-          ]
-        ],
-        "HW-01M616BN1QP41Q5GRYMXQKQ6QG>HW-01M616BN2DT65803Z6W14PZY9R#0": [
+            50.472093,
+            4.329822
+          ],
           [
             50.472511,
             4.334349
