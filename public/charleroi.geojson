@@ -3914,10 +3914,10 @@
         "Sous-type": "Catholique",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Église paroissiale du Wainage, quartier de Farciennes, rue des Écoles.\nSelon la fabrique d'église, l'église et sa cloche ont été consacrées le 19 décembre 1915 par le chanoine Lalieu, doyen de Charleroi, et la première messe y a été célébrée le 25 décembre. L'article Wikipédia consacré à Farciennes la dit de style néo-gothique, construite en 1916 d'après les plans des architectes J. et H. Dal.\nSelon l'unité pastorale, une grotte Notre-Dame de Lourdes a été élevée en 1937 au Wainage, sur la prairie qui longe le mur de la cure, et bénie le 1ᵉʳ mai 1938 ; la procession de bénédiction est partie de l'église.",
+        "description": "Église paroissiale du Wainage, quartier de Farciennes, rue des Écoles.\nSelon la fabrique d'église, l'église et sa cloche ont été consacrées le 19 décembre 1915 par le chanoine Lalieu, doyen de Charleroi, et la première messe y a été célébrée le 25 décembre. L'article Wikipédia consacré à Farciennes la dit de style néo-gothique, construite en 1916 d'après les plans des architectes J. et H. Dal.\nSelon l'unité pastorale, une grotte Notre-Dame de Lourdes a été élevée en 1937 au Wainage, sur la prairie qui longe le mur de la cure, et bénie le 1ᵉʳ mai 1938 ; la procession de bénédiction est partie de l'église.\nContre l'église, un monument aux morts porte les noms des héros et des victimes civiles des deux guerres mondiales.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Fabrique Saint-François-Xavier, « L'église St François Xavier de Farciennes-Wainage fête ses 100 ans », décembre 2015 | https://upnfatima.be/wp-content/uploads/2015/12/FABRIQUE.pdf\nWikipédia, « Farciennes » | https://fr.wikipedia.org/wiki/Farciennes\nUnité pastorale Notre-Dame de Fatima, « Farciennes Wainage » | https://upnfatima.be/about/un-peu-dhistoire/farciennes-wainage/",
+        "Source": "Fabrique Saint-François-Xavier, « L'église St François Xavier de Farciennes-Wainage fête ses 100 ans », décembre 2015 | https://upnfatima.be/wp-content/uploads/2015/12/FABRIQUE.pdf\nWikipédia, « Farciennes » | https://fr.wikipedia.org/wiki/Farciennes\nUnité pastorale Notre-Dame de Fatima, « Farciennes Wainage » | https://upnfatima.be/about/un-peu-dhistoire/farciennes-wainage/\nInscriptions du monument aux morts, relevées sur place le 26 décembre 2026",
         "maps_ref": "https://maps.app.goo.gl/5cxVeZPfvhyvUhDm8",
         "verified": true,
         "introuvableCarte": false,
@@ -3926,7 +3926,10 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Farciennes"
+        "Zone": "Farciennes",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BS2219HW7WNCGR9A6SGM_1798365350199.jpg"
+        ]
       }
     },
     {
