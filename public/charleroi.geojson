@@ -1569,13 +1569,13 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Ruine (Terril des Aulniats)",
+        "Nom du site FR": "Trémie (Terril des Aulniats)",
         "Catégorie": "Vestige industriel",
         "osm_ref": "way/108176620",
         "HW_ID": "HW-01M616BNZ733WCZ7GXJF7KFBR5",
         "État": "Ruine",
         "Accès": "Extérieur seulement",
-        "description": "Ruine sous les arbres, en bordure du terril des Aulniats, à Farciennes.\nOpenStreetMap y indique une ruine, sans nom.\nSelon le site Destination Terrils, des vestiges de l'exploitation minière subsistent au pied du terril : une citerne, un entonnoir-trémie en béton, un déversoir et une tuyauterie de bassin à schlamm. La nature de cette ruine, et son lien avec ces vestiges, restent à confirmer sur place.",
+        "description": "Ancienne trémie en béton, au pied du terril des Aulniats, à Farciennes.\nUne trémie est un grand entonnoir qui sert à stocker et à déverser des matériaux en vrac.\nSelon le site Destination Terrils, elle fait partie des vestiges de l'exploitation minière qui subsistent au pied du terril, avec une citerne, un déversoir et une tuyauterie de bassin à schlamm.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Destination Terrils, « Terril des Aulniats » | https://www.destinationterrils.eu/fr/terril-des-aulniats",
@@ -1586,7 +1586,13 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Farciennes"
+        "Zone": "Farciennes",
+        "Sous-type": "Mine",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BNZ733WCZ7GXJF7KFBR5_1798364650294.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BNZ733WCZ7GXJF7KFBR5_1798364652540.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BNZ733WCZ7GXJF7KFBR5_1798364654742.jpg"
+        ]
       }
     },
     {
