@@ -87,7 +87,7 @@ describe('insertionIndex — ordre du parcours', () => {
 });
 
 // --- Poignées (13/11/2026) ---
-import { turningPoints, pinsAround } from '../src/passage-order.js';
+import { turningPoints, pullPoint } from '../src/passage-order.js';
 
 describe('turningPoints', () => {
     // Un L : 1 km vers le nord, puis 1 km vers l'est (points tous les ~11 m).
@@ -115,16 +115,33 @@ describe('turningPoints', () => {
     });
 });
 
-describe('pinsAround', () => {
-    const H = [{ along: 200 }, { along: 500 }, { along: 800 }];
-    it('les deux poignées voisines', () => {
-        expect(pinsAround(H, [], 600)).toEqual({ before: H[1], after: H[2] });
+// --- Tirer le tracé (27/12/2026) : un geste, un point ---
+describe('pullPoint', () => {
+    // Aller vers le nord (1 km), retour 70 m plus à l'est.
+    const up = Array.from({ length: 91 }, (_, i) => [50.4 + i * 0.0001, 4.4]);
+    const down = up.map(([lat]) => [lat, 4.401]).reverse();
+    const loop = [...up, ...down];
+    const pt = (id, lat, lng, seg = 1) => ({ id, seg, lat, lng });
+
+    it('ajoute un seul point, sans voisines, et laisse la liste de départ intacte', () => {
+        const list = [pt('a', 50.402, 4.4), pt('b', 50.402, 4.401)];
+        const out = pullPoint(list, 1, loop, { lat: 50.406, lng: 4.4 }, { id: 'n', lat: 50.406, lng: 4.397 });
+        expect(out.map(p => p.id)).toEqual(['a', 'n', 'b']);
+        expect(out[1]).toEqual(pt('n', 50.406, 4.397));
+        expect(list).toHaveLength(2);
     });
-    it('un point de passage plus proche tient déjà ce côté', () => {
-        expect(pinsAround(H, [550], 600)).toEqual({ before: null, after: H[2] });
-        expect(pinsAround(H, [700], 600)).toEqual({ before: H[1], after: null });
+
+    it('rangé là où le tracé est saisi, pas là où il est lâché', () => {
+        // Saisi sur l'aller, lâché tout près du retour, après le point « b ».
+        const list = [pt('b', 50.408, 4.401)];
+        const out = pullPoint(list, 1, loop, { lat: 50.405, lng: 4.4 }, { id: 'n', lat: 50.403, lng: 4.4012 });
+        expect(out.map(p => p.id)).toEqual(['n', 'b']);
     });
-    it('au-delà de la dernière poignée : rien après', () => {
-        expect(pinsAround(H, [], 900)).toEqual({ before: H[2], after: null });
+
+    it('les points des autres passages ne bougent pas', () => {
+        const list = [pt('x', 50.41, 4.39, 0), pt('y', 50.41, 4.41, 2)];
+        const out = pullPoint(list, 1, loop, { lat: 50.405, lng: 4.4 }, { id: 'n', lat: 50.405, lng: 4.398 });
+        expect(out.filter(p => p.seg !== 1)).toEqual(list);
+        expect(out).toHaveLength(3);
     });
 });
