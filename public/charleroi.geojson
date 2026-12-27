@@ -470,7 +470,7 @@
         "Catégorie": "Potale",
         "osm_ref": "node/3740612244",
         "HW_ID": "HW-01M616BN1QP41Q5GRYMXQKQ6QG",
-        "description": "Potale de la rue du Grand Moulin, à Trazegnies.\nOpenStreetMap y indique une potale, sans nom. Sa présence reste à confirmer sur place.",
+        "description": "Potale de la rue du Grand Moulin, à Trazegnies.\nElle se trouve sur une voie privée.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": true,
@@ -480,7 +480,10 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "Source": "Observation sur place, le 27 décembre 2026",
+        "État": "En activité",
+        "Accès": "Non visitable"
       }
     },
     {
