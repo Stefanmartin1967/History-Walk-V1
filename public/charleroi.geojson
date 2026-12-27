@@ -420,10 +420,10 @@
         "HW_ID": "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Potale de la rue des Bois, à Trazegnies, dédiée à Notre-Dame de la Salette.\nL'inscription gravée sur le pilier porte la date de 1855 et la nomme « chapelle ». Elle indique qu'elle a été érigée par un couple, dont le mari s'appelait Stordeur.",
+        "description": "Potale de la rue des Bois, à Trazegnies, dédiée à Notre-Dame de la Salette.\nL'inscription gravée sur le pilier porte la date de 1855 et la nomme « chapelle ». Elle indique qu'elle a été érigée par A. C. Stordeur et M. I. Raspe, son épouse.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Inscription de la potale, lue sur Google Street View (image de septembre 2022)\nWikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
+        "Source": "Inscription de la potale, relevée sur place le 27 décembre 2026\nWikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -431,7 +431,11 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN0XGT9N8XV9T8AAJ3CS_1798383065260.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN0XGT9N8XV9T8AAJ3CS_1798383067236.jpg"
+        ]
       }
     },
     {
