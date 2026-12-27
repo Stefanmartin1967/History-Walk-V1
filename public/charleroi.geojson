@@ -407,11 +407,23 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Chapelle Notre-Dame de la Salette (Trazegnies)",
         "Catégorie": "Potale",
         "osm_ref": "node/3736515057",
-        "candidate": true,
         "HW_ID": "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Potale de la rue des Bois, à Trazegnies, dédiée à Notre-Dame de la Salette.\nL'inscription gravée sur le pilier porte la date de 1855 et la nomme « chapelle ». Elle indique qu'elle a été érigée par un couple, dont le mari s'appelait Stordeur.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inscription de la potale, lue sur Google Street View (image de septembre 2022)\nWikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Courcelles"
       }
     },
@@ -2864,11 +2876,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Roch",
+        "Nom du site FR": "Chapelle Saint-Roch (Trazegnies)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/361371603",
-        "candidate": true,
         "HW_ID": "HW-01M616BQK0Q8AC5F12R8FCREQ0",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de Trazegnies, entre la rue de Gouy et la rue du Onze Novembre 1918.\nSelon Wikipédia, qui cite l'inventaire « Le patrimoine monumental de la Belgique », elle a été construite en 1868 dans un style néo-gothique, à la suite d'une épidémie, et rénovée en 1937.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
+        "maps_ref": "https://maps.app.goo.gl/C2cLdYNYApdfutms8",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Courcelles"
       }
     },
