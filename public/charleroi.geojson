@@ -518,17 +518,25 @@
         "Catégorie": "Potale",
         "osm_ref": "node/3760159512",
         "HW_ID": "HW-01M616BN2DT65803Z6W14PZY9R",
-        "description": "Potale au bord est du cimetière de Trazegnies.\nOpenStreetMap y indique une potale, sans nom. Sa présence reste à confirmer sur place.",
+        "description": "Calvaire au bord est du cimetière de Trazegnies.\nSur place, c'est un petit édifice en briques, ouvert à l'avant, qui abrite un Christ en croix.\nJuste à côté se trouve un monument aux victimes de la catastrophe minière du 11 mai 1950.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": true,
-        "introuvableCarte": true,
+        "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": false,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "Source": "Observation sur place, le 27 décembre 2026",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384536139.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384538394.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN2DT65803Z6W14PZY9R_1798384540677.jpg"
+        ]
       }
     },
     {
