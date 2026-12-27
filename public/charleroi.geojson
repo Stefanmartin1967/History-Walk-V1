@@ -385,7 +385,7 @@
         "Sous-type": "Aux morts",
         "État": "Conservé",
         "Accès": "Extérieur seulement",
-        "description": "Monument aux morts de Trazegnies, sur la place Larsimont, devant la bibliothèque communale et près de l'ancienne maison communale.\nSelon Wikipédia, il est l'œuvre du sculpteur Marcel Wolfers et fut inauguré le 28 septembre 1924.\nDes plaques portent les noms des victimes de la guerre 1914-1918 ; deux autres, datées de 1940 et de 1945, ceux de la Seconde Guerre mondiale.",
+        "description": "Monument aux morts de Trazegnies, sur la place Larsimont, devant la bibliothèque communale et près de l'ancienne maison communale.\nSelon Wikipédia, il est l'œuvre du sculpteur Marcel Wolfers et fut inauguré le 28 septembre 1924.\nUne plaque porte les noms des victimes de la guerre 1914-1918 ; deux autres, datées de 1940 et de 1945, ceux de la Seconde Guerre mondiale.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Wikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies\nPlaques du monument, relevées sur place le 27 décembre 2026",
@@ -50601,6 +50601,47 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAV5P3GT5BZDQ2F796M43VYY_1798382461253.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAV5P3GT5BZDQ2F796M43VYY_1798382463374.jpg"
         ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.33146,
+          50.46643
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Ancienne maison communale (Trazegnies)",
+        "Catégorie": "Édifice civil",
+        "Sous-type": "Hôtel de ville",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Ancienne maison communale de Trazegnies, sur la place Larsimont.\nSelon Wikipédia, elle a été réalisée en 1911 par l'architecte Simon. Elle fait partie d'un centre civique de style éclectique ou néo-Renaissance flamande, construit entre 1911 et 1924, avec la maison de tous (1922) et une école de filles en forme de « L » (1924).\nLa flèche de son beffroi, enlevée en 1997 pour cause de vétusté, a été remplacée lors de la rénovation du bâtiment, en 2009. Quatre nouveaux clochetons ont été placés en même temps.\nLe monument aux morts de Trazegnies se trouve tout près, devant la bibliothèque communale.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MAW4744KVNCDQ6TBCX4JERFW",
+        "osm_ref": "way/361469735",
+        "maps_ref": "https://maps.app.goo.gl/mrCrauz6R9nCtKJ99",
+        "osmCheckedDate": "2026-12-27",
+        "accessPoint": [
+          4.3315025,
+          50.4663278
+        ],
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAW4744KVNCDQ6TBCX4JERFW_1798387935632.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAW4744KVNCDQ6TBCX4JERFW_1798387937567.jpg"
+        ],
+        "Zone": "Courcelles"
       }
     }
   ]
