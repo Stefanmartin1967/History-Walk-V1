@@ -1221,11 +1221,12 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     grid-column: 3;
     grid-row: 2;
 }
-/* Sous l'aperçu d'un lieu, l'icône de position seule reste ; l'encadré sans
+/* Sous l'aperçu d'un lieu, l'icône de position seule reste (avec « Note » et
+   « Nouveau lieu » s'il s'est ouvert tout seul, .is-auto) ; l'encadré sans
    position prend le bas de l'écran. */
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
-.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-add,
-.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-note,
+.mmap-ui.is-follow .mmap-bottom.has-sheet:not(.is-auto) .mmap-add,
+.mmap-ui.is-follow .mmap-bottom.has-sheet:not(.is-auto) .mmap-fw-note,
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-block:not([hidden]),
 .mmap-ui.is-follow.has-invite .mmap-ctl-row,
 .mmap-ui.is-follow.has-ask .mmap-ctl-row {

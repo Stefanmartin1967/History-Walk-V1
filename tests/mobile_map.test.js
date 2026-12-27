@@ -2447,6 +2447,64 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(h.fitBounds).not.toHaveBeenCalled();
     });
 
+    describe('à l\'approche d\'un lieu (27/12/2026)', () => {
+        const NEAR_B = { latitude: 33.7001, longitude: 10.8001 };
+        const isAuto = () => $('#mmap-bottom').classList.contains('is-auto');
+        async function reachB() {
+            await startFollowing();
+            fix(NEAR_START);
+            fix(ON_TRACE); // loin de A : son aperçu se referme
+            expect($('.pv-sheet')).toBeNull();
+            h.pushMobileLevel.mockClear();
+            fix(NEAR_B);
+            expect($('.pv-sheet')).not.toBeNull();
+        }
+
+        it('l\'aperçu s\'ouvre sans entrée d\'historique, et se referme en s\'éloignant', async () => {
+            await reachB();
+            expect($('.pv-sheet').textContent).toContain('ÉTAPE 2 / 2');
+            expect(isAuto()).toBe(true);
+            expect(h.pushMobileLevel).not.toHaveBeenCalled();
+            fix(ON_TRACE);
+            expect($('.pv-sheet')).toBeNull();
+            expect(isAuto()).toBe(false);
+            fix(NEAR_B);
+            expect($('.pv-sheet')).toBeNull(); // une fois par lieu
+        });
+
+        it('le Back le ferme, sans demander d\'arrêter le suivi', async () => {
+            await reachB();
+            setHash('#circuit');
+            mm.mobileMapBack();
+            expect($('.pv-sheet')).toBeNull();
+            expect(h.pushMobileLevel).toHaveBeenLastCalledWith('suivi');
+            expect($('.mmap-follow-ask').hidden).toBe(true);
+            expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        });
+
+        it('touché, il reste, et prend son entrée d\'historique', async () => {
+            await reachB();
+            $('.pv-excerpt, .pv-eyebrow').click();
+            expect(isAuto()).toBe(false);
+            expect(h.pushMobileLevel).toHaveBeenLastCalledWith('sheet');
+            fix(ON_TRACE);
+            expect($('.pv-sheet')).not.toBeNull();
+            setHash('#suivi');
+            mm.mobileMapBack();
+            expect($('.pv-sheet')).toBeNull();
+        });
+
+        it('rien avant le départ, ni avec une position trop imprécise', async () => {
+            await startFollowing();
+            fix(NEAR_B); // sur le tracé, loin du départ : pas commencé
+            expect($('.pv-sheet')).toBeNull();
+            watchSuccess({ coords: { ...NEAR_START, accuracy: 80 } });
+            expect($('.pv-sheet')).toBeNull();
+            fix(NEAR_START);
+            expect($('.pv-sheet').textContent).toContain('ÉTAPE 1 / 2');
+        });
+    });
+
     it('un lieu touché : son aperçu « ÉTAPE 2 / 2 » ; le Back le ferme, le suivi continue', async () => {
         await startFollowing();
         stepMarker('Lieu B').click();

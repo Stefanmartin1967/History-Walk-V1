@@ -6,6 +6,12 @@
 
 ---
 
+- L'APERÇU D'UN LIEU S'OUVRE À SON APPROCHE, PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.670). Idée de Stefan, validée le 27/12/2026.
+  - À 30 m d'un lieu du circuit, ou au plus près sur le tracé s'il est à l'écart (150 m au plus) : l'aperçu s'ouvre, une fois par lieu, avec une vibration brève.
+  - Il se referme à 60 m, sauf si on s'en sert. Deux lieux voisins : le plus proche prend la place, une seule fois.
+  - Rien ne s'ouvre avant le départ, hors du tracé, avec un détour, pendant une note, ou si la position est trop imprécise (plus de 40 m).
+  - La carte continue de suivre au-dessus de lui, et « Note » reste. Le Back le ferme sans arrêter le suivi.
+
 - LE NOM DU CIRCUIT SE REPLIE EN MARCHANT, ET « BLOQUÉ » EN UN MOT, SUR TÉLÉPHONE (v3.7.669). Idées de Stefan pendant une balade, validées le 27/12/2026.
   - Après 50 m sur le tracé, le nom, la zone et « Écran maintenu allumé » se replient une fois ; restent le tableau et la croix. Un toucher sur la carte du haut les ramène ou les replie, et rien ne bouge plus tout seul ensuite.
   - Sans position, le tableau disparaît et le nom revient.
