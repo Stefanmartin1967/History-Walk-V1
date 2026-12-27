@@ -863,6 +863,9 @@ export const GUIDE_MES_CIRCUITS = {
                 revoir. À environ 30 m d'un lieu du circuit, son <strong>aperçu s'ouvre tout
                 seul</strong>, une fois, avec une vibration brève <span class="help-muted">(pas sur
                 iPhone)</span> ; il se referme quand vous vous éloignez, sauf si vous vous en servez.
+                Sur la position, l'<strong>icône de position</strong> change l'orientation de la
+                carte : <strong>nord en haut</strong>, ou <strong>sens de la marche</strong> en
+                haut ; déplacée au doigt, la carte revient nord en haut.
                 À plus de 50 m du tracé, il
                 l'annonce : <strong>« Hors du tracé · à 120 m, vers l'est »</strong>, avec un
                 son aigu et une vibration, répétés toutes les 30 secondes tant que vous restez

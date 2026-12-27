@@ -6,6 +6,13 @@
 
 ---
 
+- LA CARTE DANS LE SENS DE LA MARCHE, PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.671). Demande de Stefan, validée le 27/12/2026 (abandonnée le 06/11, redemandée après deux balades).
+  - L'icône de position passe de « nord en haut » (comme avant, et d'office) à « sens de la marche » ; le choix est retenu.
+  - Tournée, la carte met la position plus bas, pour voir devant soi. Les numéros des lieux restent droits ; les noms de rue, dessinés dans le fond, tournent.
+  - Sans boussole : le sens du tracé, ou celui des derniers mètres quand on n'y est pas. À l'arrêt, elle ne bouge pas.
+  - Déplacée au doigt, elle revient nord en haut ; un appui sur l'icône la tourne de nouveau. En allant au départ, elle ne tourne pas.
+  - Code à nous (`map-turn.js`, `walk-course.js`) : l'extension Leaflet connue est sous licence GPL.
+
 - L'APERÇU D'UN LIEU S'OUVRE À SON APPROCHE, PENDANT LE SUIVI, SUR TÉLÉPHONE (v3.7.670). Idée de Stefan, validée le 27/12/2026.
   - À 30 m d'un lieu du circuit, ou au plus près sur le tracé s'il est à l'écart (150 m au plus) : l'aperçu s'ouvre, une fois par lieu, avec une vibration brève.
   - Il se referme à 60 m, sauf si on s'en sert. Deux lieux voisins : le plus proche prend la place, une seule fois.
