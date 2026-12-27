@@ -44,11 +44,11 @@ function failureOf(e) {
  * @param {object[]} walked walkedSteps
  * @returns {{
  *   status: 'none'|'stale'|'wait'|'error'|'done',
- *   variant: 'chemins'|'direct'|'saved',
+ *   variant: 'chemins'|'direct'|'rues'|'saved',
  *   route: object|null,
- *   km: {chemins?: number, direct?: number},
+ *   km: {chemins?: number, direct?: number, rues?: number},
  *   pending: string|null, long: boolean,
- *   failed: {chemins?: string, direct?: string},
+ *   failed: {chemins?: string, direct?: string, rues?: string},
  * }} status 'stale' : les étapes ont changé depuis le tracé ; km en mètres
  */
 export function traceStatus(walked) {
@@ -69,7 +69,7 @@ export function traceStatus(walked) {
 /**
  * Montre une variante, en la calculant si besoin. En attendant, l'autre reste.
  * @param {object[]} walked
- * @param {'chemins'|'direct'} variant
+ * @param {'chemins'|'direct'|'rues'} variant
  * @param {() => void} onChange l'attente dure, le tracé est là, ou il a échoué
  * @param {{routing?: object, waypoints?: object}} [from] réglages et points de
  *   passage du circuit qu'on modifie

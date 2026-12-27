@@ -28,9 +28,14 @@ export const DEFAULT_PROFILE = 'hiking-beta'; // profil rando piéton validé su
 // « Chemins » = hiking-mountain, dont l'Offroad_factor rend routes et rues plus
 // chères et les chemins de terre moins chers ; sa « force » (0 sans effet,
 // 1 par défaut, 3 très fort) est cet Offroad_factor.
+// « Rues » = le même profil, facteur négatif et fixe : chemins de terre plus chers,
+// rues et petites routes moins chères. Mesuré sur 8 circuits de Wallonie le
+// 27/12/2026 : 40 % de chemins en moins que Direct pour la même distance ; à -2,
+// on ne gagne que des grandes routes et des aller-retour.
 export const ROUTING_VARIANTS = {
     direct: { label: 'Direct', profile: DEFAULT_PROFILE },
     chemins: { label: 'Chemins', profile: 'hiking-mountain', forceParam: 'Offroad_factor' },
+    rues: { label: 'Rues', profile: 'hiking-mountain', forceParam: 'Offroad_factor', fixedForce: -1 },
 };
 export const DEFAULT_FORCE = 1;
 export const FORCE_MAX = 3;
@@ -45,7 +50,7 @@ export const DEFAULT_AVOID_WEIGHT = 100;
  * force bornée à [0, 3] et arrondie au dixième (Chemins seulement), et
  * « éviter de repasser » avec son poids (seulement s'il est activé).
  * @param {Object} [routing]  `circuit.routing` tel qu'enregistré (ou absent).
- * @returns {{variant: 'direct'|'chemins', force?: number, avoid?: true, weight?: number}}
+ * @returns {{variant: 'direct'|'chemins'|'rues', force?: number, avoid?: true, weight?: number}}
  */
 export function normalizeRouting(routing) {
     const variant = routing && ROUTING_VARIANTS[routing.variant] ? routing.variant : 'direct';
@@ -86,7 +91,7 @@ export function routingQuery(routing) {
     const r = normalizeRouting(routing);
     const v = ROUTING_VARIANTS[r.variant];
     let q = `&profile=${encodeURIComponent(v.profile)}`;
-    if (v.forceParam) q += `&profile:${v.forceParam}=${r.force}`;
+    if (v.forceParam) q += `&profile:${v.forceParam}=${v.fixedForce ?? r.force}`;
     return q;
 }
 

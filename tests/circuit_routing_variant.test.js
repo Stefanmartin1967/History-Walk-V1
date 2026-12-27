@@ -40,6 +40,9 @@ describe('normalizeRouting', () => {
         expect(normalizeRouting({ variant: 'chemins', force: -1 })).toEqual({ variant: 'chemins', force: 0 });
         expect(normalizeRouting({ variant: 'chemins', force: 'x' })).toEqual({ variant: 'chemins', force: 1 });
     });
+    it('Rues ne garde pas de force', () => {
+        expect(normalizeRouting({ variant: 'rues', force: 2 })).toEqual({ variant: 'rues' });
+    });
 });
 
 describe('routingQuery', () => {
@@ -49,6 +52,9 @@ describe('routingQuery', () => {
     });
     it('Chemins = hiking-mountain + Offroad_factor', () => {
         expect(routingQuery({ variant: 'chemins', force: 0.6 })).toBe('&profile=hiking-mountain&profile:Offroad_factor=0.6');
+    });
+    it('Rues = le même profil, facteur fixe à -1', () => {
+        expect(routingQuery({ variant: 'rues', force: 2 })).toBe('&profile=hiking-mountain&profile:Offroad_factor=-1');
     });
 });
 

@@ -6,6 +6,12 @@
 
 ---
 
+- « RUES », UNE TROISIÈME VARIANTE DANS LE PANNEAU ITINÉRAIRE (v3.7.668). Demande de Stefan, validée le 27/12/2026 : certains marcheurs évitent les chemins.
+  - Moins de chemins, plus de rues et de petites routes : `hiking-mountain` avec `Offroad_factor=-1`, fixe. Mesuré sur 8 circuits de Wallonie : environ 40 % de chemins en moins que Direct, même distance.
+  - Elle n'est calculée que si on la choisit. Chemins reste la variante proposée d'abord.
+  - Si la variante choisie échoue, le panneau passe à une autre et remet ses poignées et ses voies.
+  - Sur téléphone, un circuit tracé avec Rues garde cette variante quand on le modifie ; elle n'est pas proposée pour les autres.
+
 - TIRER LE TRACÉ NE POSE QU'UN SEUL POINT (v3.7.667). Vu en corrigeant le circuit de Trazegnies à deux, validé par Stefan, 27/12/2026.
   - Tirer le tracé ou une poignée épinglait aussi les deux poignées voisines (v3.7.532). Pour un détour, l'une tombait souvent sur le bout à quitter, et le tracé y repassait. Seul le point tiré est posé, rangé là où le tracé a été saisi (`pullPoint` remplace `pinsAround`).
   - Contrepartie : un autre bout du même passage peut changer. Un clic dessus le fixe.

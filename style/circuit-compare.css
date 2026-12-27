@@ -66,6 +66,7 @@
 }
 .cv-sw--direct { background: var(--variant-direct); }
 .cv-sw--chemins { background: var(--variant-chemins); }
+.cv-sw--rues { background: var(--variant-rues); }
 .cv-name { font-size: 14px; font-weight: var(--weight-bold); }
 .cv-tag { margin-left: auto; font-size: 11px; font-weight: var(--weight-semibold); color: var(--ink-faint); white-space: nowrap; }
 .cv-expl { margin: -4px 0 0 28px; font-size: var(--font-size-xs); line-height: 1.4; color: var(--ink-soft); }
@@ -250,6 +251,7 @@
 .cv-route-line { stroke-width: var(--variant-width-muted); opacity: var(--variant-muted-opacity); cursor: pointer; }
 .cv-route-line--direct { stroke: var(--variant-direct); }
 .cv-route-line--chemins { stroke: var(--variant-chemins); }
+.cv-route-line--rues { stroke: var(--variant-rues); }
 .cv-route-halo.is-strong { stroke-width: calc(var(--variant-width) + 2 * var(--variant-halo-width)); opacity: 1; }
 .cv-route-line.is-strong { stroke-width: var(--variant-width); opacity: 1; }
 

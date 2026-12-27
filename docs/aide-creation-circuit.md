@@ -62,13 +62,14 @@ Tout est enregistré à la saisie.
 Dès **2 lieux**, le bouton **« Tracer »** s'allume.
 - Heripia route le circuit avec **BRouter**, qui **suit les chemins piétons** : il
   transforme le trait « à vol d'oiseau » en **trace réellement marchable**.
-- Le panneau **« Itinéraire »** s'ouvre à gauche de la carte avec deux
-  variantes : **Direct** *(le plus court raisonnable)* et **Chemins** *(préfère pistes et
-  sentiers, un peu plus long)*. Pour chacune : distance, D+, kilomètres **repassés** et
+- Le panneau **« Itinéraire »** s'ouvre à gauche de la carte avec trois
+  variantes : **Direct** *(le plus court raisonnable)*, **Chemins** *(préfère pistes et
+  sentiers, un peu plus long)* et **Rues** *(moins de chemins, plus de rues et de petites
+  routes ; calculée seulement si vous la choisissez)*. Pour chacune : distance, D+, kilomètres **repassés** et
   kilomètres par type de voie ; les écarts de Chemins avec Direct sont marqués **mieux**
   ou **moins bien**. **« Ajuster »** règle la **force** de Chemins *(0 sans effet, 1 par
   défaut, 3 très fort)* et **« Éviter de repasser »** : ne pas revenir par la même voie
-  quand une autre existe, pour les deux variantes, avec un **poids** *(léger, net, fort :
+  quand une autre existe, pour toutes les variantes, avec un **poids** *(léger, net, fort :
   gros détours)*. Chaque passage est alors tracé à son tour, plus lentement avec
   brouter.de.
 - Dans le même panneau, **« Points de passage »** : « Poser un point » est actif dès
@@ -76,9 +77,9 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
   voulue, ou tirez le tracé jusqu'à elle** *(par une poignée ou par le tracé lui-même)* : un
   point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus ;
   cliquez un point pour le retirer. Les points sont **numérotés** dans l'ordre du
-  parcours. Les deux variantes passent par vos points : la
-  variante choisie suit tout de suite ; l'autre se met à jour en arrière-plan avec BRouter
-  de ce PC, ou affiche **« Pas à jour »** avec brouter.de *(bouton « Recalculer »)*.
+  parcours. Toutes les variantes passent par vos points : la
+  variante choisie suit tout de suite ; les autres se mettent à jour en arrière-plan avec
+  BRouter de ce PC, ou affichent **« Pas à jour »** avec brouter.de *(bouton « Recalculer »)*.
   **« Voies »** montre toutes les voies autour, **« Calque »** ajoute une trace GPX en fond, et
   la liste des passages dit quels points chacun porte *(× pour les retirer)*.
 - La liste donne aussi la **longueur** de chaque passage et son **rapport au vol d'oiseau**
@@ -88,7 +89,7 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
   **suit** *(à 30 m près)*, et la carte surligne en orange les morceaux qui s'en écartent : là,
   rien ne prouve que le chemin existe.
 - Choisissez une variante *(cliquez sa carte)*, puis **« Enregistrer avec Direct /
-  Chemins »** : tracé, variante et points sont enregistrés ensemble. **« Annuler »** ne
+  Chemins / Rues »** : tracé, variante et points sont enregistrés ensemble. **« Annuler »** ne
   change rien.
 - Résultat : **« Itinéraire tracé »**, la **distance réelle**, et une ligne qui rappelle
   la variante et le moteur : **BRouter de ce PC** s'il tourne sur votre ordinateur, sinon
@@ -97,7 +98,7 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
 *C'est « Enregistrer avec … » qui enregistre le circuit avec son tracé et ses points de passage.*
 
 ### 5 · Ajuster le tracé
-- **« Itinéraire »** : rouvre le panneau. Les deux variantes sont **recalculées**, en
+- **« Itinéraire »** : rouvre le panneau. Les variantes sont **recalculées**, en
   passant par vos points de passage ; une ligne **« Enregistré : »** rappelle la variante,
   la force, les points et la distance. Tant que vous ne changez rien, le bouton dit
   **« Rien à enregistrer »** et le tracé enregistré reste tel quel *(« Fermer » referme
@@ -108,8 +109,8 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
   le chemin voulu)*. Les points sont **enregistrés avec le circuit** ; publiés avec un
   circuit officiel *(avec sa variante)*, ils se retrouvent sur vos autres appareils.
 - **Drapeaux d'accès** *(là où le tracé rejoint un lieu)* : panneau ouvert, ils se
-  glissent. Déplacer un drapeau recalcule les deux passages qui touchent ce lieu, pour les
-  deux variantes. « Enregistrer avec … » garde sa nouvelle place ; « Annuler » le remet où
+  glissent. Déplacer un drapeau recalcule les deux passages qui touchent ce lieu, pour toutes
+  les variantes. « Enregistrer avec … » garde sa nouvelle place ; « Annuler » le remet où
   il était.
 - **« Annuler »** après avoir posé, déplacé ou retiré des points, ou glissé un drapeau :
   Heripia demande confirmation avant de les abandonner. Changer seulement de variante ou de
@@ -155,8 +156,8 @@ changement → ré-attachés à chaque rendu).
 **« ? » Tracer** — sur le hint « BRouter suit les chemins piétons… »
 > **Tracer l'itinéraire** — BRouter calcule un chemin qui **suit les voies piétonnes**
 > (rues, sentiers). Il remplace le trait **« à vol d'oiseau »** (la ligne droite entre vos
-> lieux) par une **trace réellement marchable**, et donne la **vraie distance**. Deux
-> variantes vous sont proposées, **Direct** et **Chemins** : vous retenez celle qui convient.
+> lieux) par une **trace réellement marchable**, et donne la **vraie distance**. Trois
+> variantes vous sont proposées, **Direct**, **Chemins** et **Rues** : vous retenez celle qui convient.
 
 **« ? » Calques** — sur l'en-tête « Calque(s) de référence »
 > **Calques de référence** — Des traces GPX (Wikiloc, GPS…) affichées **en fond**, comme
@@ -215,14 +216,14 @@ de passage » · « Calcul en cours · passage N sur N » · « Mise à jour… 
 points » / « Pas à jour » / « Recalculer Direct » · « Points de passage » / « Poser un point » /
 « Voies » / « Calque » / « aucun » / « point N » / « points N à M » · points numérotés sur la carte ·
 « X km » + « ×R » (orange si forcé) par passage · « Suit « nom » / les calques à N % » · morceaux hors calque surlignés · « BRouter de ce PC ne répond pas : chaque point
-ne recalcule que la variante choisie. Les écarts reviennent quand l'autre est recalculée. » ·
+ne recalcule que la variante choisie. Les écarts reviennent quand vous recalculez Direct. » ·
 Distance / D+ / Repassé · Route / Rue / Piste / Sentier (+ « Non classé » au-delà de 100 m) ·
 « Écarts avec Direct : mieux / moins bien » · « Ajuster » / « Force de Chemins » / « Éviter de
 repasser » / « Poids » (Léger 5 · Net 100 · Fort 1000) / « Plus lent avec brouter.de : chaque
 passage est demandé à part. » · « Calculé par
 BRouter de ce PC » ou « brouter.de · BRouter de ce PC indisponible, repris dès son lancement » · « Réessayer » · « Annuler » ·
-« Enregistrer avec Direct / Chemins » · rouvert sur un circuit tracé : « Enregistré : » (variante · force · N points · km), « Rien à enregistrer » / « Fermer » tant que rien n'a changé · « Abandonner les changements ? » (points ou drapeaux touchés). Carte d'état pendant la comparaison : « Itinéraire en
-cours » / « 2 variantes » / « Posez vos points, comparez, puis enregistrez. »
+« Enregistrer avec Direct / Chemins / Rues » · « moins de chemins · à calculer » (Rues) · rouvert sur un circuit tracé : « Enregistré : » (variante · force · N points · km), « Rien à enregistrer » / « Fermer » tant que rien n'a changé · « Abandonner les changements ? » (points ou drapeaux touchés). Carte d'état pendant la comparaison : « Itinéraire en
+cours » / « 3 variantes » / « Posez vos points, comparez, puis enregistrez. »
 
 **Sous les étapes** (`#btn-clear-circuit`, libellé `circuit-view.js`) : « Ne plus créer de
 circuit » (0 lieu) / « Supprimer ce brouillon » / « Abandonner les changements » / « Fermer ce
