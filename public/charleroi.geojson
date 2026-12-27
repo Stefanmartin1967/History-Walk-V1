@@ -343,11 +343,21 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
-        "Catégorie": "Église",
+        "Nom du site FR": "Calvaire (Trazegnies)",
+        "Catégorie": "Chapelle",
         "osm_ref": "node/3659503893",
-        "candidate": true,
         "HW_ID": "HW-01M616BMZPJSN8WDT9KR2NKZD1",
+        "description": "Calvaire de Trazegnies, à côté de l'église Saint-Martin.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, il fut érigé à la fin du 19ᵉ siècle pour recevoir les restes des derniers marquis de Trazegnies, que l'on ne pouvait plus enterrer dans l'église. Alexandre Gillion de Trazegnies, dernier marquis à avoir résidé au château, y est inhumé. Une pierre tombale, au pied du calvaire, ferme l'accès au caveau de la famille.\nSelon Wikipédia, il est classé depuis le 13 juin 1944 avec l'église, la cure, le porche d'entrée et l'ancien cimetière.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Roger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nWikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Courcelles"
       }
     },
@@ -50445,6 +50455,41 @@
           50.4340747
         ],
         "Zone": "Farciennes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.329569,
+          50.469686
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Église Saint-Martin (Trazegnies)",
+        "Catégorie": "Église",
+        "Sous-type": "Catholique",
+        "Accès": "Extérieur seulement",
+        "description": "Église de Trazegnies, sur un promontoire, à proximité d'un presbytère de 1757.\nSelon Wikipédia, l'édifice date du 16ᵉ siècle et a été remanié plusieurs fois ; sa tour a été construite en 1849. Il est classé depuis le 13 juin 1944 avec la cure, le porche d'entrée, le calvaire et l'ancien cimetière.\nL'église abrite des monuments funéraires des seigneurs de Trazegnies : celui de Jean III, chevalier de la Toison d'or, et de son épouse Isabeau de Werchin, où un squelette est sculpté sous les gisants ; et celui du marquis Gillion-Othon et de Jacqueline de Lalaing, attribué au sculpteur malinois Lucas Fayd'herbe.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, le cimetière qui l'entourait a été désaffecté vers 1890 ; quelques pierres tombales sont encastrées dans le mur extérieur de l'église.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies\nRoger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nRoger Brunet, « L'église de Trazegnies et ses gisants » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4782282.html\nRoger Brunet, « Le mausolée de Gillion-Othon » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4783486.html",
+        "osm_ref": "way/361371604",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-27",
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MAV5P3GT5BZDQ2F796M43VYY",
+        "accessPoint": [
+          4.3295392,
+          50.4695668
+        ],
+        "Zone": "Courcelles"
       }
     }
   ]
