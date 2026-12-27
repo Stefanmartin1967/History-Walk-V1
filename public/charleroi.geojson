@@ -378,11 +378,27 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument aux morts (Trazegnies)",
         "Catégorie": "Monument",
         "osm_ref": "node/3710786801",
-        "candidate": true,
         "HW_ID": "HW-01M616BN04AKDMMS18SX8S5EXN",
+        "Sous-type": "Aux morts",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument aux morts de Trazegnies, sur la place Larsimont, devant la bibliothèque communale et près de l'ancienne maison communale.\nSelon Wikipédia, il est l'œuvre du sculpteur Marcel Wolfers et fut inauguré le 28 septembre 1924.\nDes plaques portent les noms des victimes de la guerre 1914-1918 ; deux autres, datées de 1940 et de 1945, ceux de la Seconde Guerre mondiale.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies\nPlaques du monument, relevées sur place le 27 décembre 2026",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BN04AKDMMS18SX8S5EXN_1798387587420.jpg"
+        ],
         "Zone": "Courcelles"
       }
     },
