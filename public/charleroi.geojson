@@ -351,10 +351,10 @@
         "Catégorie": "Chapelle",
         "osm_ref": "node/3659503893",
         "HW_ID": "HW-01M616BMZPJSN8WDT9KR2NKZD1",
-        "description": "Calvaire de Trazegnies, à côté de l'église Saint-Martin.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, il fut érigé à la fin du 19ᵉ siècle pour recevoir les restes des derniers marquis de Trazegnies, que l'on ne pouvait plus enterrer dans l'église. Alexandre Gillion de Trazegnies, dernier marquis à avoir résidé au château, y est inhumé. Une pierre tombale, au pied du calvaire, ferme l'accès au caveau de la famille.\nSelon Wikipédia, il est classé depuis le 13 juin 1944 avec l'église, la cure, le porche d'entrée et l'ancien cimetière.",
+        "description": "Calvaire de Trazegnies, à côté de l'église Saint-Martin.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, il fut érigé à la fin du 19ᵉ siècle pour recevoir les restes des derniers marquis de Trazegnies, que l'on ne pouvait plus enterrer dans l'église. Alexandre Gillion de Trazegnies, dernier marquis à avoir résidé au château, y est inhumé.\nAu pied du calvaire, une pierre tombale ferme l'accès au caveau. Elle porte l'inscription « Sépulture de la famille de Trazegnies ».\nSelon Wikipédia, il est classé depuis le 13 juin 1944 avec l'église, la cure, le porche d'entrée et l'ancien cimetière.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Roger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nWikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies",
+        "Source": "Inscription du calvaire, relevée sur place le 27 décembre 2026\nRoger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nWikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -362,7 +362,10 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BMZPJSN8WDT9KR2NKZD1_1798382728993.jpg"
+        ]
       }
     },
     {
