@@ -282,7 +282,7 @@
     "name": "Boucle autour d'Église Saint-Martin (Trazegnies)",
     "file": "charleroi/Boucle autour d'Église Saint-Martin (Trazegnies).gpx",
     "description": "",
-    "distance": "2.7 km",
+    "distance": "3.4 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Courcelles",
@@ -291,14 +291,14 @@
       "HW-01M616BMZPJSN8WDT9KR2NKZD1",
       "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
       "HW-01M616BN2DT65803Z6W14PZY9R",
-      "HW-01M616BQK0Q8AC5F12R8FCREQ0",
       "HW-01MAW4744KVNCDQ6TBCX4JERFW",
       "HW-01M616BN04AKDMMS18SX8S5EXN",
+      "HW-01M616BQK0Q8AC5F12R8FCREQ0",
       "HW-01MAV5P3GT5BZDQ2F796M43VYY"
     ],
-    "trackHash": "124-1ed79f37",
-    "stepsHash": "8-809e08b6",
-    "ascend": 16,
+    "trackHash": "136-66d54b58",
+    "stepsHash": "8-b9414126",
+    "ascend": 13,
     "routing": {
       "variant": "chemins",
       "force": 3
@@ -309,9 +309,9 @@
         "HW-01M616BMZPJSN8WDT9KR2NKZD1",
         "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
         "HW-01M616BN2DT65803Z6W14PZY9R",
-        "HW-01M616BQK0Q8AC5F12R8FCREQ0",
         "HW-01MAW4744KVNCDQ6TBCX4JERFW",
         "HW-01M616BN04AKDMMS18SX8S5EXN",
+        "HW-01M616BQK0Q8AC5F12R8FCREQ0",
         "HW-01MAV5P3GT5BZDQ2F796M43VYY"
       ],
       "passages": {
@@ -323,16 +323,32 @@
           [
             50.472093,
             4.329822
-          ],
-          [
-            50.472511,
-            4.334349
           ]
         ],
-        "HW-01M616BN2DT65803Z6W14PZY9R>HW-01M616BQK0Q8AC5F12R8FCREQ0#0": [
+        "HW-01M616BN2DT65803Z6W14PZY9R>HW-01MAW4744KVNCDQ6TBCX4JERFW#0": [
           [
-            50.473174,
-            4.333731
+            50.472364,
+            4.332507
+          ],
+          [
+            50.470072,
+            4.331831
+          ],
+          [
+            50.470228,
+            4.33327
+          ],
+          [
+            50.470589,
+            4.334997
+          ],
+          [
+            50.469476,
+            4.337486
+          ],
+          [
+            50.466588,
+            4.334246
           ]
         ]
       }
