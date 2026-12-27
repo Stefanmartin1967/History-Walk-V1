@@ -117,6 +117,7 @@ export async function addWalkNote(note) {
     if (!canSend()) return 'local';
     if (isOffline()) return 'pending';
     const sent = await sendOne(note);
+    if (sent) eventBus.emit('walknotes:changed'); // plus rien n'attend : la pastille de « Note »
     return sent ? 'sent' : 'pending';
 }
 

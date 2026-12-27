@@ -6,6 +6,9 @@
 
 ---
 
+- LE CHIFFRE SUR « NOTE » S'EN VA QUAND LA NOTE EST PARTIE, SUR TÉLÉPHONE (v3.7.666). Vu sur une capture de Stefan, 27/12/2026.
+  - Il compte les notes qui attendent le réseau, mais restait à 1 après un envoi réussi : seule la création était annoncée, pas l'envoi.
+
 - LE DÉTOUR SE SUIT, SUR TÉLÉPHONE (v3.7.665). Suite de « Passage bloqué », validée par Stefan, 27/12/2026.
   - « Suivre le détour », ou simplement marcher dessus : l'alarme se tait et ne sonne que si on le quitte (« Hors du détour »). Le tableau dit ce qu'il reste jusqu'au lieu visé, au lieu de ramener vers le passage bloqué.
   - Le circuit rejoint après l'obstacle, ou le lieu visé atteint, le suivi normal reprend de là (« De retour sur le circuit »). Traverser le circuit ne suffit pas.

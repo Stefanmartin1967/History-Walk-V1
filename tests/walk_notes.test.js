@@ -84,6 +84,14 @@ describe('addWalkNote', () => {
         expect(await wn.pendingWalkNotes()).toBe(1);
     });
 
+    it('une fois envoyée, l\'annonce : la pastille de « Note » s\'en va (27/12/2026)', async () => {
+        const seen = [];
+        h.emit = vi.fn((evt) => { if (evt === 'walknotes:changed') seen.push(wn.pendingWalkNotes()); });
+        await wn.addWalkNote(note());
+        expect((await Promise.all(seen)).at(-1)).toBe(0);
+        expect(seen).toHaveLength(2);
+    });
+
     it('envoi raté : gardée, en attente', async () => {
         h.write = vi.fn(async () => { throw Object.assign(new Error('réseau'), { status: 0 }); });
         expect(await wn.addWalkNote(note())).toBe('pending');
