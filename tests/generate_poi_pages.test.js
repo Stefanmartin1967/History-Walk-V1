@@ -3,17 +3,14 @@
 // au build (npm run build → postbuild).
 import { describe, it, expect } from 'vitest';
 import {
-    slugify,
     escapeHtml,
-    isEligible,
-    assignSlugs,
     metaDescription,
     getLatLng,
     sourcesHtml,
     renderPoiPage,
     renderSitemap,
-    MIN_DESCRIPTION_CHARS,
 } from '../scripts/generate-poi-pages.mjs';
+import { slugify, isEligible, assignSlugs, MIN_DESCRIPTION_CHARS } from '../src/poi-page.mjs';
 
 const makeFeature = (props = {}, coords = [10.88, 33.87825]) => ({
     type: 'Feature',
@@ -169,7 +166,7 @@ describe('renderPoiPage', () => {
     it('canonical + CTA deep-link + JSON-LD TouristAttraction valide', () => {
         const html = render();
         expect(html).toContain('https://heripia.com/lieux/djerba/mosquee-sidi-zekri/');
-        expect(html).toContain('href="/?poi=HW-01TEST"');
+        expect(html).toContain('&amp;poi=HW-01TEST"');
         const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
         expect(jsonLd['@type']).toBe('TouristAttraction');
         expect(jsonLd.geo.latitude).toBe(33.87825);

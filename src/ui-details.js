@@ -7,6 +7,7 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import { showToast } from './toast.js';
 import { buildDetailsPanelHtml as buildHTML, heroPhotoCountHtml } from './templates.js';
 import { copyCoordsForMap } from './copy-coords.js';
+import { sharePlace } from './share-place.js';
 import { sanitizeHTML, openPoiOnMap, commonsCategoryUrl, getPoiProp, getDerivedZone } from './utils.js';
 import { openPhotoGrid, downloadAllPhotos } from './ui-photo-grid.js';
 import { showConfirm } from './modal.js';
@@ -657,6 +658,10 @@ function setupDetailsEventListeners(poiId) {
              });
         });
     }
+
+    document.getElementById('btn-share-place')?.addEventListener('click', () => {
+        sharePlace(state.loadedFeatures.find(f => getPoiId(f) === poiId));
+    });
 
     // --- « Photos Commons » (admin, menu ⋮) — grisé sans catégorie (aria-disabled,
     // intercepté par setupKebab avant d'arriver ici). ---

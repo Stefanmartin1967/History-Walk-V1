@@ -31,10 +31,10 @@ import { pathToFileURL } from 'node:url';
 import { parseSources } from '../src/source-format.mjs';
 import { renderDescriptionHtml } from '../src/description-format.mjs';
 import { osmObjectUrl } from '../src/osm-ref.mjs';
+import { assignSlugs, isEligible, MIN_DESCRIPTION_CHARS } from '../src/poi-page.mjs';
 
 export const PRELAUNCH = true;
 export const SITE_ORIGIN = 'https://heripia.com';
-export const MIN_DESCRIPTION_CHARS = 80;
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PUBLIC_DIR = join(ROOT, 'public');
@@ -49,47 +49,6 @@ export function escapeHtml(s) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-}
-
-/** kebab-case sans diacritiques. Repli sur le HW_ID si le nom ne produit rien
- *  (nom 100 % arabe par ex.) — une URL vide n'est pas une URL. */
-export function slugify(name, fallback = '') {
-    const slug = String(name ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    return slug || String(fallback).toLowerCase();
-}
-
-/** Éligibilité SEO : une vraie description (pas de thin content), ET
- *  explicitement publiée (`descriptionPublic`, défaut OFF — cf. richEditor.js
- *  / templates.js). Sans ce flag, c'est un brouillon de travail, pas indexable.
- *  Jamais pour un lieu « Caché aux visiteurs » (`introuvableCarte`) : l'app
- *  le masque au visiteur (carte et recherche, cf. isHiddenUnconfirmed dans
- *  src/data.js), une page publique le lui montrerait quand même. */
-export function isEligible(feature) {
-    if (feature?.properties?.introuvableCarte) return false;
-    if (!feature?.properties?.descriptionPublic) return false;
-    const desc = (feature?.properties?.description || '').trim();
-    return desc.length >= MIN_DESCRIPTION_CHARS;
-}
-
-/** Slugs uniques pour une liste de features (suffixe -2, -3… en cas de
- *  collision de noms). Retourne Map<HW_ID, slug>. */
-export function assignSlugs(features) {
-    const used = new Set();
-    const map = new Map();
-    for (const f of features) {
-        const hwId = f.properties.HW_ID;
-        const base = slugify(f.properties['Nom du site FR'], hwId);
-        let slug = base;
-        for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
-        used.add(slug);
-        map.set(hwId, slug);
-    }
-    return map;
 }
 
 /** Meta description : 1 ligne, coupée au mot, ~155 caractères. */
@@ -244,7 +203,7 @@ ${prelaunch ? '  <meta name="robots" content="noindex, nofollow">\n' : ''}  <tit
 ${nameAr ? `    <p class="name-ar" dir="rtl" lang="ar">${escapeHtml(nameAr)}</p>\n` : ''}${photo ? `    <img class="photo" src="${escapeHtml(photoSrc)}" alt="${escapeHtml(name)}" loading="lazy">\n` : ''}    <div class="desc">
       ${descHtml}
     </div>
-${infos.length ? `    <dl>\n${infos.map(([k, v]) => `      <dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('\n')}\n    </dl>\n` : ''}    <a class="cta" href="/?poi=${encodeURIComponent(p.HW_ID)}">Voir sur la carte Heripia</a>
+${infos.length ? `    <dl>\n${infos.map(([k, v]) => `      <dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('\n')}\n    </dl>\n` : ''}    <a class="cta" href="/?map=${encodeURIComponent(mapId)}&amp;poi=${encodeURIComponent(p.HW_ID)}">Voir sur la carte Heripia</a>
 ${osmUrl ? `    <a class="osm-link" href="${escapeHtml(osmUrl)}" rel="nofollow noopener" target="_blank">Voir sur OpenStreetMap</a>\n` : ''}${sourceBlock}  </main>
   <footer>© Stefan Martin, Heripia. Textes et photos : <a href="/conditions.html">tous droits réservés</a>, sauf mention contraire. Données des lieux : en partie © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL).</footer>
 </body>
@@ -259,6 +218,14 @@ export function renderSitemap(entries) {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+/** Lien partagé depuis la fiche (src/share-place.js), lieu renommé depuis :
+ *  l'identifiant, après le #, ouvre le bon lieu dans l'appli. */
+const RENAMED_PLACE_JS = `(function () {
+  var dest = location.pathname.match(/^\\/lieux\\/([a-z0-9-]+)\\//);
+  var id = location.hash.slice(1);
+  if (dest && /^HW-[A-Za-z0-9-]+$/.test(id)) location.replace('/?map=' + dest[1] + '&poi=' + id);
+})();`;
+
 export function render404() {
     return `<!doctype html>
 <html lang="fr">
@@ -267,6 +234,7 @@ export function render404() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Page introuvable | Heripia</title>
+  <script>${RENAMED_PLACE_JS}</script>
   <style>${PAGE_CSS}</style>
 </head>
 <body>
