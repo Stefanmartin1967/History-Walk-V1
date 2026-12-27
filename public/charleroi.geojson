@@ -50536,10 +50536,10 @@
         "Catégorie": "Église",
         "Sous-type": "Catholique",
         "Accès": "Extérieur seulement",
-        "description": "Église de Trazegnies, sur un promontoire, à proximité d'un presbytère de 1757.\nSelon Wikipédia, l'édifice date du 16ᵉ siècle et a été remanié plusieurs fois ; sa tour a été construite en 1849. Il est classé depuis le 13 juin 1944 avec la cure, le porche d'entrée, le calvaire et l'ancien cimetière.\nL'église abrite des monuments funéraires des seigneurs de Trazegnies : celui de Jean III, chevalier de la Toison d'or, et de son épouse Isabeau de Werchin, où un squelette est sculpté sous les gisants ; et celui du marquis Gillion-Othon et de Jacqueline de Lalaing, attribué au sculpteur malinois Lucas Fayd'herbe.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, le cimetière qui l'entourait a été désaffecté vers 1890 ; quelques pierres tombales sont encastrées dans le mur extérieur de l'église.",
+        "description": "Église de Trazegnies, sur un promontoire, à proximité d'un presbytère de 1757.\nSelon le panneau d'information placé près de l'église, une chapelle romane se trouvait probablement déjà à cet endroit. L'église gothique qui l'a remplacée aurait été construite vers 1512.\nSelon Wikipédia, l'édifice a été remanié plusieurs fois ; sa tour a été construite en 1849. Il est classé depuis le 13 juin 1944 avec la cure, le porche d'entrée, le calvaire et l'ancien cimetière.\nL'église abrite des monuments funéraires des seigneurs de Trazegnies : celui de Jean III, chevalier de la Toison d'or, et de son épouse Isabeau de Werchin, où un squelette est sculpté sous les gisants ; et celui du marquis Gillion-Othon et de Jacqueline de Lalaing, attribué au sculpteur malinois Lucas Fayd'herbe.\nSelon Roger Brunet, auteur d'un blog sur l'histoire de Trazegnies, le cimetière qui l'entourait a été désaffecté vers 1890 ; quelques pierres tombales sont encastrées dans le mur extérieur de l'église.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies\nRoger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nRoger Brunet, « L'église de Trazegnies et ses gisants » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4782282.html\nRoger Brunet, « Le mausolée de Gillion-Othon » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4783486.html",
+        "Source": "Panneau d'information de l'église, relevé sur place le 27 décembre 2026\nWikipédia, « Église Saint-Martin de Trazegnies » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Martin_de_Trazegnies\nRoger Brunet, « Le site Eglise Saint Martin » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4770623.html\nRoger Brunet, « L'église de Trazegnies et ses gisants » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4782282.html\nRoger Brunet, « Le mausolée de Gillion-Othon » | https://trazegniesetsessiteshistoriques.over-blog.net/article-4783486.html",
         "osm_ref": "way/361371604",
         "verified": true,
         "introuvableCarte": false,
@@ -50554,7 +50554,12 @@
           4.3295392,
           50.4695668
         ],
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAV5P3GT5BZDQ2F796M43VYY_1798382459637.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAV5P3GT5BZDQ2F796M43VYY_1798382461253.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAV5P3GT5BZDQ2F796M43VYY_1798382463374.jpg"
+        ]
       }
     }
   ]
