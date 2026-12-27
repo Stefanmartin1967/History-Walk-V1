@@ -902,6 +902,19 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     stroke-dasharray: 2 7;
     stroke-linecap: round;
 }
+/* La carte dans le sens de la marche (map-turn.js) : tout tourne, les numéros
+   restent droits. Les flèches du tracé tournent avec lui. */
+.mmap-turning,
+.mmap-turning .mmap-cs-mk > span {
+    transition: rotate 0.5s ease-in-out;
+}
+.mmap-turning { rotate: var(--mmap-turn, 0deg); }
+.mmap-turning .mmap-cs-mk > span { rotate: calc(-1 * var(--mmap-turn, 0deg)); }
+@media (prefers-reduced-motion: reduce) {
+    .mmap-turning,
+    .mmap-turning .mmap-cs-mk > span { transition: none; }
+}
+
 /* Les lieux numérotés ; rond vert pour un lieu visité (step-number.js). */
 .leaflet-marker-icon.mmap-cs-mk {
     box-sizing: border-box;

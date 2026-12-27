@@ -342,6 +342,23 @@ vi.mock('../src/geo-permission.js', () => ({
     inAppGeoSentence: () => h.inAppSentence,
 }));
 // Le rythme de l'alarme, le vrai ; le son, factice.
+// La carte qui tourne : son pivot et son cap, sans Leaflet (essayée en aperçu).
+vi.mock('../src/map-turn.js', () => ({
+    createMapTurn: () => {
+        const t = {
+            pivot: null,
+            deg: null,
+            get turned() { return !!t.pivot; },
+            pivotAt: (at) => { t.pivot = at; },
+            to: (d) => { t.deg = d; },
+            north: () => { t.pivot = null; t.deg = null; },
+            toContainer: (p) => ({ x: p[0], y: p[1] }),
+            remove: vi.fn(),
+        };
+        h.turn = t;
+        return t;
+    },
+}));
 vi.mock('../src/off-track-alarm.js', async (importOriginal) => ({
     ...(await importOriginal()),
     playAlarm: h.playAlarm,
@@ -2445,6 +2462,61 @@ describe('le suivi sur la même carte (PR 5)', () => {
         fix({ latitude: 33.770, longitude: 10.870 });
         expect(h.panTo).not.toHaveBeenCalled();
         expect(h.fitBounds).not.toHaveBeenCalled();
+    });
+
+    describe('la carte dans le sens de la marche (27/12/2026)', () => {
+        const FURTHER = { latitude: 33.774, longitude: 10.874 };
+        beforeEach(() => localStorage.removeItem('hw_follow_ahead'));
+        afterEach(() => localStorage.removeItem('hw_follow_ahead'));
+
+        async function walkTurned() {
+            await startFollowing();
+            fix(NEAR_START);
+            fix(ON_TRACE);
+            posBtn().click();
+        }
+
+        it('nord en haut d\'office ; l\'icône passe d\'une position à l\'autre', async () => {
+            await startFollowing();
+            fix(NEAR_START);
+            fix(ON_TRACE);
+            expect(h.turn.turned).toBe(false);
+            expect(posBtn().getAttribute('aria-label')).toContain('Nord en haut.');
+            posBtn().click();
+            expect(h.turn.deg).toBeGreaterThan(200); // le tracé va vers le sud-ouest
+            expect(h.turn.deg).toBeLessThan(230);
+            expect(posBtn().getAttribute('aria-label')).toContain('Carte dans le sens de la marche.');
+            posBtn().click();
+            expect(h.turn.turned).toBe(false);
+            expect(posBtn().classList.contains('is-on')).toBe(true);
+        });
+
+        it('le choix reste au suivi suivant ; en allant au départ, la carte ne tourne pas', async () => {
+            localStorage.setItem('hw_follow_ahead', '1');
+            await startFollowing();
+            fix(ON_TRACE); // loin du départ : pas commencé
+            expect(h.turn.turned).toBe(false);
+            fix(NEAR_START);
+            fix(FURTHER);
+            expect(h.turn.turned).toBe(true);
+        });
+
+        it('déplacée au doigt : le nord revient quand il se lève, un appui la tourne de nouveau', async () => {
+            await walkTurned();
+            vi.useFakeTimers();
+            h.mapHandlers.dragstart();
+            expect(h.turn.turned).toBe(true);
+            h.panTo.mockClear();
+            fix(FURTHER); // le doigt tient la carte
+            expect(h.panTo).not.toHaveBeenCalled();
+            h.mapHandlers.dragend();
+            vi.advanceTimersByTime(100);
+            vi.useRealTimers();
+            expect(h.turn.turned).toBe(false);
+            expect(posBtn().classList.contains('is-free')).toBe(true);
+            posBtn().click();
+            expect(h.turn.turned).toBe(true);
+        });
     });
 
     describe('à l\'approche d\'un lieu (27/12/2026)', () => {

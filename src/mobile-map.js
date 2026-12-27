@@ -121,6 +121,7 @@ import L from 'leaflet';
 import {
     map, initMap, createHistoryWalkIcon,
     setBaseLayer, getBaseLayerName, baseLayerThumbUrl,
+    trackRenderer,
 } from './map.js';
 import { state, getActiveDestinationName, setActiveFilters, MAX_CIRCUIT_POINTS } from './state.js';
 import { eventBus } from './events.js';
@@ -180,6 +181,8 @@ import { isOffline } from './network-status.js';
 import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
 import { createApproach, buzzApproach } from './place-approach.js';
+import { createWalkCourse } from './walk-course.js';
+import { createMapTurn } from './map-turn.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
     mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock,
@@ -204,6 +207,9 @@ const POS_LOOK = {
     off: { icon: 'locate', label: 'Afficher ma position' },
     on: { icon: 'locate-fixed', label: 'Couper ma position' },
     free: { icon: 'locate-fixed', label: 'Aller à ma position' },
+    // Pendant le suivi, elle ne coupe pas la position : elle passe d'une à l'autre.
+    north: { icon: 'locate-fixed', label: 'Nord en haut. Tourner la carte dans le sens de la marche' },
+    ahead: { icon: 'navigation-2', label: 'Carte dans le sens de la marche. Remettre le nord en haut' },
 };
 
 let _active = false;
@@ -220,6 +226,8 @@ let _resume = false;       // 'fiche' | 'view' : une fiche, ou le Menu, posés s
 let _rewinding = false;    // ce Back est demandé (goHomeMap), la carte revient
 let _afterResume = null;   // la suite, une fois la carte revenue : 'filters', 'note', { circuit }, { place }
 let _sheetCtx = null;      // l'aperçu ouvert : { kind: 'place'|'step', feature, index }
+let _fwTurn = null;        // la carte qui tourne, pendant le suivi (map-turn.js)
+let _turnDrag = false;     // la carte tournée suit un doigt
 let _sheetAuto = false;    // il s'est ouvert tout seul, à l'approche du lieu : sans entrée d'historique
 let _sheetBack = null;     // la fiche ouverte depuis l'aperçu : { base, poiId, ctx } (PR 6)
 let _readLatLng = null;    // la position lue une fois, sans rien demander (déjà autorisée)
@@ -501,8 +509,13 @@ export function openMobileMap(opts = {}) {
     map.on('resize', _onResize);
     // Un geste sur la carte la libère de la position (planche 09). Les
     // déplacements faits par le code ne déclenchent pas 'dragstart'.
-    _dragHandler = () => { if (_posState === 'on') setPosState('free'); };
+    _dragHandler = () => {
+        // Tournée, elle suit le doigt ; le nord revient quand il se lève.
+        if (_fwTurn?.turned) _turnDrag = true;
+        else if (_posState === 'on') setPosState('free');
+    };
     map.on('dragstart', _dragHandler);
+    map.on('dragend', onTurnDragEnd);
     bindAttribution();
 
     if (opts.home) replaceMobileLevel('carte');
@@ -524,6 +537,7 @@ export function openMobileMap(opts = {}) {
         map.invalidateSize();
         // Les hauteurs du tiroir se mesurent sur l'écran, maintenant à sa taille.
         resetSheetHeight();
+        if (_fw && _fwRun?.turned) resumeTurned();
         if (!opts.resume && !opts.framed) fitDestination();
         refreshLayerThumb();
         refreshHere();
@@ -719,6 +733,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false, keepVoice = f
 
     if (map) {
         if (_dragHandler) map.off('dragstart', _dragHandler);
+        map.off('dragend', onTurnDragEnd);
         if (_onMoveEnd) map.off('moveend', _onMoveEnd);
         if (_onResize) map.off('resize', _onResize);
         map.getContainer().style.removeProperty('--mmap-covered');
@@ -955,6 +970,12 @@ function revealAboveSheet(feature) {
     const dock = _overlay.querySelector('.mmap-dock');
     const covered = (sheet?.offsetHeight || 0) + (dock?.offsetHeight || 0);
     const zoom = map.getZoom();
+    if (_fwTurn?.turned) {
+        const size = map.getSize();
+        const at = _fwTurn.toContainer([size.x / 2, (size.y - covered) / 2]);
+        map.panTo(centerPutting([c[1], c[0]], at, zoom), { animate: true, duration: 0.4 });
+        return;
+    }
     const center = map.unproject(map.project(L.latLng(c[1], c[0]), zoom).add([0, covered / 2]), zoom);
     map.panTo(center, { animate: true, duration: 0.4 });
 }
@@ -1376,6 +1397,7 @@ function followCircuit() {
         tracker: track ? createWalkTracker(track, places, { guideToStart: true }) : null,
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
+        course: createWalkCourse(), // le sens de la marche, pour la carte qui tourne
         hadFix: false,  // une position est arrivée depuis le début du suivi
         // Le lieu dont on approche : son aperçu s'ouvre (place-approach.js).
         approach: track ? createApproach(steps.map((f, i) => {
@@ -1419,6 +1441,7 @@ function showFollow() {
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
     _fwDetour = createDetourLine(map);
+    _fwTurn = createMapTurn(map, trackRenderer());
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
     _fwWake.start();
     _fw.setGps('acquiring');
@@ -1430,6 +1453,7 @@ function showFollow() {
     // terrain du 18/12/2026 ; la planche 08 le cachait).
     _overlay.querySelector('#mmap-fw-ctl').appendChild(_overlay.querySelector('#mmap-layer'));
     placeAttribution();
+    setPosState(_posState); // son icône pendant le suivi
 }
 
 // La croix, ou « Arrêter » : le suivi s'arrête sans rien demander, par le
@@ -1471,6 +1495,10 @@ function closeFollowScreen() {
     _fwArrows.remove();
     _fwLine.remove();
     _fwDetour.remove();
+    if (_fwRun) _fwRun.turned = !!_fwTurn.pivot; // rendu au retour d'une fiche
+    _fwTurn.remove();
+    _fwTurn = null;
+    _turnDrag = false;
     _fw = null;
     _fwArrows = null;
     _fwLine = null;
@@ -1512,10 +1540,14 @@ function endFollowRun() {
 function followPosition(ll) {
     const run = _fwRun;
     run.hadFix = true;
+    run.at = ll;
     _fw.setGps('live');
     const wasGuided = !!run.last?.toStart;
     const s = run.tracker ? boardState(run, ll) : null;
     run.last = s;
+    // Sur le tracé, son sens ; ailleurs (détour compris), celui des derniers mètres.
+    const onTrack = s && !s.off && !s.toStart && !run.detour?.following && run.tracker.along != null;
+    run.course.update(ll, onTrack ? { prep: run.tracker.course().prep, along: run.tracker.along } : null);
     _fw.setBoard(s, stepName);
     refreshBlockButton();
     leaveDetourOnceBack();
@@ -1557,6 +1589,7 @@ function followPosition(ll) {
     if (next === 'go') { recenterFollow(); return; }
     // Ouvert tout seul, l'aperçu n'arrête pas la carte : elle suit au-dessus de lui.
     if (_posState !== 'on' || (isPlaceSheetOpen() && !_sheetAuto)) return;
+    if (_turnDrag || map.touchZoom?._zooming) return; // un doigt sur la carte
     if (s?.toStart && !far) {
         // Les deux restent en vue jusqu'au tracé.
         const visible = visibleBounds(currentCover());
@@ -1566,7 +1599,72 @@ function followPosition(ll) {
     // Le tracé rejoint : la carte quitte le cadre du guidage pour la position,
     // au zoom de la marche, comme un suivi qui commence sur le tracé.
     if (wasGuided && s && !s.toStart) { flyToPosition(ll); return; }
+    if (turnMap()) {
+        map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
+        return;
+    }
     if (!followBounds().contains(ll)) map.panTo(centerFor(ll, map.getZoom()), { animate: true, duration: 0.5 });
+}
+
+// ─── LA CARTE DANS LE SENS DE LA MARCHE ───────────────────────────────────────
+// Deux positions, comme Wikiloc (Stefan, 27/12/2026) : nord en haut, ou le sens
+// de la marche en haut (walk-course.js), la position plus bas sur l'écran pour
+// voir devant soi. L'icône de position passe de l'une à l'autre ; le choix reste
+// d'un suivi à l'autre. La carte déplacée au doigt revient nord en haut.
+
+const AHEAD_KEY = 'hw_follow_ahead';
+const AHEAD_SHARE = 0.7;       // la position, à cette hauteur de la partie visible
+const BUTTONS_COVER = 100;     // px, la rangée des boutons en bas
+
+function wantsAhead() {
+    try { return localStorage.getItem(AHEAD_KEY) === '1'; } catch { return false; }
+}
+
+function setWantsAhead(on) {
+    try { localStorage.setItem(AHEAD_KEY, on ? '1' : '0'); } catch { /* stockage fermé */ }
+}
+
+// Pas en allant au départ (la carte cadre la position et lui), ni loin des lieux.
+function canTurn() {
+    return !!_fwTurn && !!_lastLatLng && !_fwRun?.last?.toStart && !isFarFromDestination(_lastLatLng);
+}
+
+// Tourne la carte si elle doit l'être ; dit si elle l'est.
+function turnMap() {
+    if (_posState !== 'on' || !wantsAhead() || !canTurn()) {
+        _fwTurn?.north();
+        return false;
+    }
+    turnAhead();
+    return true;
+}
+
+function turnAhead() {
+    const size = map.getSize();
+    const top = headBottom();
+    const bottom = size.y - currentCover() - BUTTONS_COVER;
+    _fwTurn.pivotAt({ x: size.x / 2, y: top + Math.max(0, bottom - top) * AHEAD_SHARE });
+    if (_fwRun.course.deg != null) _fwTurn.to(_fwRun.course.deg);
+}
+
+// Retour d'une fiche, la carte à sa taille : tournée comme avant, sur la
+// dernière position (la prochaine n'est pas encore arrivée).
+function resumeTurned() {
+    _fwRun.turned = false;
+    turnAhead();
+    const zoom = map.getZoom();
+    map.setView(centerFor(_fwRun.at, zoom), zoom, { animate: false });
+}
+
+// Le doigt se lève. Deux doigts pour zoomer : le premier a pu glisser un peu,
+// la carte reste tournée.
+function onTurnDragEnd() {
+    if (!_turnDrag) return;
+    setTimeout(() => {
+        if (!_turnDrag) return;
+        _turnDrag = false;
+        if (!map.touchZoom?._zooming) setPosState('free');
+    }, 60);
 }
 
 // ─── À L'APPROCHE D'UN LIEU ───────────────────────────────────────────────────
@@ -1855,6 +1953,7 @@ function fitDetour(track) {
 function fitGuide(ll, start) {
     const size = map.getSize();
     if (!size || !(size.y > 0)) return;
+    _fwTurn?.north();
     map.fitBounds(L.latLngBounds([ll, start]), {
         paddingTopLeft: [32, headBottom() + 32],
         paddingBottomRight: [80, currentCover() + 48],
@@ -2700,11 +2799,18 @@ function visibleBounds(cover) {
 function centerFor(ll, zoom) {
     const size = map.getSize();
     if (!size || !(size.y > 0)) return ll;
+    if (_fwTurn?.pivot) return centerPutting(ll, _fwTurn.pivot, zoom);
     const top = headBottom();
     const bottom = size.y - currentCover();
     const shift = Math.round(size.y / 2 - (top + bottom) / 2);
     if (!shift || !(bottom > top)) return ll;
     return map.unproject(map.project(L.latLng(ll[0], ll[1]), zoom).add([0, shift]), zoom);
+}
+
+// Le centre à donner à la carte pour que ce point tombe là, sur l'écran.
+function centerPutting(ll, at, zoom) {
+    const size = map.getSize();
+    return map.unproject(map.project(L.latLng(ll[0], ll[1]), zoom).add([size.x / 2 - at.x, size.y / 2 - at.y]), zoom);
 }
 
 // La carte suit la position quand le point quitte le milieu de la partie visible.
@@ -2840,9 +2946,10 @@ function hideMapToast() {
 
 function setPosState(next) {
     _posState = next;
+    if (next !== 'on') _fwTurn?.north();
     const btn = _overlay && _overlay.querySelector('#mmap-pos');
     if (!btn) return;
-    const look = POS_LOOK[next];
+    const look = POS_LOOK[_fw && next === 'on' ? (wantsAhead() ? 'ahead' : 'north') : next];
     btn.className = `mmap-ctl mmap-pos is-${next}`;
     btn.setAttribute('aria-label', look.label);
     btn.innerHTML = `<i data-lucide="${look.icon}"></i>`;
@@ -2851,6 +2958,8 @@ function setPosState(next) {
 
 function onPosTap() {
     if (_fw) {
+        // Déjà sur la position : l'autre orientation.
+        if (_posState === 'on' && canTurn()) setWantsAhead(!wantsAhead());
         setPosState('on');
         recenterFollow();
         return;
@@ -2885,6 +2994,7 @@ function turnOff() {
 }
 
 function flyToPosition(ll) {
+    if (_fwTurn) turnMap();
     const zoom = Math.max(map.getZoom(), 16);
     map.flyTo(centerFor(ll, zoom), zoom, { animate: true, duration: 0.6 });
 }
