@@ -514,8 +514,8 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale (Cimetière de Trazegnies)",
-        "Catégorie": "Potale",
+        "Nom du site FR": "Calvaire (Cimetière de Trazegnies)",
+        "Catégorie": "Chapelle",
         "osm_ref": "node/3760159512",
         "HW_ID": "HW-01M616BN2DT65803Z6W14PZY9R",
         "description": "Calvaire au bord est du cimetière de Trazegnies.\nSur place, c'est un petit édifice en briques, ouvert à l'avant, qui abrite un Christ en croix.\nJuste à côté se trouve un monument aux victimes de la catastrophe minière du 11 mai 1950.",
@@ -2929,11 +2929,11 @@
         "HW_ID": "HW-01M616BQK0Q8AC5F12R8FCREQ0",
         "Sous-type": "À porte",
         "État": "En activité",
-        "Accès": "Extérieur seulement",
-        "description": "Chapelle de Trazegnies, entre la rue de Gouy et la rue du Onze Novembre 1918.\nSelon Wikipédia, qui cite l'inventaire « Le patrimoine monumental de la Belgique », elle a été construite en 1868 dans un style néo-gothique, à la suite d'une épidémie, et rénovée en 1937.",
+        "Accès": "Intérieur visitable",
+        "description": "Chapelle de Trazegnies, entre la rue de Gouy et la rue du Onze Novembre 1918.\nSelon le panneau d'information placé devant l'entrée, elle fut érigée à la suite d'un vœu fait par les habitants lors de l'épidémie de choléra de 1866. Une cave, sous la chapelle, aurait autrefois servi d'amigo (cachot). Tombée en mauvais état, la chapelle fut restaurée en 1937 par les soins du curé Raoul Thilmans, avec l'aide bénévole des scouts.\nSelon Wikipédia, qui cite l'inventaire « Le patrimoine monumental de la Belgique », elle a été construite en 1868 dans un style néo-gothique.\nLa porte était ouverte lors de la visite.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
+        "Source": "Panneau d'information de la chapelle et observation sur place, le 27 décembre 2026\nWikipédia, « Trazegnies » | https://fr.wikipedia.org/wiki/Trazegnies",
         "maps_ref": "https://maps.app.goo.gl/C2cLdYNYApdfutms8",
         "verified": true,
         "introuvableCarte": false,
@@ -2942,7 +2942,12 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Courcelles"
+        "Zone": "Courcelles",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BQK0Q8AC5F12R8FCREQ0_1798384889860.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BQK0Q8AC5F12R8FCREQ0_1798384891720.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BQK0Q8AC5F12R8FCREQ0_1798384893590.jpg"
+        ]
       }
     },
     {
