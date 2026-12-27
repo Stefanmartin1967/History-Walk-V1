@@ -12,6 +12,7 @@ import { isDescriptionVisible } from './description-visibility.js';
 import { officialBannerHtml } from './official-updates.js';
 import { twinBannerHtml } from './place-twins.js';
 import { publishedPhotos } from './place-photo.js';
+import { placePageUrl } from './share-place.js';
 import { terrainMark, terrainMarkText } from './terrain-mark.js';
 
 export const ICONS = {
@@ -169,9 +170,9 @@ function buildPoiQuickBar() {
         </div>`;
 }
 
-// Popover du kebab — items secondaires : Arabe · Desc. GPX · Position · Supprimer.
+// Popover du kebab — items secondaires : Partager (si le lieu a une page web) · Arabe · Desc. GPX · Position · Supprimer.
 // IDs identiques à l'ancien menu pour réutiliser tous les handlers existants.
-function buildPoiKebabMenu({ hasGpxDesc, hasCommons, isMobile }) {
+function buildPoiKebabMenu({ hasGpxDesc, hasCommons, hasPage, isMobile }) {
     const gpxId  = isMobile ? 'mobile-btn-toggle-gpx-desc' : 'btn-toggle-gpx-desc';
     const positionItem = isMobile
         ? `<button class="poi-pop-item" role="menuitem" id="mobile-move-poi-btn" type="button">
@@ -202,6 +203,9 @@ function buildPoiKebabMenu({ hasGpxDesc, hasCommons, isMobile }) {
 
     return `
         <div class="poi-kebab-pop is-hidden" id="poi-tools-pop" role="menu" aria-label="Outils du lieu">
+            ${hasPage ? `<button class="poi-pop-item" role="menuitem" id="btn-share-place" type="button">
+                <i data-lucide="share-2"></i>Partager le lieu
+            </button>` : ''}
             <button class="poi-pop-item" role="menuitem" id="btn-add-photos" type="button">
                 <i data-lucide="image-up"></i>Ajouter des photos
             </button>
@@ -479,7 +483,7 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     // Mini-barre + popover kebab — communs PC + mobile.
     // Le kebab vit dans la mini-barre sur les deux (cohérence PC/mobile).
     const quickBarHtml = buildPoiQuickBar({ withKebab: true });
-    const kebabPopover = buildPoiKebabMenu({ hasGpxDesc, hasCommons: !!commonsCategoryUrl(allProps.commons_ref), isMobile: mobile });
+    const kebabPopover = buildPoiKebabMenu({ hasGpxDesc, hasCommons: !!commonsCategoryUrl(allProps.commons_ref), hasPage: !!placePageUrl(feature), isMobile: mobile });
 
     // Eyebrow contextuel partagé PC/mobile.
     // zone et category sont escapés ; positionText est du HTML safe (chevrons + index).

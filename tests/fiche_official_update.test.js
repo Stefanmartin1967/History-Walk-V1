@@ -7,6 +7,7 @@ vi.mock('../src/patrimonial-names.js', () => ({ getCurrentPatrimonialLang: vi.fn
 vi.mock('../src/state.js', () => ({
     state: { isAdmin: false, currentMapId: 'djerba', destinations: { maps: {} }, currentCircuit: [], userData: {}, loadedFeatures: [], customFeatures: [] },
     getActiveDestinationCountry: vi.fn(() => 'tn'),
+    getActiveMapId: vi.fn(() => 'djerba'),
 }));
 vi.mock('../src/mobile-state.js', () => ({ isMobileView: vi.fn(() => false) }));
 vi.mock('../src/access-point.js', () => ({ getAccessPointStatus: vi.fn(() => null) }));

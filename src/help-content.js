@@ -1028,6 +1028,9 @@ export const GUIDE_LIRE_LIEU = {
             heading: `6 · Plus d'actions (le menu « kebab »)`,
             html: `<p>Les trois points à droite de la mini-barre ouvrent un menu avec :</p>
                 <ul class="help-list">
+                    <li><strong>Partager le lieu</strong> : envoie un lien vers sa page web, qui
+                        se lit sans Heripia <span class="help-muted">(sur PC, le lien est copié ;
+                        absent si le lieu n'a pas encore de page)</span>.</li>
                     <li><strong>Titre en arabe</strong> : bascule l'affichage du titre arabe si
                         le lieu en a un.</li>
                     <li><strong>Info GPX</strong> : ouvre/masque la section Info GPX

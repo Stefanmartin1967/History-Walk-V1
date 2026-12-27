@@ -6,6 +6,11 @@
 
 ---
 
+- PARTAGER UN LIEU (v3.7.673). Demande de Stefan du 27/12/2026 : rien, dans l'appli, ne donnait le lien vers la page web d'un lieu.
+  - Menu ⋮ de la fiche, « Partager le lieu » : menu de partage sur téléphone, lien copié sur PC. Seulement pour un lieu qui a sa page (destination publiée, description publique d'au moins 80 caractères).
+  - Lieu renommé après le partage : le lien porte l'identifiant du lieu, la page « introuvable » ouvre le bon lieu dans l'appli.
+  - « Voir sur la carte Heripia » précise la destination.
+
 - PROTÉGER LE TRAVAIL, ET RESPECTER LES RÈGLES DES AUTRES (v3.7.672). Décisions de Stefan du 27/12/2026, avant de retirer le `noindex` (toujours en place).
   - Textes de droits validés par Stefan : Mentions légales, Conditions d'utilisation, bas de chaque page de lieu. Plus de « propriété exclusive » ; OpenStreetMap et l'ODbL cités pour les données des lieux.
   - `robots.txt` : entraînement des IA refusé ; recherche, citations et aperçus Facebook libres.

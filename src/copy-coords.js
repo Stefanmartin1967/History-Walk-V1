@@ -27,6 +27,17 @@ function copyNow(text) {
     }
 }
 
+/** Copie un texte. Rend vrai si le navigateur l'a fait. */
+export async function copyText(text) {
+    if (copyNow(text)) return true;
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * À appeler AVANT d'ouvrir la carte. Un refus du navigateur ne dit rien : la
  * carte s'ouvre, c'est ce qu'on a demandé.
