@@ -2403,6 +2403,19 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(inBoard('[data-name]').textContent).toBe('Lieu B');
     });
 
+    it('parti à l\'envers : la question ; « Oui » retourne le circuit pour cette marche', async () => {
+        await startFollowing();
+        fix(ON_TRACE);
+        inBoard('[data-start-here]').click();
+        fix({ latitude: 33.7757, longitude: 10.8757 }); // ~100 m vers le départ
+        expect(inBoard('[data-reverse]').hidden).toBe(false);
+        expect(inBoard('[data-next]').hidden).toBe(true);
+        expect(h.container.classList.contains('mmap-attr-wide')).toBe(true); // la mention du plan, en entier
+        inBoard('[data-reverse-yes]').click();
+        expect(inBoard('[data-reverse]').hidden).toBe(true);
+        expect(inBoard('[data-name]').textContent).toBe('Lieu A');
+    });
+
     it('le « ? » ouvre l\'aide ; le Back la referme, le suivi continue', async () => {
         await startFollowing();
         fix(WEST_OF_START);

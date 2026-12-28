@@ -1436,6 +1436,8 @@ function showFollow() {
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
         onStartHere: startFollowHere,
+        onReverse: reverseFollow,
+        onKeepWay: keepFollowWay,
         onStartCar: () => openDirections(_fwRun?.last?.toStart?.point, circuit?.name || ''),
         onDetourGo: followDetour,
         onDetourSkip: skipDetourPlace,
@@ -1479,6 +1481,23 @@ function startFollowHere() {
     _fwRun.startAt = at;
     _csLayer?.startAt(at);
     followPosition(_lastLatLng);
+}
+
+// Parti à l'envers, « Oui, dans ce sens » : pour cette marche, le tracé, ses
+// flèches et ses lieux se retournent (28/12/2026). Le circuit ne change pas.
+function reverseFollow() {
+    const run = _fwRun;
+    if (!run?.tracker?.reverse() || !_lastLatLng) return;
+    run.track = run.tracker.course().prep.pts;
+    _fwArrows.remove();
+    _fwArrows = createFollowArrows(map, run.track);
+    followPosition(_lastLatLng);
+}
+
+// « Non » : le tableau attend qu'on revienne sur ses pas.
+function keepFollowWay() {
+    _fwRun?.tracker?.keepWay();
+    if (_lastLatLng) followPosition(_lastLatLng);
 }
 
 // « Arrêter le suivi ? », posée par un Back qui arrêterait le suivi.
@@ -1559,12 +1578,14 @@ function followPosition(ll) {
     run.at = ll;
     _fw.setGps('live');
     const wasGuided = !!run.last?.toStart;
+    const wasAsked = !!run.last?.askReverse;
     const s = run.tracker ? boardState(run, ll) : null;
     run.last = s;
     // Sur le tracé, son sens ; ailleurs (détour compris), celui des derniers mètres.
-    const onTrack = s && !s.off && !s.toStart && !run.detour?.following && run.tracker.along != null;
+    const onTrack = s && !s.off && !s.toStart && !s.backwards && !run.detour?.following && run.tracker.along != null;
     run.course.update(ll, onTrack ? { prep: run.tracker.course().prep, along: run.tracker.along } : null);
     _fw.setBoard(s, stepName);
+    if (s?.askReverse && !wasAsked) buzzApproach();
     refreshBlockButton();
     leaveDetourOnceBack();
     // Le détour s'éloigne du circuit et l'on est dessus : on le suit, bouton
@@ -2064,10 +2085,11 @@ async function addPlace() {
 
 // La prochaine étape du suivi, pour le lieu créé maintenant (« À traiter » le
 // placera avant elle dans le circuit, PR C2 du 19/12/2026) ; TERRAIN_END s'il
-// les a toutes passées. Rien hors du tracé ou avant le départ : le PC calcule.
+// les a toutes passées. Rien hors du tracé, avant le départ ou dans l'autre sens :
+// le PC calcule.
 function nextStepNow() {
     const s = _fwRun?.last;
-    if (!s || s.off || s.toStart || s.detour) return null;
+    if (!s || s.off || s.toStart || s.detour || s.backwards || _fwRun.tracker?.reversed) return null;
     if (!s.next) return TERRAIN_END;
     const step = _fwRun.steps?.[s.next.index];
     return step ? String(getPoiId(step)) : null;
@@ -2859,8 +2881,11 @@ function placeAttribution() {
     const add = _overlay && _overlay.querySelector('#mmap-add-place');
     const follow = !!_overlay && _overlay.classList.contains('is-follow');
     box.classList.toggle('mmap-following', follow); // le suivi cache l'échelle
-    // La barre du suivi : la mention est juste au-dessus d'elle.
-    if (follow && row && !isPlaceSheetOpen()) {
+    // La barre du suivi : la mention est juste au-dessus d'elle, et toute la
+    // largeur est à elle (Stefan, 28/12/2026).
+    const wide = follow && !!row && !isPlaceSheetOpen();
+    box.classList.toggle('mmap-attr-wide', wide);
+    if (wide) {
         box.style.setProperty('--mmap-attr-bottom', `${row.offsetHeight + 4}px`);
         return;
     }

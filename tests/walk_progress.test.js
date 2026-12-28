@@ -337,3 +337,92 @@ describe('createWalkTracker, départ et arrivée d’une boucle', () => {
         }
     });
 });
+
+// 28/12/2026 : parti à l'envers sur une boucle, le tableau la croyait finie.
+describe('createWalkTracker, parti à l’envers', () => {
+    const places = [[LAT, LON], [LAT + 0.004, LON + 0.004], [LAT + 0.004, LON], [LAT, LON]];
+    const walk = (t, points) => points.map(p => t.update(p)).at(-1);
+    const back = [[LAT, LON], [LAT + 0.0002, LON], [LAT + 0.0004, LON], [LAT + 0.0007, LON]]; // ~77 m vers le nord
+
+    it('la progression attend, puis la question vient ; rien ne bascule tout seul', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        const early = walk(t, back.slice(0, 3)); // ~44 m
+        expect(early.askReverse).toBe(false);
+        expect(early.done).toBeLessThan(5);
+        const s = t.update(back[3]);
+        expect(s.askReverse).toBe(true);
+        expect(s.next).not.toBeNull();
+        expect(t.update([LAT + 0.002, LON]).done).toBeLessThan(5);
+    });
+
+    it('« Oui » : le tracé et les lieux se retournent, avec leurs numéros, jusqu’au bout', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        walk(t, back);
+        expect(t.reverse()).toBe(true);
+        expect(t.reversed).toBe(true);
+        const s = t.update(back[3]);
+        expect(s.askReverse).toBe(false);
+        expect(s.done).toBeGreaterThan(70);
+        expect(s.done).toBeLessThan(85);
+        expect(s.next.index).toBe(2); // le coin nord-ouest, n° 3 sur la carte
+        expect(walk(t, [[LAT + 0.003, LON], [LAT + 0.004, LON + 0.001], [LAT + 0.004, LON + 0.002]]).next.index).toBe(1);
+        const end = walk(t, [[LAT + 0.003, LON + 0.004], [LAT + 0.001, LON + 0.004], [LAT, LON + 0.002], [LAT, LON + 0.0001]]);
+        expect(end.next).toBeNull();
+        expect(end.left).toBeLessThan(15);
+    });
+
+    it('« Non » : la question ne revient pas ; revenu dans le bon sens, la marche reprend', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        walk(t, back);
+        t.keepWay();
+        const s = t.update([LAT + 0.0012, LON]);
+        expect(s.askReverse).toBe(false);
+        expect(s.done).toBeLessThan(5);
+        const on = walk(t, [[LAT + 0.0005, LON], [LAT, LON], [LAT, LON + 0.001]]);
+        expect(on.done).toBeGreaterThan(60);
+        expect(on.next.index).toBe(1);
+        expect(t.reverse()).toBe(false);
+    });
+
+    it('plus loin, revenir sur ses pas ne pose pas la question', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        walk(t, [[LAT, LON], [LAT, LON + 0.0015], [LAT, LON + 0.003]]);
+        const s = walk(t, [[LAT, LON + 0.0015], [LAT, LON], [LAT + 0.0005, LON], [LAT + 0.001, LON]]);
+        expect(s.askReverse).toBe(false);
+    });
+
+    it('après « Commencer ici », sur une boucle comme sur un aller simple', () => {
+        const loop = createWalkTracker(LOOP, places, { guideToStart: true });
+        loop.update([LAT, LON + 0.003]);
+        loop.startHere();
+        expect(walk(loop, [[LAT, LON + 0.003], [LAT, LON + 0.0025], [LAT, LON + 0.0018]]).askReverse).toBe(true);
+        loop.reverse();
+        expect(loop.update([LAT, LON + 0.0018]).next.index).toBe(0);
+        const line = createWalkTracker(LINE, [[LAT, LON], [LAT, LON + 0.005], [LAT, LON + 0.01]], { guideToStart: true });
+        line.update([LAT, LON + 0.007]);
+        line.startHere();
+        expect(walk(line, [[LAT, LON + 0.007], [LAT, LON + 0.0065], [LAT, LON + 0.006]]).askReverse).toBe(true);
+        line.reverse();
+        const s = line.update([LAT, LON + 0.006]);
+        expect(s.next.index).toBe(1);
+        expect(s.left).toBeGreaterThan(415);
+        expect(s.left).toBeLessThan(435); // jusqu'au départ du circuit
+    });
+
+    it('un bout pris à l’aller et au retour ne dit rien : la question vient quand les chemins se séparent', () => {
+        const stem = [LAT, LON + 0.003]; // 213 m, puis une boucle
+        const lolly = [[LAT, LON], stem, [LAT, LON + 0.006], [LAT + 0.004, LON + 0.006], [LAT + 0.004, LON + 0.003], stem, [LAT, LON]];
+        const t = createWalkTracker(lolly, [[LAT, LON], [LAT + 0.004, LON + 0.006], [LAT, LON]], { guideToStart: true });
+        const s = walk(t, [[LAT, LON], [LAT, LON + 0.0015], stem]);
+        expect(s.askReverse).toBe(false);
+        expect(s.done).toBeGreaterThan(200);
+        expect(walk(t, [[LAT + 0.0005, LON + 0.003], [LAT + 0.001, LON + 0.003]]).askReverse).toBe(true);
+    });
+
+    it('la position perdue au début, retrouvée loin : pas de question à qui va dans le bon sens', () => {
+        const t = createWalkTracker(LOOP, places, { guideToStart: true });
+        const s = walk(t, [[LAT, LON], [LAT, LON + 0.0005], [LAT + 0.003, LON], [LAT + 0.0025, LON]]);
+        expect(s.askReverse).toBe(false);
+        expect(s.left).toBeLessThan(290);
+    });
+});

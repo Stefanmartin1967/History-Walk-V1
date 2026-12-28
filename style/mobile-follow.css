@@ -70,7 +70,7 @@
 .follow-title-card.is-folded .follow-sub { display: none; }
 .follow-title-card.is-folded .follow-head { position: absolute; top: 9px; right: 12px; }
 .follow-title-card.is-folded .walk-board { margin-top: 0; padding-top: 0; border-top: 0; }
-.follow-title-card.is-folded :is(.wb-next, .wb-start, .wb-end, .wb-off, .wb-detour-row) { margin-right: 34px; }
+.follow-title-card.is-folded :is(.wb-next, .wb-start, .wb-end, .wb-off, .wb-detour-row, .wb-reverse > span) { margin-right: 34px; }
 
 /* ============================================================
    4. « Suivre ce circuit » (écran d'un circuit) : sans trace, une note

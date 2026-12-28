@@ -103,6 +103,16 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
     body.mmap-active .leaflet-control-attribution:not(.is-open) .attr-short {
         display: inline;
     }
+    /* Pendant le suivi, au-dessus de la barre : toute la largeur, et
+       le texte entier sur le plan. Celui du satellite prendrait trois lignes, sur
+       le tracé : il reste court, un toucher le déplie. */
+    body.mmap-active .mmap-attr-wide .leaflet-bottom.leaflet-left {
+        left: 8px;
+        right: 8px;
+    }
+    body.mmap-active .mmap-attr-wide:not(.mmap-sat) .leaflet-control-attribution .attr-more {
+        display: inline;
+    }
     /* Dépliée (un toucher ; un autre la replie) : le texte entier, sur un fond. */
     body.mmap-active .leaflet-control-attribution.is-open {
         padding: 4px 8px;
@@ -1376,6 +1386,22 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 }
 .wb-start-btn:active {
     filter: brightness(0.95);
+}
+
+/* Parti à l'envers : la question, à la place du prochain lieu (28/12/2026). */
+.wb-reverse {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink);
+}
+.wb-reverse b {
+    display: block;
+}
+.wb-reverse[hidden] {
+    display: none;
 }
 
 /* Le pointillé de la position au départ (planche 08), posé sur la carte. */

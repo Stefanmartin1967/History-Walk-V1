@@ -72,6 +72,8 @@ export function stepNames(names) {
  * @param {() => void} opts.onHelp « Comment faire ? »
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
+ * @param {() => void} opts.onReverse « Oui, dans ce sens » : parti à l'envers
+ * @param {() => void} opts.onKeepWay « Non » : le circuit garde son sens
  * @param {() => void} opts.onStartCar « Itinéraire », vers le départ
  * @param {() => void} opts.onDetourGo « Suivre le détour »
  * @param {() => void} opts.onDetourSkip « Passer ce lieu » : le détour vise le suivant
@@ -105,6 +107,13 @@ export function mountFollowScreen(host, opts) {
                 <div class="wb-start-acts" data-start-acts hidden>
                     <button type="button" class="wb-start-btn is-primary" data-start-here><i data-lucide="footprints"></i><span>Commencer ici</span></button>
                     <button type="button" class="wb-start-btn" data-start-car><i data-lucide="car"></i><span>Itinéraire</span></button>
+                </div>
+                <div class="wb-reverse" data-reverse hidden>
+                    <span><b>Vous marchez dans l'autre sens.</b> Faire le circuit dans ce sens ?</span>
+                    <div class="wb-start-acts">
+                        <button type="button" class="wb-start-btn is-primary" data-reverse-yes><span>Oui, dans ce sens</span></button>
+                        <button type="button" class="wb-start-btn" data-reverse-no><span>Non</span></button>
+                    </div>
                 </div>
                 <div class="wb-next" data-next hidden>
                     <b class="wb-in" data-in></b>
@@ -199,6 +208,8 @@ export function mountFollowScreen(host, opts) {
     $('[data-guide]').addEventListener('click', opts.onGuide);
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
     $('[data-start-here]').addEventListener('click', opts.onStartHere);
+    $('[data-reverse-yes]').addEventListener('click', opts.onReverse);
+    $('[data-reverse-no]').addEventListener('click', opts.onKeepWay);
     $('[data-start-car]').addEventListener('click', opts.onStartCar);
     $('[data-mute]').addEventListener('click', opts.onMute);
     $('[data-detour-close]').addEventListener('click', opts.onDetourClose);
@@ -251,8 +262,10 @@ export function mountFollowScreen(host, opts) {
             $('[data-bar]').style.width = `${Math.round(Math.min(1, s.share) * 100)}%`;
             const next = s.next;
             $('[data-start]').hidden = !guiding;
-            $('[data-next]').hidden = guiding || s.off || s.detour || !next;
-            $('[data-end]').hidden = guiding || s.off || s.detour || !!next || s.done === 0;
+            const asking = !!s.askReverse && !s.off;
+            $('[data-reverse]').hidden = !asking;
+            $('[data-next]').hidden = guiding || s.off || s.detour || asking || !next;
+            $('[data-end]').hidden = guiding || s.off || s.detour || asking || !!next || s.done === 0;
             $('[data-off]').hidden = guiding || !s.off;
             const here = guiding && !!s.canStartHere;
             const car = guiding && s.toStart.m >= CAR_FROM_M;

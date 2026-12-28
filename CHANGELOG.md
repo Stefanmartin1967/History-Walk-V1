@@ -6,6 +6,11 @@
 
 ---
 
+- SUIVI : PARTI À L'ENVERS (v3.7.677). Idée de Stefan le 28/12/2026, d'après Wikiloc.
+  - Au début de la marche, après 50 m à l'envers, le téléphone vibre et le tableau demande : « Vous marchez dans l'autre sens. Faire le circuit dans ce sens ? ». Oui : les flèches, le prochain lieu et les distances se retournent, pour cette marche seulement ; les numéros des lieux ne changent pas. Non : le tableau attend qu'on revienne, sans reposer la question.
+  - Corrigé : partir à l'envers sur une boucle affichait vite « Tous les lieux sont passés » et presque tout le circuit fait (vérifié sur les 8 boucles publiées de Charleroi).
+  - Les mentions du plan s'affichent en entier au-dessus de la barre du bas ; celles du satellite, trop longues, restent courtes et se déplient d'un toucher.
+
 - SUIVI : LA BARRE DU BAS ET L'AIDE (v3.7.676). Maquette validée par Stefan le 28/12/2026.
   - Cinq boutons de la même taille sur une ligne, une icône et un mot : Lieu, Note, Bloqué, Satellite (ou Plan), Position. « Bloqué » a sa propre icône, un chemin arrêté par une croix ; avant le départ il est grisé au lieu d'être caché.
   - Le prochain lieu passe en premier, sa distance en grand ; la parenthèse de son nom s'en va, sauf si elle distingue deux lieux du circuit.
