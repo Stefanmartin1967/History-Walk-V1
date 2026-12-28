@@ -52,11 +52,12 @@ export function circuitPassesIn(circuit, bounds) {
  * Le repère d'un drapeau, ou d'un groupe de drapeaux avec leur nombre. Il est
  * planté au-dessus de l'icône du lieu de départ, qui reste visible dessous.
  * @param {number} count
+ * @param {boolean} [onPoint] le pied sur le point, sans lieu dessous
  */
-export function startFlagIcon(count) {
+export function startFlagIcon(count, onPoint = false) {
     const n = count > 1 ? `<b>${count}</b>` : '';
     return L.divIcon({
-        className: 'mmap-start',
+        className: onPoint ? 'mmap-start is-on-point' : 'mmap-start',
         html: `<span class="mmap-start-in"><span class="mmap-start-flag">${FLAG_SVG}${n}</span>`
             + '<span class="mmap-start-pole"></span></span>',
         // Repère sans taille, posé sur le point : le drapeau, de largeur
@@ -71,12 +72,14 @@ export function startFlagIcon(count) {
  * PR 4) : le même repère, qu'on ne touche pas.
  * @param {L.Map} map
  * @param {[number, number]} latlng
+ * @param {{onPoint?: boolean}} [opts] onPoint : planté sur le point lui-même,
+ *   sans lieu dessous (« Commencer ici »)
  * @returns {L.Marker} à ajouter à un calque
  */
-export function startFlagMarker(map, latlng) {
+export function startFlagMarker(map, latlng, { onPoint = false } = {}) {
     if (!map.getPane(PANE)) map.createPane(PANE);
     return L.marker(latlng, {
-        icon: startFlagIcon(1),
+        icon: startFlagIcon(1, onPoint),
         pane: PANE,
         interactive: false,
         keyboard: false,

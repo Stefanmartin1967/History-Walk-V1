@@ -639,6 +639,15 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     flex-direction: column;
     align-items: center;
     transform: translateX(-50%);
+    transform-origin: 0 calc(100% + 40px); /* le point de la carte, pour rester droit quand elle tourne */
+}
+/* Là où « Commencer ici » a été touché : pas de lieu dessous, le pied sur le point. */
+.mmap-start.is-on-point .mmap-start-in {
+    bottom: 0;
+    transform-origin: 0 100%;
+}
+.mmap-start.is-on-point .mmap-start-pole {
+    height: 24px;
 }
 .mmap-start-flag {
     box-sizing: border-box;
@@ -903,15 +912,19 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     stroke-linecap: round;
 }
 /* La carte dans le sens de la marche (map-turn.js) : tout tourne, les numéros
-   restent droits. Les flèches du tracé tournent avec lui. */
+   restent droits, le drapeau du départ aussi. Les flèches du tracé tournent
+   avec lui. */
 .mmap-turning,
+.mmap-turning .mmap-start-in,
 .mmap-turning .mmap-cs-mk > span {
     transition: rotate 0.5s ease-in-out;
 }
 .mmap-turning { rotate: var(--mmap-turn, 0deg); }
+.mmap-turning .mmap-start-in,
 .mmap-turning .mmap-cs-mk > span { rotate: calc(-1 * var(--mmap-turn, 0deg)); }
 @media (prefers-reduced-motion: reduce) {
     .mmap-turning,
+    .mmap-turning .mmap-start-in,
     .mmap-turning .mmap-cs-mk > span { transition: none; }
 }
 
@@ -1166,13 +1179,14 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
    L'écran du suivi d'aujourd'hui garde sa forme (décidé le 05/12/2026) : la
    carte du titre et son tableau de marche viennent de mobile-follow.css
    (follow-screen.js). Sur la carte : le tiroir, « ‹ Carte », la recherche et
-   le dock s'effacent. Trois boutons (essai de terrain du 18/12/2026) : à
-   droite, le bouton des fonds (déplacé par mobile-map.js : sa place en haut
-   est sous la carte du titre) puis l'icône de position ; à gauche, seul,
-   « Nouveau lieu », qui n'est pas un geste du suivi. Pas de zoom : on zoome
-   au doigt, comme sur le reste de la carte. Au centre du bas, « Note »
-   (19/12/2026, Design 1A). Hors du suivi, « Nouveau lieu » reste en bas à
-   gauche, et « Note » est dans le dock. */
+   le dock s'effacent. Une barre prend la place du dock (Stefan,
+   28/12/2026) : Lieu, Note, Bloqué, le fond de carte et Position, une icône et
+   un mot, tous de la même taille. Pas de zoom : on zoome au doigt, comme sur
+   le reste de la carte. Sous l'aperçu d'un lieu, la barre s'efface ; les
+   boutons encore utiles se posent au-dessus de lui, sans mot. */
+.mmap-ctl > span:not(.mmap-note-badge) {
+    display: none;
+}
 .mmap-fw-ctl,
 .mmap-fw-block,
 .mmap-fw-note {
@@ -1186,53 +1200,99 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     display: none;
 }
 .mmap-ui.is-follow .mmap-bottom {
-    bottom: var(--mmap-safe-bottom);
+    bottom: 0;
 }
 .mmap-ui.is-follow .mmap-ctl-row {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: end;
-    row-gap: 18px;
-    padding-bottom: 28px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    height: calc(var(--dock-h) + var(--mmap-safe-bottom));
+    padding: 0 4px var(--mmap-safe-bottom);
+    box-sizing: border-box;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    pointer-events: auto;
 }
 .mmap-ui.is-follow .mmap-fw-ctl {
-    display: block;
-    grid-column: 3;
-    grid-row: 1;
+    display: grid;
 }
-/* « Passage bloqué » (27/12/2026) : à gauche, au-dessus de « Nouveau lieu ». */
-.mmap-ui.is-follow .mmap-fw-block:not([hidden]) {
+.mmap-ui.is-follow .mmap-fw-note,
+.mmap-ui.is-follow .mmap-fw-block {
+    display: grid;
+}
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) :is(.mmap-ctl, .mmap-layer) {
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 7px;
-    grid-column: 1 / 3;
-    grid-row: 1;
-    justify-self: start;
-    width: auto;
-    padding: 0 13px 0 11px;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.1;
 }
-.mmap-fw-block svg {
-    width: 19px;
-    height: 19px;
-    color: var(--warn-fg);
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-ctl > span:not(.mmap-note-badge) {
+    display: block;
 }
-.mmap-ui.is-follow .mmap-add {
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-pos.is-on {
+    color: var(--pos-on-bg);
+}
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-layer-th {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    box-shadow: none;
+}
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-layer-th::after {
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+.mmap-ui.is-follow .mmap-layer-lb {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-size: inherit;
+    line-height: inherit;
+}
+.mmap-ui.is-follow .mmap-fw-block[aria-disabled="true"] {
+    opacity: 0.4;
+}
+/* La croix de « Bloqué » (lucide-icons.js) : on voit d'abord l'obstacle. */
+.ico-block-x {
+    stroke: var(--map-start-bg);
+    stroke-width: 2.6px;
+}
+[aria-disabled="true"] .ico-block-x {
+    stroke: currentColor;
+}
+/* L'aperçu d'un lieu ouvert : plus de barre. */
+.mmap-ui.is-follow .mmap-bottom.has-sheet {
+    bottom: var(--mmap-safe-bottom);
+}
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-ctl-row {
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    height: auto;
+    padding: 0 12px 28px;
+    background: none;
+    border-top: 0;
+    pointer-events: none;
+}
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-add {
     grid-column: 1;
-    grid-row: 2;
 }
-.mmap-ui.is-follow .mmap-fw-note {
-    display: flex;
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-note {
     grid-column: 2;
-    grid-row: 2;
     justify-self: center;
 }
-.mmap-ui.is-follow .mmap-pos {
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-pos {
     grid-column: 3;
-    grid-row: 2;
 }
 /* Sous l'aperçu d'un lieu, l'icône de position seule reste (avec « Note » et
    « Nouveau lieu » s'il s'est ouvert tout seul, .is-auto) ; l'encadré sans
@@ -1240,7 +1300,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-ctl,
 .mmap-ui.is-follow .mmap-bottom.has-sheet:not(.is-auto) .mmap-add,
 .mmap-ui.is-follow .mmap-bottom.has-sheet:not(.is-auto) .mmap-fw-note,
-.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-block:not([hidden]),
+.mmap-ui.is-follow .mmap-bottom.has-sheet .mmap-fw-block,
 .mmap-ui.is-follow.has-invite .mmap-ctl-row,
 .mmap-ui.is-follow.has-ask .mmap-ctl-row {
     display: none;
@@ -1580,22 +1640,10 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 /* ============================================================
    NOTE DE BALADE (« Saisie sur le terrain », PR B1, 19/12/2026)
    ============================================================
-   « Note » au centre du bas pendant le suivi (Design 1A), dans le dock
-   sinon ; la feuille « Nouvelle note » (Design 1C) monte du bas et grandit
+   « Note » dans la barre du bas pendant le suivi, dans le dock sinon ; la feuille « Nouvelle note » (Design 1C) monte du bas et grandit
    avec le texte (walk-note-sheet.js). */
 .mmap-fw-note {
     position: relative;
-    width: auto;
-    align-items: center;
-    gap: 8px;
-    padding: 0 18px;
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-}
-.mmap-fw-note svg {
-    width: 20px;
-    height: 20px;
 }
 /* Le compte des notes qui attendent le réseau (admin, Design 1F). */
 .mmap-note-badge {
@@ -1619,6 +1667,7 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .mmap-note-badge[hidden] {
     display: none;
 }
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-note-badge,
 .mmap-dock-btn .mmap-note-badge {
     top: 4px;
     right: auto;

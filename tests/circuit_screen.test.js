@@ -9,6 +9,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const h = vi.hoisted(() => ({
+    flags: [],
+    removeLayer: vi.fn(),
     state: { officialCircuits: [], hiddenCircuitIds: [] },
     photos: { urls: [], revoke: vi.fn() },
     completed: false,
@@ -29,7 +31,7 @@ const h = vi.hoisted(() => ({
 vi.mock('leaflet', () => ({
     default: {
         divIcon: (o) => ({ divIcon: o }),
-        layerGroup: () => ({ addTo() { return this; }, clearLayers: vi.fn(), remove: vi.fn() }),
+        layerGroup: () => ({ addTo() { return this; }, clearLayers: vi.fn(), remove: vi.fn(), removeLayer: h.removeLayer }),
         polyline: (latlngs, opts) => { h.polylines.push({ latlngs, opts }); return { addTo: () => {} }; },
         marker: (latlng, opts) => ({ latlng, opts, on: vi.fn(), addTo: () => {} }),
     },
@@ -65,7 +67,7 @@ vi.mock('../src/circuit-description.js', () => ({
     stripCircuitSignature: (t) => (t || '').replace('Circuit généré par Heripia — heripia.com', '').trim(),
 }));
 vi.mock('../src/circuit-starts.js', () => ({
-    startFlagMarker: (_map, latlng) => ({ latlng, addTo: () => {} }),
+    startFlagMarker: (_map, latlng, opts) => ({ latlng, addTo: () => { h.flags.push({ latlng, opts }); } }),
 }));
 vi.mock('../src/ui-circuit-editor.js', () => ({ generateCircuitQR: h.qr }));
 vi.mock('../src/circuit-actions.js', () => ({
@@ -170,6 +172,22 @@ describe('sur la carte', () => {
     it('rend les points à cadrer : le tracé et les lieux', () => {
         const points = createCircuitLayer({}, vi.fn()).draw(official, steps);
         expect(points).toHaveLength(2 + 3);
+    });
+
+    it('« Commencer ici » : un seul drapeau, là où la marche commence, puis il revient au départ', () => {
+        h.flags.length = 0;
+        h.removeLayer.mockClear();
+        const layer = createCircuitLayer({}, vi.fn());
+        const last = () => h.flags[h.flags.length - 1];
+        layer.draw(official, steps);
+        const start = last().latlng;
+        layer.startAt([33.77, 10.88]);
+        expect(last()).toEqual({ latlng: [33.77, 10.88], opts: { onPoint: true } });
+        expect(h.removeLayer).toHaveBeenCalledTimes(1);
+        layer.draw(official, steps); // un lieu coché « visité » redessine tout
+        expect(last().latlng).toEqual([33.77, 10.88]);
+        layer.startAt(null);
+        expect(last()).toEqual({ latlng: start, opts: { onPoint: false } });
     });
 });
 

@@ -122,14 +122,30 @@ function flagOf(circuit) {
  * Le tracé, les lieux numérotés et le drapeau du départ d'un circuit.
  * @param {L.Map} map
  * @param {(index: number) => void} onStep un lieu touché
- * @returns {{ draw: (circuit: object, steps: object[]) => [number, number][], remove: () => void }}
- *   draw rend les points à cadrer
+ * @returns {{ draw: (circuit: object, steps: object[]) => [number, number][],
+ *   startAt: (latlng: [number, number]|null) => void, remove: () => void }}
+ *   draw rend les points à cadrer ; startAt déplace le drapeau là où la marche
+ *   commence (« Commencer ici »), ou le rend au départ du circuit
  */
 export function createCircuitLayer(map, onStep) {
     const group = L.layerGroup().addTo(map);
+    let start = null;   // le départ du circuit
+    let walkFrom = null; // là où la marche a commencé, si c'est ailleurs
+    let flag = null;
+    function plantFlag() {
+        if (flag) group.removeLayer(flag);
+        const at = walkFrom || start;
+        flag = at ? startFlagMarker(map, at, { onPoint: !!walkFrom }) : null;
+        flag?.addTo(group);
+    }
     return {
+        startAt(latlng) {
+            walkFrom = latlng;
+            plantFlag();
+        },
         draw(circuit, steps) {
             group.clearLayers();
+            flag = null;
             const path = circuitPath(circuit, steps);
             if (path.latlngs.length > 1) {
                 // Renderer SVG : la carte est en preferCanvas, et un trait
@@ -159,8 +175,8 @@ export function createCircuitLayer(map, onStep) {
                 points.push([c[1], c[0]]);
             });
             const first = steps[0]?.geometry?.coordinates;
-            const start = first ? [first[1], first[0]] : path.latlngs[0];
-            if (start) startFlagMarker(map, start).addTo(group);
+            start = first ? [first[1], first[0]] : path.latlngs[0];
+            plantFlag();
             return points;
         },
         remove() {

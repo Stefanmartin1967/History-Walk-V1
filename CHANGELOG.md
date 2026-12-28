@@ -6,6 +6,12 @@
 
 ---
 
+- SUIVI : LA BARRE DU BAS ET L'AIDE (v3.7.676). Maquette validée par Stefan le 28/12/2026.
+  - Cinq boutons de la même taille sur une ligne, une icône et un mot : Lieu, Note, Bloqué, Satellite (ou Plan), Position. « Bloqué » a sa propre icône, un chemin arrêté par une croix ; avant le départ il est grisé au lieu d'être caché.
+  - Le prochain lieu passe en premier, sa distance en grand ; la parenthèse de son nom s'en va, sauf si elle distingue deux lieux du circuit.
+  - Un « ? » ouvre « Pendant la balade », une aide d'un écran ; le bouton Retour la referme sans toucher au suivi.
+  - Corrigé : le drapeau du départ penchait quand la carte tournait (v3.7.671). « Commencer ici » le plante là où l'on commence.
+
 - LIEN D'ESSAI (v3.7.675). Demandé par Stefan le 28/12/2026, pour essayer la Wallonie sur un iPhone sans s'y connecter en admin.
   - Le lien ouvert une fois, l'appareil voit aussi les destinations pas encore publiées, et en change (menu du téléphone, barre du haut sur PC). Aucun droit d'admin. `?essai=fin` le retire.
 

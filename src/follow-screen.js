@@ -20,6 +20,9 @@
 // En marche, la carte du titre se replie sur son tableau (demande de Stefan,
 // 27/12/2026) : le nom ne sert qu'au départ. Un toucher la déplie ou la replie.
 //
+// Le prochain lieu passe en premier, sa distance en grand, sans la parenthèse de
+// son nom (Stefan, 28/12/2026) ; le « ? » ouvre l'aide « Pendant la balade ».
+//
 // Ce module dessine ; mobile-map.js tient la position, la carte et l'historique.
 
 import L from 'leaflet';
@@ -47,12 +50,25 @@ export function followTitle(name) {
 }
 
 /**
+ * Les noms des étapes pendant la marche, sans leur parenthèse finale (« Église
+ * Saint-Pierre (Montignies-sur-Sambre) ») : on est sur place. Elle reste quand
+ * deux lieux du circuit ne se distinguent que par elle.
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+export function stepNames(names) {
+    const short = names.map((n) => n.replace(/\s*\([^()]*\)\s*$/, '') || n);
+    return names.map((n, i) => (names.some((m, j) => m !== n && short[j] === short[i]) ? n : short[i]));
+}
+
+/**
  * Monte l'écran du suivi.
  * @param {HTMLElement} host l'écran de la carte (.mmap-ui)
  * @param {object} opts
  * @param {string} opts.name le nom du circuit
  * @param {string} opts.zone la zone de son départ
  * @param {() => void} opts.onClose la croix
+ * @param {() => void} opts.onGuide le « ? » : l'aide « Pendant la balade »
  * @param {() => void} opts.onHelp « Comment faire ? »
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
@@ -77,13 +93,11 @@ export function mountFollowScreen(host, opts) {
                     <i data-lucide="x"></i>
                 </button>
             </div>
-            <div class="wake-chip" data-wake hidden><i data-lucide="sun"></i> Écran maintenu allumé</div>
+            <div class="follow-sub">
+                <div class="wake-chip" data-wake hidden><i data-lucide="sun"></i> Écran maintenu allumé</div>
+                <button type="button" class="follow-guide" data-guide aria-label="Aide : pendant la balade"><i data-lucide="circle-help"></i></button>
+            </div>
             <div class="walk-board" data-board hidden aria-live="polite">
-                <div class="wb-row">
-                    <span class="wb-done" data-done></span><span class="wb-lbl">faits</span>
-                    <span class="wb-left">reste <b data-left></b></span>
-                </div>
-                <div class="wb-bar" aria-hidden="true"><span data-bar></span></div>
                 <div class="wb-start" data-start hidden>
                     <i data-lucide="flag"></i>
                     <span><b>Départ à <span data-start-m></span></b>, vers <span data-start-dir></span></span>
@@ -93,9 +107,9 @@ export function mountFollowScreen(host, opts) {
                     <button type="button" class="wb-start-btn" data-start-car><i data-lucide="car"></i><span>Itinéraire</span></button>
                 </div>
                 <div class="wb-next" data-next hidden>
+                    <b class="wb-in" data-in></b>
                     <span class="wb-num" data-num></span>
                     <span class="wb-name" data-name></span>
-                    <span class="wb-in">dans <b data-in></b></span>
                 </div>
                 <div class="wb-end" data-end hidden><i data-lucide="flag"></i> Tous les lieux sont passés</div>
                 <div class="wb-off" data-off hidden>
@@ -114,6 +128,11 @@ export function mountFollowScreen(host, opts) {
                         <button type="button" class="wb-start-btn" data-detour-retry><span>Réessayer</span></button>
                         <button type="button" class="wb-start-btn" data-detour-skip><span>Passer ce lieu</span></button>
                     </div>
+                </div>
+                <div class="wb-bar" aria-hidden="true"><span data-bar></span></div>
+                <div class="wb-row">
+                    <span class="wb-done" data-done></span><span class="wb-lbl">faits</span>
+                    <span class="wb-left">reste <b data-left></b></span>
                 </div>
             </div>
         </div>
@@ -177,6 +196,7 @@ export function mountFollowScreen(host, opts) {
         if (!board.hidden && !e.target.closest('button')) fold(!folded);
     });
 
+    $('[data-guide]').addEventListener('click', opts.onGuide);
     top.querySelector('[data-close]').addEventListener('click', opts.onClose);
     $('[data-start-here]').addEventListener('click', opts.onStartHere);
     $('[data-start-car]').addEventListener('click', opts.onStartCar);

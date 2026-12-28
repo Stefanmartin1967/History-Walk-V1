@@ -182,10 +182,12 @@ import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
 import { createApproach, buzzApproach } from './place-approach.js';
 import { createWalkCourse } from './walk-course.js';
+import { openHelpPanel } from './help-popover.js';
+import { GUIDE_SUIVI } from './help-content.js';
 import { createMapTurn } from './map-turn.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
-    mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock,
+    mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock, stepNames,
 } from './follow-screen.js';
 import { showNewPlaceModal } from './mobile-new-place.js';
 import { RichEditor } from './richEditor.js';
@@ -257,6 +259,7 @@ let _bottomObserver = null;    // la mention des sources suit le tiroir ou l'ape
 
 // L'écran d'un circuit (PR 4).
 let _cs = null;            // son tiroir (circuit-screen.js) ; null hors de l'écran
+let _fwGuide = null;       // l'aide « Pendant la balade », ouverte
 let _csLayer = null;       // son tracé, ses lieux et son départ
 let _csId = null;          // le circuit ouvert, gardé quand une fiche ou le suivi le quittent
 let _csHeight = 'mid';     // la hauteur de son tiroir
@@ -367,9 +370,9 @@ function buildOverlay() {
         </div>
         <div class="mmap-bottom" id="mmap-bottom">
             <div class="mmap-ctl-row">
-                <button type="button" class="mmap-ctl mmap-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i></button>
+                <button type="button" class="mmap-ctl mmap-add" id="mmap-add-place" aria-label="Créer un lieu à ma position"><i data-lucide="map-pin-plus"></i><span>Lieu</span></button>
                 <button type="button" class="mmap-ctl mmap-fw-note" id="mmap-fw-note" aria-label="Prendre une note"><i data-lucide="notebook-pen"></i><span>Note</span><span class="mmap-note-badge" data-note-badge hidden></span></button>
-                <button type="button" class="mmap-ctl mmap-fw-block" id="mmap-fw-block" aria-label="Passage bloqué" hidden><i data-lucide="alert-triangle"></i><span>Bloqué</span></button>
+                <button type="button" class="mmap-ctl mmap-fw-block" id="mmap-fw-block" aria-label="Passage bloqué" aria-disabled="true"><i data-lucide="route-blocked"></i><span>Bloqué</span></button>
                 <div class="mmap-fw-ctl" id="mmap-fw-ctl"></div>
                 <button type="button" class="mmap-ctl mmap-pos" id="mmap-pos"></button>
             </div>
@@ -631,7 +634,8 @@ export function mobileMapBack() {
         // question, et le suivi continue.
         if (!_stopConfirmed) {
             pushMobileLevel('suivi');
-            if (_fw.isAsking()) _fw.closeAsk();
+            if (_fwGuide) _fwGuide.close();
+            else if (_fw.isAsking()) _fw.closeAsk();
             // L'aperçu ouvert tout seul n'a pas d'entrée à lui : le Back le ferme.
             else if (_sheetAuto) closeSheet();
             else askStopFollow();
@@ -1404,6 +1408,7 @@ function followCircuit() {
             const c = f.geometry.coordinates;
             return { id: String(getPoiId(f)), points: [places[i], [c[1], c[0]]] };
         }), track) : null,
+        startAt: null,  // « Commencer ici » : le point du tracé d'où l'on part
         blocks: [],     // les passages bloqués signalés : centres des zones à éviter
         detour: null,   // le détour affiché ou en calcul (searchDetour)
     };
@@ -1427,6 +1432,7 @@ function showFollow() {
         name: circuit?.name,
         zone: first ? getZoneFromCoords(first[0], first[1]) || '' : '',
         onClose: stopFollow,
+        onGuide: openFollowGuide,
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
         onStartHere: startFollowHere,
@@ -1448,9 +1454,9 @@ function showFollow() {
     if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
     refreshBlockButton();
     showDetour();
-    // Le bouton des fonds passe en tête de la colonne de droite : sa place
-    // habituelle, en haut à droite, est sous la carte du titre (essai de
-    // terrain du 18/12/2026 ; la planche 08 le cachait).
+    _csLayer?.startAt(_fwRun.startAt);
+    // Le bouton des fonds passe dans la barre du bas : sa place habituelle, en
+    // haut à droite, est sous la carte du titre (essais du 18 et du 28/12/2026).
     _overlay.querySelector('#mmap-fw-ctl').appendChild(_overlay.querySelector('#mmap-layer'));
     placeAttribution();
     setPosState(_posState); // son icône pendant le suivi
@@ -1467,7 +1473,11 @@ function stopFollow() {
 // « Commencer ici » : sur le tracé loin du départ, la marche part de là (une
 // boucle fait le tour et revient ici ; décidé par Stefan le 18/12/2026).
 function startFollowHere() {
+    const at = _fwRun?.last?.nearest || null;
     if (!_fwRun?.tracker?.startHere() || !_lastLatLng) return;
+    // Le drapeau vient là où l'on commence : c'est aussi là qu'une boucle finit.
+    _fwRun.startAt = at;
+    _csLayer?.startAt(at);
     followPosition(_lastLatLng);
 }
 
@@ -1481,8 +1491,13 @@ function askStopFollow() {
 }
 
 function stepName(index) {
-    const f = (state.currentCircuit || []).filter(s => s?.geometry?.coordinates)[index];
-    return f ? getPatrimonialName(f) : '';
+    const steps = (state.currentCircuit || []).filter(s => s?.geometry?.coordinates);
+    return stepNames(steps.map((f) => getPatrimonialName(f)))[index] || '';
+}
+
+// Le « ? » : l'aide couvre l'écran ; un Back la referme, la marche continue.
+function openFollowGuide() {
+    _fwGuide = openHelpPanel({ ...GUIDE_SUIVI, onClose: () => { _fwGuide = null; } });
 }
 
 // L'écran du suivi se démonte ; le suivi reste (une fiche le quitte), ou
@@ -1526,6 +1541,7 @@ function endFollow() {
 function endFollowRun() {
     if (!_fwRun) return;
     const prev = _fwRun.prevPos;
+    _csLayer?.startAt(null);
     _fwRun.detour?.abort?.abort();
     _fwRun = null;
     _stopConfirmed = false;
@@ -1614,7 +1630,7 @@ function followPosition(ll) {
 
 const AHEAD_KEY = 'hw_follow_ahead';
 const AHEAD_SHARE = 0.7;       // la position, à cette hauteur de la partie visible
-const BUTTONS_COVER = 100;     // px, la rangée des boutons en bas
+const BUTTONS_COVER = 100;     // px, les boutons posés au-dessus d'un aperçu
 
 function wantsAhead() {
     try { return localStorage.getItem(AHEAD_KEY) === '1'; } catch { return false; }
@@ -1642,7 +1658,7 @@ function turnMap() {
 function turnAhead() {
     const size = map.getSize();
     const top = headBottom();
-    const bottom = size.y - currentCover() - BUTTONS_COVER;
+    const bottom = size.y - currentCover() - (isPlaceSheetOpen() ? BUTTONS_COVER : 0);
     _fwTurn.pivotAt({ x: size.x / 2, y: top + Math.max(0, bottom - top) * AHEAD_SHARE });
     if (_fwRun.course.deg != null) _fwTurn.to(_fwRun.course.deg);
 }
@@ -1754,12 +1770,17 @@ function boardState(run, ll) {
 // Une fois la marche commencée : avant, il n'y a ni « devant » ni prochain lieu.
 function refreshBlockButton() {
     const btn = _overlay?.querySelector('#mmap-fw-block');
-    if (btn) btn.hidden = _fwRun?.tracker?.along == null;
+    // Grisé, pas caché : les autres boutons de la barre ne bougent pas.
+    btn?.setAttribute('aria-disabled', String(_fwRun?.tracker?.along == null));
 }
 
 async function reportBlockedWay() {
     const run = _fwRun;
-    if (!_fw || run?.tracker?.along == null) return;
+    if (!_fw) return;
+    if (run?.tracker?.along == null) {
+        showMapToast({ icon: 'info', title: '« Bloqué » sert une fois la marche commencée.' });
+        return;
+    }
     if (!_lastLatLng || Date.now() - _lastFixAt >= NOTE_FRESH_MS) {
         showMapToast({ icon: 'locate', title: 'Position pas encore disponible…', text: 'Rien n\'est noté : réessayez dans un instant.' });
         return;
@@ -2769,8 +2790,8 @@ function drawerCover(height = shownHeight()) {
 // Hauteur couverte maintenant : l'aperçu ouvert, ou le tiroir.
 function currentCover() {
     const sheet = _bottom && _bottom.querySelector('.pv-sheet');
-    // Le suivi n'a ni dock ni tiroir.
-    if (_fw) return sheet ? sheet.offsetHeight : 0;
+    // Le suivi n'a ni dock ni tiroir : sa barre, ou l'aperçu qui la remplace.
+    if (_fw) return (sheet || _bottom.querySelector('.mmap-ctl-row')).offsetHeight;
     if (!sheet) return drawerCover();
     const dock = _overlay.querySelector('.mmap-dock');
     return (dock?.offsetHeight || 64) + sheet.offsetHeight;
@@ -2838,6 +2859,11 @@ function placeAttribution() {
     const add = _overlay && _overlay.querySelector('#mmap-add-place');
     const follow = !!_overlay && _overlay.classList.contains('is-follow');
     box.classList.toggle('mmap-following', follow); // le suivi cache l'échelle
+    // La barre du suivi : la mention est juste au-dessus d'elle.
+    if (follow && row && !isPlaceSheetOpen()) {
+        box.style.setProperty('--mmap-attr-bottom', `${row.offsetHeight + 4}px`);
+        return;
+    }
     // Sous l'aperçu d'un lieu pendant le suivi, seule l'icône de position reste.
     const btn = [add, _overlay && _overlay.querySelector('#mmap-pos')].find((el) => el && el.offsetParent);
     if (!btn) {
@@ -2846,7 +2872,7 @@ function placeAttribution() {
     }
     const boxR = box.getBoundingClientRect();
     const a = btn.getBoundingClientRect();
-    // Sur la ligne des boutons, sans dépasser leur hauteur. Pendant le suivi,
+    // Sur la ligne des boutons, sans dépasser leur hauteur. Aperçu ouvert tout seul,
     // « Note » est au milieu : la mention passe dessous, dans la marge ; dépliée,
     // au-dessus des boutons, qui la cacheraient.
     let bottom = boxR.bottom - a.bottom + ATTR_INSET;
@@ -2952,7 +2978,7 @@ function setPosState(next) {
     const look = POS_LOOK[_fw && next === 'on' ? (wantsAhead() ? 'ahead' : 'north') : next];
     btn.className = `mmap-ctl mmap-pos is-${next}`;
     btn.setAttribute('aria-label', look.label);
-    btn.innerHTML = `<i data-lucide="${look.icon}"></i>`;
+    btn.innerHTML = `<i data-lucide="${look.icon}"></i><span>Position</span>`;
     createIcons({ icons: appIcons, root: btn });
 }
 
