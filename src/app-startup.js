@@ -24,6 +24,7 @@ import { fetchRepoFile, fetchRepoFileFresh, repoFileSha, setLoadedGeojsonSha } f
 import { getStoredToken } from './github-sync.js';
 import { fetchDestinationsJson } from './publish-destination.js';
 import { isDestinationPublished, applyMovedPosition } from './utils.js';
+import { canSeeDestination, readTrialLink } from './trial-access.js';
 import { installOverlayBaseHook } from './overlay-base-hook.js';
 import { initNoteSync } from './note-sync.js';
 import { initWalkNoteSync } from './walk-notes.js';
@@ -325,6 +326,8 @@ export async function loadAndInitializeMap() {
         loadPoiCategoriesConfig()
     ]);
 
+    await readTrialLink();
+
     const baseUrl = import.meta.env?.BASE_URL || './';
 
     // 1. Calcul de la stratégie de vue (Avant d'init la carte)
@@ -351,8 +354,9 @@ export async function loadAndInitializeMap() {
         // Garde brouillon : un user non-admin ne doit jamais booter sur une
         // destination non publiée (URL ?map=hammamet partagée, ou clé
         // hw_active_dest héritée d'une session admin). Repli sur la destination
-        // par défaut publiée (sinon la 1ʳᵉ publiée trouvée). L'admin garde tout.
-        if (!state.isAdmin && !isDestinationPublished(state.destinations.maps[activeMapId])) {
+        // par défaut publiée (sinon la 1ʳᵉ publiée trouvée). L'admin garde tout,
+        // et un appareil qui a ouvert le lien d'essai aussi (trial-access.js).
+        if (!canSeeDestination(state.destinations.maps[activeMapId])) {
             const fallback = state.destinations.activeMapId;
             if (fallback && isDestinationPublished(state.destinations.maps[fallback])) {
                 activeMapId = fallback;
