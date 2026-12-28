@@ -81,6 +81,7 @@ vi.mock('../src/github-sync.js', () => ({
 vi.mock('../src/note-sync.js', () => ({ noteEdited: vi.fn(() => Promise.resolve('push')) }));
 
 import { state } from '../src/state.js';
+import { updatePoiCoordinates } from '../src/data.js';
 import { savePoiData } from '../src/database.js';
 import { closeHwModal } from '../src/modal.js';
 import { eventBus } from '../src/events.js';
@@ -412,5 +413,38 @@ describe('lieu de terrain : « Valider & enregistrer »', () => {
         await RichEditor.openForEdit(ID);
         expect(field('rich-poi-terrain-row').hidden).toBe(true);
         expect(field('btn-validate-save-rich-poi').hidden).toBe(true);
+    });
+});
+
+describe('coordonnées collées', () => {
+    const says = () => field('rich-poi-coords-says').textContent;
+    beforeEach(async () => {
+        state.loadedFeatures = [publishedCafe()];
+        await RichEditor.openForEdit(ID);
+    });
+
+    it('la position part à « Enregistrer », pas avant', async () => {
+        type('rich-poi-coords', '33.8705, 10.85');
+        expect(says()).toBe('Le lieu se déplace de 56 m.');
+        expect(updatePoiCoordinates).not.toHaveBeenCalled();
+        await save();
+        expect(updatePoiCoordinates).toHaveBeenCalledWith(ID, 33.8705, 10.85);
+    });
+
+    it('champ vidé : retour à la position et au quartier d\'avant', async () => {
+        const zone = field('rich-poi-zone').value;
+        type('rich-poi-coords', '33.8705, 10.85');
+        type('rich-poi-coords', '');
+        expect(says()).toBe('');
+        expect(field('rich-poi-zone').value).toBe(zone);
+        await save();
+        expect(updatePoiCoordinates).not.toHaveBeenCalled();
+    });
+
+    it('coordonnées refusées : enregistrement arrêté', () => {
+        type('rich-poi-coords', '10.85, 33.87');
+        expect(says()).toContain('inversées');
+        field('btn-save-rich-poi').click();
+        expect(closeHwModal).not.toHaveBeenCalled();
     });
 });

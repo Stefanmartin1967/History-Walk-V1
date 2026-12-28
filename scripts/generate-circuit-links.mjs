@@ -26,6 +26,7 @@
 // publiée ne l'arrête pas : avertissement, pas de page.
 // ============================================================
 
+import { ogImageSizeTags } from './jpeg-size.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -92,7 +93,7 @@ h1{margin:0;font-size:1.6rem;line-height:1.25}
 footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:24px 20px}
 `.trim();
 
-export function renderCircuitLinkPage({ nom, mapId, mapName, circuit, steps, prelaunch = PRELAUNCH, photoExists = () => true }) {
+export function renderCircuitLinkPage({ nom, mapId, mapName, circuit, steps, prelaunch = PRELAUNCH, photoExists = () => true, imageSizeTags = () => '' }) {
     const pageUrl = `${SITE_ORIGIN}/c/${nom}/`;
     const target = appUrl(mapId, circuit);
     const summary = circuitSummary(circuit, steps.map(s => s?.properties?.['Nom du site FR']));
@@ -120,7 +121,7 @@ ${prelaunch ? '  <meta name="robots" content="noindex, nofollow">\n' : ''}  <tit
   <meta property="og:title" content="${escapeHtml(circuit.name)} — ${escapeHtml(mapName)}">
   <meta property="og:description" content="${escapeHtml(summary)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">
-  <meta property="og:url" content="${escapeHtml(pageUrl)}">
+${imageSizeTags(photo)}  <meta property="og:url" content="${escapeHtml(pageUrl)}">
   <script>location.replace(${JSON.stringify(target).replace(/</g, '\\u003c')});</script>
   <style>${PAGE_CSS}</style>
 </head>
@@ -178,6 +179,7 @@ export function generate({ publicDir = PUBLIC_DIR, distDir = DIST_DIR, prelaunch
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, 'index.html'), renderCircuitLinkPage({
             nom, mapId, mapName: dest.name, circuit, steps, prelaunch, photoExists,
+            imageSizeTags: (photo) => ogImageSizeTags(photo, publicDir),
         }), 'utf8');
         count++;
         console.log(`✓ /c/${nom} → ${circuit.name}`);

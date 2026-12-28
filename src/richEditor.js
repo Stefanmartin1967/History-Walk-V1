@@ -7,6 +7,7 @@ import { getActiveDestinationCurrency, countryDialCode } from './countries.js';
 import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { copyCoordsForMap } from './copy-coords.js';
+import { readPastedCoords } from './coords-paste.js';
 import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, normalizeCommonsCategory, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
 import { addPoiFeature } from './data.js';
 import { saveAppState } from './database.js';
@@ -68,6 +69,8 @@ const DOM_IDS = {
         NEXT: 'btn-rich-next',
         MOVE: 'btn-rich-move-marker'
     },
+    COORDS: 'rich-poi-coords',
+    COORDS_SAYS: 'rich-poi-coords-says',
     NAV_CONTROLS: 'rich-poi-nav-controls',
     VERIFIED: 'rich-poi-verified',
     MAP_MISSING: 'rich-poi-mapmissing',
@@ -96,6 +99,9 @@ let currentTerrain = null;
 // envoyer » que si elle a vraiment changé (note-sync.js).
 let initialNotesValue = '';
 let isDirty = false;
+// Avant les coordonnées collées : { from, draft, zone }, pour revenir en arrière
+// quand le champ est vidé ou illisible. null si rien n'est collé.
+let beforePaste = null;
 // État OSM tel que CHARGÉ (avant modif de la session en cours) — sert à ne
 // rafraîchir osmCheckedDate que sur une vraie transition (checked/ref changés),
 // pas à chaque enregistrement du formulaire pour une raison sans rapport.
@@ -330,6 +336,11 @@ const RICH_POI_BODY_HTML = `
             <button id="btn-rich-open-gmaps" class="rich-maplink" type="button" title="Voir sur Google Maps, coordonnées copiées" aria-label="Voir sur Google Maps"><i data-lucide="map-pin"></i>Maps</button>
             <button id="btn-rich-open-osm" class="rich-maplink" type="button" title="Voir sur OpenStreetMap, coordonnées copiées" aria-label="Voir sur OpenStreetMap"><i data-lucide="map"></i>OSM</button>
         </span>
+        <div class="rich-poi-coords-row">
+            <label for="rich-poi-coords">ou coller des coordonnées</label>
+            <input type="text" id="rich-poi-coords" class="editable-input" placeholder="33.818887, 10.789256" autocomplete="off" spellcheck="false" aria-describedby="rich-poi-coords-says">
+            <p id="rich-poi-coords-says" class="rich-poi-coords-says" role="status"></p>
+        </div>
     </div>
 </div>
 `;
@@ -356,7 +367,7 @@ const RICH_POI_SUBHEADER_HTML = `
 // « Enregistrer » en secondaire « (garder à curer) ». Les deux boutons partagent le
 // même garde-fou de validité (nom + catégorie) via updateSaveButtonState.
 const RICH_POI_FOOTER_HTML = `
-    <button id="btn-delete-rich-poi" class="btn btn-danger" type="button" hidden>
+    <button id="btn-delete-rich-poi" class="btn btn-danger" type="button" aria-label="Supprimer" title="Supprimer" hidden>
         <i data-lucide="trash-2"></i><span>Supprimer</span>
     </button>
     <button id="btn-cancel-rich-poi" class="btn btn-ghost" type="button">Annuler</button>
@@ -634,6 +645,33 @@ function openEditorCoordsOnMap(provider) {
     openCoordsOnMap(c.lat, c.lng, provider);
 }
 
+// Position choisie dans l'éditeur (marqueur glissé ou coordonnées collées) :
+// écrite au moment d'enregistrer. Le quartier suit.
+function setEditorCoords(lat, lng) {
+    currentDraftCoords = { lat, lng };
+    const autoZone = getZoneFromCoords(lat, lng);
+    if (autoZone) setValue(DOM_IDS.INPUTS.ZONE, autoZone);
+    isDirty = true;
+}
+
+// Coordonnées collées ou tapées : relues à chaque frappe, toujours depuis la
+// position d'avant le collage.
+function handleCoordsInput() {
+    const field = document.getElementById(DOM_IDS.COORDS);
+    const says = document.getElementById(DOM_IDS.COORDS_SAYS);
+    if (!field || !says) return;
+    beforePaste ??= { from: getCurrentEditorCoords(), draft: currentDraftCoords, zone: getValue(DOM_IDS.INPUTS.ZONE) };
+    currentDraftCoords = beforePaste.draft;
+    setValue(DOM_IDS.INPUTS.ZONE, beforePaste.zone);
+    const empty = !field.value.trim();
+    const { coords, message } = empty ? { coords: null, message: '' } : readPastedCoords(field.value, beforePaste.from);
+    if (coords) setEditorCoords(coords.lat, coords.lng);
+    if (empty) beforePaste = null;
+    says.textContent = message;
+    says.classList.toggle('is-error', !empty && !coords);
+    field.setAttribute('aria-invalid', String(!empty && !coords));
+}
+
 async function handleMove() {
     // Migration V2 : on suspend la modale (cachée + détachée du système V2).
     // Indispensable car showConfirm ouvre une modale V2 par-dessus, et le
@@ -643,13 +681,10 @@ async function handleMove() {
 
     // Helper to update coords in Rich Editor UI and state
     const updateEditorCoords = (lat, lng) => {
-        currentDraftCoords = { lat, lng };
-
-        // Auto-update Zone if possible
-        const autoZone = getZoneFromCoords(lat, lng);
-        if (autoZone) setValue(DOM_IDS.INPUTS.ZONE, autoZone);
-
-        isDirty = true;
+        // Le marqueur glissé remplace les coordonnées collées.
+        setValue(DOM_IDS.COORDS, '');
+        handleCoordsInput();
+        setEditorCoords(lat, lng);
     };
 
     if (currentMode === 'EDIT' && currentFeatureId) {
@@ -765,6 +800,7 @@ function bindModalEvents() {
 
     // Move Marker
     document.getElementById(DOM_IDS.BTNS.MOVE)?.addEventListener('click', handleMove);
+    document.getElementById(DOM_IDS.COORDS)?.addEventListener('input', handleCoordsInput);
 
     // Google : le nom et le quartier SAISIS (pas ceux enregistrés) — marche donc
     // pendant un renommage et en création. Même requête que la fiche (web-search.js).
@@ -887,6 +923,7 @@ function bindModalEvents() {
 
 function showModal() {
     isDirty = false; // Reset on open
+    beforePaste = null;
 
     const isCreate = currentMode === 'CREATE';
     // Migration V2 : crée la modale via openHwModal. Le close (croix/Escape)
@@ -1517,6 +1554,14 @@ function readEditorForm() {
 async function handleSave(validate = false) {
     if (!getValue(DOM_IDS.INPUTS.NAME_FR)) {
         showToast("Le nom est obligatoire.", "warning");
+        return;
+    }
+
+    // Coordonnées refusées : enregistrer sans elles passerait inaperçu.
+    const coordsField = document.getElementById(DOM_IDS.COORDS);
+    if (coordsField?.getAttribute('aria-invalid') === 'true') {
+        showToast("Corrigez ou effacez les coordonnées collées.", "warning");
+        coordsField.focus();
         return;
     }
 
