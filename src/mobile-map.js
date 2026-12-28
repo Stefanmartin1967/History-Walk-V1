@@ -135,7 +135,8 @@ import { pushMobileLevel, replaceMobileLevel, setCurrentView, setFollowActive } 
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
 import { followPlace } from './tts.js';
-import { gpsPuckIcon } from './gps-puck.js';
+import { gpsPuckIcon, setPuckWay } from './gps-puck.js';
+import { askCompass, createCompass, createMotion } from './compass.js';
 import { getIconHtml } from './poi-icons.js';
 import { getActiveFilters, removeActiveFilter, resetAll } from './filter-panel.js';
 import {
@@ -290,6 +291,7 @@ let _numbered = new Set(); // lieux dont le numéro remplace le repère
 let _fw = null;            // son écran (follow-screen.js) ; null hors du suivi
 let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitte :
                            // { tracker, track, start, prevPos, last, hadFix }
+let _fwCompass = null;     // vers où le téléphone est tourné
 let _fwWalked = null;      // ce qui est fait, et les 100 prochains mètres
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
@@ -1399,6 +1401,7 @@ function followCircuit() {
     if (!_cs || _fw || !circuitHasTrace(circuit)) return;
     // Dans le geste : sans lui, le navigateur ne laisserait pas sonner l'alarme.
     unlockAlarmSound();
+    askCompass(); // iPhone : dans le geste, là aussi
     const track = Array.isArray(circuit.realTrack) && circuit.realTrack.length >= 2 ? circuit.realTrack : null;
     const steps = (state.currentCircuit || []).filter(f => f?.geometry?.coordinates);
     // Les lieux sur le tracé : leur point d'accès s'il y en a un (là où le tracé
@@ -1413,6 +1416,7 @@ function followCircuit() {
         tracker: track ? createWalkTracker(track, places, { guideToStart: true }) : null,
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
+        motion: createMotion(),
         course: createWalkCourse(), // le sens de la marche, pour la carte qui tourne
         hadFix: false,  // une position est arrivée depuis le début du suivi
         // Le lieu dont on approche : son aperçu s'ouvre (place-approach.js).
@@ -1460,6 +1464,7 @@ function showFollow() {
         onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
     _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
+    _fwCompass = createCompass(drawWay);
     _fwWalked = createWalkedLine(map); // sous les flèches, le pointillé et le détour
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
@@ -1516,6 +1521,18 @@ function redrawArrows() {
     _fwRun.track = _fwRun.tracker.course().prep.pts;
     _fwArrows.remove();
     _fwArrows = createFollowArrows(map, _fwRun.track);
+}
+
+// Sur le point bleu : en marchant, le sens de la marche ; à l'arrêt, vers où le
+// téléphone est tourné, pour comparer avec le trait épais.
+function drawWay() {
+    if (!_fw || !_fwRun) return;
+    const { deg } = _fwRun.course;
+    const look = _fwCompass.reading;
+    let way = null;
+    if (deg != null && _fwRun.motion.walking(Date.now())) way = { kind: 'walk', deg };
+    else if (look) way = { kind: 'beam', ...look };
+    setPuckWay(_puck?.getElement?.(), way);
 }
 
 // Ce qui est fait et les prochains mètres, une fois la marche commencée. Sur un
@@ -1601,6 +1618,8 @@ function closeFollowScreen() {
     _fw.remove();
     _fwArrows.remove();
     _fwWalked.remove();
+    _fwCompass.stop();
+    setPuckWay(_puck?.getElement?.(), null);
     _fwLine.remove();
     _fwDetour.remove();
     if (_fwRun) _fwRun.turned = !!_fwTurn.pivot; // rendu au retour d'une fiche
@@ -1610,6 +1629,7 @@ function closeFollowScreen() {
     _fw = null;
     _fwArrows = null;
     _fwWalked = null;
+    _fwCompass = null;
     _fwLine = null;
     _fwDetour = null;
     _fwWake = null;
@@ -1660,6 +1680,8 @@ function followPosition(ll) {
     // Sur le tracé, son sens ; ailleurs (détour compris), celui des derniers mètres.
     const onTrack = s && !s.off && !s.toStart && !s.backwards && !run.detour?.following && run.tracker.along != null;
     run.course.update(ll, onTrack ? { prep: run.tracker.course().prep, along: run.tracker.along } : null);
+    run.motion.update(ll, Date.now());
+    drawWay();
     _fw.setBoard(s, stepName);
     if (s?.askReverse && !wasAsked) buzzApproach();
     if (_fwClear && followNews(run, s).some((v, i) => v && !before[i])) setFollowClear(false);

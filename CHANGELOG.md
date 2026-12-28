@@ -6,6 +6,10 @@
 
 ---
 
+- SUIVI : LE FAISCEAU DE LA BOUSSOLE (v3.7.681). Décidé avec Stefan le 28/12/2026, à essayer dans la rue.
+  - À l'arrêt, un faisceau sur le point bleu montre vers où le téléphone est tourné ; en marchant, une flèche montre le sens de la marche, sans la boussole.
+  - Plus la boussole tremble, plus le faisceau s'élargit ; au-delà, il s'en va. Android n'annonce pas sa précision, l'iPhone oui. Sur iPhone, l'autorisation est demandée en touchant « Suivre ce circuit ».
+
 - SUIVI : LES 100 PROCHAINS MÈTRES (v3.7.680). Décidé avec Stefan le 28/12/2026, pour voir par où partir.
   - Une fois la marche commencée, les 100 prochains mètres du circuit sont en trait épais ; la partie faite est plus pâle, et ses flèches s'en vont. Là où le circuit repasse, seul le passage à venir garde sa couleur et ses flèches.
   - Pendant un détour, le trait épais s'efface : c'est le détour qui guide.
