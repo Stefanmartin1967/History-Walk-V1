@@ -152,7 +152,7 @@ import {
     filterCircuits, getActiveCircuitFilters, removeCircuitFilter, resetCircuitFilters,
     circuitsEmptyHint,
 } from './circuit-filters.js';
-import { openMapFilters, closeMapFilters } from './map-filters.js';
+import { openMapFilters, closeMapFilters, refreshMeta as refreshFilterCounts } from './map-filters.js';
 import { mountCircuitDrawer } from './circuit-drawer.js';
 import { mountComposeDrawer, createComposeLayer, placesLabel, kmLabel } from './compose-drawer.js';
 import {
@@ -176,6 +176,7 @@ import { getActiveCircuit, circuitHasTrace, findCircuitById } from './circuit-lo
 import { circuitWaypointsFor, savedToBySeg } from './circuit-waypoints.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker, formatDistance } from './walk-progress.js';
+import { getZoneAroundKm, zoneWithAround } from './zone-around.js';
 import { blockAhead, isKnownBlock, detourTargets, zonesToAvoid, createDetourWalk, BLOCK_RADIUS_M } from './blocked-way.js';
 import { routePoints } from './circuit-routing.js';
 import { isOffline } from './network-status.js';
@@ -251,6 +252,7 @@ let _filtersBase = '';     // l'entrée sur laquelle elle s'est posée
 let _noteLevel = false;    // l'entrée #note est là (la feuille « Nouvelle note », 19/12/2026)
 let _noteBase = '';        // l'entrée sur laquelle elle s'est posée
 let _onNotesChanged = null; // abonnement 'walknotes:changed' (le compte des notes en attente)
+let _framedZone = null;    // la zone (et son « autour ») déjà cadrée
 let _placeCount = 0;       // les lieux sur la carte : « Voir 312 lieux »
 let _starts = null;        // les drapeaux (circuit-starts.js)
 let _circuits = [];        // les circuits qui passent les filtres : les drapeaux
@@ -873,6 +875,7 @@ function buildPlaces() {
     _onFiltered = (visible) => {
         showPlaces(visible);
         refreshFilterUi();
+        frameZone();
         // Un lieu marqué « visité » prend son rond vert : sur l'écran d'un
         // circuit, et dans celui qu'on prépare.
         if (_cs) renderCircuit();
@@ -883,6 +886,7 @@ function buildPlaces() {
         refreshCircuits();
     };
     eventBus.on('data:filtered', _onFiltered);
+    _framedZone = zoneKey(); // déjà choisie avant : la vue reste où elle est
     // Les notes de balade en attente de réseau : leur compte sur « Note ».
     _onNotesChanged = () => { void refreshNoteBadge(); };
     eventBus.on('walknotes:changed', _onNotesChanged);
@@ -1135,9 +1139,24 @@ function fitVisiblePlaces() {
     const top = head ? head.getBoundingClientRect().bottom : 60;
     map.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: [20, Math.round(top) + 12],
-        paddingBottomRight: [20, drawerCover() + 20],
+        // Tiroir remonté : il redescendra à mi-hauteur.
+        paddingBottomRight: [20, drawerCover(shownHeight() === 'high' ? 'mid' : shownHeight()) + 20],
         maxZoom: 16,
     });
+}
+
+const zoneKey = () => (state.activeFilters?.zone ? `${state.activeFilters.zone}|${getZoneAroundKm()}` : null);
+
+// La zone se cadre quand on la choisit ou qu'on l'élargit, comme sur PC
+// (map.js) ; pas aux autres filtres, ni sur l'écran d'un circuit.
+function frameZone() {
+    const key = zoneKey();
+    if (key === _framedZone) return;
+    _framedZone = key;
+    if (!key || _cs || _fw) return;
+    // Tiroir remonté : il garde les circuits de la vue d'avant, qui n'est plus la bonne.
+    if (shownHeight() === 'high') _hereBounds = null;
+    fitVisiblePlaces();
 }
 
 // ─── ÉCRAN D'UN CIRCUIT (PR 4) ────────────────────────────────────────────────
@@ -2304,7 +2323,8 @@ function refreshDockDot() {
 }
 
 // La puce entière retire son filtre, d'un toucher.
-function chipHtml({ id, section, label }) {
+function chipHtml({ id, section, label: name }) {
+    const label = id === 'zone' && getZoneAroundKm() > 0 ? `Zone : ${zoneWithAround(state.activeFilters.zone)}` : name;
     const ico = section === 'categories' ? `<span class="mmap-chip-ico">${getIconHtml(label)}</span>` : '';
     return `<button type="button" class="mmap-chip" data-remove="${escapeHtml(id)}"`
         + ` aria-label="Retirer le filtre ${escapeHtml(label)}">`
@@ -2413,6 +2433,7 @@ function refreshHere() {
         filters: getActiveCircuitFilters(),
         emptyHint: circuitsEmptyHint(),
     });
+    refreshFilterCounts();
 }
 
 

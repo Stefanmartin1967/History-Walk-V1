@@ -6,6 +6,9 @@
 
 import { communeOfZone, wholeCommune } from './zones.js';
 import { escapeHtml } from './utils.js';
+import { foldForSearch } from './text-search.js';
+
+export const ZONE_FIELD_FROM = 10; // une liste courte se lit d'un coup d'œil, sans champ pour taper
 
 const byLabel = (a, b) => a.label.localeCompare(b.label, 'fr');
 
@@ -35,6 +38,21 @@ export function groupZones(counts) {
         });
     });
     return rows.sort(byLabel);
+}
+
+/**
+ * Les zones dont le nom contient ce qu'on tape : les communes et les localités,
+ * celles-ci suivies de leur commune (`hint`). Ce qui commence par ces lettres
+ * d'abord ; la commune avant sa localité du même nom.
+ */
+export function findZones(groups, typed) {
+    const q = foldForSearch(typed);
+    const starts = (z) => foldForSearch(z.label).startsWith(q);
+    return groups.flatMap((g) => [
+        { ...g, hint: g.places.length ? 'commune' : '' },
+        ...g.places.map((p) => ({ ...p, hint: g.label })),
+    ]).filter((z) => foldForSearch(z.label).includes(q))
+        .sort((a, b) => starts(b) - starts(a) || byLabel(a, b));
 }
 
 /** Les communes dépliées dans `host`, à redonner après un nouveau dessin. */
@@ -67,9 +85,9 @@ export function zoneRowsHtml(groups, current, open, row) {
 }
 
 /** Une ligne au téléphone (onglets Lieux et Circuits). */
-export const phoneZoneRow = ({ value, label, count }, isOn, icon = 'map-pin') => (
+export const phoneZoneRow = ({ value, label, count, hint }, isOn, icon = 'map-pin') => (
     `<button type="button" class="ms-zone-item${isOn ? ' is-on' : ''}" data-zone="${escapeHtml(value)}">`
-    + `<span class="ms-zone-label"><i data-lucide="${icon}"></i>${escapeHtml(label)}</span>`
+    + `<span class="ms-zone-label"><i data-lucide="${icon}"></i><span>${escapeHtml(label)}${hint ? ` <small>${escapeHtml(hint)}</small>` : ''}</span></span>`
     + (count != null ? `<span class="ms-zone-count">${count}</span>` : '')
     + '</button>'
 );

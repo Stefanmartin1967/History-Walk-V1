@@ -1597,11 +1597,29 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     text-align: left;
     cursor: pointer;
 }
+.mf-zone-select { scroll-margin-top: 34px; } /* avec « Zone » au-dessus */
 .mf-zone-select.is-on { border-color: var(--brand); background: var(--brand-soft); }
 .mf-zone-select svg { width: 15px; height: 15px; color: var(--ink-soft); flex-shrink: 0; }
 .mf-zone-value { flex: 1; min-width: 0; }
 .mf-zone-select[aria-expanded="true"] .mf-zone-chev { transform: rotate(180deg); }
 .mf-zone-list { margin-top: 6px; }
+.mf-zone-field {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px; /* en dessous, l'iPhone agrandit la page */
+    scroll-margin-top: 8px;
+}
+.mf-zone-field:focus { outline: none; border-color: var(--brand); }
+.mf-zone-list small { color: var(--ink-soft); font-size: 12px; font-weight: 400; }
+.mf-zone-none { margin: 0; padding: 10px 12px; color: var(--ink-soft); font-size: 13.5px; }
+.mf-sheet .hw-zone-around input[type="range"] { height: 32px; }
 
 /* Une ligne à trois états : son nom, puis Tous / Masquer / Afficher. */
 .mf-seg-row + .mf-seg-row,

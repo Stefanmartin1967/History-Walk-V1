@@ -8,9 +8,7 @@ import { getZonesData } from './circuit-actions.js';
 import { foldForSearch } from './text-search.js';
 import { escapeXml } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { groupZones, openCommunes, toggleCommune, zoneRowsHtml } from './zone-list.js';
-
-const FIELD_FROM = 10; // une liste courte se lit d'un coup d'œil, sans champ
+import { ZONE_FIELD_FROM, findZones, groupZones, openCommunes, toggleCommune, zoneRowsHtml } from './zone-list.js';
 
 /**
  * Dessine la liste dans `host`. `onPick(zone)` reçoit null pour « Toutes les
@@ -26,14 +24,8 @@ export function renderZonePicker(host, onPick, { keep = false } = {}) {
     }
     const current = state.activeFilters.zone || null;
     const groups = groupZones(data.zoneCounts);
-    // Ce qu'on peut taper : les communes et les localités, celles-ci suivies de
-    // leur commune, en gris. La commune d'abord quand les deux ont le même nom.
-    const all = groups.flatMap((g) => [
-        { ...g, hint: g.places.length ? 'commune' : '' },
-        ...g.places.map((p) => ({ ...p, hint: g.label })),
-    ]);
     const open = keep ? openCommunes(host) : [];
-    host.innerHTML = all.length < FIELD_FROM ? '' : `<input type="search" class="hw-fp-zone-field"
+    host.innerHTML = data.sortedZones.length < ZONE_FIELD_FROM ? '' : `<input type="search" class="hw-fp-zone-field"
         placeholder="Taper une zone…" aria-label="Chercher une zone" autocomplete="off">`;
 
     const items = document.createElement('div');
@@ -46,12 +38,8 @@ export function renderZonePicker(host, onPick, { keep = false } = {}) {
         ${value === null ? 'data-all' : `data-zone="${escapeXml(value)}"`}><span>${escapeXml(label)}${hint ? ` <small>${escapeXml(hint)}</small>` : ''}</span><span class="hw-fp-zone-count">${count}</span></button>`;
     const draw = () => {
         const typed = foldForSearch(field?.value || '');
-        const found = typed ? all.filter((z) => foldForSearch(z.label).includes(typed)) : [];
-        // Ce qui commence par les lettres tapées d'abord.
-        found.sort((a, b) => foldForSearch(b.label).startsWith(typed) - foldForSearch(a.label).startsWith(typed)
-            || a.label.localeCompare(b.label, 'fr'));
         items.innerHTML = typed
-            ? found.map((z) => button(z, z.value === current)).join('') || '<p class="hw-fp-zone-none">Aucune zone à ce nom.</p>'
+            ? findZones(groups, typed).map((z) => button(z, z.value === current)).join('') || '<p class="hw-fp-zone-none">Aucune zone à ce nom.</p>'
             : button({ value: null, label: 'Toutes les zones', count: data.totalVisible }, !current)
                 + zoneRowsHtml(groups, current, open, button);
         createIcons({ icons: appIcons, root: items });
