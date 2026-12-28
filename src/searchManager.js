@@ -11,7 +11,7 @@ import { getZonesData } from './circuit-actions.js';
 import { selectZone } from './filter-panel.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { addPoiToCircuit } from './circuit.js';
-import { isPickingPlaces } from './cluster-fan.js';
+import { canAddPlace, isPickingPlaces } from './cluster-fan.js';
 import { formatDistance } from './walk-progress.js';
 import { getIconForFeature } from './poi-icons.js';
 import { typedPosition } from './coords-paste.js';
@@ -35,7 +35,7 @@ function closeResults() {
 // ─── Pendant la création d'un circuit : « + Ajouter » et la distance ─────────
 
 /** Peut-on ajouter ? Comme un clic sur la carte (handleMarkerClick). */
-const canAdd = () => isPickingPlaces() && !state.routePanelOpen;
+const canAdd = canAddPlace;
 
 /** Son numéro dans le circuit en cours, ou 0. */
 const stepNumber = (feature) => {

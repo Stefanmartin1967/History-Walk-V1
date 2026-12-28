@@ -21,7 +21,7 @@ const rond = (n, metres) => ({
 });
 
 beforeEach(() => {
-    Object.assign(h.state, { isCircuitCreationMode: true, activeCircuitId: null, editingMode: false, routePanelOpen: false });
+    Object.assign(h.state, { isCircuitCreationMode: true, activeCircuitId: null, editingMode: false, routePanelOpen: false, routeAddPlace: false });
 });
 
 describe('fansOut', () => {
@@ -41,6 +41,8 @@ describe('fansOut', () => {
         expect(fansOut(rond(3, 100))).toBe(true);
         h.state.routePanelOpen = true;
         expect(fansOut(rond(3, 100))).toBe(false);
+        h.state.routeAddPlace = true; // « Ajouter un lieu »
+        expect(fansOut(rond(3, 100))).toBe(true);
     });
 });
 
