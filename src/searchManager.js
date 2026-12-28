@@ -4,97 +4,127 @@ import { DOM } from './ui-dom.js';
 import { openDetailsPanel } from './ui-details.js';
 import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { state, setGhostMarker } from './state.js';
-import { getPatrimonialName, getPoiId } from './data.js'; // On réutilise les outils robustes de data.js
-import { map, clearMarkerHighlights } from './map.js';
-import { getSearchResults } from './search.js';
-import { openCoordsOnMap } from './utils.js';
+import { getFilteredFeatures, getPatrimonialName, getPoiId } from './data.js';
+import { map, focusPlace } from './map.js';
+import { highlightQuery, searchPlaces } from './place-search.js';
+import { getProcessedCircuits } from './circuit-list-service.js';
+import { getIconForFeature } from './poi-icons.js';
+import { escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
-export function setupSearch() {
-    const query = DOM.searchInput.value;
+const MAX_ROWS = 50;
+// Des coordonnées collées, « 33.8787, 10.8413 ».
+const COORDS = /^(-?\d+(\.\d+)?)[,\s]+(-?\d+(\.\d+)?)$/;
 
-    // Note : le filtrage de Mes Circuits par POI est déjà géré nativement —
-    // sélectionner un POI (depuis les résultats topbar OU clic carte) met à
-    // jour state.currentFeatureId, et ui-circuit-list:renderExplorerList
-    // active automatiquement le chip "Filtré par : [POI]" sur la liste.
-    // Pas besoin de synchroniser le texte tapé entre les 2 barres.
+let _found = []; // les lieux de la liste, dans l'ordre des lignes
 
-    // Nettoyage de l'interface si vide
+function closeResults() {
+    _found = [];
     DOM.searchResults.innerHTML = '';
     DOM.searchResults.classList.add('is-hidden');
+    DOM.searchInput.setAttribute('aria-expanded', 'false');
+    DOM.searchInput.removeAttribute('aria-activedescendant');
+}
 
-    if (!query || query.trim().length === 0) return;
-    
-    // 1. Filtrage des résultats (Logique centralisée)
-    const results = getSearchResults(query);
-    
-    // 2. Affichage des résultats
-    if (results.length > 0) {
-        // On utilise un DocumentFragment pour limiter les reflows (Optimisation Performance)
-        const fragment = document.createDocumentFragment();
+/** « Trazegnies · Église · dans 1 circuit », et si les filtres le cachent. */
+function placeLine(feature, circuits, visible) {
+    const id = getPoiId(feature);
+    const n = circuits.filter((c) => c.poiIds?.includes(id)).length;
+    return [
+        getDerivedZone(feature),
+        getPoiProp(feature, 'Catégorie'),
+        n ? `dans\u00A0${n}\u00A0circuit${n > 1 ? 's' : ''}` : '',
+        visible.has(feature) ? '' : 'caché par vos filtres',
+    ].filter(Boolean).join(' · ');
+}
 
-        // On limite à 50 résultats pour ne pas surcharger
-        results.slice(0, 50).forEach(feature => {
-            const resultBtn = document.createElement('button');
-            resultBtn.textContent = getPatrimonialName(feature); // Nom dans la langue affichée (custom > officiel)
+export function setupSearch() {
+    const query = DOM.searchInput.value.trim();
+    closeResults();
+    if (!query) return;
 
-            resultBtn.addEventListener('click', () => {
-                // Reset de la barre de recherche
-                DOM.searchInput.value = '';
-                DOM.searchResults.classList.add('is-hidden');
+    const note = (text) => `<p class="sr-note" role="status">${text}</p>`;
+    const found = searchPlaces(query);
+    let html;
+    if (COORDS.test(query)) {
+        html = note('Appuyez sur Entrée pour aller à ces coordonnées.');
+    } else if (!found.length) {
+        html = note(`Aucun lieu trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
+    } else {
+        _found = found.slice(0, MAX_ROWS);
+        const circuits = getProcessedCircuits();
+        const visible = new Set(getFilteredFeatures());
+        html = _found.map((feature, i) => `
+            <button type="button" class="sr-row" id="sr-${i}" role="option" aria-selected="false" tabindex="-1" data-row="${i}">
+                <span class="sr-ico">${getIconForFeature(feature)}</span>
+                <span class="sr-main">
+                    <span class="sr-name" dir="auto">${highlightQuery(getPatrimonialName(feature), query)}</span>
+                    <span class="sr-line">${escapeXml(placeLine(feature, circuits, visible))}</span>
+                </span>
+            </button>`).join('');
+        if (found.length > MAX_ROWS) {
+            html += note(`Les ${MAX_ROWS} premiers lieux sur ${found.length}. Ajoutez un mot pour préciser, par exemple la localité.`);
+        }
+    }
+    DOM.searchResults.innerHTML = html;
+    DOM.searchResults.scrollTop = 0;
+    DOM.searchResults.classList.remove('is-hidden');
+    DOM.searchInput.setAttribute('aria-expanded', 'true');
+}
 
-                const targetId = getPoiId(feature);
+/** Un lieu choisi : la carte y va, sa fiche s'ouvre, « Mes Circuits » se filtre. */
+function choosePlace(feature) {
+    DOM.searchInput.value = '';
+    closeResults();
+    const id = getPoiId(feature);
+    focusPlace(id);
+    const index = state.loadedFeatures.findIndex((f) => getPoiId(f) === id);
+    if (index < 0) return;
+    const step = (state.currentCircuit || []).findIndex((f) => getPoiId(f) === id);
+    // Le 3e argument (fromSearch) garde poiFilterFromSearch : la liste des
+    // circuits affiche « Filtré par : [lieu] ».
+    openDetailsPanel(index, step !== -1 ? step : null, true);
+}
 
-                // A. Zoom sur la carte (CORRECTIF ROBUSTE)
-                // On cherche le layer par son ID et non par référence d'objet
-                clearMarkerHighlights();
-                state.geojsonLayer.eachLayer(layer => {
-                    if (layer.feature && getPoiId(layer.feature) === targetId) {
-                        map.flyTo(layer.getLatLng(), 16);
+function moveSelection(by) {
+    const rows = [...DOM.searchResults.querySelectorAll('.sr-row')];
+    if (!rows.length) return;
+    const now = rows.findIndex((r) => r.getAttribute('aria-selected') === 'true');
+    const next = now < 0 ? (by > 0 ? 0 : rows.length - 1) : (now + by + rows.length) % rows.length;
+    rows.forEach((r, i) => r.setAttribute('aria-selected', String(i === next)));
+    rows[next].scrollIntoView({ block: 'nearest' });
+    DOM.searchInput.setAttribute('aria-activedescendant', rows[next].id);
+}
 
-                        // Ajout de la mise en valeur visuelle
-                        if (layer.getElement()) {
-                            layer.getElement().classList.add('marker-highlight');
-                        }
-                    }
-                });
-
-                // B. Ouverture du panneau latéral
-                // On retrouve l'index global de manière sûre
-                const globalIndex = state.loadedFeatures.findIndex(f => getPoiId(f) === targetId);
-
-                if (globalIndex > -1) {
-                    // Vérifie si le lieu est dans le circuit actuel
-                    let circuitIndex = -1;
-                    if (state.currentCircuit) {
-                        circuitIndex = state.currentCircuit.findIndex(f => getPoiId(f) === targetId);
-                    }
-
-                    // Recherche POI → on ouvre la fiche Lieu (focus logique sur le
-                    // lieu cherché) ET on filtre « Mes Circuits » par ce POI : le 3e
-                    // argument fromSearch=true garde poiFilterFromSearch actif, donc
-                    // le chip « Filtré par : [POI] » s'affiche sur la liste des circuits.
-                    openDetailsPanel(globalIndex, circuitIndex !== -1 ? circuitIndex : null, true);
-                }
-            });
-            fragment.appendChild(resultBtn);
-        });
-
-        DOM.searchResults.appendChild(fragment);
-        DOM.searchResults.classList.remove('is-hidden');
+// Flèches, Entrée (la ligne choisie, sinon la première) et Échap.
+function onSearchKey(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!_found.length || DOM.searchResults.classList.contains('is-hidden')) setupSearch();
+        moveSelection(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (e.key === 'Escape') {
+        closeResults();
+    } else if (e.key === 'Enter' && !COORDS.test(DOM.searchInput.value.trim())) {
+        if (DOM.searchResults.classList.contains('is-hidden')) setupSearch();
+        const row = DOM.searchResults.querySelector('[aria-selected="true"]') || DOM.searchResults.querySelector('.sr-row');
+        if (row) { e.preventDefault(); choosePlace(_found[row.dataset.row]); }
     }
 }
 
 export function setupSmartSearch() {
+    DOM.searchInput.addEventListener('keydown', onSearchKey);
+    DOM.searchResults.addEventListener('click', (e) => {
+        const row = e.target.closest('.sr-row');
+        if (row) choosePlace(_found[row.dataset.row]);
+    });
+
     // Écouteur pour la recherche GPS intelligente (Touche Entrée)
     // Permet de coller des coordonnées comme "33.8787, 10.8413"
     DOM.searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             const query = DOM.searchInput.value.trim();
             
-            // Regex pour détecter les formats GPS courants
-            const coordsRegex = /^(-?\d+(\.\d+)?)[,\s]+(-?\d+(\.\d+)?)$/;
-            const match = query.match(coordsRegex);
+            const match = query.match(COORDS);
 
             if (match) {
                 const lat = parseFloat(match[1]);
@@ -102,7 +132,7 @@ export function setupSmartSearch() {
 
                 if (map) {
                     map.flyTo([lat, lng], 18, { duration: 1.5 });
-                    DOM.searchResults.classList.add('is-hidden');
+                    closeResults();
                     DOM.searchInput.value = '';
                     DOM.searchInput.blur(); // Masque le clavier sur mobile
 

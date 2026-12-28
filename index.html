@@ -141,12 +141,13 @@
         <div class="topbar-center">
             <div class="search-container">
                 <i data-lucide="search" class="search-icon"></i>
-                <input type="search" id="search-input" placeholder="Rechercher un lieu…" aria-label="Rechercher un lieu">
+                <input type="search" id="search-input" placeholder="Rechercher un lieu…" aria-label="Rechercher un lieu"
+                       autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
                 <!-- Palier étroit (barre < 932 px) : referme la recherche ouverte
                      par la loupe (topbar-v2.js setupSearchToggle). -->
                 <button type="button" class="btn hw-search-close" id="hw-search-close"
                         title="Fermer la recherche" aria-label="Fermer la recherche"><i data-lucide="x"></i></button>
-                <div class="search-results is-hidden" id="search-results"></div>
+                <div class="search-results is-hidden" id="search-results" role="listbox" aria-label="Lieux trouvés"></div>
             </div>
             <!-- Palier étroit : loupe à la place du champ, qui s'ouvre alors sur
                  toute la barre (handoff Claude Design « écran bas », 12/11/2026). -->
