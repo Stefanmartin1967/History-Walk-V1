@@ -91,11 +91,11 @@ export function zonesToAvoid(here, blocks) {
         .map((b) => ({ lat: b[0], lng: b[1], radius: BLOCK_RADIUS_M }));
 }
 
-/** Le bout d'un tracé préparé, entre deux distances (null s'il est vide). */
-function slice(prep, from, to) {
+/** Les points d'un tracé préparé entre deux distances (null si c'est vide). */
+export function pointsBetween(prep, from, to) {
     if (to - from < 1) return null;
     const inside = prep.pts.filter((_, i) => prep.cum[i] > from && prep.cum[i] < to);
-    return prepareTrack([pointAt(prep, from), ...inside, pointAt(prep, to)]);
+    return [pointAt(prep, from), ...inside, pointAt(prep, to)];
 }
 
 /**
@@ -111,7 +111,7 @@ export function createDetourWalk(track, prep, after, target) {
     const detour = prepareTrack(track);
     if (!detour) return null;
     const from = after + BLOCK_RADIUS_M;
-    const rest = slice(prep, from, Math.min(prep.total, target.along + PAST_TARGET_M));
+    const rest = prepareTrack(pointsBetween(prep, from, Math.min(prep.total, target.along + PAST_TARGET_M)));
     let along = null;
     let off = false;
     let joined = null; // où l'on a retrouvé le circuit : { from, along }

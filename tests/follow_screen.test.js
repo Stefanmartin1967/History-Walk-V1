@@ -12,7 +12,10 @@ vi.mock('../src/map.js', () => ({ trackRenderer: () => ({}) }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 vi.mock('../src/geo-permission.js', () => ({ inAppGeoSentence: () => g.inApp }));
 
-import { followTitle, mountFollowScreen, createWakeLock, stepNames } from '../src/follow-screen.js';
+import {
+    followTitle, mountFollowScreen, createWakeLock, stepNames, createWalkedLine, createFollowArrows,
+} from '../src/follow-screen.js';
+import { prepareTrack, metersBetween } from '../src/walk-progress.js';
 
 const base = { done: 0, left: 6900, share: 0, off: false, offM: 0, nearest: [0, 0], direction: 'le nord', next: null, toStart: null };
 const names = (i) => ['Mosquée Sidi Salem', 'Marché aux poissons'][i];
@@ -25,6 +28,69 @@ describe('stepNames : les noms des étapes pendant la marche', () => {
             .toEqual(['Calvaire (Gilly)', 'Calvaire (Ransart)', 'Potale']);
         // Une boucle repasse par son départ : le même lieu, pas un homonyme.
         expect(stepNames(['Église (Gilly)', 'Lavoir', 'Église (Gilly)'])).toEqual(['Église', 'Lavoir', 'Église']);
+    });
+});
+
+// Une carte factice qui garde ce qu'on lui pose.
+function fakeMap() {
+    const m = {
+        groups: [],
+        addLayer: (g) => { m.groups.push(g); return m; },
+        on: () => m, off: () => m,
+        getCenter: () => ({ lat: 50.35, lng: 4.44 }),
+        getZoom: () => 17,
+    };
+    return m;
+}
+// Une impasse : 500 m vers l'est, puis le retour.
+const SPUR = [[50.35, 4.44], [50.35, 4.447], [50.35, 4.44]];
+
+describe('createWalkedLine : ce qui est fait, et les 100 prochains mètres', () => {
+    const prep = prepareTrack(SPUR);
+    function setup() {
+        const map = fakeMap();
+        const walked = createWalkedLine(map);
+        const length = (className) => {
+            const line = map.groups[0].getLayers().filter((l) => l.options.className === className).at(-1);
+            const pts = line.getLatLngs().map((p) => [p.lat, p.lng]);
+            return pts.slice(1).reduce((sum, p, i) => sum + metersBetween(pts[i], p), 0);
+        };
+        return { walked, length };
+    }
+
+    it('coupe le tracé à la position ; au bout, le trait épais s\'arrête à l\'arrivée', () => {
+        const { walked, length } = setup();
+        walked.show(prep, 300, true);
+        expect(length('mmap-fw-done')).toBeCloseTo(300, 0);
+        expect(length('mmap-cs-trace')).toBeCloseTo(prep.total - 300, 0);
+        expect(length('mmap-fw-next')).toBeCloseTo(100, 0);
+        walked.show(prep, prep.total - 40, true);
+        expect(length('mmap-fw-next')).toBeCloseTo(40, 0);
+    });
+
+    it('pas de trait épais sur un détour ; plus rien une fois effacé', () => {
+        const { walked, length } = setup();
+        walked.show(prep, 300, true);
+        walked.show(prep, 300, false);
+        expect(length('mmap-fw-next')).toBe(0);
+        expect(length('mmap-fw-done')).toBeCloseTo(300, 0);
+        walked.clear();
+        expect(length('mmap-fw-done')).toBe(0);
+        expect(length('mmap-cs-trace')).toBe(0);
+    });
+});
+
+describe('createFollowArrows : les flèches de ce qui est fait s\'en vont', () => {
+    it('au bout de l\'impasse, il ne reste que celles du retour ; en reculant, elles reviennent', () => {
+        const map = fakeMap();
+        const arrows = createFollowArrows(map, SPUR);
+        const shown = () => map.groups[0].getLayers().length;
+        const all = shown();
+        arrows.passed(prepareTrack(SPUR).total / 2);
+        expect(shown()).toBeGreaterThan(all * 0.4);
+        expect(shown()).toBeLessThan(all * 0.6);
+        arrows.passed(0);
+        expect(shown()).toBe(all);
     });
 });
 

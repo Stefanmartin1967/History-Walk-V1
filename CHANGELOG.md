@@ -6,6 +6,10 @@
 
 ---
 
+- SUIVI : LES 100 PROCHAINS MÈTRES (v3.7.680). Décidé avec Stefan le 28/12/2026, pour voir par où partir.
+  - Une fois la marche commencée, les 100 prochains mètres du circuit sont en trait épais ; la partie faite est plus pâle, et ses flèches s'en vont. Là où le circuit repasse, seul le passage à venir garde sa couleur et ses flèches.
+  - Pendant un détour, le trait épais s'efface : c'est le détour qui guide.
+
 - SUIVI : UN TOUCHER DÉGAGE LA CARTE (v3.7.679). Idée de Stefan le 28/12/2026, d'après Wikiloc.
   - Toucher la carte dans le vide retire la barre du bas et ne laisse qu'une ligne en haut : la distance et le prochain lieu. Un autre toucher, ou la touche Retour, ramène tout.
   - Tout revient seul quand il y a quelque chose à lire : hors du tracé, l'aperçu d'un lieu, l'arrivée, une question, la position perdue. L'aperçu refermé en s'éloignant, la carte se dégage de nouveau.

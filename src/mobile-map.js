@@ -187,7 +187,8 @@ import { GUIDE_SUIVI } from './help-content.js';
 import { createMapTurn } from './map-turn.js';
 import { createOffTrackAlarm, unlockAlarmSound, playAlarm, playBackOnTrack } from './off-track-alarm.js';
 import {
-    mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWakeLock, stepNames,
+    mountFollowScreen, createFollowArrows, createGuideLine, createDetourLine, createWalkedLine, createWakeLock,
+    stepNames,
 } from './follow-screen.js';
 import { showNewPlaceModal } from './mobile-new-place.js';
 import { RichEditor } from './richEditor.js';
@@ -289,6 +290,7 @@ let _numbered = new Set(); // lieux dont le numéro remplace le repère
 let _fw = null;            // son écran (follow-screen.js) ; null hors du suivi
 let _fwRun = null;         // le suivi en cours, gardé quand une fiche le quitte :
                            // { tracker, track, start, prevPos, last, hadFix }
+let _fwWalked = null;      // ce qui est fait, et les 100 prochains mètres
 let _fwArrows = null;      // les flèches de sens
 let _fwLine = null;        // le pointillé vers le départ, ou vers le tracé
 let _fwDetour = null;      // le tracé du détour, et les endroits bloqués
@@ -1458,6 +1460,7 @@ function showFollow() {
         onMute: () => { _fwAlarm?.mute(); _fw?.setMuted(true); },
     });
     _fwAlarm = createOffTrackAlarm({ ring: playAlarm, back: playBackOnTrack });
+    _fwWalked = createWalkedLine(map); // sous les flèches, le pointillé et le détour
     _fwArrows = createFollowArrows(map, _fwRun.track);
     _fwLine = createGuideLine(map);
     _fwDetour = createDetourLine(map);
@@ -1465,7 +1468,10 @@ function showFollow() {
     _fwWake = createWakeLock((on) => _fw?.setWake(on));
     _fwWake.start();
     _fw.setGps('acquiring');
-    if (_fwRun.last) _fw.setBoard(_fwRun.last, stepName);
+    if (_fwRun.last) {
+        _fw.setBoard(_fwRun.last, stepName);
+        drawWalked();
+    }
     refreshBlockButton();
     showDetour();
     _csLayer?.startAt(_fwRun.startAt);
@@ -1492,18 +1498,33 @@ function startFollowHere() {
     // Le drapeau vient là où l'on commence : c'est aussi là qu'une boucle finit.
     _fwRun.startAt = at;
     _csLayer?.startAt(at);
+    redrawArrows();
     followPosition(_lastLatLng);
 }
 
 // Parti à l'envers, « Oui, dans ce sens » : pour cette marche, le tracé, ses
 // flèches et ses lieux se retournent (28/12/2026). Le circuit ne change pas.
 function reverseFollow() {
-    const run = _fwRun;
-    if (!run?.tracker?.reverse() || !_lastLatLng) return;
-    run.track = run.tracker.course().prep.pts;
-    _fwArrows.remove();
-    _fwArrows = createFollowArrows(map, run.track);
+    if (!_fwRun?.tracker?.reverse() || !_lastLatLng) return;
+    redrawArrows();
     followPosition(_lastLatLng);
+}
+
+// Les flèches du parcours tel qu'on le fait : une boucle commencée ailleurs a
+// tourné, un circuit pris à l'envers s'est retourné.
+function redrawArrows() {
+    _fwRun.track = _fwRun.tracker.course().prep.pts;
+    _fwArrows.remove();
+    _fwArrows = createFollowArrows(map, _fwRun.track);
+}
+
+// Ce qui est fait et les prochains mètres, une fois la marche commencée. Sur un
+// détour, ou avant d'en choisir un, c'est lui qui dit par où aller.
+function drawWalked() {
+    const { tracker, detour } = _fwRun;
+    if (tracker?.along == null) { _fwWalked.clear(); return; }
+    _fwWalked.show(tracker.course().prep, tracker.along, !detour);
+    _fwArrows.passed(tracker.along);
 }
 
 // « Non » : le tableau attend qu'on revienne sur ses pas.
@@ -1579,6 +1600,7 @@ function closeFollowScreen() {
     _fwAlarm.stop();
     _fw.remove();
     _fwArrows.remove();
+    _fwWalked.remove();
     _fwLine.remove();
     _fwDetour.remove();
     if (_fwRun) _fwRun.turned = !!_fwTurn.pivot; // rendu au retour d'une fiche
@@ -1587,6 +1609,7 @@ function closeFollowScreen() {
     _turnDrag = false;
     _fw = null;
     _fwArrows = null;
+    _fwWalked = null;
     _fwLine = null;
     _fwDetour = null;
     _fwWake = null;
@@ -1642,6 +1665,7 @@ function followPosition(ll) {
     if (_fwClear && followNews(run, s).some((v, i) => v && !before[i])) setFollowClear(false);
     refreshBlockButton();
     leaveDetourOnceBack();
+    drawWalked();
     // Le détour s'éloigne du circuit et l'on est dessus : on le suit, bouton
     // touché ou pas. La carte ne quitte la vue d'ensemble qu'en chemin.
     if (run.detour?.following) {
