@@ -6,6 +6,8 @@
 
 ---
 
+- LOCALITÉ ET COMMUNE (v3.7.682). En Wallonie, chaque lieu connaît sa localité (l'ancienne commune : Trazegnies) et sa commune (Courcelles). La fiche montre les deux, « Trazegnies (Courcelles) » ; les listes, les circuits et le suivi montrent la localité seule. Deux localités du même nom gardent leur commune partout : « Saint-Denis (Mons) ». Le filtre Zone range les localités sous leur commune, sur PC et sur téléphone : on choisit toute la commune, ou une seule localité. « Mes Circuits » et la recherche du téléphone trouvent un circuit par sa localité ou par sa commune. « Mon Carnet de Voyage » compte les zones par commune. Dans le Centre de Contrôle, « Compléter les quartiers » récupère les deux niveaux ; « Subdiviser un quartier », devenu inutile, est retiré. Djerba et Hammamet ne changent pas.
+
 - SUIVI : LE FAISCEAU DE LA BOUSSOLE (v3.7.681). Décidé avec Stefan le 28/12/2026, à essayer dans la rue.
   - À l'arrêt, un faisceau sur le point bleu montre vers où le téléphone est tourné ; en marchant, une flèche montre le sens de la marche, sans la boussole.
   - Plus la boussole tremble, plus le faisceau s'élargit ; au-delà, il s'en va. Android n'annonce pas sa précision, l'iPhone oui. Sur iPhone, l'autorisation est demandée en touchant « Suivre ce circuit ».

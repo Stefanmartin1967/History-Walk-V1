@@ -2,6 +2,7 @@ import { state, getActiveDestinationName } from './state.js';
 import { getRealDistance, getOrthodromicDistance, isCandidate, getDerivedZone, escapeHtml } from './utils.js';
 import { getPoiId } from './data.js';
 import { isShownToUser } from './poi-visibility.js';
+import { communeOfZone } from './zones.js';
 import { openHwModal } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { renderMedal, ensureMedalDefs, medalDefsMarkup } from './carnet-medal.js';
@@ -153,7 +154,10 @@ function computeExplorer() {
     for (const f of shown) {
         const isSeen = !!state.userData[getPoiId(f)]?.vu;
         if (isSeen) seen++;
-        const zone = (getDerivedZone(f) || '').trim();
+        // Par commune en Wallonie : une ligne par localité ferait une liste sans
+        // fin (Stefan, 28/12/2026). Djerba n'a pas de communes : sa zone.
+        const place = (getDerivedZone(f) || '').trim();
+        const zone = communeOfZone(place) || place;
         // « Hors zone » (lieu hors des quartiers) et « A définir » (quartiers
         // pas chargés) ne sont pas des zones : le lieu compte, sans ligne de zone.
         if (!zone || NOT_A_ZONE.has(zone)) continue;

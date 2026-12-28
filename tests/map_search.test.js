@@ -112,8 +112,8 @@ describe('les circuits trouvés', () => {
     });
 
     it('circuitMeta : zone, nombre de lieux, distance', () => {
-        expect(circuitMeta(circuit('a', 'X', 'Bou Melel', 9, '6.9 km'))).toBe('Bou Melel · 9 lieux · 6.9 km');
-        expect(circuitMeta(circuit('a', 'X', '', 1, '2.0 km'))).toBe('1 lieu · 2.0 km');
+        expect(circuitMeta(circuit('a', 'X', 'Bou Melel', 9, '6.9 km'))).toBe('Bou Melel · 9\u00A0lieux · 6.9 km');
+        expect(circuitMeta(circuit('a', 'X', '', 1, '2.0 km'))).toBe('1\u00A0lieu · 2.0 km');
     });
 
     it('matchCircuits : par le nom ou la zone, accents et casse ignorés, triés par nom', () => {
@@ -225,7 +225,7 @@ describe('la barre et le volet', () => {
         expect(CIRCUITS_SHOWN).toBe(3);
         expect(circuitRows().map((r) => r.dataset.circuit)).toEqual(['c2', 'c3', 'c1']);
         expect(circuitRows()[0].querySelector('.search-result-name').innerHTML).toBe('<mark>Mos</mark>quées Ajim');
-        expect(circuitRows()[0].querySelector('.search-result-meta').textContent).toBe('Ajim · 4 lieux · 3.0 km');
+        expect(circuitRows()[0].querySelector('.search-result-meta').textContent).toBe('Ajim · 4\u00A0lieux · 3.0 km');
         expect($('[data-more]').textContent).toBe('Voir les 5 circuits');
         const place = $('[data-id="P1"]');
         expect(place.querySelector('.search-result-name').innerHTML).toBe('<mark>Mos</mark>quée Fadhloun');

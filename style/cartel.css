@@ -113,7 +113,9 @@
     align-items: center;
     gap: 8px;
 }
-.cartel-eyebrow > span { white-space: nowrap; }
+/* Zone, puis catégorie : chacune passe entière à la ligne ; plus large que la
+   fiche (« Montignies-Saint-Christophe (Erquelinnes) »), elle se coupe. */
+.cartel-eyebrow > span { min-width: 0; }
 .cartel-eyebrow .sep { color: var(--ink-faint); }
 /* Sous-type : raffinement de la catégorie, inline et en bas-de-casse italique
    pour le distinguer du libellé de catégorie (« MOSQUÉE — mosquée de quartier »). */

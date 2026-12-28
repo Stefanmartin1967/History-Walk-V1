@@ -26,6 +26,7 @@ import { getGroups, getGroupForCategory } from './taxonomy.js';
 import { getIconHtml, getIconForFeature } from './poi-icons.js';
 import { foldForSearch } from './text-search.js';
 import { escapeHtml, getPoiId, getPoiProp, getZoneFromCoords } from './utils.js';
+import { fullZoneName } from './zones.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
 /** Circuits montrés avant « Voir les N circuits » (Stefan, 07/12/2026). */
@@ -96,7 +97,7 @@ export function circuitDisplayName(name) {
  */
 export function circuitMeta(circuit) {
     const n = circuit._poiCount || 0;
-    return [circuit._zoneName, `${n} lieu${n > 1 ? 'x' : ''}`, circuit._distDisplay]
+    return [circuit._zoneName, `${n}\u00A0lieu${n > 1 ? 'x' : ''}`, circuit._distDisplay]
         .filter(Boolean)
         .join(' · ');
 }
@@ -112,7 +113,7 @@ export function matchCircuits(term, circuits) {
     const q = foldForSearch(term);
     if (!q) return [];
     return (circuits || [])
-        .filter((c) => foldForSearch(c.name).includes(q) || foldForSearch(c._zoneName).includes(q))
+        .filter((c) => foldForSearch(c.name).includes(q) || foldForSearch(fullZoneName(c._zoneName)).includes(q))
         .sort((a, b) => circuitDisplayName(a.name)
             .localeCompare(circuitDisplayName(b.name), 'fr', { sensitivity: 'base' }));
 }

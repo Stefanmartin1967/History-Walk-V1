@@ -24,7 +24,7 @@ vi.mock('../src/github-sync.js', () => ({
 vi.mock('../src/database.js', () => ({ saveAppState: vi.fn(async () => {}) }));
 
 import { lightenZones, zonesFileText } from '../src/zones-lighten.mjs';
-import { fetchZonesAuto, fetchSubZones } from '../src/osm-zones.js';
+import { fetchZonesAuto } from '../src/osm-zones.js';
 import { pushDestinationZones, registerDraftDestinationOnGitHub } from '../src/publish-destination.js';
 import { uploadFileToGitHub } from '../src/github-sync.js';
 
@@ -94,15 +94,6 @@ describe('à l\'arrivée depuis OSM (osm-zones.js)', () => {
         const fc = await fetchZonesAuto([[50, 4], [51, 5]], 'be');
         expect(ringOf(fc)).toEqual(ringOf(lightenZones(zone([square(2)]))));
     });
-
-    it('les sous-quartiers aussi, triés d\'abord sur leur forme brute', async () => {
-        const parent = { type: 'Feature', properties: { name: 'P', osm_id: 8, admin_level: '8' },
-            geometry: { type: 'Polygon', coordinates: [[[4, 50], [5, 50], [5, 51], [4, 51], [4, 50]]] } };
-        h.overpass.mockResolvedValue({ elements: [relation(91, square(2)), relation(92, square(2, 0.02))] });
-        const subs = await fetchSubZones(parent);
-        expect(subs.map((f) => f.geometry.coordinates[0].length)).toEqual([5, 5]);
-        expect(subs.every((f) => f.properties.parent_osm_id === 8)).toBe(true);
-    });
 });
 
 describe('écriture du fichier', () => {
@@ -124,7 +115,7 @@ describe('écriture du fichier', () => {
         expect(ringOf(JSON.parse(text))).toHaveLength(14);
     });
 
-    it('« Compléter les quartiers » / « Subdiviser » / Scout (pushDestinationZones) : compact, pas réallégé', async () => {
+    it('« Compléter les quartiers » / Scout (pushDestinationZones) : compact, pas réallégé', async () => {
         await pushDestinationZones('charleroi', zone([square(2)]));
         expect(await pushedZones('public/charleroi-zones.geojson')).toBe(zonesFileText(zone([square(2)])));
     });

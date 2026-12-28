@@ -3,6 +3,7 @@ import { getPoiId } from './data.js';
 import { isCircuitCompleted } from './circuit.js';
 import { getZoneFromCoords, getRealDistance, getOrthodromicDistance, getPoiProp } from './utils.js';
 import { isNearZone } from './zone-around.js';
+import { isInZone } from './zones.js';
 import L from 'leaflet';
 
 /**
@@ -171,7 +172,7 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
     }
 
     if (filterZone) {
-        enrichedCircuits = enrichedCircuits.filter(c => c._zoneName === filterZone
+        enrichedCircuits = enrichedCircuits.filter(c => isInZone(c._zoneName, filterZone)
             || (aroundKm > 0 && c._start && isNearZone(c._start, filterZone, aroundKm)));
     }
 

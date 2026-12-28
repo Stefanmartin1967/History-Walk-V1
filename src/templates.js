@@ -14,6 +14,7 @@ import { twinBannerHtml } from './place-twins.js';
 import { publishedPhotos } from './place-photo.js';
 import { placePageUrl } from './share-place.js';
 import { terrainMark, terrainMarkText } from './terrain-mark.js';
+import { fullZoneName } from './zones.js';
 
 export const ICONS = {
     mosque: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H4v-7a8 8 0 0 1 16 0z"/><path d="M12 5V2"/><circle cx="12" cy="8" r="2"/></svg>`,
@@ -235,7 +236,7 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     // Identité
     const arName = allProps['Nom du site arabe'] || allProps['Nom du site AR'] || '';
     const hasAr = !!arName && arName.trim() !== '';
-    const zone = (getDerivedZone(feature) || '').trim();
+    const zone = fullZoneName((getDerivedZone(feature) || '').trim());
     const category = (allProps['Catégorie'] || '').trim();
     const showCategory = !!category && category !== 'A définir';
 

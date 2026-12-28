@@ -274,8 +274,17 @@
     font-weight: 600;
 }
 
+.hw-fp-zone-btn small { color: var(--ink-soft); font-size: 12px; font-weight: 400; }
+/* Les communes et leurs localités (zone-list.js, base dans mobile.css). */
+:is(.hw-fp-zones-list, .hw-zone-menu) .zone-commune { border-bottom: 1px solid var(--line); }
+:is(.hw-fp-zones-list, .hw-zone-menu) .zone-unfold { width: 36px; height: 34px; border-radius: 0; }
+.zone-commune .hw-fp-zone-btn { border-bottom: none; }
+.zone-places .hw-fp-zone-btn,
+div:has(> .zone-commune) > .hw-fp-zone-btn { padding-right: 48px; }
+
 .hw-fp-zone-count {
     margin-left: auto;
+    padding-left: 8px;
     color: var(--ink-soft);
     font-size: 12px;
 }

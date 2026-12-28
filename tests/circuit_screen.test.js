@@ -147,10 +147,10 @@ describe('les textes', () => {
     });
 
     it('la ligne du haut : zone, lieux, km du tracé, D+ quand il est connu', () => {
-        expect(circuitLine(official, steps)).toBe('Bou Melel · 3 lieux · 6,9 km');
-        expect(circuitLine({ ...official, ascend: 42 }, steps)).toBe('Bou Melel · 3 lieux · 6,9 km · D+ 42 m');
+        expect(circuitLine(official, steps)).toBe('Bou Melel · 3\u00A0lieux · 6,9 km');
+        expect(circuitLine({ ...official, ascend: 42 }, steps)).toBe('Bou Melel · 3\u00A0lieux · 6,9 km · D+ 42 m');
         // Sans tracé : les lieux à vol d'oiseau ; un seul lieu.
-        expect(circuitLine({ id: 'm' }, [steps[0]])).toBe('Bou Melel · 1 lieu · 4,2 km');
+        expect(circuitLine({ id: 'm' }, [steps[0]])).toBe('Bou Melel · 1\u00A0lieu · 4,2 km');
     });
 });
 
@@ -195,7 +195,7 @@ describe('le tiroir', () => {
     it('à mi-hauteur : la ligne, le nom, « Officiel », « Suivre ce circuit », les icônes, les étapes', () => {
         mount();
         expect($('.mmap-cs').dataset.height).toBe('mid');
-        expect($('.mmap-cs-facts').textContent).toBe('Bou Melel · 3 lieux · 6,9 km');
+        expect($('.mmap-cs-facts').textContent).toBe('Bou Melel · 3\u00A0lieux · 6,9 km');
         expect($('.mmap-cs-name').textContent).toBe(official.name);
         expect($('.mmap-cs-flag-txt').textContent).toBe('Officiel');
         expect($('.mmap-cs-head [data-follow]').hidden).toBe(false);
@@ -247,7 +247,7 @@ describe('le tiroir', () => {
     it('« départ à … » au bout de la ligne', () => {
         const screen = mount();
         screen.setStart('2,3 km');
-        expect($('.mmap-cs-line').textContent).toBe('Bou Melel · 3 lieux · 6,9 km · départ à 2,3 km');
+        expect($('.mmap-cs-line').textContent).toBe('Bou Melel · 3\u00A0lieux · 6,9 km · départ à 2,3 km');
         expect($('.mmap-cs-start b').textContent).toBe('départ à 2,3 km');
         screen.setStart('');
         expect($('.mmap-cs-start').textContent).toBe('');

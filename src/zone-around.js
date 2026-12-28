@@ -7,7 +7,7 @@
 // c'est le filtre Zone d'avant.
 
 import { state, setActiveFilter } from './state.js';
-import { zonesData } from './zones.js';
+import { isInZone, zonesData } from './zones.js';
 import { getDerivedZone } from './utils.js';
 
 export const AROUND_MAX_KM = 10; // à 5, Vresse-sur-Semois ne montre que 15 lieux
@@ -21,7 +21,7 @@ function outlineOf(zone) {
     const rings = [];
     (zonesData?.features || []).forEach((f) => {
         const g = f.geometry;
-        if (f.properties?.name !== zone || !g?.coordinates) return;
+        if (!isInZone(f.properties?.name, zone) || !g?.coordinates) return;
         (g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]).forEach((poly) => {
             if (poly?.[0]?.length > 1) rings.push(poly[0]);
         });
@@ -73,7 +73,7 @@ export function setZoneAroundKm(km) {
 /** Le lieu passe-t-il le filtre Zone, élargi ou non ? */
 export function passesZoneFilter(feature) {
     const zone = state.activeFilters.zone;
-    if (!zone || getDerivedZone(feature) === zone) return true;
+    if (!zone || isInZone(getDerivedZone(feature), zone)) return true;
     const km = getZoneAroundKm();
     const c = feature.geometry?.coordinates;
     return km > 0 && Number.isFinite(c?.[0]) && Number.isFinite(c?.[1]) && isNearZone(c, zone, km);

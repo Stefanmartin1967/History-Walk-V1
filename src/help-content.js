@@ -518,6 +518,8 @@ export const HELP_LIEU_ZONE = {
     html: `
         <p>La zone se remplit <strong>automatiquement</strong> d'après la position du lieu —
         c'est le <strong>secteur</strong> où il se trouve. <strong>Non modifiable.</strong></p>
+        <p>En Wallonie, c'est la <strong>localité</strong> (Trazegnies) ; la fiche ajoute sa
+        commune : « Trazegnies (Courcelles) ».</p>
         <p class="help-muted">Découpage d'après OpenStreetMap.</p>`,
 };
 

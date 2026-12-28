@@ -83,7 +83,7 @@ export function circuitLine(circuit, steps) {
     const meters = circuit?.realTrack?.length ? getRealDistance(circuit) : getOrthodromicDistance(steps);
     const ascend = Number.isFinite(circuit?.ascend) && circuit.ascend > 0 ? circuit.ascend : null;
     const n = steps.length;
-    return [zone, `${n} lieu${n > 1 ? 'x' : ''}`, `${formatKm(meters)} km`, ascend ? `D+ ${ascend} m` : '']
+    return [zone, `${n}\u00A0lieu${n > 1 ? 'x' : ''}`, `${formatKm(meters)} km`, ascend ? `D+ ${ascend} m` : '']
         .filter(Boolean)
         .join(' · ');
 }

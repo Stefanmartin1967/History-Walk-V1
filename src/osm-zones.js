@@ -7,6 +7,7 @@
 import { fetchOverpassJson } from './osm-overpass.js';
 import { isPointInPolygon } from './utils.js';
 import { lightenZones } from './zones-lighten.mjs';
+import { composeLocalities } from './zones-localities.mjs';
 
 // admin_level par défaut selon le pays (code ISO Nominatim). La Tunisie utilise 6
 // (délégations/communes) ; la plupart des autres pays = 8. On tente d'abord ce
@@ -15,6 +16,10 @@ const LEVEL_CHAIN = { tn: [6, 7], dz: [6, 7], ma: [6, 7] };
 function levelChainForCountry(cc) {
     return LEVEL_CHAIN[(cc || '').toLowerCase()] || [8, 6];
 }
+
+// Belgique : la commune et ses anciennes communes (zones-localities.mjs).
+const COMMUNE_LEVEL = 8;
+const LOCALITY_LEVEL = 9;
 
 // Délai (s) de la requête des communes d'un territoire : la Wallonie entière =
 // 261 communes, 14 Mo, 45 s sur overpass-api.de (mesuré le 02/11/2026), au-delà
@@ -130,40 +135,14 @@ function isMostlyInside(feature, parent) {
 }
 
 /**
- * Subdivisions administratives d'une zone (ex. les 15 anciennes communes de
- * Charleroi : admin_level 9 sous la commune de niveau 8). Tente le niveau juste
- * en dessous, puis le suivant (certains pays sautent un niveau). Chaque sous-zone
- * porte `parent_osm_id` : « Compléter les quartiers » et le Scout savent ainsi que
- * la zone d'origine est déjà couverte et ne la rajoutent pas par-dessus.
- * Contrairement à la récupération par bbox, une erreur réseau REMONTE : l'admin a
- * demandé cette action, il doit savoir qu'elle a échoué.
- *
- * @param {object} parent - feature de {dest}-zones.geojson (properties.osm_id, admin_level)
- * @returns {Promise<Array>} les sous-zones (vide si OSM n'en connaît pas au moins deux)
- */
-export async function fetchSubZones(parent) {
-    const id = parent?.properties?.osm_id;
-    const level = Number(parent?.properties?.admin_level);
-    if (!id || !Number.isFinite(level)) throw new Error('Zone sans identifiant OSM ou sans niveau administratif.');
-    for (const subLevel of [level + 1, level + 2]) {
-        const query = `[out:json][timeout:60];rel(${id});map_to_area->.p;relation["boundary"="administrative"]["admin_level"="${subLevel}"](area.p);out geom;`;
-        const data = await fetchOverpassJson(query, { timeoutMs: 40000, retries: 1 });
-        const subs = relationsToFeatures(data)
-            .filter(f => f.properties.osm_id !== id && isMostlyInside(f, parent))
-            .map(f => ({ ...f, properties: { ...f.properties, parent_osm_id: id } }));
-        if (subs.length >= 2) return lightenZones({ features: subs }).features;
-    }
-    return [];
-}
-
-/**
  * Quartiers d'une destination à TERRITOIRE (02/11/2026, la Wallonie) : les zones
  * admin à l'intérieur de la relation OSM `territoryOsmId` (champ de l'entrée de
  * destinations.json), au lieu de celles d'un rectangle qui déborde sur les
- * régions et pays voisins. Même requête que fetchSubZones (map_to_area), même tri
- * des voisines qui ne font que toucher la limite ; la relation elle-même est
- * demandée dans la même requête pour servir de référence au tri. Niveau selon le
- * pays (BE : communes, niveau 8). Une erreur réseau REMONTE (action admin).
+ * régions et pays voisins. La relation elle-même est demandée dans la même
+ * requête : elle sert à écarter les voisines qui ne font que toucher la limite.
+ * Niveau selon le pays (BE : communes, niveau 8), puis les anciennes communes
+ * (niveau 9) qui les découpent (28/12/2026, zones-localities.mjs). Une erreur
+ * réseau REMONTE (action admin).
  *
  * @param {number} territoryOsmId - identifiant de la relation OSM du territoire
  * @param {string} countryCode - code ISO du pays (destinations.json `country`)
@@ -172,30 +151,23 @@ export async function fetchSubZones(parent) {
 export async function fetchTerritoryZones(territoryOsmId, countryCode) {
     const id = Number(territoryOsmId);
     if (!Number.isInteger(id) || id <= 0) throw new Error('Territoire invalide : identifiant de relation OSM attendu.');
-    for (const level of levelChainForCountry(countryCode)) {
+    const inside = async (level) => {
         const query = `[out:json][timeout:${TERRITORY_TIMEOUT_S}];rel(${id})->.t;.t out geom;.t map_to_area->.p;relation["boundary"="administrative"]["admin_level"="${level}"](area.p);out geom;`;
         const data = await fetchOverpassJson(query, { timeoutMs: TERRITORY_TIMEOUT_S * 1000, retries: 1 });
         const features = relationsToFeatures(data);
         const territory = features.find(f => f.properties.osm_id === id);
         if (!territory) throw new Error(`Territoire introuvable sur OpenStreetMap (relation ${id}).`);
-        const zones = features.filter(f => f.properties.osm_id !== id && isMostlyInside(f, territory));
-        if (zones.length) return lightenZones({ features: zones });
+        const zones = lightenZones({ features: features.filter(f => f.properties.osm_id !== id) }).features;
+        // Une localité se range d'après sa commune, pas d'après le territoire.
+        return level === LOCALITY_LEVEL ? zones : zones.filter(f => isMostlyInside(f, territory));
+    };
+    for (const level of levelChainForCountry(countryCode)) {
+        const zones = await inside(level);
+        if (!zones.length) continue;
+        const localities = level === COMMUNE_LEVEL ? await inside(LOCALITY_LEVEL) : [];
+        return { type: 'FeatureCollection', features: composeLocalities(zones, localities) };
     }
     return { type: 'FeatureCollection', features: [] };
-}
-
-/**
- * Remplace, À SA PLACE dans la liste, la zone `parentOsmId` par ses sous-zones.
- * Les sous-zones déjà présentes (même osm_id) ne sont pas dupliquées.
- */
-export function replaceZoneWithSubZones(fc, parentOsmId, subZones) {
-    const features = (fc && fc.features) || [];
-    const idx = features.findIndex(f => f.properties?.osm_id === parentOsmId);
-    if (idx < 0) return { type: 'FeatureCollection', features: [...features] };
-    const rest = features.filter((_, i) => i !== idx);
-    const present = new Set(rest.map(f => f.properties?.osm_id).filter(v => v != null));
-    const fresh = subZones.filter(f => !present.has(f.properties?.osm_id));
-    return { type: 'FeatureCollection', features: [...rest.slice(0, idx), ...fresh, ...rest.slice(idx)] };
 }
 
 /**

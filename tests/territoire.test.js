@@ -83,17 +83,26 @@ describe('« Compléter les quartiers » avec un territoire', () => {
         h.overpass.mockResolvedValue({ elements: [TERRITORY, THUIN, NAMUR] });
     });
 
-    it('ajoute les communes manquantes, retire les quartiers hors territoire, garde les subdivisions', async () => {
+    it('localités et communes remplacent le jeu ; rien à publier s\'il est identique', async () => {
+        const levels = (map) => h.overpass.mockImplementation(async (q) => ({ elements: map[q.match(/"admin_level"="(\d)"/)[1]] }));
+        levels({ 8: [TERRITORY, THUIN, NAMUR], 9: [
+            TERRITORY,
+            relation(91, 'Jambes', 9, [5, 50, 5.5, 51]),
+            relation(92, 'Wépion', 9, [5.5, 50, 6, 51]),
+            relation(93, 'Jeumont', 9, [3, 50, 4, 51]), // en France, touche la limite
+        ] });
         setZonesData({ type: 'FeatureCollection', features: [
             zone(81, 'Thuin', [4, 50, 5, 51]),
-            zone(91, 'Marcinelle', [5, 50, 5.5, 51], { admin_level: '9', parent_osm_id: 82 }), // Namur subdivisée
             zone(83, 'Maubeuge', [3, 50, 4, 51]),
         ] });
 
         const res = await completeDestinationZones();
 
-        expect(zonesData.features.map((f) => f.properties.name)).toEqual(['Thuin', 'Marcinelle']);
-        expect(res).toMatchObject({ zonesAdded: 0, zonesRemoved: 1, zonesTotal: 2 });
+        expect(zonesData.features.map((f) => [f.properties.name, f.properties.commune])).toEqual([
+            ['Thuin', undefined], ['Jambes', 'Namur'], ['Wépion', 'Namur'],
+        ]);
+        expect(res).toMatchObject({ zonesAdded: 2, zonesRemoved: 1, zonesTotal: 3, changed: true });
+        expect(await completeDestinationZones()).toMatchObject({ zonesAdded: 0, zonesRemoved: 0, changed: false });
     });
 
     it('ne demande pas de lieux chargés (les quartiers viennent du territoire)', async () => {

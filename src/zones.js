@@ -5,7 +5,8 @@
 //   - destination publiée : fetch public/{dest}-zones.geojson (djerba-zones.geojson,
 //     hammamet-zones.geojson…). Source unique — plus de copie codée en dur ici.
 //   - brouillon local : depuis l'IndexedDB (clé draftZones_{id}).
-// Régénérer une destination publiée : node scripts/fetch-zones-from-osm.mjs <dest> 6.
+// Compléter une destination : admin, Outils, « Compléter les quartiers »
+// (la Wallonie en localités et communes). Ou : node scripts/fetch-zones-from-osm.mjs <dest> 6.
 // Consommé (lazy) par getZoneFromCoords/detectZone (utils.js, mobile-nav.js) — le
 // `let` + setZonesData fait que ces lectures voient toujours les zones courantes
 // (live binding ES module).
@@ -35,4 +36,48 @@ export function setZonesData(data) {
         ? data
         : { type: 'FeatureCollection', features: [] };
     clearZoneCache();
+    _boxes = new WeakMap();
+    _communes = new Map(zonesData.features
+        .filter((f) => f.properties?.commune)
+        .map((f) => [f.properties.name, f.properties.commune]));
+}
+
+// ─── Localité et commune (28/12/2026, zones-localities.mjs) ───────────────────
+// Une zone de Wallonie est une ancienne commune (Trazegnies) ; `commune` dit
+// celle d'aujourd'hui (Courcelles). Djerba et Hammamet n'en ont pas.
+let _communes = new Map(); // zone → commune
+
+/** La commune d'une zone, ou '' (Djerba, commune sans localités). */
+export function communeOfZone(zone) { return _communes.get(zone) || ''; }
+
+/** Le filtre Zone « toute la commune » : jamais le nom d'une localité. */
+export function wholeCommune(commune) { return `${commune} (commune)`; }
+
+/** La zone passe-t-elle le filtre : elle-même, ou sa commune entière ? */
+export function isInZone(zone, filter) {
+    return zone === filter || (!!zone && wholeCommune(communeOfZone(zone)) === filter);
+}
+
+/** « Trazegnies (Courcelles) », pour la fiche ; « Farciennes » reste seul. */
+export function fullZoneName(zone) {
+    const commune = communeOfZone(zone);
+    return !commune || commune === zone || zone.endsWith(`(${commune})`) ? zone : `${zone} (${commune})`;
+}
+
+// Cadre [ouest, sud, est, nord] d'une zone : 1 500 localités en Wallonie, on ne
+// suit le contour que de celles dont le cadre contient le point.
+let _boxes = new WeakMap();
+export function zoneBox(feature) {
+    let box = _boxes.get(feature);
+    if (!box) {
+        box = [Infinity, Infinity, -Infinity, -Infinity];
+        const visit = (c) => {
+            if (typeof c?.[0] !== 'number') { (c || []).forEach(visit); return; }
+            box[0] = Math.min(box[0], c[0]); box[1] = Math.min(box[1], c[1]);
+            box[2] = Math.max(box[2], c[0]); box[3] = Math.max(box[3], c[1]);
+        };
+        visit(feature.geometry.coordinates);
+        _boxes.set(feature, box);
+    }
+    return box;
 }

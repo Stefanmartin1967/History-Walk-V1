@@ -27,6 +27,7 @@ import { isCircuitTested } from './circuit.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { getEffectiveCircuitSort, getBaseCircuitSort } from './circuit-sort.js';
 import { openStartPointModal } from './start-point.js';
+import { groupZones, openCommunes, phoneZoneRow, toggleCommune, zoneRowsHtml } from './zone-list.js';
 import { getMobileSort, setMobileSort, DEFAULT_MOBILE_SORT } from './mobile-state.js';
 
 // ─── État des filtres (réplique PC) ──────────────────────────────────────────
@@ -229,7 +230,6 @@ function renderFilterSheetBody() {
             if (z) zonesMap[z] = (zonesMap[z] || 0) + 1;
         }
     });
-    const sortedZones = Object.keys(zonesMap).sort();
     const currentZone = state.activeFilters?.zone || null;
     const currentSort = getEffectiveSort();
 
@@ -309,15 +309,8 @@ function renderFilterSheetBody() {
         <div class="filter-section">
             <div class="lbl">Zone</div>
             <div class="ms-zone-list" id="ms-zone-list">
-                <button class="ms-zone-item ${!currentZone ? 'is-on' : ''}" data-zone="" type="button">
-                    <span class="ms-zone-label"><i data-lucide="globe"></i>Toutes les zones</span>
-                </button>
-                ${sortedZones.map(z => `
-                    <button class="ms-zone-item ${currentZone === z ? 'is-on' : ''}" data-zone="${escapeHtml(z)}" type="button">
-                        <span class="ms-zone-label"><i data-lucide="map-pin"></i>${escapeHtml(z)}</span>
-                        <span class="ms-zone-count">${zonesMap[z]}</span>
-                    </button>
-                `).join('')}
+                ${phoneZoneRow({ value: '', label: 'Toutes les zones' }, !currentZone, 'globe')}
+                ${zoneRowsHtml(groupZones(zonesMap), currentZone, openCommunes(body), phoneZoneRow)}
             </div>
         </div>
 
@@ -392,6 +385,7 @@ function renderFilterSheetBody() {
     }
 
     // Zone list
+    body.querySelector('#ms-zone-list').addEventListener('click', (e) => { toggleCommune(e.target); });
     body.querySelectorAll('.ms-zone-item').forEach(btn => {
         btn.addEventListener('click', () => {
             const v = btn.dataset.zone || null;
