@@ -6,6 +6,8 @@
 
 ---
 
+- TROIS CORRECTIONS DANS « ITINÉRAIRE » (v3.7.690). Quand le nouveau calcul ne suit plus les mêmes voies que le tracé enregistré (un sentier fermé, par exemple), Heripia le dit et on peut l'enregistrer ; avant, le bouton restait sur « Rien à enregistrer ». Un point posé au-delà du bout d'un tracé qui revient sur ses pas se range du bon côté, et le tracé continue au lieu de repartir en arrière. Avec BRouter de ce PC, plus de lignes droites au hasard : les demandes lui sont envoyées trois par trois, car il en abandonnait quand il en recevait trop à la fois ; et une ligne droite est maintenant signalée sur toutes les variantes. L'ancien tracé ne s'affiche plus en pointillés roses après un re-tracé ; « Revenir au tracé précédent » (menu ⋮) reste.
+
 - AJOUTER UN LIEU SANS FERMER « ITINÉRAIRE » (v3.7.689). Sur PC, le panneau « Itinéraire » a un bouton « Ajouter un lieu » : un clic sur un lieu, ou « + Ajouter » dans la recherche, le met dans le circuit et le tracé suit. Le panneau reste aussi ouvert quand on retire ou déplace une étape ; avant, il se fermait et les points de passage pas encore enregistrés étaient perdus. Les points sont gardés ; ceux dont le passage n'existe plus sont retirés, et Heripia le dit.
 
 - LA RECHERCHE DU TÉLÉPHONE, COMME SUR PC (v3.7.688). Les mots dans n'importe quel ordre (« eglise trazegnies »), par le nom, la zone ou le type de lieu ; les zones trouvées d'abord ; des coordonnées ou un code de Google Maps (« F86H+JW Courcelles ») placent un repère sur la carte. Les circuits se cherchent toujours par leur nom, et maintenant avec plusieurs mots.

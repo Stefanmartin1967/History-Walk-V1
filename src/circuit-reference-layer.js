@@ -7,12 +7,11 @@
 // Leaflet est délégué à map.js (qui possède le renderer SVG).
 //
 // PLUSIEURS calques depuis le 17/11/2026 (demande de Stefan, après Saint-Benoît :
-// comparer sa marche, deux traces Wikiloc et le tracé précédent). Jusque-là il
-// n'y en avait qu'un : le « Tracé précédent » posé tout seul après un re-tracé
-// occupait la place, et « Calque » ne faisait plus que l'afficher ou le masquer
-// — pour charger un GPX, il fallait d'abord le retirer.
+// comparer sa marche et deux traces Wikiloc). Rien ne s'ajoute tout seul : le
+// « Tracé précédent » posé après un re-tracé gênait plus qu'il ne servait, retiré
+// le 28/12/2026 (Stefan). « Revenir au tracé précédent » (menu ⋮) reste.
 //
-// Chaque calque : { id, name, latlngs, visible, color (1..MAX), autoPrevious? }.
+// Chaque calque : { id, name, latlngs, visible, color (1..MAX) }.
 // « Calque » en ajoute toujours un ; la puce de chacun l'affiche / le masque
 // (œil) ou le retire (×).
 import { state } from './state.js';
@@ -39,8 +38,6 @@ function parseGpxTrack(text) {
 export function referenceLayers() {
     return Array.isArray(state.referenceLayers) ? state.referenceLayers : [];
 }
-export function hasReferenceLayer() { return referenceLayers().length > 0; }
-export function isReferenceVisible() { return referenceLayers().some(l => l.visible); }
 
 // Première couleur libre (1..MAX).
 function freeColor(layers) {
@@ -103,43 +100,6 @@ export function importReferenceGpx(onDone) {
     });
 
     input.click();
-}
-
-// Affiche un tracé [[lat,lon],…] comme calque de référence — ex. l'ANCIEN tracé
-// d'un circuit juste avant un re-tracé, pour comparer « avant → après » sans le
-// geste manuel export GPX → import (point 5). Un seul « Tracé précédent » à la
-// fois : il remplace le précédent (re-tracés successifs → toujours l'avant-
-// dernier) et ne touche jamais aux calques importés. Renvoie true si posé.
-// Il appartient au circuit retracé (`circuitId`) : ouvrir ou commencer un AUTRE
-// circuit le retire (removePreviousTraceUnlessFor), sinon le panneau Itinéraire
-// comparait le nouveau tracé à un chemin sans rapport (essai de Stefan, 22/11/2026).
-export function showTraceAsReference(latlngs, name, circuitId = null) {
-    if (!Array.isArray(latlngs) || latlngs.length < 2) return false;
-    const others = referenceLayers().filter(l => !l.autoPrevious);
-    state.referenceLayers = others;
-    if (others.length >= MAX_REFERENCE_LAYERS) { setLayers(others); return false; }
-    return !!addLayer({
-        name: name || 'Tracé précédent', latlngs: latlngs.slice(), autoPrevious: true,
-        circuitId: circuitId == null ? null : String(circuitId),
-    });
-}
-
-/**
- * Retire le « Tracé précédent » s'il appartient à un autre circuit que celui-ci
- * (null : un circuit pas encore enregistré → retiré). Les calques importés restent.
- */
-export function removePreviousTraceUnlessFor(circuitId) {
-    const id = circuitId == null ? null : String(circuitId);
-    const layers = referenceLayers();
-    if (layers.some(l => l.autoPrevious && (id === null || l.circuitId !== id))) {
-        setLayers(layers.filter(l => !l.autoPrevious || (id !== null && l.circuitId === id)));
-    }
-}
-
-/** Retire le « Tracé précédent » posé automatiquement, s'il y en a un. */
-export function removePreviousTraceLayer() {
-    const layers = referenceLayers();
-    if (layers.some(l => l.autoPrevious)) setLayers(layers.filter(l => !l.autoPrevious));
 }
 
 /** Retire un calque. */

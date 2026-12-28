@@ -63,6 +63,27 @@ export function nearestPassage(segments, p) {
     return best;
 }
 
+// Tous les endroits du tracé aussi proches de p que le plus proche (à peu près) :
+// un seul le plus souvent, deux quand le tracé revient sur ses pas.
+function nearSpots(coords, p, dist) {
+    const tol = SPOT_TOL_M + dist * 0.05;
+    const out = [];
+    let cum = 0;
+    for (let i = 1; i < coords.length; i++) {
+        const pair = [coords[i - 1], coords[i]];
+        const hit = locateOnTrack(pair, p);
+        if (hit.dist <= dist + tol) out.push(cum + hit.along);
+        cum += metersBetween(coords[i - 1], coords[i]);
+    }
+    return out;
+}
+const SPOT_TOL_M = 5;
+
+function metersBetween(a, b) {
+    const { kx, ky } = frame(a[0]);
+    return Math.hypot((b[1] - a[1]) * kx, (b[0] - a[0]) * ky);
+}
+
 /**
  * Où insérer, dans la liste de TOUS les points de passage, un nouveau point p
  * du passage `seg` dont le tracé actuel est `coords`.
@@ -71,6 +92,11 @@ export function nearestPassage(segments, p) {
  * ordre (chacun cherché après le précédent : sur une boucle qui repasse près
  * d'un point, on ne le confond pas avec l'autre passage). Le nouveau point
  * prend place avant le premier qui se trouve plus loin que lui sur le parcours.
+ *
+ * Au bout d'un cul-de-sac (le tracé va jusqu'à un point puis revient), l'aller et
+ * le retour sont au même endroit : avant ou après ce point, le tracé ne le dit pas.
+ * On prend alors la place qui allonge le moins, à vol d'oiseau (Farciennes,
+ * 28/12/2026 : un tracé prolongé point par point revenait en arrière).
  *
  * @param {{seg:number, lat:number, lng:number}[]} list  Tous les points, dans l'ordre.
  * @param {number} seg
@@ -84,14 +110,41 @@ export function insertionIndex(list, seg, coords, p) {
     if (!own.length) return (list || []).length;
     const here = locateOnTrack(coords, p);
     if (!here) return own[own.length - 1] + 1;
+    const alongs = [];
     let from = 0;
     for (const k of own) {
         const hit = locateOnTrack(coords, list[k], from);
         if (!hit) break;
-        if (hit.along > here.along) return k;
+        alongs.push(hit.along);
         from = hit.idx;
     }
-    return own[own.length - 1] + 1;
+    // Rang (parmi les points du passage) pour un endroit du tracé.
+    const rankAt = (along) => {
+        const r = alongs.findIndex(a => a > along);
+        return r < 0 ? own.length : r;
+    };
+    const ranks = [rankAt(here.along)];
+    nearSpots(coords, p, here.dist).forEach(along => {
+        const r = rankAt(along);
+        if (!ranks.includes(r)) ranks.push(r);
+    });
+    const at = (r) => (r < 0 ? coords[0] : r >= own.length ? coords[coords.length - 1] : [list[own[r]].lat, list[own[r]].lng]);
+    const P = [p.lat, p.lng];
+    const extra = (r) => metersBetween(at(r - 1), P) + metersBetween(P, at(r)) - metersBetween(at(r - 1), at(r));
+    const rank = ranks.reduce((best, r) => (extra(r) < extra(best) - 1 ? r : best));
+    return rank < own.length ? own[rank] : own[own.length - 1] + 1;
+}
+
+/**
+ * Deux tracés suivent-ils d'autres voies ? Oui dès que l'un s'écarte de l'autre de
+ * plus de `tolerance` mètres quelque part (dans les deux sens).
+ * @param {number[][]} a
+ * @param {number[][]} b
+ */
+export function tracksDiffer(a, b, tolerance = 25) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length < 2 || b.length < 2) return false;
+    const strays = (from, to) => from.some(c => locateOnTrack(to, { lat: c[0], lng: c[1] }).dist > tolerance);
+    return strays(a, b) || strays(b, a);
 }
 
 // --- Poignées le long du tracé (13/11/2026) ---------------------------------

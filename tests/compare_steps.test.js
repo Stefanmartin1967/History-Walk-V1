@@ -179,4 +179,32 @@ describe('le panneau ouvert', () => {
         cancelRouteCompare();
         expect(state.routeAddPlace).toBe(false);
     });
+
+    // Rouvert sans rien toucher (Farciennes, 28/12/2026).
+    const reopen = async (realTrack) => {
+        const features = steps('ABC');
+        await openRouteCompare({
+            features, initial: { variant: 'chemins', force: 1 }, waypointsBySeg: {},
+            saved: { routing: { variant: 'chemins', force: 1 }, distanceKm: 1, realTrack },
+            onApply: applied, onCancel: cancelled,
+        });
+        await tick();
+    };
+
+    it('rouvert, même tracé : rien à enregistrer', async () => {
+        await reopen(route(steps('ABC')).realTrack);
+        expect($('[data-act="apply"]').disabled).toBe(true);
+        expect($('[data-act="apply"]').textContent).toContain('Rien à enregistrer');
+        expect($('.cv-retraced').hidden).toBe(true);
+    });
+
+    it('rouvert, les voies ont changé : c\'est dit, et on peut enregistrer', async () => {
+        const [a, ...rest] = route(steps('ABC')).realTrack;
+        await reopen([a, [a[0] + 0.005, a[1] + 0.002], ...rest]);
+        expect($('.cv-retraced').hidden).toBe(false);
+        expect($('[data-act="apply"]').disabled).toBe(false);
+        $('[data-act="apply"]').click();
+        await tick();
+        expect(applied).toHaveBeenCalledTimes(1);
+    });
 });

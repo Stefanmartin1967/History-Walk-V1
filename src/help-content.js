@@ -274,8 +274,7 @@ export const HELP_CALQUE = {
         <p>Elles <strong>n'entrent pas</strong> dans le tracé de votre circuit — elles vous
         servent juste de <strong>repères</strong> pendant que vous le construisez.</p>
         <p><strong>« Calque »</strong>, dans <strong>« Itinéraire »</strong>, en ajoute une ; sur chaque ligne, l'œil l'affiche
-        ou la masque, la croix la retire. Après un re-tracé, le <strong>« Tracé
-        précédent »</strong> s'ajoute tout seul pour comparer avant et après.</p>`,
+        ou la masque, la croix la retire.</p>`,
 };
 
 /* === ANCRE — « ? » sur la pastille « séquence modifiée » (tracé périmé) === */
@@ -446,6 +445,8 @@ export const GUIDE_CIRCUIT = {
                         les points et la distance. Tant que vous ne changez rien, le bouton dit
                         <strong>« Rien à enregistrer »</strong> et le tracé enregistré reste tel
                         quel <span class="help-muted">(« Fermer » referme le panneau)</span>.
+                        Si les voies ont changé entre-temps, un sentier fermé par exemple,
+                        Heripia le dit et vous pouvez enregistrer le nouveau tracé.
                         Enregistrer remplace le tracé par le nouveau calcul.</li>
                     <li>Le tracé passe par les points <strong>dans l'ordre du parcours</strong> :
                         un point se range selon l'endroit du tracé où vous cliquez, et le garde
