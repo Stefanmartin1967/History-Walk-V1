@@ -396,16 +396,7 @@ export function initMapListeners() {
     // le met en valeur — même geste que la sélection d'un résultat de recherche
     // (searchManager.js), exposé en événement car main.js ne doit pas importer
     // la carte directement.
-    eventBus.on('map:focus-poi', ({ poiId, zoom = 16 }) => {
-        if (!map || !state.geojsonLayer) return;
-        clearMarkerHighlights();
-        state.geojsonLayer.eachLayer(layer => {
-            if (layer.feature && getPoiId(layer.feature) === poiId) {
-                map.flyTo(layer.getLatLng(), zoom);
-                layer.getElement()?.classList.add('marker-highlight');
-            }
-        });
-    });
+    eventBus.on('map:focus-poi', ({ poiId, zoom }) => focusPlace(poiId, zoom));
 
     window.addEventListener('circuit:updated', (e) => {
         // Signal SANS données (simple « rafraîchir le panneau ») : rien à
@@ -520,7 +511,34 @@ export function handleMarkerClick(feature) {
 // --- LE NOUVEAU PEINTRE ---
 let currentDrawnLine = null; 
 
+// Le lieu cherché que les filtres cachent : son repère, le temps de le regarder.
+let _lonePin = null;
+
+/** Amène la carte sur un lieu et le met en valeur, même caché par les filtres. */
+export function focusPlace(poiId, zoom = 16) {
+    if (!map || !state.geojsonLayer) return;
+    clearMarkerHighlights();
+    let found = false;
+    state.geojsonLayer.eachLayer(layer => {
+        if (!layer.feature || getPoiId(layer.feature) !== poiId) return;
+        found = true;
+        map.flyTo(layer.getLatLng(), zoom);
+        layer.getElement()?.classList.add('marker-highlight');
+    });
+    if (found) return;
+    const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
+    const [lng, lat] = feature?.geometry?.coordinates || [];
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    _lonePin = L.marker([lat, lng], { icon: createHistoryWalkIcon(feature), title: getPatrimonialName(feature) })
+        .on('click', () => handleMarkerClick(feature))
+        .addTo(map);
+    _lonePin.getElement()?.classList.add('marker-highlight');
+    map.flyTo([lat, lng], zoom);
+}
+
 export function clearMarkerHighlights() {
+    _lonePin?.remove();
+    _lonePin = null;
     if (state.geojsonLayer) {
         state.geojsonLayer.eachLayer(layer => {
             if (layer.getElement()) {
@@ -684,6 +702,8 @@ export function refreshMapMarkers(visibleFeatures) {
     } else {
         state.geojsonLayer.clearLayers();
     }
+    _lonePin?.remove(); // les filtres ont changé : le lieu y est, ou plus
+    _lonePin = null;
 
     if (visibleFeatures.length === 0) return;
 

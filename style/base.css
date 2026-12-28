@@ -506,6 +506,8 @@ body {
     top: 100%;
     left: 0;
     width: 100%;
+    /* Plus large que le champ : le nom, la localité et la catégorie s'y lisent. */
+    min-width: min(420px, calc(100vw - 32px));
     margin-top: 8px;
     background-color: var(--surface);
     border-radius: 8px;
@@ -516,27 +518,31 @@ body {
     border: 1px solid var(--line);
 }
 
-.search-results button {
-    display: block;
+.sr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     width: 100%;
-    padding: 12px 15px;
-    background: none;
+    padding: 8px 12px;
     border: none;
+    border-bottom: 1px solid var(--surface-muted);
+    background: none;
+    color: var(--ink);
+    font: inherit;
     text-align: left;
     cursor: pointer;
-    font-size: 15px;
-    color: var(--ink);
-    border-bottom: 1px solid var(--surface-muted);
 }
-
-.search-results button:last-child {
-    border-bottom: none;
-}
-
-.search-results button:hover {
-    background-color: var(--surface-muted);
-}
-
+.sr-row:last-child { border-bottom: none; }
+.sr-row:hover,
+.sr-row[aria-selected="true"] { background-color: var(--surface-muted); }
+.sr-row[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--brand); }
+.sr-ico { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; }
+.sr-ico svg { width: 26px; height: 26px; }
+.sr-main { display: flex; flex-direction: column; min-width: 0; }
+.sr-name { font-size: 15px; line-height: 1.25; }
+.sr-name mark { background: none; color: var(--brand-ink); font-weight: 700; }
+.sr-line { margin-top: 2px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.3; }
+.sr-note { margin: 0; padding: 12px 15px; color: var(--ink-soft); font-size: 13.5px; }
 
 /* Boutons de la topbar HW — fond chrome foncé, scopé pour ne pas entrer
    en conflit avec le système .btn-* unifié (PR 3d, style/components/buttons.css).
