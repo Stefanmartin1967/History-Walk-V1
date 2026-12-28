@@ -6,7 +6,7 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { state, setGhostMarker } from './state.js';
 import { getFilteredFeatures, getPatrimonialName, getPoiId } from './data.js';
 import { map, focusPlace } from './map.js';
-import { highlightQuery, searchPlaces, searchZones } from './place-search.js';
+import { MAX_PLACES, highlightQuery, searchPlaces, searchZones } from './place-search.js';
 import { getZonesData } from './circuit-actions.js';
 import { selectZone } from './filter-panel.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
@@ -14,27 +14,14 @@ import { addPoiToCircuit } from './circuit.js';
 import { isPickingPlaces } from './cluster-fan.js';
 import { formatDistance } from './walk-progress.js';
 import { getIconForFeature } from './poi-icons.js';
-import { readPlusCode } from './plus-code.js';
+import { typedPosition } from './coords-paste.js';
 import { showToast } from './toast.js';
 import { calculateDistance, escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
-const MAX_ROWS = 50;
 // Au-delà, à vol d'oiseau de l'étape la plus proche, le détour se compte en
 // kilomètres : la distance passe en orange.
 const FAR_M = 2000;
-// Des coordonnées collées, « 33.8787, 10.8413 ».
-const COORDS = /^(-?\d+(\.\d+)?)[,\s]+(-?\d+(\.\d+)?)$/;
-
-/** Une position tapée : des coordonnées, ou un code de Google Maps (plus-code.js). */
-function typedPosition(query) {
-    const m = query.match(COORDS);
-    return m ? { lat: parseFloat(m[1]), lng: parseFloat(m[3]) } : readPlusCode(query, map?.getCenter());
-}
-
-/** Le code court sans ville connue : le dire, il a pu être mal placé. */
-const guessNote = ({ town }) => `${town ? `« ${town} » n'est pas connue ici` : 'Code sans nom de ville'} : position prise au plus près du centre de la carte.`;
-
 let _found = []; // les lieux de la liste, dans l'ordre des lignes
 
 function closeResults() {
@@ -139,20 +126,20 @@ export function setupSearch() {
     if (!query) return;
 
     const note = (text) => `<p class="sr-note" role="status">${text}</p>`;
-    const position = typedPosition(query);
+    const position = typedPosition(query, map?.getCenter());
     const found = position ? [] : searchPlaces(query);
     const zones = position ? [] : searchZones(query, getZonesData()?.zoneCounts || {});
     let html;
     if (position) {
-        html = note(`Appuyez sur Entrée pour aller à ${COORDS.test(query) ? 'ces coordonnées' : 'ce code de Google Maps'}.`)
-            + (position.guessed ? note(escapeXml(guessNote(position))) : '');
+        html = note(`Appuyez sur Entrée pour aller à ${position.isCode ? 'ce code de Google Maps' : 'ces coordonnées'}.`)
+            + (position.note ? note(escapeXml(position.note)) : '');
     } else if (!found.length && !zones.length) {
         html = note(`Aucun lieu ni zone trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
     } else {
-        _found = (canAdd() ? nearestFirst(found) : found).slice(0, MAX_ROWS);
+        _found = (canAdd() ? nearestFirst(found) : found).slice(0, MAX_PLACES);
         html = `${zonesHtml(zones, query)}<div class="sr-places" role="presentation">${rowsHtml(query)}</div>`;
-        if (found.length > MAX_ROWS) {
-            html += note(`Les ${MAX_ROWS} premiers lieux sur ${found.length}. Ajoutez un mot pour préciser, par exemple la localité.`);
+        if (found.length > MAX_PLACES) {
+            html += note(`Les ${MAX_PLACES} premiers lieux sur ${found.length}. Ajoutez un mot pour préciser, par exemple la localité.`);
         }
     }
     DOM.searchResults.innerHTML = html;
@@ -208,7 +195,7 @@ function onSearchKey(e) {
         moveSelection(e.key === 'ArrowDown' ? 1 : -1);
     } else if (e.key === 'Escape') {
         closeResults();
-    } else if (e.key === 'Enter' && !typedPosition(DOM.searchInput.value.trim())) {
+    } else if (e.key === 'Enter' && !typedPosition(DOM.searchInput.value.trim(), map?.getCenter())) {
         if (DOM.searchResults.classList.contains('is-hidden')) setupSearch();
         const rows = [...DOM.searchResults.querySelectorAll('.sr-row')];
         // La ligne choisie ; sinon la zone au nom exact (« courcelles »), puis le
@@ -247,13 +234,13 @@ export function setupSmartSearch() {
         if (e.key === 'Enter') {
             const query = DOM.searchInput.value.trim();
             
-            const position = typedPosition(query);
+            const position = typedPosition(query, map?.getCenter());
 
             if (position) {
                 const { lat, lng } = position;
 
                 if (map) {
-                    if (position.guessed) showToast(guessNote(position), 'info');
+                    if (position.note) showToast(position.note, 'info');
                     map.flyTo([lat, lng], 18, { duration: 1.5 });
                     closeResults();
                     DOM.searchInput.value = '';

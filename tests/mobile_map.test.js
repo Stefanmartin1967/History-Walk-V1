@@ -273,7 +273,10 @@ vi.mock('../src/filter-panel.js', () => ({
     resetAll: h.resetAll,
     getCategoryCounts: () => h.counts,
 }));
-vi.mock('../src/search.js', () => ({ getSearchResults: () => h.places }));
+vi.mock('../src/place-search.js', () => ({
+    MAX_PLACES: 50, highlightQuery: (n) => n, queryWords: (q) => [q.toLowerCase()],
+    searchPlaces: () => h.places, searchZones: () => [{ value: 'Midoun', label: 'Midoun', count: 3, kind: 'Zone' }],
+}));
 vi.mock('../src/circuit-list-service.js', () => ({
     getProcessedCircuits: () => h.circuits,
     formatUnseenLabel: () => '',
@@ -314,6 +317,7 @@ vi.mock('../src/circuit-lookup.js', () => ({
     circuitHasTrace: (c) => !!(c?.file || c?.realTrack?.length),
 }));
 vi.mock('../src/circuit-actions.js', () => ({
+    getZonesData: () => null,
     saveTracedCircuit: h.saveTraced,
     handleCircuitVisitedToggle: h.toggleDone,
     setCircuitHidden: vi.fn(async () => {}),
@@ -909,6 +913,40 @@ describe('une catégorie choisie dans la grille', () => {
         const [frame, opts] = h.fitBounds.mock.calls[0];
         expect(frame.points).toEqual([[33.80, 10.90], [33.70, 10.80], [33.88, 11.02]]);
         expect(opts.maxZoom).toBe(16);
+        back.mockRestore();
+    });
+
+    it('une zone trouvée : le filtre Zone, cadré une fois la recherche fermée', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        h.state.activeFilters = { zone: 'Ajim', zoneAround: { zone: 'Ajim', km: 3 }, categories: [] };
+        openMap();
+        h.fitBounds.mockClear();
+        searchBtn().click();
+        typeSearch('midoun');
+        $('#mmap-search-body [data-zone]').click();
+        expect(h.setActiveFilters).toHaveBeenCalledWith({ zone: 'Midoun', zoneAround: null, categories: [] });
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).not.toHaveBeenCalled();
+        setHash('#carte');
+        mm.mobileMapBack();
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        back.mockRestore();
+    });
+
+    it('des coordonnées : un repère, qu\'un toucher retire', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        phoneScreen(); // une vraie taille : le repère se centre au-dessus du tiroir
+        openMap();
+        searchBtn().click();
+        typeSearch('33.8787, 10.8413');
+        $('[data-position]').click();
+        setHash('#carte');
+        mm.mobileMapBack();
+        const pin = h.markers.find((m) => m.opts?.title === 'Position cherchée');
+        expect(pin.latlng).toEqual([33.8787, 10.8413]);
+        expect($('#mmap-toast').textContent).toContain('Position trouvée');
+        pin.click();
+        expect(pin.removed).toBe(true);
         back.mockRestore();
     });
 

@@ -239,6 +239,7 @@ let _readLatLng = null;    // la position lue une fois, sans rien demander (déj
 let _searchLevel = false;  // l'entrée #recherche est là (volet ouvert, ou caché sous l'aperçu d'un lieu choisi)
 let _afterSearchClose = null; // une catégorie choisie : le cadrage, une fois la recherche fermée
 let _markersById = new Map(); // repère de chaque lieu posé, par identifiant
+let _pin = null;           // la position cherchée : des coordonnées, ou un code de Google Maps
 let _tempMarker = null;    // lieu choisi qu'un filtre cache : son repère, le temps de son aperçu
 let _baseChoice = 'plan';  // fond choisi sur cette carte, gardé tant que Heripia reste ouvert
 let _onResize = null;      // l'écran change de taille : les hauteurs du tiroir suivent
@@ -418,6 +419,9 @@ function buildOverlay() {
         onPlace: choosePlace,
         onCategory: chooseCategory,
         onCircuit: (id) => openCircuit(id, { fromSearch: true }),
+        onZone: chooseZone,
+        onPosition: choosePosition,
+        center: () => map.getCenter(),
     });
 
     const img = overlay.querySelector('#mmap-layer-img');
@@ -714,6 +718,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false, keepVoice = f
     if (!keepCs) forgetCircuit();
     if (!keepSearch) resetSearch();
     unmountMapSearch();
+    removePin();
     _searchLevel = false;
     _toMine = null;
     _afterSearchClose = null;
@@ -1089,6 +1094,7 @@ function openSearchFromBar() {
     } else {
         pushMobileLevel('recherche');
     }
+    removePin();
     resetSearch();
     showSearch();
 }
@@ -1128,6 +1134,35 @@ function chooseCategory(cat) {
     applyFilters();
     _afterSearchClose = fitVisiblePlaces;
     history.back();
+}
+
+// Une zone choisie : le filtre Zone, cadré comme une catégorie, une fois la
+// recherche fermée.
+function chooseZone(zone) {
+    setActiveFilters({ ...state.activeFilters, zone, zoneAround: null });
+    _framedZone = zoneKey();
+    applyFilters();
+    _afterSearchClose = fitVisiblePlaces;
+    history.back();
+}
+
+// Des coordonnées, ou un code de Google Maps : un repère à cet endroit. Il reste
+// jusqu'à ce qu'on le touche, ou qu'on rouvre la recherche.
+function choosePosition({ lat, lng, note }) {
+    _afterSearchClose = () => {
+        removePin();
+        const ll = [lat, lng];
+        const zoom = Math.max(map.getZoom(), 17);
+        map.setView(centerFor(ll, zoom), zoom, { animate: false });
+        _pin = L.marker(ll, { title: 'Position cherchée', zIndexOffset: 500 }).addTo(map);
+        _pin.on('click', removePin);
+        showMapToast({ icon: 'map-pin', title: 'Position trouvée', text: note || 'Touchez le repère pour le retirer.' });
+    };
+    history.back();
+}
+
+function removePin() {
+    if (_pin) { _pin.remove(); _pin = null; }
 }
 
 function fitVisiblePlaces() {

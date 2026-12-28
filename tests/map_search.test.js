@@ -12,12 +12,16 @@ const h = vi.hoisted(() => ({
     counts: {},
     circuits: [],
     places: [],
+    zones: [],
     zone: 'Midoun',
 }));
 
 vi.mock('../src/state.js', () => ({ state: h.state }));
-vi.mock('../src/search.js', () => ({ getSearchResults: () => h.places }));
-vi.mock('../src/data.js', () => ({ getPatrimonialName: (f) => f.properties.name }));
+vi.mock('../src/place-search.js', async () => ({
+    ...await vi.importActual('../src/place-search.js'), searchPlaces: () => h.places, searchZones: () => h.zones,
+}));
+vi.mock('../src/circuit-actions.js', () => ({ getZonesData: () => null }));
+vi.mock('../src/data.js', () => ({ getPatrimonialName: (f) => f.properties.name, getSearchableNames: (f) => [f.properties.name] }));
 vi.mock('../src/circuit-list-service.js', () => ({ getProcessedCircuits: () => h.circuits }));
 vi.mock('../src/filter-panel.js', () => ({ getCategoryCounts: () => h.counts }));
 vi.mock('../src/poi-icons.js', () => ({
@@ -31,7 +35,7 @@ vi.mock('../src/utils.js', async () => {
 });
 
 import {
-    CIRCUITS_SHOWN, searchBarLabelHtml, highlightSearchTerm, categoryGroups,
+    CIRCUITS_SHOWN, searchBarLabelHtml, categoryGroups,
     circuitDisplayName, circuitMeta, matchCircuits,
     mountMapSearch, unmountMapSearch, resetSearch, refreshSearch, showSearchPane, hideSearchPane,
 } from '../src/map-search.js';
@@ -58,17 +62,6 @@ describe('searchBarLabelHtml : le texte de la barre fermée', () => {
     it('sans destination : « Rechercher » ; le nom est échappé', () => {
         expect(searchBarLabelHtml('')).toBe('Rechercher');
         expect(searchBarLabelHtml('<i>X</i>')).toBe('Rechercher à <b>&lt;i&gt;X&lt;/i&gt;</b>');
-    });
-});
-
-describe('highlightSearchTerm : le mot tapé surligné', () => {
-    it('surligne le mot là où il paraît, sans tenir compte de la casse', () => {
-        expect(highlightSearchTerm('Mosquée El May', 'may')).toBe('Mosquée El <mark>May</mark>');
-    });
-
-    it('moins de deux caractères, ou absent du nom : le nom seul, échappé', () => {
-        expect(highlightSearchTerm('Fort <Borj>', 'f')).toBe('Fort &lt;Borj&gt;');
-        expect(highlightSearchTerm('Fort <Borj>', 'zz')).toBe('Fort &lt;Borj&gt;');
     });
 });
 
@@ -150,6 +143,7 @@ describe('la barre et le volet', () => {
         handlers = {
             destName: 'Djerba',
             onOpen: vi.fn(), onClose: vi.fn(), onPlace: vi.fn(), onCategory: vi.fn(), onCircuit: vi.fn(),
+            onZone: vi.fn(), onPosition: vi.fn(), center: () => ({ lat: 33.8, lng: 10.9 }),
         };
         h.counts = { 'Mosquée': 120, 'Synagogue': 1, 'Restaurant': 5 };
         h.circuits = [
@@ -162,6 +156,7 @@ describe('la barre et le volet', () => {
         ];
         h.state.loadedFeatures = [poi('P1', 'Mosquée Fadhloun'), poi('P2', 'Synagogue de la Ghriba', 'Synagogue')];
         h.places = [h.state.loadedFeatures[0]];
+        h.zones = [];
         resetSearch();
         mountMapSearch(head, host, handlers);
     });
@@ -277,6 +272,31 @@ describe('la barre et le volet', () => {
         expect(handlers.onCircuit).toHaveBeenCalledWith('c3');
         $('[data-id="P1"] .search-result-name').click();
         expect(handlers.onPlace).toHaveBeenCalledWith(h.state.loadedFeatures[0]);
+    });
+
+    it('les zones d\'abord ; touchée, elle passe la main à la carte', () => {
+        h.zones = [{ value: 'Midoun', label: 'Midoun', count: 40, kind: 'Zone' }];
+        showSearchPane();
+        type('midoun');
+        expect(titles()).toEqual(['Zone', 'Circuits', 'Lieux']);
+        $('[data-zone]').click();
+        expect(handlers.onZone).toHaveBeenCalledWith('Midoun');
+    });
+
+    it('des coordonnées : une seule ligne ; la touche Rechercher y va', () => {
+        showSearchPane();
+        type('33.8787, 10.8413');
+        expect(document.querySelectorAll('.search-result')).toHaveLength(1);
+        input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(handlers.onPosition).toHaveBeenCalledWith(expect.objectContaining({ lat: 33.8787, lng: 10.8413, note: '' }));
+    });
+
+    it('plus de 50 lieux : les 50 premiers, et on le dit', () => {
+        h.places = Array.from({ length: 60 }, (_, i) => poi(`X${i}`, `Mosquée ${i}`));
+        showSearchPane();
+        type('mosquee');
+        expect(document.querySelectorAll('[data-id]')).toHaveLength(50);
+        expect($('.mmap-sr-note').textContent).toContain('sur 60');
     });
 
     it('la croix efface le mot : la grille revient, le champ garde la main', () => {

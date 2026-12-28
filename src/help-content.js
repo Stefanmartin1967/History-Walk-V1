@@ -841,8 +841,10 @@ export const GUIDE_MES_CIRCUITS = {
         {
             heading: `6 · Sur téléphone — la carte, et le suivi en marchant`,
             html: `<p>Sur téléphone, Heripia s'ouvre sur la <strong>carte</strong>. En bas, la
-                liste des circuits de la partie affichée ; en haut, la recherche d'un lieu par
-                son nom. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
+                liste des circuits de la partie affichée ; en haut, la recherche :
+                un lieu, un circuit ou une zone, avec les mots dans l'ordre que vous voulez, ou des
+                coordonnées et des codes copiés de Google Maps <span class="help-muted">(« F86H+JW
+                Courcelles »)</span>. Touchez un circuit : son écran montre son tracé et ses étapes.</p>
                 <p><strong>Créer votre circuit</strong> : touchez <strong>« Créer »</strong>, en
                 bas <span class="help-muted">(si un lieu est affiché, il devient le
                 départ)</span>, puis, sur chaque lieu, <strong>« Ajouter »</strong>. Heripia

@@ -454,6 +454,7 @@ html.hw-fb-android { --mmap-safe-bottom: 0px; }
 .mmap-sr-results .search-section-title:first-child {
     margin-top: 0;
 }
+.mmap-sr-note { margin: 4px; color: var(--ink-soft); font-size: 13.5px; }
 /* Un circuit : le drapeau terre cuite de son départ sur la carte (planche 04b). */
 .search-result-ico.mmap-sr-flag {
     background: var(--map-start-bg);

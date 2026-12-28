@@ -6,6 +6,8 @@
 
 ---
 
+- LA RECHERCHE DU TÉLÉPHONE, COMME SUR PC (v3.7.688). Les mots dans n'importe quel ordre (« eglise trazegnies »), par le nom, la zone ou le type de lieu ; les zones trouvées d'abord ; des coordonnées ou un code de Google Maps (« F86H+JW Courcelles ») placent un repère sur la carte. Les circuits se cherchent toujours par leur nom, et maintenant avec plusieurs mots.
+
 - LE FILTRE ZONE DU TÉLÉPHONE, COMME SUR PC (v3.7.687). Choisir une zone place la carte dessus. La liste des zones a un champ pour taper le nom, et la jauge « Et autour » montre aussi les lieux et les circuits proches. Dans l'onglet Circuits, la liste est repliée, comme dans l'onglet Lieux, et ses nombres suivent les autres filtres.
 
 - LES ZONES DANS LA RECHERCHE (v3.7.686). Sur PC, taper « Trazegnies » ou « Courcelles » propose d'abord la zone, avec son nombre de lieux. La choisir n'affiche qu'elle : c'est le filtre Zone, avec sa jauge « Et autour ». Une commune se choisit en entier, ou par une de ses localités.
