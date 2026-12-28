@@ -2,17 +2,23 @@
 // Recherche de lieux du PC (Stefan, 28/12/2026) : « eglise trazegnies ».
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {}, addPoiToCircuit: vi.fn() }));
+const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {}, addPoiToCircuit: vi.fn(), selectZone: vi.fn() }));
 vi.mock('../src/map.js', () => ({ map: { flyTo: vi.fn(), getCenter: () => ({ lat: 50.5, lng: 4.5 }) }, focusPlace: h.focusPlace }));
 vi.mock('../src/ui-details.js', () => ({ openDetailsPanel: h.openDetailsPanel }));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: vi.fn() }));
 vi.mock('../src/circuit.js', () => ({ addPoiToCircuit: h.addPoiToCircuit }));
+vi.mock('../src/filter-panel.js', () => ({ selectZone: h.selectZone }));
+vi.mock('../src/circuit-actions.js', async () => {
+    const { state } = await import('../src/state.js');
+    const { getDerivedZone } = await import('../src/utils.js');
+    return { getZonesData: () => ({ zoneCounts: state.loadedFeatures.reduce((n, f) => { const z = getDerivedZone(f); n[z] = (n[z] || 0) + 1; return n; }, {}) }) };
+});
 vi.mock('../src/ui-dom.js', () => ({ DOM: h.dom }));
 vi.mock('../src/circuit-list-service.js', () => ({ getProcessedCircuits: () => h.circuits }));
 
 import { state } from '../src/state.js';
 import { setZonesData } from '../src/zones.js';
-import { highlightQuery, searchPlaces } from '../src/place-search.js';
+import { highlightQuery, searchPlaces, searchZones } from '../src/place-search.js';
 import { setupSearch, setupSmartSearch } from '../src/searchManager.js';
 
 const zone = (name, west, commune) => ({
@@ -59,6 +65,24 @@ describe('searchPlaces', () => {
     });
 });
 
+describe('searchZones', () => {
+    const COUNTS = { Trazegnies: 17, Souvret: 5, 'Gouy-lez-Piéton': 6, 'La Louvière': 9, Farciennes: 15 };
+    const found = (q) => searchZones(q, COUNTS).map((z) => [z.label, z.kind, z.count, z.value]);
+    it('la localité, la commune entière, une zone seule', () => {
+        expect(found('trazegnies')).toEqual([['Trazegnies', 'Localité de Courcelles', 17, 'Trazegnies']]);
+        expect(found('courc')).toEqual([['Courcelles', 'Commune', 28, 'Courcelles (commune)']]);
+        expect(found('farciennes')).toEqual([['Farciennes', 'Zone', 15, 'Farciennes']]);
+        expect(found('louviere')[0][0]).toBe('La Louvière');
+        expect(found('la louv')[0][0]).toBe('La Louvière');
+        expect(found('trazegnies courcelles')).toHaveLength(1);
+    });
+    it('ni deux lettres, ni le milieu d\'un nom, ni un autre mot', () => {
+        expect(found('tr')).toEqual([]);
+        expect(found('piéton')).toEqual([]);
+        expect(found('eglise trazegnies')).toEqual([]);
+    });
+});
+
 describe('highlightQuery', () => {
     it('surligne sans regarder les accents, d\'un bloc ou mot par mot', () => {
         expect(highlightQuery('Église Saint-Martin', 'eglise saint m')).toBe('<mark>Église Saint-M</mark>artin');
@@ -72,7 +96,7 @@ describe('la liste sous le champ', () => {
     const list = () => h.dom.searchResults;
     const type = (v) => { input().value = v; setupSearch(); };
     const key = (k) => input().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-    const lines = () => [...list().querySelectorAll('.sr-row')].map((r) => [r.querySelector('.sr-name').textContent, r.querySelector('.sr-line').textContent.replace(/\u00A0/g, ' ')]);
+    const lines = () => [...list().querySelectorAll('.sr-places .sr-row')].map((r) => [r.querySelector('.sr-name').textContent, r.querySelector('.sr-line').textContent.replace(/\u00A0/g, ' ')]);
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -96,7 +120,7 @@ describe('la liste sous le champ', () => {
 
     it('rien trouvé, plus de 50, des coordonnées : la liste le dit', () => {
         type('zzz');
-        expect(list().textContent).toContain('Aucun lieu trouvé');
+        expect(list().textContent).toContain('Aucun lieu ni zone trouvé');
         type('50.45, 4.33');
         expect(list().textContent).toContain('Appuyez sur Entrée');
         type('F86H+JW Souvret');
@@ -112,21 +136,37 @@ describe('la liste sous le champ', () => {
     });
 
     it('Entrée prend le premier ; les flèches en choisissent un autre ; Échap ferme', () => {
-        type('trazegnies');
+        type('eglise');
         key('Enter');
-        expect(h.focusPlace).toHaveBeenLastCalledWith('chateau');
-        expect(h.openDetailsPanel).toHaveBeenLastCalledWith(2, null, true);
+        expect(h.focusPlace).toHaveBeenLastCalledWith('martin');
+        expect(h.openDetailsPanel).toHaveBeenLastCalledWith(0, null, true);
         expect(input().value).toBe('');
-        type('trazegnies');
+        type('eglise');
         key('ArrowDown'); key('ArrowDown');
         expect(input().getAttribute('aria-activedescendant')).toBe('sr-1');
         key('Enter');
-        expect(h.focusPlace).toHaveBeenLastCalledWith('martin');
-        type('trazegnies');
+        expect(h.focusPlace).toHaveBeenLastCalledWith('barbe');
+        type('eglise');
         key('ArrowUp');
         expect(input().getAttribute('aria-activedescendant')).toBe('sr-2');
         key('Escape');
         expect(list().classList.contains('is-hidden')).toBe(true);
+    });
+
+    it('la zone d\'abord : Entrée ou un clic pose le filtre Zone', () => {
+        type('trazegnies');
+        const zone = list().querySelector('.sr-row');
+        expect(zone.querySelector('.sr-line').textContent.replace(/\u00A0/g, ' ')).toBe('Localité de Courcelles · 3 lieux');
+        key('Enter');
+        expect(h.selectZone).toHaveBeenLastCalledWith('Trazegnies');
+        expect(h.focusPlace).not.toHaveBeenCalled();
+        expect(input().value).toBe('');
+        type('courcelles');
+        list().querySelector('.sr-zone').click();
+        expect(h.selectZone).toHaveBeenLastCalledWith('Courcelles (commune)');
+        type('trazegnies');
+        key('ArrowDown'); key('ArrowDown'); key('Enter');
+        expect(h.focusPlace).toHaveBeenLastCalledWith('chateau');
     });
 
     it('un clic choisit', () => {
@@ -191,6 +231,20 @@ describe('pendant la création d\'un circuit', () => {
         expect(rows().map((r) => [r[0], r[2]])).toEqual([['Chapelle B', 'Étape 2'], ['Chapelle A', '+ Ajouter'], ['Chapelle C', 'Étape 1']]);
         enter(); // la première qui n'est pas une étape
         expect(h.addPoiToCircuit).toHaveBeenLastCalledWith(A);
+    });
+
+    it('la zone reste en tête ; Entrée ne la prend que tapée en entier', () => {
+        type('trazegnies');
+        enter();
+        expect(h.selectZone).toHaveBeenLastCalledWith('Trazegnies');
+        expect(h.addPoiToCircuit).not.toHaveBeenCalled();
+        h.selectZone.mockClear();
+        type('trazegn');
+        expect($('.sr-row').dataset.zone).toBe('Trazegnies');
+        enter();
+        expect(h.selectZone).not.toHaveBeenCalled();
+        expect(h.addPoiToCircuit).toHaveBeenCalledWith(B);
+        expect(h.dom.searchResults.querySelectorAll('.sr-zone')).toHaveLength(1);
     });
 
     it('un ajout refusé (30 étapes) ne change rien', () => {

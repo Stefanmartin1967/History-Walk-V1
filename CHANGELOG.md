@@ -6,6 +6,8 @@
 
 ---
 
+- LES ZONES DANS LA RECHERCHE (v3.7.686). Sur PC, taper « Trazegnies » ou « Courcelles » propose d'abord la zone, avec son nombre de lieux. La choisir n'affiche qu'elle : c'est le filtre Zone, avec sa jauge « Et autour ». Une commune se choisit en entier, ou par une de ses localités.
+
 - AJOUTER UN LIEU AU CIRCUIT DEPUIS LA RECHERCHE (v3.7.685). Sur PC, pendant la création ou la modification d'un circuit, chaque lieu trouvé a son bouton « + Ajouter » et sa distance, à vol d'oiseau de l'étape la plus proche : les plus proches d'abord, en orange au-delà de 2 km. La liste reste ouverte pour en ajouter plusieurs ; un lieu déjà pris montre son numéro d'étape. Entrée ajoute. Un clic sur le nom montre le lieu sur la carte sans quitter le circuit.
 
 - LES CODES DE GOOGLE MAPS (v3.7.684). « F86H+JW Courcelles », copié depuis Google Maps, se colle dans la recherche sur PC (puis Entrée) comme des coordonnées, et dans « Coller des coordonnées » de l'éditeur. Le calcul se fait dans Heripia, sans rien demander à Google. La ville peut être une commune ou une localité ; si elle est inconnue, la position est prise au plus près du centre de la carte et Heripia le dit. Un code est précis à 9 m près.
