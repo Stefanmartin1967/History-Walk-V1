@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 import { parseSources } from '../src/source-format.mjs';
 import { renderDescriptionHtml } from '../src/description-format.mjs';
 import { osmObjectUrl } from '../src/osm-ref.mjs';
+import { ogImageSizeTags } from './jpeg-size.mjs';
 import { assignSlugs, isEligible, MIN_DESCRIPTION_CHARS } from '../src/poi-page.mjs';
 
 export const PRELAUNCH = true;
@@ -114,7 +115,7 @@ footer a{color:inherit}
 
 const isFullUrl = (photo) => /^https:\/\//i.test(photo);
 
-export function renderPoiPage({ feature, slug, mapId, mapName, prelaunch = PRELAUNCH, photoExists = () => true }) {
+export function renderPoiPage({ feature, slug, mapId, mapName, prelaunch = PRELAUNCH, photoExists = () => true, imageSizeTags = () => '' }) {
     const p = feature.properties;
     const name = p['Nom du site FR'] || p.HW_ID;
     const nameAr = (p['Nom du site arabe'] || '').trim();
@@ -191,7 +192,7 @@ ${prelaunch ? '  <meta name="robots" content="noindex, nofollow">\n' : ''}  <tit
   <meta property="og:title" content="${escapeHtml(name)} — ${escapeHtml(mapName)}">
   <meta property="og:description" content="${escapeHtml(metaDesc)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">
-  <meta property="og:url" content="${escapeHtml(pageUrl)}">
+${imageSizeTags(photo)}  <meta property="og:url" content="${escapeHtml(pageUrl)}">
   <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
   <style>${PAGE_CSS}</style>
 </head>
@@ -277,6 +278,7 @@ export function generate({ publicDir = PUBLIC_DIR, distDir = DIST_DIR, prelaunch
             mkdirSync(dir, { recursive: true });
             writeFileSync(join(dir, 'index.html'), renderPoiPage({
                 feature, slug, mapId, mapName: dest.name, prelaunch, photoExists,
+                imageSizeTags: (photo) => ogImageSizeTags(photo, publicDir),
             }), 'utf8');
             sitemapEntries.push({ url: `${SITE_ORIGIN}/lieux/${mapId}/${slug}/`, lastmod });
             pageCount++;

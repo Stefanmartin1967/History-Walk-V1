@@ -130,6 +130,12 @@ body {
    droite — la distance évite le clic destructeur pris pour un « Enregistrer ».
    (.hw-modal-footer, justify-content: flex-end) */
 #btn-delete-rich-poi:not([hidden]) { margin-right: auto; }
+/* Téléphone : trois boutons débordaient, « Supprimer » était coupé à gauche
+   (28/12/2026). La corbeille seule, et une deuxième ligne s'il le faut. */
+@media (max-width: 600px) {
+    .hw-modal-footer:has(#btn-delete-rich-poi) { flex-wrap: wrap; }
+    #btn-delete-rich-poi span { display: none; }
+}
 /* Bloc taxonomie (Sous-type / État / Accès) — 3 selects contextuels ajoutés
    au richEditor après Catégorie/Zone. Encadré gris neutre, aligné sur
    .rich-poi-section-muted (Temps/Prix). Masqué entièrement si la catégorie
@@ -279,6 +285,13 @@ body {
 .rich-maplink svg { width: 14px; height: 14px; color: var(--brand); stroke-width: 2.2; }
 .rich-maplink:hover { background: var(--surface-muted); border-color: var(--brand); color: var(--brand); }
 .rich-maplink:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Coordonnées collées : toute la largeur, sous « Déplacer » et les liens. */
+.rich-poi-coords-row { flex: 1 1 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.rich-poi-coords-row label { margin: 0; }
+.rich-poi-coords-row input { flex: 1 1 200px; min-width: 0; width: auto; }
+.rich-poi-coords-says { flex: 1 1 100%; margin: 0; }
+.rich-poi-coords-says:empty { display: none; }
+.rich-poi-coords-says.is-error { color: var(--danger-fg); }
 /* Subheader nav controls (prev/next dans circuit) */
 .rich-poi-nav-controls {
     display: flex;

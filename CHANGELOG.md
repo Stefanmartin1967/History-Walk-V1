@@ -6,6 +6,12 @@
 
 ---
 
+- PLACER UN LIEU PAR SES COORDONNÉES (v3.7.674). Demandé par Stefan les 20/09 et 26/12/2026 : glisser le marqueur est facile en campagne, moins en ville.
+  - Éditeur, sous « Déplacer » : « ou coller des coordonnées ». Heripia dit de combien le lieu se déplace ; rien n'est écrit avant « Enregistrer » ; vider le champ revient en arrière.
+  - Refusé à plus de 10 km du lieu (latitude et longitude inversées, autre destination).
+  - Téléphone : le bouton « Supprimer » de l'éditeur, coupé à gauche, devient la corbeille seule.
+  - Pages de lieux et de circuits : largeur et hauteur de la photo données à Facebook, pour l'avoir dès le premier partage.
+
 - PARTAGER UN LIEU (v3.7.673). Demande de Stefan du 27/12/2026 : rien, dans l'appli, ne donnait le lien vers la page web d'un lieu.
   - Menu ⋮ de la fiche, « Partager le lieu » : menu de partage sur téléphone, lien copié sur PC. Seulement pour un lieu qui a sa page (destination publiée, description publique d'au moins 80 caractères).
   - Lieu renommé après le partage : le lien porte l'identifiant du lieu, la page « introuvable » ouvre le bon lieu dans l'appli.

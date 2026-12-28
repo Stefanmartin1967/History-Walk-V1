@@ -678,8 +678,11 @@ export const GUIDE_LIEU = {
             heading: `8 · Position et enregistrer`,
             html: `<ul class="help-list">
                     <li><strong>« Déplacer »</strong> <span class="help-muted">(en bas de la
-                        fiche)</span> : réajuster le point sur la carte ; les coordonnées GPS
-                        s'affichent à côté.</li>
+                        fiche)</span> : réajuster le point sur la carte.</li>
+                    <li><strong>« Coller des coordonnées »</strong> : pour un point précis, copié
+                        depuis Google Maps ou OpenStreetMap <span class="help-muted">(latitude
+                        d'abord ; à 10 km au plus du lieu)</span>. Heripia dit de combien le lieu se
+                        déplace. Videz le champ pour revenir en arrière.</li>
                     <li><strong>« Enregistrer »</strong> : le lieu rejoint <strong>votre
                         version</strong> d'Heripia. <strong>« Annuler »</strong> ferme sans
                         rien garder.</li>
