@@ -145,3 +145,41 @@ describe('pullPoint', () => {
         expect(out).toHaveLength(3);
     });
 });
+
+// --- Bout de cul-de-sac (Farciennes, 28/12/2026) ---
+import { tracksDiffer } from '../src/passage-order.js';
+
+describe('insertionIndex — au-delà d’un cul-de-sac', () => {
+    // Départ à l'est, un point au sud-ouest où le tracé fait demi-tour, arrivée au nord-ouest.
+    const spur = [[50.4303, 4.5390], [50.4289, 4.5370], [50.4279, 4.5330], [50.42785, 4.53116],
+        [50.4279, 4.5330], [50.4306, 4.5346], [50.4303, 4.5240]];
+    const sarts = { id: 'sarts', seg: 0, lat: 50.42784, lng: 4.53116 };
+
+    it('prolonger le tracé : le nouveau point vient après', () => {
+        expect(insertionIndex([sarts], 0, spur, { lat: 50.42788, lng: 4.52643 })).toBe(1);
+    });
+
+    it('un point avant le cul-de-sac reste avant', () => {
+        expect(insertionIndex([sarts], 0, spur, { lat: 50.4289, lng: 4.5372 })).toBe(0);
+    });
+
+    it('les points des autres passages ne bougent pas', () => {
+        const list = [{ id: 'x', seg: 1, lat: 50.44, lng: 4.52 }, sarts];
+        expect(insertionIndex(list, 0, spur, { lat: 50.42788, lng: 4.52643 })).toBe(2);
+    });
+});
+
+describe('tracksDiffer', () => {
+    const line = [[50.43, 4.52], [50.43, 4.53], [50.43, 4.54]];
+    it('même voie, points placés autrement : pareil', () => {
+        expect(tracksDiffer(line, [[50.43, 4.52], [50.43005, 4.527], [50.43, 4.54]])).toBe(false);
+    });
+    it('un détour, dans un sens ou dans l’autre : différent', () => {
+        const detour = [[50.43, 4.52], [50.43, 4.53], [50.4285, 4.532], [50.43, 4.534], [50.43, 4.54]];
+        expect(tracksDiffer(line, detour)).toBe(true);
+        expect(tracksDiffer(detour, line)).toBe(true);
+    });
+    it('tracé absent : rien à dire', () => {
+        expect(tracksDiffer(undefined, line)).toBe(false);
+    });
+});

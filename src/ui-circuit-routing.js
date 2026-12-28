@@ -26,7 +26,7 @@ import { routeFor, routeChangedSegments, normalizeRouting, resolveEngine, engine
 import { refreshFailOverlay, clearFailOverlay } from './route-fail-overlay.js';
 import { revertDraggedFlags, resyncFlags } from './circuit-flags.js';
 import { openRouteCompare, updateCompareSteps, isComparing, cancelRouteCompare } from './circuit-compare.js';
-import { referenceLayers, removeReferenceLayer, removePreviousTraceLayer, removePreviousTraceUnlessFor, toggleReferenceLayerVisible, showTraceAsReference } from './circuit-reference-layer.js';
+import { referenceLayers, removeReferenceLayer, toggleReferenceLayerVisible } from './circuit-reference-layer.js';
 import { saveAndExportCircuit } from './circuit-actions.js';
 import { renderCircuitPanel, currentPoiKey, isLooped, toggleLoop } from './circuit.js';
 import { updatePolylines } from './map.js';
@@ -359,11 +359,10 @@ function previousRoute(prevTrack) {
     return { ids, features, realTrack: prevTrack, segments: state.routeSegments };
 }
 
-// Tracé en place avant un calcul : de quoi l'afficher en calque après coup et
-// revenir en arrière (« Revenir au tracé précédent »).
+// Tracé en place avant un calcul : de quoi revenir en arrière (« Revenir au tracé
+// précédent »).
 function traceContext() {
-    // Point 5 : capture l'ANCIEN tracé (copie) AVANT qu'il soit écrasé, pour
-    // l'afficher en calque (comparaison avant/après) après le re-tracé.
+    // Copie de l'ANCIEN tracé, prise AVANT qu'il soit écrasé.
     const prevCircuit = activeCircuit();
     const prevTrack = (prevCircuit && Array.isArray(prevCircuit.realTrack) && prevCircuit.realTrack.length >= 2)
         ? prevCircuit.realTrack.slice() : null;
@@ -397,8 +396,6 @@ async function runTrace({ keepUnchanged = false } = {}) {
         showToast('Ajoutez au moins 2 lieux pour tracer un itinéraire.', 'warning');
         return;
     }
-    // Le « Tracé précédent » d'un autre circuit ne doit pas guider celui-ci.
-    removePreviousTraceUnlessFor(state.activeCircuitId);
     const ctx = traceContext();
     if (!keepUnchanged) { startCompare(ctx); return; }
     tracing = true;
@@ -480,12 +477,12 @@ function startCompare(ctx) {
 function savedRoute(ctx) {
     const c = ctx.prevCircuit;
     if (!ctx.prevTrack || !c?.routing || !ROUTING_VARIANTS[c.routing.variant] || isStale()) return null;
-    return { routing: c.routing, distanceKm: getRealDistance(c) / 1000 };
+    return { routing: c.routing, distanceKm: getRealDistance(c) / 1000, realTrack: ctx.prevTrack };
 }
 
 // Enregistre un tracé calculé (variante retenue au comparateur, ou re-tracé
 // partiel) et remet la carte et le panneau à jour.
-async function applyTraceResult({ prevCircuit, prevTrack, undo, waypoints: ctxWaypoints }, { result, routing, engine, prev, waypoints }) {
+async function applyTraceResult({ prevCircuit, undo, waypoints: ctxWaypoints }, { result, routing, engine, prev, waypoints }) {
     const { realTrack, segments } = result;
     // D+ : un passage conservé n'a pas toujours d'altitude (re-découpé du
     // tracé enregistré) → on garde le D+ existant plutôt qu'une somme
@@ -499,9 +496,6 @@ async function applyTraceResult({ prevCircuit, prevTrack, undo, waypoints: ctxWa
         // Panneau Itinéraire : ses points ; re-tracé partiel : ceux du circuit, reportés.
         waypoints: waypoints !== undefined ? waypoints : ctxWaypoints.stored,
     });
-    // Point 5 : montre l'ancien tracé en calque de référence (avant/après),
-    // sauf si un calque importé est déjà chargé (garde-fou dans la fonction).
-    if (prevTrack) showTraceAsReference(prevTrack, 'Tracé précédent', state.activeCircuitId);
     // Base de péremption posée APRÈS la sauvegarde : sur un 1er tracé,
     // saveAndExportCircuit crée le circuit et appelle setActiveCircuitId(), qui
     // remet routeBasisKey à null (state.js:212). La poser AVANT la rendait
@@ -537,9 +531,6 @@ async function undoRetrace() {
     }
     state.routeBasisKey = u.prevBasisKey;
     state.routeSegments = u.prevSegments;
-    // Le calque « Tracé précédent » montrait justement ce tracé : il n'a plus
-    // lieu d'être. Un calque importé à la main, lui, reste.
-    removePreviousTraceLayer();
     updatePolylines();
     refreshFailOverlay();
     renderCircuitPanel();

@@ -280,6 +280,26 @@ const wait = (ms, signal) => new Promise((resolve, reject) => {
 const TIMEOUT_MS = 20000;
 const PATIENT_TIMEOUT_MS = 40000;
 
+// BRouter de ce PC calcule 4 demandes à la fois (« Lancer BRouter.cmd »). Au-delà,
+// il en arrête au hasard (« operation killed by thread-priority-watchdog ») et le
+// passage finissait en ligne droite (constaté le 28/12/2026 : 12 passages demandés
+// ensemble, jusqu'à 5 perdus ; aucun à 4 ou moins). On en garde une de marge.
+const LOCAL_MAX = 3;
+const LOCAL_RETRY_DELAYS_MS = [200, 500, 1000];
+let localBusy = 0;
+const localQueue = [];
+async function withLocalSlot(task) {
+    if (localBusy < LOCAL_MAX) localBusy++;
+    else await new Promise(resolve => { localQueue.push(resolve); }); // la place passe de main en main
+    try {
+        return await task();
+    } finally {
+        const next = localQueue.shift();
+        if (next) next();
+        else localBusy--;
+    }
+}
+
 // Refus passager de brouter.de : le même calcul, redemandé plus tard, aboutit.
 // Outre « Please, retry later! », il arrête parfois un calcul faute de place
 // (« operation killed by thread-priority-watchdog », constaté le 23/12/2026).
@@ -303,7 +323,14 @@ const abortedError = () => routingError('Calcul annulé.', 'aborted');
  *   `realTrack` au format [[lat, lon], …], prêt à être posé sur `circuit.realTrack`.
  * @throws {Error} message lisible si réseau KO ou tracé absent.
  */
-export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false, nogos = [], signal } = {}) {
+export function routePoints(points, opts = {}) {
+    return opts.base === LOCAL_BROUTER_URL
+        ? withLocalSlot(() => requestRoute(points, opts))
+        : requestRoute(points, opts);
+}
+
+async function requestRoute(points, { routing, base = PUBLIC_BROUTER_URL, avoidTrack = null, patient = false, nogos = [], signal } = {}) {
+    if (signal?.aborted) throw abortedError(); // annulé en attendant son tour
     if (!Array.isArray(points) || points.length < 2) {
         throw new Error('Au moins 2 lieux sont nécessaires pour tracer un itinéraire.');
     }
@@ -317,6 +344,7 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
         : '';
     const url = `${base}?lonlats=${toLonLats(points)}${routingQuery(r)}${avoid}${zones}&format=geojson&alternativeidx=0`;
 
+    const delays = local ? LOCAL_RETRY_DELAYS_MS : RETRY_DELAYS_MS;
     let resp;
     for (let attempt = 0; ; attempt++) {
         try {
@@ -335,12 +363,12 @@ export async function routePoints(points, { routing, base = PUBLIC_BROUTER_URL, 
         // brouter.de limite le débit : il répond « Please, retry later! ».
         let body = '';
         try { body = typeof resp.text === 'function' ? await resp.text() : ''; } catch (e) { /* corps illisible */ }
-        const retryable = patient ? isTemporaryRefusal(resp.status, body) : /retry later/i.test(body);
+        const retryable = patient || local ? isTemporaryRefusal(resp.status, body) : /retry later/i.test(body);
         if (!retryable) {
             throw routingError(`BRouter n'a pas pu calculer l'itinéraire (erreur ${resp.status}).`, 'refused');
         }
-        if (attempt >= RETRY_DELAYS_MS.length) throw routingError('brouter.de limite les demandes.', 'busy');
-        await wait(RETRY_DELAYS_MS[attempt], signal);
+        if (attempt >= delays.length) throw routingError(local ? 'BRouter de ce PC est surchargé.' : 'brouter.de limite les demandes.', 'busy');
+        await wait(delays[attempt], signal);
     }
 
     let gj;

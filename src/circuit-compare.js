@@ -61,7 +61,7 @@ import {
 } from './circuit-routing.js';
 import { WAY_KEYS, repassedMeters, compareToDirect, WAY_BETTER, formatKmDelta } from './route-stats.js';
 import { WAY_CATEGORIES, formatKm } from './way-types.js';
-import { nearestPassage, insertionIndex, pullPoint, turningPoints } from './passage-order.js';
+import { nearestPassage, insertionIndex, pullPoint, turningPoints, tracksDiffer } from './passage-order.js';
 import { paintZoneWaysLoading } from './circuit-way-types.js';
 import { importReferenceGpx, referenceLayers } from './circuit-reference-layer.js';
 import { straightRatio, buildLineIndex, followShare, FORCED_RATIO } from './passage-measure.js';
@@ -118,7 +118,7 @@ const newPointId = () => `cvp_${++_pid}`;
  * @param {{variant: string, force?: number}} o.initial  Variante présélectionnée et force.
  * @param {Object} [o.waypointsBySeg]  Points de passage enregistrés ({ [passage]: [{lat, lng}] }) :
  *   le panneau part d'eux, les variantes passent par eux (circuit-waypoints.js).
- * @param {{routing: Object, distanceKm: number}|null} [o.saved]  Tracé enregistré qui
+ * @param {{routing: Object, distanceKm: number, realTrack: number[][]}|null} [o.saved]  Tracé enregistré qui
  *   correspond aux lieux actuels (variante connue), ou null : premier tracé, tracé
  *   périmé, variante pas mémorisée → toujours quelque chose à enregistrer.
  * @param {(choice: {routing: Object, engine: Object, result: Object,
@@ -215,8 +215,17 @@ async function requestClose() {
 
 // Quelque chose à enregistrer ? Toujours au premier tracé (ou sans variante
 // mémorisée) ; sinon dès que la variante, ses réglages, les points ou un drapeau
-// diffèrent de ce qui est enregistré.
+// diffèrent de ce qui est enregistré, ou que le tracé recalculé suit d'autres voies
+// (OpenStreetMap a changé : sentier fermé à Farciennes, 28/12/2026).
 function hasChanges() {
+    return hasEdits() || retraced();
+}
+
+function retraced() {
+    return !!cv.saved && cv.runs[cv.saved.routing.variant].retraced;
+}
+
+function hasEdits() {
     const s = cv.saved;
     if (!s) return true;
     if (cv.flagsMoved || pointsKey() !== cv.initialPoints || stepIds().join('|') !== cv.initialIds) return true;
@@ -251,7 +260,7 @@ function newRun(status = 'pending') {
     // busy : passages en cours de recalcul après un point ; stale : pas recalculée
     // depuis les derniers points (brouter.de, à la demande) ; old : son tracé est
     // celui d'une autre liste de lieux, le temps du recalcul.
-    return { status, result: null, stats: null, progress: null, error: null, busy: 0, stale: false, old: false };
+    return { status, result: null, stats: null, progress: null, error: null, busy: 0, stale: false, old: false, retraced: false };
 }
 
 // --- Points de passage -----------------------------------------------------
@@ -657,6 +666,9 @@ function setResult(variant, result) {
     run.result = result;
     run.old = false;
     run.stats = statsOf(result);
+    // Un passage en ligne droite ne dit rien des voies : pas de comparaison.
+    run.retraced = variant === cv.saved?.routing.variant && !run.stats.failCount
+        && tracksDiffer(cv.saved.realTrack, result.realTrack);
     drawLine(variant);
     restyleLines();
     if (variant === cv.selected) { drawZone(); drawHandles(); drawOffCalque(); }
@@ -668,6 +680,7 @@ function fail(run, message) {
     run.stats = null;
     run.stale = false;
     run.old = false;
+    run.retraced = false;
     run.error = message || "BRouter n'a pas pu calculer l'itinéraire.";
     if (cv) VARIANTS.forEach(v => { if (cv.runs[v] === run) removeLine(v); });
 }
@@ -789,6 +802,7 @@ function buildPanel() {
         </div>
         <div class="cv-body">
             <p class="cv-saved" hidden></p>
+            <p class="cv-slow cv-retraced" hidden><i data-lucide="route"></i><span>Les voies ont changé depuis l'enregistrement : le nouveau calcul ne passe plus tout à fait au même endroit. Enregistrez pour le garder.</span></p>
             <div class="cv-cards" role="radiogroup" aria-label="Variantes d'itinéraire"></div>
             <p class="cv-legend" hidden>Écarts avec Direct : <span class="cv-delta cv-delta--mieux">mieux</span><span class="cv-delta cv-delta--moins">moins bien</span></p>
             <p class="cv-slow cv-slow--other" hidden><i data-lucide="clock"></i><span>BRouter de ce PC ne répond pas : chaque point ne recalcule que la variante choisie. Les écarts reviennent quand vous recalculez Direct.</span></p>
@@ -1042,6 +1056,7 @@ function render() {
     renderPoints();
 
     const changed = hasChanges();
+    p.querySelector('.cv-retraced').hidden = hasEdits() || !retraced();
     p.querySelector('.cv-foot [data-act="cancel"]').textContent = changed ? 'Annuler' : 'Fermer';
     const btn = p.querySelector('[data-act="apply"]');
     const sel = cv.runs[cv.selected];
@@ -1177,11 +1192,12 @@ function cardHtml(variant) {
             ? '<span class="cv-mini is-stale">avant vos derniers changements</span>'
             : updating ? spin
                 : `<span class="cv-mini"><b>${kmNum(s.distM)}</b> km · D+ ${s.ascend == null ? '–' : s.ascend} m</span>`;
+        const warn = !run.stale && !updating ? warnHtml(s.failCount) : '';
         const top = `<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span>${mini}</div>`;
         const stale = run.stale
             ? `<div class="cv-stale"><span>Pas à jour</span><button class="cv-retry" type="button" data-act="recompute"><i data-lucide="refresh-cw"></i>Recalculer ${label}</button></div>`
             : bar;
-        return `<label class="${cls}" data-variant="${variant}">${radio}${top}${stale}</label>`;
+        return `<label class="${cls}" data-variant="${variant}">${radio}${top}${stale}${warn}</label>`;
     }
 
     const top = `<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span>${updating ? spin : tag}</div>`;
@@ -1207,11 +1223,11 @@ function cardHtml(variant) {
         <div class="cv-way-v">${formatKm(ways[k] || 0)}${delta(ways[k] || 0, ref?.ways?.[k] ?? NaN, WAY_BETTER[k], KM_THRESHOLD_M, kmDelta)}</div>
     </div>`).join('')}</div>`;
     const ncLine = showNc ? `<p class="cv-way-nc"><span class="trace-way-sw trace-way-sw--non-classe"></span>Non classé <b>${formatKm(nc)}</b></p>` : '';
-    const warn = s.failCount > 0
-        ? `<p class="cv-warn"><i data-lucide="alert-triangle"></i>${s.failCount > 1 ? `${s.failCount} passages` : '1 passage'} en ligne droite</p>` : '';
-
-    return `<label class="${cls}" data-variant="${variant}">${radio}${top}${stats}${bar}${cols}${ncLine}${warn}</label>`;
+    return `<label class="${cls}" data-variant="${variant}">${radio}${top}${stats}${bar}${cols}${ncLine}${warnHtml(s.failCount)}</label>`;
 }
+
+const warnHtml = (n) => (n > 0
+    ? `<p class="cv-warn"><i data-lucide="alert-triangle"></i>${n > 1 ? `${n} passages` : '1 passage'} en ligne droite</p>` : '');
 
 // Deuxième ligne du message d'échec : ce que l'auteur peut faire.
 function failHint(message) {

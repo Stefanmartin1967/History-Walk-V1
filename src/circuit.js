@@ -28,7 +28,6 @@ import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
 import { autoCircuitBaseName, withDe, isAutoCircuitName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
 import { writeCircuitDraft, noteCircuitDraft, getPendingDraft, ownsDraft } from './circuit-draft.js';
-import { removePreviousTraceUnlessFor } from './circuit-reference-layer.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { rememberPublishedTrack } from './track-fingerprint.js';
 import { stampVisited } from './visited-state.js';
@@ -1158,8 +1157,6 @@ export async function loadCircuitById(id) {
 
     // 2. Mise à jour de l'état
     setActiveCircuitId(id);
-    // Le « Tracé précédent » d'un autre circuit n'a rien à faire ici.
-    removePreviousTraceUnlessFor(id);
     setCurrentCircuit(
         circuitToLoad.poiIds
             .map(poiId => state.loadedFeatures.find(f => getPoiId(f) === poiId))
