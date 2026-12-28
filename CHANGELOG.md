@@ -6,6 +6,10 @@
 
 ---
 
+- SUIVI : UN TOUCHER DÉGAGE LA CARTE (v3.7.679). Idée de Stefan le 28/12/2026, d'après Wikiloc.
+  - Toucher la carte dans le vide retire la barre du bas et ne laisse qu'une ligne en haut : la distance et le prochain lieu. Un autre toucher, ou la touche Retour, ramène tout.
+  - Tout revient seul quand il y a quelque chose à lire : hors du tracé, l'aperçu d'un lieu, l'arrivée, une question, la position perdue. L'aperçu refermé en s'éloignant, la carte se dégage de nouveau.
+
 - SUIVI : LE DEMI-TOUR AU BOUT D'UNE IMPASSE (v3.7.678).
   - Corrigé : au retour d'un chemin pris à l'aller et au retour, la distance repartait en arrière et le prochain lieu était faux un moment ; sur un circuit entièrement en aller-retour, le « reste » pouvait l'être jusqu'à la fin. Vérifié sur les 39 circuits publiés, par des marches simulées.
   - Une impasse quittée avant son bout est comprise : la marche continue après elle.

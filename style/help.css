@@ -358,6 +358,8 @@
 .help-buttons { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px 14px; margin: 0 0 18px; }
 .help-buttons dt svg { display: block; width: 24px; height: 24px; }
 .help-buttons dd { margin: 0; }
+.help-buttons ~ h3 { margin: 14px 0 4px; }
+.help-buttons ~ p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
     .help-pop, .help-drawer, .help-drawer-scrim { animation-duration: .01ms; }
