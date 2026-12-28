@@ -102,7 +102,8 @@ vi.mock('../src/publish-destination.js', () => ({
 
 // Dégel de Zone : le déplacement d'un POI invalide le cache de zone dérivée au lieu
 // de figer la zone. On mocke zones.js pour espionner deleteZoneCacheEntry.
-vi.mock('../src/zones.js', () => ({
+vi.mock('../src/zones.js', async (importOriginal) => ({
+    ...(await importOriginal()),
     deleteZoneCacheEntry: vi.fn()
 }));
 

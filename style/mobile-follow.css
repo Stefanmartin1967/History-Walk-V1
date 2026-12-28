@@ -31,7 +31,8 @@
     color: var(--ink-soft); font-weight: 600;
     display: flex; align-items: center; gap: 6px;
 }
-.follow-eyebrow svg { width: 12px; height: 12px; }
+.follow-eyebrow svg { width: 12px; height: 12px; flex-shrink: 0; }
+.follow-eyebrow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .follow-title {
     font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.2;
     letter-spacing: -.01em; margin-top: 2px;

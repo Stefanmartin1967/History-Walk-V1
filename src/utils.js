@@ -1,5 +1,5 @@
 // utils.js
-import { zonesData, zoneCacheGet, zoneCacheSet } from './zones.js';
+import { zonesData, zoneBox, zoneCacheGet, zoneCacheSet } from './zones.js';
 import { getSubtypes } from './taxonomy.js';
 import { normalizeOsmRef, osmObjectUrl } from './osm-ref.mjs';
 import { countryDialCode } from './countries.js';
@@ -631,6 +631,8 @@ export function getZoneFromCoords(lat, lng) {
     for (const feature of zonesData.features) {
         const geom = feature.geometry;
         if (!geom || !geom.coordinates) continue;
+        const box = zoneBox(feature);
+        if (lng < box[0] || lat < box[1] || lng > box[2] || lat > box[3]) continue;
 
         // Polygon : coordinates[0] = anneau extérieur (tableau de points).
         // MultiPolygon (fréquent pour les limites admin OSM morcelées) :

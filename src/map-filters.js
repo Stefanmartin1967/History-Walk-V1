@@ -34,6 +34,7 @@ import {
 import { getIconHtml } from './poi-icons.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml } from './utils.js';
+import { groupZones, openCommunes, phoneZoneRow, toggleCommune, zoneRowsHtml } from './zone-list.js';
 
 const CLOSE_MS = 240;
 
@@ -217,6 +218,7 @@ function onPlacesClick(e) {
         renderPlaces();
         return;
     }
+    if (toggleCommune(e.target)) return;
     const zone = e.target.closest('[data-zone]');
     if (zone) {
         zonesOpen = false;
@@ -255,7 +257,7 @@ function renderPlaces() {
     if (!win) return;
     const body = win.el.querySelector('[data-body="places"]');
     const f = state.activeFilters || {};
-    body.innerHTML = zoneSection(f.zone || null)
+    body.innerHTML = zoneSection(f.zone || null, openCommunes(body))
         + categoriesSection(Array.isArray(f.categories) ? f.categories : [])
         + `<div class="filter-section"><div class="lbl">Mon parcours</div>
             ${segRow('vus', 'Lieux visités', f.vus)}
@@ -272,20 +274,13 @@ function renderPlaces() {
     createIcons({ icons: appIcons, root: body });
 }
 
-function zoneSection(current) {
+function zoneSection(current, open) {
     const data = getZonesData();
-    const zones = data ? data.sortedZones : [];
-    const item = (value, label, count, icon) => (
-        `<button type="button" class="ms-zone-item${(value || null) === current ? ' is-on' : ''}" data-zone="${escapeHtml(value)}">`
-        + `<span class="ms-zone-label"><i data-lucide="${icon}"></i>${escapeHtml(label)}</span>`
-        + (count != null ? `<span class="ms-zone-count">${count}</span>` : '')
-        + '</button>'
-    );
     // Repliée : la zone choisie, qu'on touche pour la liste (le menu du PC).
     const list = zonesOpen
         ? `<div class="ms-zone-list mf-zone-list">
-            ${item('', 'Toutes les zones', data ? data.totalVisible : null, 'globe')}
-            ${zones.map((z) => item(z, z, data.zoneCounts[z], 'map-pin')).join('')}
+            ${phoneZoneRow({ value: '', label: 'Toutes les zones', count: data?.totalVisible }, !current, 'globe')}
+            ${zoneRowsHtml(groupZones(data?.zoneCounts || {}), current, open, phoneZoneRow)}
         </div>`
         : '';
     return `<div class="filter-section"><div class="lbl">Zone</div>

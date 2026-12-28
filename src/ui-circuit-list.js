@@ -31,6 +31,7 @@ import { isMobileView } from './mobile-state.js';
 import { configureHelp, helpButton } from './help-popover.js';
 import { GUIDE_CIRCUIT, GUIDE_MES_CIRCUITS } from './help-content.js';
 import { getZoneAroundKm } from './zone-around.js';
+import { fullZoneName } from './zones.js';
 import { selectZone } from './filter-panel.js';
 import { getPendingDraft } from './circuit-draft.js';
 import { openCircuitTrash, getTrashedCount } from './circuit-trash-ui.js';
@@ -644,7 +645,7 @@ export function renderExplorerList() {
     if (q) {
         circuits = circuits.filter(c => {
             if (foldForSearch(c.name).includes(q)) return true;
-            if (foldForSearch(c._zoneName).includes(q)) return true;
+            if (foldForSearch(fullZoneName(c._zoneName)).includes(q)) return true;
             if (Array.isArray(c.poiIds)) {
                 return c.poiIds.some(id => {
                     const f = state.loadedFeatures.find(g => getPoiId(g) === id);

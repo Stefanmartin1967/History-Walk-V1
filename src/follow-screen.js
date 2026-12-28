@@ -90,7 +90,7 @@ export function mountFollowScreen(host, opts) {
         <div class="follow-title-card">
             <div class="follow-head">
                 <div class="follow-head-txt">
-                    <div class="follow-eyebrow"><i data-lucide="route"></i>${opts.zone ? `SUIVI · ${escapeHtml(opts.zone.toUpperCase())}` : 'SUIVI'}</div>
+                    <div class="follow-eyebrow"><i data-lucide="route"></i><span>${opts.zone ? `SUIVI · ${escapeHtml(opts.zone.toUpperCase())}` : 'SUIVI'}</span></div>
                     <div class="follow-title">${escapeHtml(followTitle(opts.name))}</div>
                 </div>
                 <button type="button" class="follow-close" data-close aria-label="Arrêter le suivi">

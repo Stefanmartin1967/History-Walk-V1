@@ -7,6 +7,8 @@ import { state } from './state.js';
 import { getZonesData } from './circuit-actions.js';
 import { foldForSearch } from './text-search.js';
 import { escapeXml } from './utils.js';
+import { createIcons, appIcons } from './lucide-icons.js';
+import { groupZones, openCommunes, toggleCommune, zoneRowsHtml } from './zone-list.js';
 
 const FIELD_FROM = 10; // une liste courte se lit d'un coup d'œil, sans champ
 
@@ -23,8 +25,15 @@ export function renderZonePicker(host, onPick, { keep = false } = {}) {
         return;
     }
     const current = state.activeFilters.zone || null;
-    const zones = [...data.sortedZones].sort((a, b) => a.localeCompare(b, 'fr'));
-    host.innerHTML = zones.length < FIELD_FROM ? '' : `<input type="search" class="hw-fp-zone-field"
+    const groups = groupZones(data.zoneCounts);
+    // Ce qu'on peut taper : les communes et les localités, celles-ci suivies de
+    // leur commune, en gris. La commune d'abord quand les deux ont le même nom.
+    const all = groups.flatMap((g) => [
+        { ...g, hint: g.places.length ? 'commune' : '' },
+        ...g.places.map((p) => ({ ...p, hint: g.label })),
+    ]);
+    const open = keep ? openCommunes(host) : [];
+    host.innerHTML = all.length < FIELD_FROM ? '' : `<input type="search" class="hw-fp-zone-field"
         placeholder="Taper une zone…" aria-label="Chercher une zone" autocomplete="off">`;
 
     const items = document.createElement('div');
@@ -33,16 +42,19 @@ export function renderZonePicker(host, onPick, { keep = false } = {}) {
 
     if (field && kept) field.value = kept;
 
-    const button = (zone, label, count) => `<button type="button" class="hw-fp-zone-btn${zone === current ? ' is-current' : ''}"
-        ${zone === null ? 'data-all' : `data-zone="${escapeXml(zone)}"`}><span>${escapeXml(label)}</span><span class="hw-fp-zone-count">${count}</span></button>`;
+    const button = ({ value, label, count, hint }, isOn) => `<button type="button" class="hw-fp-zone-btn${isOn ? ' is-current' : ''}"
+        ${value === null ? 'data-all' : `data-zone="${escapeXml(value)}"`}><span>${escapeXml(label)}${hint ? ` <small>${escapeXml(hint)}</small>` : ''}</span><span class="hw-fp-zone-count">${count}</span></button>`;
     const draw = () => {
         const typed = foldForSearch(field?.value || '');
-        const found = zones.filter((z) => foldForSearch(z).includes(typed));
+        const found = typed ? all.filter((z) => foldForSearch(z.label).includes(typed)) : [];
         // Ce qui commence par les lettres tapées d'abord.
-        if (typed) found.sort((a, b) => foldForSearch(b).startsWith(typed) - foldForSearch(a).startsWith(typed));
-        items.innerHTML = (typed ? '' : button(null, 'Toutes les zones', data.totalVisible))
-            + found.map((z) => button(z, z, data.zoneCounts[z])).join('')
-            || '<p class="hw-fp-zone-none">Aucune zone à ce nom.</p>';
+        found.sort((a, b) => foldForSearch(b.label).startsWith(typed) - foldForSearch(a.label).startsWith(typed)
+            || a.label.localeCompare(b.label, 'fr'));
+        items.innerHTML = typed
+            ? found.map((z) => button(z, z.value === current)).join('') || '<p class="hw-fp-zone-none">Aucune zone à ce nom.</p>'
+            : button({ value: null, label: 'Toutes les zones', count: data.totalVisible }, !current)
+                + zoneRowsHtml(groups, current, open, button);
+        createIcons({ icons: appIcons, root: items });
     };
     draw();
 
@@ -53,6 +65,7 @@ export function renderZonePicker(host, onPick, { keep = false } = {}) {
         items.querySelector('[data-zone]')?.click();
     });
     items.addEventListener('click', (e) => {
+        if (toggleCommune(e.target)) return;
         const btn = e.target.closest('.hw-fp-zone-btn');
         if (btn) onPick(btn.dataset.zone ?? null);
     });

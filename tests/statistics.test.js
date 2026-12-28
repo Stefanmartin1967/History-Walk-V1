@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { calculateStats, rankTitle, showRankTable, WALKER_RANKS, EXPLORER_RANKS } from '../src/statistics.js';
 import { openHwModal } from '../src/modal.js';
 import { state } from '../src/state.js';
+import { setZonesData } from '../src/zones.js';
 import { medalDefsMarkup } from '../src/carnet-medal.js';
 
 // Mock dependencies
@@ -196,6 +197,16 @@ describe('Mon Carnet de Voyage — calcul des rangs (refonte du 19/12/2026)', ()
             expect(explorer.seen).toBe(3);
             expect(explorer.zones.map(z => [z.name, z.percent])).toEqual([['Thuin', 100], ['Marcinelle', 33]]);
             expect(explorer.completeZones.map(z => z.name)).toEqual(['Thuin']);
+        });
+
+        it('en Wallonie, une ligne par commune : ses localités réunies', () => {
+            setZonesData({ features: ['Trazegnies', 'Souvret'].map((name) => ({ properties: { name, commune: 'Courcelles' } })) });
+            state.loadedFeatures = ['Trazegnies', 'Trazegnies', 'Souvret', 'Farciennes']
+                .map((Zone, i) => ({ properties: { HW_ID: `w${i}`, Zone } }));
+            state.userData = { w0: { vu: true }, w2: { vu: true }, w3: { vu: true } };
+            const { explorer } = calculateStats();
+            setZonesData(null);
+            expect(explorer.zones.map(z => [z.name, z.seen, z.total])).toEqual([['Farciennes', 1, 1], ['Courcelles', 2, 3]]);
         });
 
         it('une fiche ajoutée ne fait baisser que le % de sa zone, pas le rang', () => {

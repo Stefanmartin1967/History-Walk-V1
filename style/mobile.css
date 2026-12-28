@@ -441,6 +441,30 @@
     gap: 8px;
     min-width: 0;
 }
+/* Une commune et ses localités (zone-list.js). */
+.zone-commune { display: flex; align-items: center; }
+.zone-commune > :first-child { flex: 1; min-width: 0; }
+.zone-unfold {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+.zone-unfold:hover { background: var(--surface-muted); }
+.zone-unfold:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.zone-unfold svg { width: 16px; height: 16px; transition: transform .15s; }
+.zone-unfold[aria-expanded="true"] svg { transform: rotate(180deg); }
+.zone-places { margin-left: 20px; }
+.ms-zone-list .zone-places:not([hidden]) { display: flex; flex-direction: column; gap: 4px; }
+/* Les nombres restent en colonne, avec ou sans chevron. */
+.ms-zone-list:has(.zone-commune) > .ms-zone-item,
+.zone-places > .ms-zone-item { margin-right: 44px; }
 .ms-zone-label svg { width: 14px; height: 14px; color: var(--ink-soft); flex-shrink: 0; }
 .ms-zone-count {
     background: var(--surface-muted);
