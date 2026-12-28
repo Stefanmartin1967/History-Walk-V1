@@ -6,6 +6,8 @@
 
 ---
 
+- AJOUTER UN LIEU AU CIRCUIT DEPUIS LA RECHERCHE (v3.7.685). Sur PC, pendant la création ou la modification d'un circuit, chaque lieu trouvé a son bouton « + Ajouter » et sa distance, à vol d'oiseau de l'étape la plus proche : les plus proches d'abord, en orange au-delà de 2 km. La liste reste ouverte pour en ajouter plusieurs ; un lieu déjà pris montre son numéro d'étape. Entrée ajoute. Un clic sur le nom montre le lieu sur la carte sans quitter le circuit.
+
 - LES CODES DE GOOGLE MAPS (v3.7.684). « F86H+JW Courcelles », copié depuis Google Maps, se colle dans la recherche sur PC (puis Entrée) comme des coordonnées, et dans « Coller des coordonnées » de l'éditeur. Le calcul se fait dans Heripia, sans rien demander à Google. La ville peut être une commune ou une localité ; si elle est inconnue, la position est prise au plus près du centre de la carte et Heripia le dit. Un code est précis à 9 m près.
 
 - RECHERCHE SUR PC : DES RÉSULTATS LISIBLES (v3.7.683). Chaque lieu trouvé montre son icône, sa localité, sa catégorie et le nombre de circuits où il est. Les mots se tapent dans n'importe quel ordre et peuvent venir du nom, de la localité, de la commune ou de la catégorie : « eglise trazegnies ». Les flèches et Entrée choisissent un résultat. La liste dit quand rien n'est trouvé, et quand elle s'arrête à 50 lieux. Un lieu caché par les filtres est signalé ; choisi, la carte y va quand même et le montre.
