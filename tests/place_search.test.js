@@ -200,7 +200,7 @@ describe('pendant la création d\'un circuit', () => {
         state.currentCircuit = [C];
         setupSmartSearch();
     });
-    afterEach(() => { state.isCircuitCreationMode = false; state.currentCircuit = []; state.routePanelOpen = false; });
+    afterEach(() => { state.isCircuitCreationMode = false; state.currentCircuit = []; state.routePanelOpen = false; state.routeAddPlace = false; });
 
     it('les plus proches d\'abord, les lointains en orange, les étapes à la fin', () => {
         type('chapelle');
@@ -272,5 +272,12 @@ describe('pendant la création d\'un circuit', () => {
         enter();
         expect(h.addPoiToCircuit).not.toHaveBeenCalled();
         expect(h.openDetailsPanel).not.toHaveBeenCalled();
+    });
+
+    it('… sauf avec « Ajouter un lieu » du panneau', () => {
+        Object.assign(state, { routePanelOpen: true, routeAddPlace: true });
+        type('chapelle');
+        $('.sr-add').click();
+        expect(h.addPoiToCircuit).toHaveBeenCalledWith(B);
     });
 });

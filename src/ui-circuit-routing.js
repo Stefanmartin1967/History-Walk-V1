@@ -25,7 +25,7 @@ import { state, MAX_CIRCUIT_POINTS } from './state.js';
 import { routeFor, routeChangedSegments, normalizeRouting, resolveEngine, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
 import { refreshFailOverlay, clearFailOverlay } from './route-fail-overlay.js';
 import { revertDraggedFlags, resyncFlags } from './circuit-flags.js';
-import { openRouteCompare, isComparing, cancelRouteCompare } from './circuit-compare.js';
+import { openRouteCompare, updateCompareSteps, isComparing, cancelRouteCompare } from './circuit-compare.js';
 import { referenceLayers, removeReferenceLayer, removePreviousTraceLayer, removePreviousTraceUnlessFor, toggleReferenceLayerVisible, showTraceAsReference } from './circuit-reference-layer.js';
 import { saveAndExportCircuit } from './circuit-actions.js';
 import { renderCircuitPanel, currentPoiKey, isLooped, toggleLoop } from './circuit.js';
@@ -57,6 +57,7 @@ let lastRetrace = null;
 // Séquence de lieux au moment d'ouvrir le comparateur : si elle change pendant
 // la comparaison, les variantes ne valent plus rien → la comparaison se ferme.
 let compareKey = null;
+let compareCircuitId = null; // le circuit pour lequel le panneau est ouvert
 
 function inCreation() {
     return state.isCircuitCreationMode || state.editingMode;
@@ -433,6 +434,7 @@ function traceFailed(e) {
 // drapeaux d'accès se déverrouillent tant qu'il est ouvert (circuit-flags).
 function startCompare(ctx) {
     compareKey = currentPoiKey();
+    compareCircuitId = state.activeCircuitId;
     state.realTrackPolyline?.remove();
     state.orthodromicPolyline?.remove();
     clearFailOverlay();
@@ -597,10 +599,18 @@ export function initCircuitRoutingUI() {
     // Re-render à chaque changement du circuit (ajout/retrait POI, chargement,
     // tracé). notifyCircuitChanged() émet 'circuit:updated' sur window.
     window.addEventListener('circuit:updated', updateTraceBlock);
-    // Lieux changés, autre circuit ouvert ou sortie de la création pendant la
-    // comparaison : les variantes ne correspondent plus, on ferme sans rien changer.
+    // Panneau ouvert : une étape ajoutée, retirée ou déplacée, il suit. Autre
+    // circuit ouvert ou sortie de la création : il se ferme sans rien changer.
     window.addEventListener('circuit:updated', () => {
-        if (isComparing() && (!inCreation() || currentPoiKey() !== compareKey)) cancelRouteCompare();
+        if (!isComparing()) return;
+        const key = currentPoiKey();
+        if (inCreation() && key === compareKey) return;
+        const before = new Set(compareKey.split('|'));
+        const same = inCreation() && state.activeCircuitId === compareCircuitId && stepCount() >= 2
+            && state.currentCircuit.some(f => before.has(getPoiId(f)));
+        if (!same) { cancelRouteCompare(); return; }
+        compareKey = key;
+        updateCompareSteps(state.currentCircuit);
     });
     window.addEventListener('circuit:way-types', updateTraceBlock); // types de voie arrivés / échec
     window.addEventListener('reference-layers:changed', updateTraceBlock); // calque ajouté, masqué ou retiré

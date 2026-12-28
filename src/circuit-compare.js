@@ -37,6 +37,11 @@
 // tant que rien n'a changé (variante, réglages, points, drapeaux), il n'y a
 // « Rien à enregistrer » et le tracé enregistré reste tel quel.
 //
+// LA LISTE DES LIEUX PEUT CHANGER panneau ouvert (28/12/2026) : « Ajouter un
+// lieu » (un clic sur la carte, ou la recherche), une étape retirée ou déplacée
+// à droite. Les points suivent (compare-steps.js) ; avec BRouter de ce PC, seuls
+// les passages touchés sont recalculés.
+//
 // Ce module ne sauvegarde rien : il calcule, affiche le panneau à gauche de la
 // carte, les deux lignes et les points, puis rend la main à l'appelant
 // (ui-circuit-routing) via onApply (variante retenue, son résultat et les
@@ -48,8 +53,10 @@ import { eventBus } from './events.js';
 import { getPoiId } from './utils.js';
 import { getDraggedAnchors } from './circuit-flags.js';
 import { showConfirm } from './modal.js';
+import { showToast } from './toast.js';
+import { carryPoints, keptPassages } from './compare-steps.js';
 import {
-    routeFor, routeOneSegment, assembleRoute, resolveEngine, normalizeRouting,
+    routeFor, routeOneSegment, assembleRoute, anchorOf, resolveEngine, normalizeRouting,
     ROUTING_VARIANTS, DEFAULT_FORCE, FORCE_MAX, AVOID_WEIGHTS, DEFAULT_AVOID_WEIGHT,
 } from './circuit-routing.js';
 import { WAY_KEYS, repassedMeters, compareToDirect, WAY_BETTER, formatKmDelta } from './route-stats.js';
@@ -70,6 +77,12 @@ const ASCEND_THRESHOLD_M = 5;
 const NON_CLASSE_MIN_M = 100;
 // Panneau ouvert sur brouter.de : BRouter de ce PC est cherché à ce rythme.
 const ENGINE_WATCH_MS = 5000;
+
+// Sous les outils : ce que fait un clic sur la carte.
+const HINTS = {
+    point: "Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Toutes les variantes passent par vos points.",
+    place: "Cliquez un lieu sur la carte, ou cherchez-le par son nom : il rejoint le circuit là où il allonge le moins la marche, et le tracé suit. Vos points de passage restent.",
+};
 
 let cv = null; // session en cours (une à la fois)
 // « Voies » affichées ou non : gardé d'une ouverture à l'autre (session).
@@ -127,7 +140,9 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
         avoid: init.avoid === true,
         weight: init.weight || DEFAULT_AVOID_WEIGHT,
         adjustOpen: false,
-        addMode: true, // décision de Stefan (13/11/2026) : actif dès l'ouverture
+        // Ce que fait un clic sur la carte : 'point' (« Poser un point », actif dès
+        // l'ouverture, décision de Stefan, 13/11/2026), 'place' (« Ajouter un lieu »), ou rien.
+        tool: 'point',
         hover: null,
         fitted: false,
         runs: Object.fromEntries(VARIANTS.map(v => [v, newRun(v === ON_DEMAND && v !== init.variant ? 'idle' : 'pending')])),
@@ -146,10 +161,14 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
         applying: false,
         closing: false,       // confirmation « Abandonner ? » ouverte
         saved: saved && saved.routing ? { ...saved, routing: normalizeRouting(saved.routing) } : null,
-        initialPoints: '',    // points à l'ouverture (« Rien à enregistrer » / « Abandonner ? »)
+        initialPoints: '',    // points et lieux à l'ouverture (« Rien à enregistrer »)
+        initialIds: '',
+        closeKey: '',         // points tant que l'auteur n'y touche pas (« Abandonner ? »)
+        base: null,           // liste d'avant les derniers changements (carryPoints)
         flagsMoved: false,    // un drapeau d'accès glissé pendant la session
     };
-    cv.initialPoints = pointsKey();
+    cv.initialPoints = cv.closeKey = pointsKey();
+    cv.initialIds = stepIds().join('|');
     state.routePanelOpen = true;
     buildPanel();
     cv.handles = L.layerGroup().addTo(map);
@@ -179,12 +198,12 @@ export function cancelRouteCompare() {
 // seulement de variante ou de réglage se refait en deux clics : pas de question.
 async function requestClose() {
     if (!cv || cv.applying || cv.closing) return;
-    if (pointsKey() !== cv.initialPoints || cv.flagsMoved) {
+    if (pointsKey() !== cv.closeKey || cv.flagsMoved) {
         const session = cv;
         session.closing = true;
         const ok = await showConfirm(
             'Abandonner les changements ?',
-            "Les points de passage posés, déplacés ou retirés et les drapeaux glissés depuis l'ouverture du panneau seront perdus. Rien ne sera enregistré.",
+            "Les points de passage posés, déplacés ou retirés et les drapeaux glissés depuis l'ouverture du panneau seront perdus. Le tracé ne sera pas enregistré. Les étapes du circuit ne changent pas.",
             'Abandonner', 'Continuer', false
         );
         if (cv !== session) return;
@@ -200,7 +219,7 @@ async function requestClose() {
 function hasChanges() {
     const s = cv.saved;
     if (!s) return true;
-    if (cv.flagsMoved || pointsKey() !== cv.initialPoints) return true;
+    if (cv.flagsMoved || pointsKey() !== cv.initialPoints || stepIds().join('|') !== cv.initialIds) return true;
     const r = s.routing;
     if (cv.selected !== r.variant || cv.avoid !== (r.avoid === true)) return true;
     if (cv.avoid && cv.weight !== r.weight) return true;
@@ -230,8 +249,9 @@ eventBus.on('circuit-flag:moved', ({ poiId } = {}) => {
 function newRun(status = 'pending') {
     // idle : pas encore demandée (Rues).
     // busy : passages en cours de recalcul après un point ; stale : pas recalculée
-    // depuis les derniers points (brouter.de, à la demande).
-    return { status, result: null, stats: null, progress: null, error: null, busy: 0, stale: false };
+    // depuis les derniers points (brouter.de, à la demande) ; old : son tracé est
+    // celui d'une autre liste de lieux, le temps du recalcul.
+    return { status, result: null, stats: null, progress: null, error: null, busy: 0, stale: false, old: false };
 }
 
 // --- Points de passage -----------------------------------------------------
@@ -252,12 +272,13 @@ function segKey(seg) {
 }
 
 function selectedSegments() {
-    return cv.runs[cv.selected].result?.segments || null;
+    const run = cv.runs[cv.selected];
+    return run.old ? null : run.result?.segments || null;
 }
 
 function onMapClick(e) {
     if (cv && cv.suppressClick) { cv.suppressClick = false; return; }
-    if (!cv || !cv.addMode || cv.applying) return;
+    if (!cv || cv.tool !== 'point' || cv.applying) return;
     const segs = selectedSegments();
     if (!segs || !segs.length) return; // rien de calculé encore : rien où poser
     const seg = nearestPassage(segs, e.latlng);
@@ -299,8 +320,72 @@ function pointsChanged(segs) {
 // recalcule en une seule demande : ses passages n'ont ni D+ ni voies à eux.
 function updatePassages(variant, segs) {
     const run = cv.runs[variant];
+    if (run.old) return; // le calcul en cours reprendra ces points à son arrivée
     if (run.result?.whole && run.status !== 'pending') compute(variant);
     else segs.forEach(seg => updatePassage(variant, seg));
+}
+
+// --- Liste des lieux changée -----------------------------------------------
+const stepIds = (features = cv.features) => features.map(getPoiId);
+
+/**
+ * Les lieux du circuit ont changé : le panneau reste ouvert, les points de
+ * passage et les passages encore bons sont gardés, le reste est recalculé.
+ * @param {Object[]} features  la nouvelle liste, dans l'ordre (≥ 2)
+ */
+export function updateCompareSteps(features) {
+    if (!cv) return;
+    const prev = { ids: stepIds(), points: cv.points, segments: selectedSegments() };
+    const touched = pointsKey() !== cv.closeKey;
+    const base = cv.base && cv.base.after === pointsKey() ? cv.base : prev;
+    const next = { ids: stepIds(features), anchors: features.map(anchorOf) };
+    const lost = cv.points.length;
+    next.points = carryPoints(prev, base, next).map(p => ({ id: newPointId(), ...p }));
+    cv.features = features.slice();
+    cv.points = next.points;
+    cv.base = { ids: base.ids, points: base.points, segments: base.segments, after: pointsKey() };
+    // Pas de question en fermant si seule la liste a déplacé les points.
+    cv.closeKey = touched ? null : pointsKey();
+    const gone = lost - cv.points.length;
+    if (gone > 0) showToast(`${plural(gone, 'point de passage retiré', 'points de passage retirés')} : ${gone > 1 ? 'leur passage n\'existe' : 'son passage n\'existe'} plus.`, 'info', 6000);
+
+    const kept = keptPassages(prev, next);
+    VARIANTS.forEach(v => stepsChangedFor(v, kept));
+    drawMarkers();
+    drawHandles();
+    drawZone();
+    drawOffCalque();
+    render();
+}
+
+function stepsChangedFor(variant, kept) {
+    const run = cv.runs[variant];
+    if (run.status === 'idle' || !cv.engine) return; // calculée plus tard, sur la nouvelle liste
+    const local = cv.engine.key === 'local';
+    // Passages indépendants et à jour : on garde les bons, on calcule les autres.
+    if (run.status === 'ready' && !run.old && !run.busy && !run.stale && !run.result.whole && local && !cv.avoid) {
+        cv.tok[variant]++;
+        const at = anchorOverrides();
+        const segments = kept.map((old, seg) => old >= 0 ? run.result.segments[old] : straight(seg, at));
+        setResult(variant, assembleRoute(segments));
+        kept.forEach((old, seg) => { if (old < 0) updatePassage(variant, seg); });
+        return;
+    }
+    cv.tok[variant]++; // un calcul en cours portait sur l'ancienne liste
+    run.busy = 0;
+    run.abort?.abort();
+    if (run.result) run.old = true;
+    // Un premier calcul en cours est toujours relancé ; sinon, avec brouter.de,
+    // seulement la variante choisie (les autres à la demande).
+    if (local || variant === cv.selected || !run.result) compute(variant);
+    else { run.status = 'ready'; run.stale = true; }
+}
+
+// Passage pas encore calculé : une ligne droite, le temps du calcul.
+function straight(seg, overrides) {
+    const [a, b] = [seg, seg + 1].map(i => overrides[i] || anchorOf(cv.features[i]));
+    const coords = [[a[1], a[0]], [b[1], b[0]]];
+    return { ok: false, coords, distanceKm: meters({ lat: a[1], lng: a[0] }, { lat: b[1], lng: b[0] }) / 1000, durationMin: 0, ascend: null };
 }
 
 // Recalcule un passage d'une variante et remet son résultat à jour.
@@ -323,10 +408,11 @@ async function updatePassage(variant, seg) {
     } catch (e) {
         console.error('[itinéraire] passage', seg, e);
     }
-    if (cv !== session) return;
+    // Un calcul complet ou une autre liste de lieux a remis le compte à zéro.
+    if (cv !== session || session.tok[variant] !== tok) return;
     run.busy = Math.max(0, run.busy - 1);
-    // Un calcul complet est parti entre-temps, ou ce passage a encore changé.
-    if (session.tok[variant] !== tok || segKey(seg) !== key || !run.result || !res) { render(); return; }
+    // Ce passage a encore changé entre-temps.
+    if (segKey(seg) !== key || !run.result || !res) { render(); return; }
     const segments = run.result.segments.slice();
     segments[seg] = res;
     setResult(variant, assembleRoute(segments));
@@ -442,7 +528,9 @@ function startLineDrag(variant, start) {
 }
 
 function syncAddMode() {
-    map.getContainer().classList.toggle('cv-placing', !!(cv && cv.addMode));
+    map.getContainer().classList.toggle('cv-placing', cv?.tool === 'point');
+    // Un clic sur un lieu, ou la recherche, l'ajoute au circuit (cluster-fan.js).
+    state.routeAddPlace = cv?.tool === 'place';
 }
 
 // --- Mesures d'un passage (17/11/2026) -------------------------------------
@@ -510,6 +598,9 @@ async function compute(variant) {
     const session = cv;
     const run = session.runs[variant];
     const tok = ++session.tok[variant];
+    // Le calcul d'avant ne sert plus : sa demande s'arrête, brouter.de refuse les rafales.
+    run.abort?.abort();
+    const { signal } = run.abort = new AbortController();
     // Un recalcul garde l'ancien résultat affiché, atténué ; un premier calcul attend.
     run.status = run.result ? 'refreshing' : 'pending';
     run.progress = null;
@@ -525,6 +616,7 @@ async function compute(variant) {
         result = await routeFor(session.features, pointsBySeg(), {
             routing: routingFor(variant),
             base: session.engine.base,
+            signal,
             anchorOverrides: anchorOverrides(),
             onProgress: (done, total) => {
                 if (!live()) return;
@@ -563,6 +655,7 @@ async function compute(variant) {
 function setResult(variant, result) {
     const run = cv.runs[variant];
     run.result = result;
+    run.old = false;
     run.stats = statsOf(result);
     drawLine(variant);
     restyleLines();
@@ -574,6 +667,7 @@ function fail(run, message) {
     run.result = null;
     run.stats = null;
     run.stale = false;
+    run.old = false;
     run.error = message || "BRouter n'a pas pu calculer l'itinéraire.";
     if (cv) VARIANTS.forEach(v => { if (cv.runs[v] === run) removeLine(v); });
 }
@@ -634,7 +728,7 @@ function drawLine(variant) {
     const line = L.polyline(ll, { className: `cv-route-line cv-route-line--${variant}`, renderer: trackRenderer() });
     // En mode « Poser un point », un clic sur une ligne pose un point (le clic
     // remonte à la carte) ; sinon il choisit la variante.
-    line.on('click', () => { if (!cv.addMode) select(variant); });
+    line.on('click', () => { if (cv.tool !== 'point') select(variant); });
     line.on('mouseover', () => setHover(variant));
     line.on('mouseout', () => setHover(null));
     const group = L.layerGroup([halo, line]).addTo(map);
@@ -703,10 +797,11 @@ function buildPanel() {
                 <div class="pp-body">
                     <div class="pp-tools">
                         <button class="pp-tool" type="button" data-act="add" aria-pressed="true"><i data-lucide="crosshair"></i>Poser un point</button>
+                        <button class="pp-tool" type="button" data-act="place" aria-pressed="false"><i data-lucide="map-pin-plus"></i>Ajouter un lieu</button>
                         <button class="pp-tool" type="button" data-act="ways" aria-pressed="true"><i data-lucide="route"></i>Voies</button>
                         <button class="pp-tool" type="button" data-act="layer" title="Ajouter un calque de référence (GPX guide)"><i data-lucide="layers"></i>Calque</button>
                     </div>
-                    <p class="pp-hint">Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Toutes les variantes passent par vos points.</p>
+                    <p class="pp-hint"></p>
                     <ul class="pp-list"></ul>
                 </div>
             </div>
@@ -782,6 +877,7 @@ function buildPanel() {
 function teardown() {
     if (!cv) return;
     clearInterval(cv.engineTimer);
+    VARIANTS.forEach(v => cv.runs[v].abort?.abort());
     VARIANTS.forEach(removeLine);
     map?.off('click', onMapClick);
     if (cv.dragCleanup) cv.dragCleanup();
@@ -794,6 +890,7 @@ function teardown() {
     map?.getContainer().classList.remove('is-comparing', 'cv-placing');
     cv = null;
     state.routePanelOpen = false;
+    state.routeAddPlace = false;
 }
 
 function onPanelClick(e) {
@@ -807,7 +904,13 @@ function onPanelClick(e) {
     if (act === 'apply') { apply(); return; }
     if (act === 'retry') { retry(target.closest('[data-variant]').dataset.variant); return; }
     if (act === 'recompute') { e.preventDefault(); compute(target.closest('[data-variant]').dataset.variant); return; }
-    if (act === 'add') { cv.addMode = !cv.addMode; syncAddMode(); render(); return; }
+    if (act === 'add' || act === 'place') {
+        const tool = act === 'add' ? 'point' : 'place';
+        cv.tool = cv.tool === tool ? null : tool;
+        syncAddMode();
+        render();
+        return;
+    }
     if (act === 'ways') { zoneVisible = !zoneVisible; drawZone(); render(); return; }
     // « Calque » ajoute un GPX guide ; afficher / masquer / retirer chaque calque
     // se fait dans le panneau Circuit, à droite (puces des calques).
@@ -988,7 +1091,9 @@ function renderPoints() {
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', String(on));
     };
-    tool('add', cv.addMode);
+    tool('add', cv.tool === 'point');
+    tool('place', cv.tool === 'place');
+    p.querySelector('.pp-hint').textContent = HINTS[cv.tool] || HINTS.point;
     tool('ways', zoneVisible);
     // Numéros des points de chaque passage (ceux de la carte).
     const nums = pointNumbers();
@@ -1069,7 +1174,7 @@ function cardHtml(variant) {
     // Stefan, 13/11/2026) ; « Pas à jour » quand elle attend un recalcul.
     if (!selected) {
         const mini = run.stale
-            ? '<span class="cv-mini is-stale">avant vos derniers points</span>'
+            ? '<span class="cv-mini is-stale">avant vos derniers changements</span>'
             : updating ? spin
                 : `<span class="cv-mini"><b>${kmNum(s.distM)}</b> km · D+ ${s.ascend == null ? '–' : s.ascend} m</span>`;
         const top = `<div class="cv-card-top"><span class="cv-radio"></span><span class="cv-sw cv-sw--${variant}"></span><span class="cv-name">${label}</span>${mini}</div>`;

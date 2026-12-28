@@ -459,7 +459,7 @@ export async function routeCircuit(features, waypointsBySeg = {}, opts = {}) {
         segments = [];
         let walked = [];
         for (let i = 0; i < total; i++) {
-            if (i > 0 && opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS);
+            if (i > 0 && opts.base !== LOCAL_BROUTER_URL) await wait(PUBLIC_SPACING_MS, opts.signal);
             const seg = progress(await routeSegment(segmentVias(anchors, waypointsBySeg, i), { ...opts, avoidTrack: walked }));
             segments.push(seg);
             walked = buildRealTrack(segments);

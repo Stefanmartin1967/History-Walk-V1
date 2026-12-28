@@ -5,7 +5,7 @@
 // Peu de lieux, proches les uns des autres : ils s'écartent en éventail autour
 // du rond, la carte ne bouge pas, et on les ajoute l'un après l'autre. Un
 // groupe plus gros, ou étalé vu de loin : le zoom, comme en consultation. Le
-// panneau « Itinéraire » garde aussi le zoom : on y pose des points précis.
+// panneau « Itinéraire » garde aussi le zoom quand on y pose des points précis.
 
 import { state } from './state.js';
 
@@ -18,9 +18,14 @@ export function isPickingPlaces() {
     return !!state.isCircuitCreationMode && (!state.activeCircuitId || !!state.editingMode);
 }
 
+/** … tout de suite ? Panneau « Itinéraire » ouvert : avec « Ajouter un lieu » seulement. */
+export function canAddPlace() {
+    return isPickingPlaces() && (!state.routePanelOpen || !!state.routeAddPlace);
+}
+
 /** Ce rond s'ouvre-t-il sur place ? */
 export function fansOut(cluster) {
-    if (!isPickingPlaces() || state.routePanelOpen) return false;
+    if (!canAddPlace()) return false;
     if (cluster.getChildCount() > FAN_MAX_PLACES) return false;
     const b = cluster.getBounds();
     return b.getSouthWest().distanceTo(b.getNorthEast()) <= FAN_MAX_METERS;

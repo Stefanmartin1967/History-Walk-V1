@@ -6,6 +6,8 @@
 
 ---
 
+- AJOUTER UN LIEU SANS FERMER « ITINÉRAIRE » (v3.7.689). Sur PC, le panneau « Itinéraire » a un bouton « Ajouter un lieu » : un clic sur un lieu, ou « + Ajouter » dans la recherche, le met dans le circuit et le tracé suit. Le panneau reste aussi ouvert quand on retire ou déplace une étape ; avant, il se fermait et les points de passage pas encore enregistrés étaient perdus. Les points sont gardés ; ceux dont le passage n'existe plus sont retirés, et Heripia le dit.
+
 - LA RECHERCHE DU TÉLÉPHONE, COMME SUR PC (v3.7.688). Les mots dans n'importe quel ordre (« eglise trazegnies »), par le nom, la zone ou le type de lieu ; les zones trouvées d'abord ; des coordonnées ou un code de Google Maps (« F86H+JW Courcelles ») placent un repère sur la carte. Les circuits se cherchent toujours par leur nom, et maintenant avec plusieurs mots.
 
 - LE FILTRE ZONE DU TÉLÉPHONE, COMME SUR PC (v3.7.687). Choisir une zone place la carte dessus. La liste des zones a un champ pour taper le nom, et la jauge « Et autour » montre aussi les lieux et les circuits proches. Dans l'onglet Circuits, la liste est repliée, comme dans l'onglet Lieux, et ses nombres suivent les autres filtres.

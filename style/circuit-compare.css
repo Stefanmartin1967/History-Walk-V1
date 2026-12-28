@@ -277,7 +277,7 @@
     background: var(--surface); border: 3px solid var(--brand-2);
 }
 .pp-body { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; }
-.pp-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.pp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .pp-tool {
     min-height: 40px; border: 1px solid var(--on-brand-strong-border); border-radius: 9px; background: transparent; color: var(--ink);
     font: inherit; font-size: 12.5px; font-weight: var(--weight-semibold); display: inline-flex; align-items: center; justify-content: center; gap: 6px;

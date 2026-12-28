@@ -410,6 +410,12 @@ export const GUIDE_CIRCUIT = {
                 <strong>« Calque »</strong> ajoute une trace GPX en fond, et la liste des passages
                 dit quels points chacun porte <span class="help-muted">(× pour les
                 retirer)</span>.</p>
+                <p><strong>« Ajouter un lieu »</strong>, à côté, change le rôle du clic : cliquez un
+                lieu sur la carte <span class="help-muted">(ou « + Ajouter » dans la
+                recherche)</span>, il rejoint le circuit là où il allonge le moins la marche, et le
+                tracé suit. Vous pouvez aussi retirer ou déplacer une étape à droite. Le panneau
+                reste ouvert et vos points de passage sont gardés, sauf ceux d'un passage qui
+                n'existe plus.</p>
                 <p>La liste donne aussi la <strong>longueur</strong> de chaque passage et son
                 <strong>rapport au vol d'oiseau</strong> <span class="help-muted">(« ×2,1 »)</span>.
                 En orange <span class="help-muted">(au-delà de ×1,8 avec plus de 800 m de
@@ -421,7 +427,7 @@ export const GUIDE_CIRCUIT = {
                 chemin existe.</p>
                 <p>Choisissez une variante <span class="help-muted">(cliquez sa carte)</span>,
                 puis <strong>« Enregistrer avec Direct / Chemins / Rues »</strong> : tracé, variante et
-                points sont enregistrés ensemble. <strong>« Annuler »</strong> ne change rien. La variante retenue est rappelée sous le tracé, avec le moteur :
+                points sont enregistrés ensemble. <strong>« Annuler »</strong> ne touche pas au tracé enregistré ; les étapes ajoutées ou retirées, elles, le restent. La variante retenue est rappelée sous le tracé, avec le moteur :
                 <strong>BRouter de ce PC</strong> s'il tourne sur votre ordinateur, sinon
                 <strong>brouter.de</strong>.</p>
                 <p>Le tracé se colore selon le <strong>type de voie</strong> : route, rue, piste,

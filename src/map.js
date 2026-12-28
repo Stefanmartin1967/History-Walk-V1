@@ -481,9 +481,8 @@ export function handleMarkerClick(feature) {
     if (state.draggingMarkerId === getPoiId(feature)) return;
 
     // Panneau « Itinéraire » ouvert : la carte sert à poser des points de
-    // passage, PAS à modifier la séquence (ajouter un lieu fermerait le
-    // panneau et perdrait les points) : on ignore le clic POI.
-    if (state.routePanelOpen) return;
+    // passage : on ignore le clic POI, sauf si « Ajouter un lieu » y est actif.
+    if (state.routePanelOpen && !state.routeAddPlace) return;
 
     clearMarkerHighlights();
 
@@ -590,6 +589,7 @@ export function clearMapLines() {
 
 export function drawLineOnMap(coordinates, isRealTrack = false, isCompleted = false) {
     clearMapLines();
+    if (state.routePanelOpen) return; // le panneau « Itinéraire » dessine ses variantes
 
     let className = 'circuit-polyline'; // Default (Bird flight - Red)
 
@@ -621,6 +621,7 @@ export function updatePolylines() {
     if (state.orthodromicPolyline) state.orthodromicPolyline.remove();
     if (state.realTrackPolyline) state.realTrackPolyline.remove();
 
+    if (state.routePanelOpen) return; // le panneau « Itinéraire » dessine ses variantes
     if (!state.currentCircuit || state.currentCircuit.length < 2) return;
 
     // Récupération du circuit (Local ou Officiel)
