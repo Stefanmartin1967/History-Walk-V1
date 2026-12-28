@@ -259,6 +259,8 @@ let _bottomObserver = null;    // la mention des sources suit le tiroir ou l'ape
 
 // L'écran d'un circuit (PR 4).
 let _cs = null;            // son tiroir (circuit-screen.js) ; null hors de l'écran
+let _fwClear = false;      // la carte du suivi dégagée d'un toucher
+let _mapTap = null;        // un toucher dans le vide, le temps de voir s'il en vient un second
 let _fwGuide = null;       // l'aide « Pendant la balade », ouverte
 let _csLayer = null;       // son tracé, ses lieux et son départ
 let _csId = null;          // le circuit ouvert, gardé quand une fiche ou le suivi le quittent
@@ -519,6 +521,8 @@ export function openMobileMap(opts = {}) {
     };
     map.on('dragstart', _dragHandler);
     map.on('dragend', onTurnDragEnd);
+    map.on('click', onMapTap);
+    map.on('dblclick zoomstart', dropMapTap);
     bindAttribution();
 
     if (opts.home) replaceMobileLevel('carte');
@@ -636,6 +640,7 @@ export function mobileMapBack() {
             pushMobileLevel('suivi');
             if (_fwGuide) _fwGuide.close();
             else if (_fw.isAsking()) _fw.closeAsk();
+            else if (_fwClear) setFollowClear(false);
             // L'aperçu ouvert tout seul n'a pas d'entrée à lui : le Back le ferme.
             else if (_sheetAuto) closeSheet();
             else askStopFollow();
@@ -738,6 +743,9 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false, keepVoice = f
     if (map) {
         if (_dragHandler) map.off('dragstart', _dragHandler);
         map.off('dragend', onTurnDragEnd);
+        map.off('click', onMapTap);
+        map.off('dblclick zoomstart', dropMapTap);
+        dropMapTap();
         if (_onMoveEnd) map.off('moveend', _onMoveEnd);
         if (_onResize) map.off('resize', _onResize);
         map.getContainer().style.removeProperty('--mmap-covered');
@@ -918,6 +926,7 @@ function openSheet(feature, { pushLevel = true, reveal = true } = {}) {
     if (_tempMarker && _tempMarker.poiId !== String(getPoiId(feature))) removeTempMarker();
     _sheetCtx = { kind: 'place', feature, index: -1 };
     // Monté sous l'icône de position, qui reste juste au-dessus de lui.
+    setFollowClear(false);
     openPlaceSheet(_bottom, feature, {
         lead: distanceLead(knownLatLng(), feature),
         ...sheetOptions(),
@@ -1287,6 +1296,7 @@ function openStep(index, { pushLevel = true, reveal = true, auto = false } = {})
     if (!auto) keepAutoSheet();
     _fwRun?.approach?.see(String(getPoiId(feature)));
     _sheetCtx = { kind: 'step', feature, index };
+    setFollowClear(false);
     openPlaceSheet(_bottom, feature, {
         lead: `ÉTAPE ${index + 1} / ${steps.length}`,
         ...sheetOptions(),
@@ -1409,6 +1419,7 @@ function followCircuit() {
             return { id: String(getPoiId(f)), points: [places[i], [c[1], c[0]]] };
         }), track) : null,
         startAt: null,  // « Commencer ici » : le point du tracé d'où l'on part
+        clearAfter: false, // la carte était dégagée quand l'aperçu s'est ouvert tout seul
         blocks: [],     // les passages bloqués signalés : centres des zones à éviter
         detour: null,   // le détour affiché ou en calcul (searchDetour)
     };
@@ -1433,6 +1444,7 @@ function showFollow() {
         zone: first ? getZoneFromCoords(first[0], first[1]) || '' : '',
         onClose: stopFollow,
         onGuide: openFollowGuide,
+        onShow: () => setFollowClear(false),
         onHelp: openGeoPermissionHelp,
         onRetry: retryPosition,
         onStartHere: startFollowHere,
@@ -1502,6 +1514,7 @@ function keepFollowWay() {
 
 // « Arrêter le suivi ? », posée par un Back qui arrêterait le suivi.
 function askStopFollow() {
+    setFollowClear(false);
     _fw.askStop({
         done: _fwRun?.last?.done || 0,
         onContinue: () => _fw.closeAsk(),
@@ -1519,10 +1532,49 @@ function openFollowGuide() {
     _fwGuide = openHelpPanel({ ...GUIDE_SUIVI, onClose: () => { _fwGuide = null; } });
 }
 
+// ─── LA CARTE DÉGAGÉE ─────────────────────────────────────────────────────────
+// Un toucher dans le vide retire la barre et replie le tableau sur une ligne ;
+// un autre les ramène (idée de Stefan d'après Wikiloc, 28/12/2026). Ils
+// reviennent aussi seuls quand il y a quelque chose à lire ou à décider.
+
+const DOUBLE_TAP_MS = 260; // le double toucher zoome : on attend le second
+
+function dropMapTap() {
+    clearTimeout(_mapTap);
+    _mapTap = null;
+}
+
+function onMapTap() {
+    if (!_fw) return;
+    dropMapTap();
+    _mapTap = setTimeout(() => {
+        _mapTap = null;
+        if (_fw) setFollowClear(!_fwClear);
+    }, DOUBLE_TAP_MS);
+}
+
+function setFollowClear(on) {
+    // Rien à dégager sans tableau, ni sous un aperçu ou une question.
+    if (on && (!_fwRun?.last || _fwRun.last.askReverse || !_fw.hasBoard() || _fw.isAsking() || isPlaceSheetOpen())) return;
+    if (on === _fwClear) return;
+    _fwClear = on;
+    _overlay?.classList.toggle('is-clear', on);
+    placeAttribution();
+}
+
+// Ce qui ramène le tableau et la barre, quand cela arrive.
+function followNews(run, s) {
+    return [
+        !!s?.off, !!s?.askReverse, !!s?.canStartHere, !!run.detour && !run.detour.following,
+        !!s && !s.toStart && !s.off && !s.detour && !s.next,
+    ];
+}
+
 // L'écran du suivi se démonte ; le suivi reste (une fiche le quitte), ou
 // s'arrête (endFollowRun).
 function closeFollowScreen() {
     if (!_fw) return;
+    setFollowClear(false);
     _fwWake.stop();
     _fwAlarm.stop();
     _fw.remove();
@@ -1579,6 +1631,7 @@ function followPosition(ll) {
     _fw.setGps('live');
     const wasGuided = !!run.last?.toStart;
     const wasAsked = !!run.last?.askReverse;
+    const before = followNews(run, run.last);
     const s = run.tracker ? boardState(run, ll) : null;
     run.last = s;
     // Sur le tracé, son sens ; ailleurs (détour compris), celui des derniers mètres.
@@ -1586,6 +1639,7 @@ function followPosition(ll) {
     run.course.update(ll, onTrack ? { prep: run.tracker.course().prep, along: run.tracker.along } : null);
     _fw.setBoard(s, stepName);
     if (s?.askReverse && !wasAsked) buzzApproach();
+    if (_fwClear && followNews(run, s).some((v, i) => v && !before[i])) setFollowClear(false);
     refreshBlockButton();
     leaveDetourOnceBack();
     // Le détour s'éloigne du circuit et l'on est dessus : on le suit, bouton
@@ -1718,10 +1772,15 @@ function approachPlace(run, ll, s) {
     const quiet = s.off || !!s.toStart || !!run.detour || _noteLevel || _fw.isAsking()
         || (sheet && !_sheetAuto) || _lastAcc > APPROACH_ACC_M;
     const change = run.approach.update(ll, quiet);
-    if (change?.close) closeSheet();
+    if (change?.close) {
+        closeSheet();
+        if (run.clearAfter && !followNews(run, s).some(Boolean)) setFollowClear(true);
+    }
     if (!change?.open) return;
     const index = (state.currentCircuit || []).findIndex(f => String(getPoiId(f)) === change.open);
     if (index < 0) return;
+    // La carte était dégagée : elle le sera de nouveau, l'aperçu refermé.
+    if (!_sheetAuto) run.clearAfter = _fwClear;
     openStep(index, { pushLevel: false, reveal: false, auto: true });
     _bottom.classList.add('is-auto');
     // Touché (écouter, lire) : il reste. « Visité » ne le retient pas.
@@ -2027,11 +2086,13 @@ function followGpsError(err) {
         removePuck();
         _fwLine.clear();
         _awaitingPermission = true;
+        setFollowClear(false);
         _fwAlarm.stop(); // pas le son du retour : on n'a pas rejoint le tracé
         _fw.setGps('blocked');
         return;
     }
     if (!_hadFix) {
+        setFollowClear(false);
         _fw.setGps('unavailable');
         return;
     }
@@ -2813,6 +2874,7 @@ function drawerCover(height = shownHeight()) {
 function currentCover() {
     const sheet = _bottom && _bottom.querySelector('.pv-sheet');
     // Le suivi n'a ni dock ni tiroir : sa barre, ou l'aperçu qui la remplace.
+    if (_fw && _fwClear && !sheet) return 0;
     if (_fw) return (sheet || _bottom.querySelector('.mmap-ctl-row')).offsetHeight;
     if (!sheet) return drawerCover();
     const dock = _overlay.querySelector('.mmap-dock');
@@ -2886,7 +2948,9 @@ function placeAttribution() {
     const wide = follow && !!row && !isPlaceSheetOpen();
     box.classList.toggle('mmap-attr-wide', wide);
     if (wide) {
-        box.style.setProperty('--mmap-attr-bottom', `${row.offsetHeight + 4}px`);
+        box.style.setProperty('--mmap-attr-bottom', _fwClear
+            ? 'calc(var(--mmap-safe-bottom) + 6px)'
+            : `${row.offsetHeight + 4}px`);
         return;
     }
     // Sous l'aperçu d'un lieu pendant le suivi, seule l'icône de position reste.

@@ -2403,6 +2403,71 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(inBoard('[data-name]').textContent).toBe('Lieu B');
     });
 
+    describe('un toucher dans le vide dégage la carte', () => {
+        const clear = () => $('.mmap-ui').classList.contains('is-clear');
+        const ON_WAY = { latitude: 33.799, longitude: 10.899 };
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const tap = async () => { h.mapHandlers.click(); await wait(300); };
+
+        it('un autre, la ligne du haut ou le Back ramènent tout ; pas un double toucher', async () => {
+            await startFollowing();
+            await tap();
+            expect(clear()).toBe(false); // pas encore de tableau
+            fix(NEAR_START);
+            fix(ON_WAY); // l'aperçu du premier lieu se referme
+            await tap();
+            expect(clear()).toBe(true);
+            await tap();
+            expect(clear()).toBe(false);
+            h.mapHandlers.click();
+            h.mapHandlers['dblclick zoomstart']();
+            await wait(300);
+            expect(clear()).toBe(false);
+            await tap();
+            inBoard('[data-next]').click();
+            expect(clear()).toBe(false);
+            await tap();
+            setHash('#circuit');
+            mm.mobileMapBack();
+            expect(clear()).toBe(false);
+            expect($('.mmap-follow-ask').hidden).toBe(true);
+        });
+
+        it('hors du tracé, tout revient ; dégagée ensuite, elle le reste', async () => {
+            await startFollowing();
+            fix(NEAR_START);
+            fix(ON_WAY); // l'aperçu du premier lieu se referme
+            await tap();
+            fix({ latitude: 33.7985, longitude: 10.8985 });
+            expect(clear()).toBe(true);
+            fix({ latitude: 33.799, longitude: 10.902 });
+            expect(inBoard('[data-off]').hidden).toBe(false);
+            expect(clear()).toBe(false);
+            await tap();
+            fix({ latitude: 33.7989, longitude: 10.902 });
+            expect(clear()).toBe(true);
+        });
+
+        it('l\'aperçu qui s\'ouvre seul ramène tout ; refermé seul, la carte se dégage de nouveau', async () => {
+            await startFollowing();
+            fix(WEST_OF_START); // le départ, guidé
+            await tap();
+            expect(clear()).toBe(true);
+            fix(NEAR_START); // Lieu A
+            expect($('.pv-sheet')).not.toBeNull();
+            expect(clear()).toBe(false);
+            fix(ON_WAY);
+            expect($('.pv-sheet')).toBeNull();
+            expect(clear()).toBe(true);
+        });
+
+        it('hors du suivi, un toucher ne change rien', async () => {
+            openMap();
+            await tap();
+            expect(clear()).toBe(false);
+        });
+    });
+
     it('parti à l\'envers : la question ; « Oui » retourne le circuit pour cette marche', async () => {
         await startFollowing();
         fix(ON_TRACE);

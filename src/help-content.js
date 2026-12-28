@@ -949,9 +949,10 @@ export const GUIDE_SUIVI = {
         <p>À plus de 50 m, le téléphone sonne et vibre <span class="help-muted">(pas de vibration sur
         iPhone)</span>, si l'écran est allumé. Un pointillé montre le point du tracé le plus proche. Pour
         un détour voulu, coupez le son avec le haut-parleur.</p>
-        <h3>Revoir le nom du circuit</h3>
-        <p>En marchant, il se replie pour laisser voir la carte. Touchez le tableau du haut : il
-        revient, avec le « ? ».</p>`,
+        <h3>Voir plus de carte</h3>
+        <p>Touchez la carte dans le vide : seul le prochain lieu reste affiché. Un autre toucher
+        ramène tout. En marchant, le nom du circuit se replie : touchez le tableau pour le revoir,
+        avec le « ? ».</p>`,
 };
 
 // ============================================================================

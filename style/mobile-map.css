@@ -1223,6 +1223,19 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     border-top: 1px solid var(--line);
     pointer-events: auto;
 }
+/* La carte dégagée d'un toucher : la barre glisse sous l'écran. */
+.mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-ctl-row {
+    transition: transform 0.2s ease, visibility 0.2s;
+}
+.mmap-ui.is-follow.is-clear .mmap-bottom:not(.has-sheet) .mmap-ctl-row {
+    transform: translateY(100%);
+    visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mmap-ui.is-follow .mmap-bottom:not(.has-sheet) .mmap-ctl-row {
+        transition: none;
+    }
+}
 .mmap-ui.is-follow .mmap-fw-ctl {
     display: grid;
 }

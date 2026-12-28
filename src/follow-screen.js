@@ -69,6 +69,7 @@ export function stepNames(names) {
  * @param {string} opts.zone la zone de son départ
  * @param {() => void} opts.onClose la croix
  * @param {() => void} opts.onGuide le « ? » : l'aide « Pendant la balade »
+ * @param {() => void} opts.onShow la ligne de la carte dégagée touchée : tout revient
  * @param {() => void} opts.onHelp « Comment faire ? »
  * @param {() => void} opts.onRetry « Réessayer »
  * @param {() => void} opts.onStartHere « Commencer ici »
@@ -202,7 +203,9 @@ export function mountFollowScreen(host, opts) {
         syncFold();
     }
     card.addEventListener('click', (e) => {
-        if (!board.hidden && !e.target.closest('button')) fold(!folded);
+        if (board.hidden || e.target.closest('button')) return;
+        if (host.classList.contains('is-clear')) opts.onShow();
+        else fold(!folded);
     });
 
     $('[data-guide]').addEventListener('click', opts.onGuide);
@@ -349,6 +352,10 @@ export function mountFollowScreen(host, opts) {
             askHandlers = null;
             ask.hidden = true;
             host.classList.remove('has-ask');
+        },
+        /** @returns {boolean} le tableau est affiché */
+        hasBoard() {
+            return !board.hidden;
         },
         /** @returns {boolean} la question est posée */
         isAsking() {

@@ -72,6 +72,15 @@
 .follow-title-card.is-folded .walk-board { margin-top: 0; padding-top: 0; border-top: 0; }
 .follow-title-card.is-folded :is(.wb-next, .wb-start, .wb-end, .wb-off, .wb-detour-row, .wb-reverse > span) { margin-right: 34px; }
 
+/* La carte dégagée d'un toucher (28/12/2026) : une seule ligne du tableau. */
+.is-clear .follow-top { justify-content: center; pointer-events: none; }
+.is-clear .follow-title-card { flex: 0 1 auto; padding: 7px 14px; cursor: pointer; }
+.is-clear :is(.follow-head, .follow-sub, .wb-start-acts, .wb-bar, .wb-row, .wb-detour-x) { display: none; }
+.is-clear .walk-board { margin-top: 0; padding-top: 0; border-top: 0; }
+.mmap-ui.is-clear .follow-title-card :is(.wb-next, .wb-start, .wb-end, .wb-off, .wb-detour-row) { margin-right: 0; }
+.is-clear .wb-in { font-size: 19px; }
+.is-clear .wb-name { display: block; white-space: nowrap; text-overflow: ellipsis; }
+
 /* ============================================================
    4. « Suivre ce circuit » (écran d'un circuit) : sans trace, une note
    discrète à la place. (Les contrôles de l'ancienne carte du suivi, § 3, et
