@@ -36,6 +36,26 @@ export function parseCoords(text) {
     return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
+/**
+ * Une position tapée dans la recherche (PC et téléphone) : des coordonnées, ou
+ * un code de Google Maps.
+ * @param {string} text
+ * @param {{lat: number, lng: number} | null} center le centre de la carte, pour un code sans ville connue
+ * @returns {{lat: number, lng: number, isCode: boolean, note: string} | null}
+ *   note : le code a pu être mal placé, à dire ; vide sinon
+ */
+export function typedPosition(text, center) {
+    const coords = parseCoords(text);
+    if (coords) return { ...coords, isCode: false, note: '' };
+    const code = readPlusCode(text, center);
+    if (!code) return null;
+    const why = code.town ? `« ${code.town} » n'est pas connue ici` : 'Code sans nom de ville';
+    return {
+        lat: code.lat, lng: code.lng, isCode: true,
+        note: code.guessed ? `${why} : position prise au plus près du centre de la carte.` : '',
+    };
+}
+
 const say = (m) => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
 
 /**

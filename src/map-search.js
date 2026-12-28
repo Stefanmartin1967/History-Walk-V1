@@ -9,7 +9,10 @@
 //     14/05/2026, comme l'écran « Rech. ») ;
 //   - un mot tapé : les circuits, trois au plus, puis « Voir les N circuits »
 //     (20 des 24 circuits officiels de Djerba ont « Mosquée » dans leur nom),
-//     puis les lieux (planche 04b).
+//     puis les lieux (planche 04b) ;
+//   - depuis le 28/12/2026, les mêmes règles que sur PC (place-search.js,
+//     coords-paste.js) : les mots dans n'importe quel ordre, les zones d'abord,
+//     et des coordonnées ou un code de Google Maps mènent à leur position.
 //
 // Ce module ne connaît ni la carte ni l'historique : mobile-map.js décide de ce
 // que font un lieu, une catégorie ou un circuit choisis, et tient l'entrée
@@ -18,7 +21,9 @@
 // visiteurs jusqu'à la bascule (PR 8).
 
 import { state } from './state.js';
-import { getSearchResults } from './search.js';
+import { MAX_PLACES, highlightQuery, queryWords, searchPlaces, searchZones } from './place-search.js';
+import { typedPosition } from './coords-paste.js';
+import { getZonesData } from './circuit-actions.js';
 import { getPatrimonialName } from './data.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { getCategoryCounts } from './filter-panel.js';
@@ -43,20 +48,6 @@ const REGIONS = new Set(['Wallonie']);
 export function searchBarLabelHtml(destName) {
     if (!destName) return 'Rechercher';
     return `Rechercher ${REGIONS.has(destName) ? 'en' : 'à'} <b>${escapeHtml(destName)}</b>`;
-}
-
-/**
- * Le nom, avec le mot tapé surligné quand il y paraît tel quel. Partagé avec
- * l'écran « Rech. » d'aujourd'hui (mobile-nav.js).
- * @param {string} name
- * @param {string|null} term
- * @returns {string} HTML
- */
-export function highlightSearchTerm(name, term) {
-    if (!term || term.length < 2) return escapeHtml(name);
-    const idx = name.toLowerCase().indexOf(term.toLowerCase());
-    if (idx < 0) return escapeHtml(name);
-    return `${escapeHtml(name.slice(0, idx))}<mark>${escapeHtml(name.slice(idx, idx + term.length))}</mark>${escapeHtml(name.slice(idx + term.length))}`;
 }
 
 /**
@@ -103,17 +94,20 @@ export function circuitMeta(circuit) {
 }
 
 /**
- * Les circuits dont le nom ou la zone contient le mot tapé (accents, casse et
- * séparateurs ignorés, comme pour les lieux), triés par nom.
+ * Les circuits dont le nom et la zone contiennent les mots tapés, dans n'importe
+ * quel ordre (accents, casse et séparateurs ignorés), triés par nom.
  * @param {string} term
  * @param {object[]} circuits circuits enrichis
  * @returns {object[]}
  */
 export function matchCircuits(term, circuits) {
-    const q = foldForSearch(term);
-    if (!q) return [];
+    if (!foldForSearch(term)) return [];
+    const words = queryWords(term);
     return (circuits || [])
-        .filter((c) => foldForSearch(c.name).includes(q) || foldForSearch(fullZoneName(c._zoneName)).includes(q))
+        .filter((c) => {
+            const texts = [foldForSearch(c.name), foldForSearch(fullZoneName(c._zoneName))];
+            return words.every((w) => texts.some((t) => t.includes(w)));
+        })
         .sort((a, b) => circuitDisplayName(a.name)
             .localeCompare(circuitDisplayName(b.name), 'fr', { sensitivity: 'base' }));
 }
@@ -145,6 +139,9 @@ let _allCircuits = false;
  * @param {Function} handlers.onPlace un lieu choisi (sa feature)
  * @param {Function} handlers.onCategory une catégorie choisie (son nom)
  * @param {Function} handlers.onCircuit un circuit choisi (son id)
+ * @param {Function} handlers.onZone une zone choisie (la valeur du filtre Zone)
+ * @param {Function} handlers.onPosition des coordonnées ou un code choisis ({ lat, lng, note })
+ * @param {Function} handlers.center le centre de la carte, pour un code sans ville connue
  */
 export function mountMapSearch(head, host, handlers = {}) {
     _handlers = handlers;
@@ -180,6 +177,14 @@ export function mountMapSearch(head, host, handlers = {}) {
         _term = _input.value;
         _allCircuits = false;
         renderBody();
+    });
+    // « Rechercher » du clavier : il se baisse, la liste se voit en entier. Une
+    // position n'a qu'une réponse : on y va.
+    _input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        _input.blur();
+        _body.querySelector('[data-position]')?.click();
     });
     _clear.addEventListener('click', () => {
         _input.value = '';
@@ -264,16 +269,31 @@ function renderGrid() {
     </div>`;
 }
 
+const position = () => typedPosition(_term, _handlers.center?.() || null);
+
 function renderResults(term) {
+    const pos = position();
+    if (pos) {
+        _body.innerHTML = `<div class="mmap-sr-results">${row('data-position', '<i data-lucide="locate-fixed"></i>',
+            'Voir cette position', `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`)}
+            ${pos.note ? `<p class="mmap-sr-note">${escapeHtml(pos.note)}</p>` : ''}</div>`;
+        createIcons({ icons: appIcons, root: _body });
+        return;
+    }
+    const zones = searchZones(term, getZonesData()?.zoneCounts || {});
     // Les circuits que la liste montre (sans les cachés), tous filtres ignorés,
     // comme les lieux : la recherche trouve aussi ce qu'un filtre cache.
     const circuits = matchCircuits(term, getProcessedCircuits());
-    const places = getSearchResults(term);
-    if (circuits.length === 0 && places.length === 0) {
+    const places = searchPlaces(term);
+    if (zones.length === 0 && circuits.length === 0 && places.length === 0) {
         _body.innerHTML = `<div class="search-no-result"><p>Aucun résultat pour « ${escapeHtml(term)} »</p></div>`;
         return;
     }
     let html = '<div class="mmap-sr-results">';
+    if (zones.length > 0) {
+        html += `<div class="search-section-title">Zone${zones.length > 1 ? 's' : ''}</div>`;
+        html += zones.map((z) => zoneRow(z, term)).join('');
+    }
     if (circuits.length > 0) {
         const shown = _allCircuits ? circuits : circuits.slice(0, CIRCUITS_SHOWN);
         html += '<div class="search-section-title">Circuits</div>';
@@ -284,22 +304,36 @@ function renderResults(term) {
     }
     if (places.length > 0) {
         html += '<div class="search-section-title">Lieux</div>';
-        html += places.map((f) => placeRow(f, term)).join('');
+        html += places.slice(0, MAX_PLACES).map((f) => placeRow(f, term)).join('');
+        if (places.length > MAX_PLACES) {
+            html += `<p class="mmap-sr-note">Les ${MAX_PLACES} premiers lieux sur ${places.length}. Ajoutez un mot pour préciser, par exemple la localité.</p>`;
+        }
     }
     _body.innerHTML = `${html}</div>`;
     createIcons({ icons: appIcons, root: _body });
 }
 
-function circuitRow(circuit, term) {
+/** Une ligne de résultat ; `ico` et `name` sont du HTML, `meta` du texte. */
+function row(attr, ico, name, meta, icoClass = '') {
     return `
-        <button type="button" class="search-result" data-circuit="${escapeHtml(String(circuit.id))}">
-            <div class="search-result-ico mmap-sr-flag"><i data-lucide="flag"></i></div>
+        <button type="button" class="search-result" ${attr}>
+            <div class="search-result-ico${icoClass}">${ico}</div>
             <div class="search-result-main">
-                <div class="search-result-name">${highlightSearchTerm(circuitDisplayName(circuit.name), term)}</div>
-                <div class="search-result-meta">${escapeHtml(circuitMeta(circuit))}</div>
+                <div class="search-result-name">${name}</div>
+                ${meta ? `<div class="search-result-meta">${escapeHtml(meta)}</div>` : ''}
             </div>
             <span class="search-result-chev"><i data-lucide="chevron-right"></i></span>
         </button>`;
+}
+
+function zoneRow({ value, label, count, kind }, term) {
+    const meta = [kind === 'Zone' ? '' : kind, `${count}\u00A0lieu${count > 1 ? 'x' : ''}`].filter(Boolean).join(' · ');
+    return row(`data-zone="${escapeHtml(value)}"`, '<i data-lucide="map-pin"></i>', highlightQuery(label, term), meta);
+}
+
+function circuitRow(circuit, term) {
+    return row(`data-circuit="${escapeHtml(String(circuit.id))}"`, '<i data-lucide="flag"></i>',
+        highlightQuery(circuitDisplayName(circuit.name), term), circuitMeta(circuit), ' mmap-sr-flag');
 }
 
 function placeRow(feature, term) {
@@ -308,16 +342,8 @@ function placeRow(feature, term) {
     const cat = getPoiProp(feature, 'Catégorie') || '';
     const c = feature?.geometry?.coordinates;
     const zone = c && c.length >= 2 ? (getZoneFromCoords(c[1], c[0]) || '') : '';
-    const meta = [zone, cat].filter(Boolean).join(' · ');
-    return `
-        <button type="button" class="search-result" data-id="${escapeHtml(String(getPoiId(feature)))}">
-            <div class="search-result-ico">${getIconForFeature(feature)}</div>
-            <div class="search-result-main">
-                <div class="search-result-name">${highlightSearchTerm(getPatrimonialName(feature), term)}</div>
-                ${meta ? `<div class="search-result-meta">${escapeHtml(meta)}</div>` : ''}
-            </div>
-            <span class="search-result-chev"><i data-lucide="chevron-right"></i></span>
-        </button>`;
+    return row(`data-id="${escapeHtml(String(getPoiId(feature)))}"`, getIconForFeature(feature),
+        highlightQuery(getPatrimonialName(feature), term), [zone, cat].filter(Boolean).join(' · '));
 }
 
 function onBodyClick(e) {
@@ -328,6 +354,9 @@ function onBodyClick(e) {
     }
     const cat = e.target.closest('[data-cat]');
     if (cat) { _handlers.onCategory?.(cat.dataset.cat); return; }
+    const zone = e.target.closest('[data-zone]');
+    if (zone) { _handlers.onZone?.(zone.dataset.zone); return; }
+    if (e.target.closest('[data-position]')) { _handlers.onPosition?.(position()); return; }
     const circuit = e.target.closest('[data-circuit]');
     if (circuit) { _handlers.onCircuit?.(circuit.dataset.circuit); return; }
     const place = e.target.closest('[data-id]');

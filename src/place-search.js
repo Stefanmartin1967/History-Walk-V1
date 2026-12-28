@@ -1,4 +1,4 @@
-// place-search.js — la recherche de lieux du PC (Stefan, 28/12/2026). « eglise
+// place-search.js — la recherche de lieux du PC et du téléphone (Stefan, 28/12/2026). « eglise
 // trazegnies » ne trouvait rien : le nom seul comptait, d'un bloc. Ici, chaque
 // mot peut venir du nom, de la localité, de la commune ou de la catégorie, dans
 // n'importe quel ordre. À part de search.js, qui sert aux listes de noms seuls
@@ -33,7 +33,7 @@ function startsOf(text) {
 }
 
 /** Les mots utiles d'une recherche (tous, s'il n'y a que des mots de liaison). */
-function queryWords(query) {
+export function queryWords(query) {
     const words = wordsOf(query);
     const useful = words.filter((w) => !LINK_WORDS.has(w));
     return useful.length ? useful : words;
@@ -78,6 +78,7 @@ export function searchPlaces(query, features = state.loadedFeatures) {
         .map((r) => r.feature);
 }
 
+export const MAX_PLACES = 50; // au-delà, un mot de plus vaut mieux qu'une longue liste
 const MAX_ZONES = 3;
 
 /**
