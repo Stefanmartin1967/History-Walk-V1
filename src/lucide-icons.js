@@ -88,7 +88,17 @@ import {
 
 export { createIcons };
 
+// « Bloqué » (suivi, 28/12/2026) : le chemin de « route » qui s'arrête sur une
+// croix. Lucide n'a pas ce dessin ; l'idée est de Stefan, le tracé est à nous.
+const RouteBlocked = [
+    ['circle', { cx: '6', cy: '5', r: '3' }],
+    ['path', { d: 'M9 5h8.5a3.5 3.5 0 0 1 0 7h-11a3.5 3.5 0 0 0 0 7H12' }],
+    ['path', { d: 'm16 16 6 6', class: 'ico-block-x' }],
+    ['path', { d: 'm22 16-6 6', class: 'ico-block-x' }],
+];
+
 export const appIcons = {
+    RouteBlocked,
     ArrowLeft, ArrowLeftToLine, ArrowUp, ArrowDown, ArrowDown01, ArrowDown10, ArrowUp01, ArrowUp10,
     ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
     RotateCcw, RotateCw, RefreshCw, Repeat, LocateFixed, Locate, Home,

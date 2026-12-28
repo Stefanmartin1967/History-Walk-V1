@@ -2329,8 +2329,9 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(inBoard('.follow-title').textContent).toBe('Circuit c1');
         expect(inBoard('.follow-eyebrow').textContent).toContain('SUIVI · MIDOUN');
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
-        // Trois boutons (essai du 18/12/2026) : pas de zoom ; les fonds en
-        // tête de la colonne de droite ; « Nouveau lieu » à part.
+        // La barre du bas (28/12/2026) : pas de zoom ; les fonds en font partie.
+        expect([...document.querySelectorAll('.mmap-ctl-row button')].map((b) => b.id))
+            .toEqual(['mmap-add-place', 'mmap-fw-note', 'mmap-fw-block', 'mmap-layer', 'mmap-pos']);
         expect($('#mmap-zoom-in')).toBeNull();
         expect($('#mmap-add-place')).not.toBeNull();
         expect($('#mmap-layer').parentElement.id).toBe('mmap-fw-ctl');
@@ -2400,6 +2401,22 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(inBoard('[data-done]').textContent).toBe('0 m');
         expect(inBoard('[data-next]').hidden).toBe(false);
         expect(inBoard('[data-name]').textContent).toBe('Lieu B');
+    });
+
+    it('le « ? » ouvre l\'aide ; le Back la referme, le suivi continue', async () => {
+        await startFollowing();
+        fix(WEST_OF_START);
+        inBoard('[data-guide]').click();
+        expect($('.help-drawer-title').textContent).toBe('Pendant la balade');
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.help-drawer').classList.contains('help-closing')).toBe(true);
+        expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
+        expect($('.mmap-follow-ask').hidden).toBe(true);
+        // Le Back suivant pose la question, comme avant.
+        setHash('#circuit');
+        mm.mobileMapBack();
+        expect($('.mmap-follow-ask').hidden).toBe(false);
     });
 
     it('« Itinéraire » : le départ loin, l\'appli de navigation y mène', async () => {
@@ -3281,14 +3298,16 @@ describe('la note de balade', () => {
                 h.addNote.mockClear();
                 h.detour.mockReset();
                 h.detour.mockResolvedValue({ realTrack: [[33.79, 10.89], [33.70, 10.80]], distanceKm: 1.763 });
-                expect($('#mmap-fw-block').hidden).toBe(true);
+                expect($('#mmap-fw-block').getAttribute('aria-disabled')).toBe('true');
+                $('#mmap-fw-block').click();
+                expect(toast().textContent).toContain('une fois la marche commencée');
                 fix(at(0.0002));
                 fix(at(0.01));
             }
 
             it('la note part avec l\'endroit, et le détour vise le prochain lieu en évitant la zone', async () => {
                 await walk();
-                expect($('#mmap-fw-block').hidden).toBe(false);
+                expect($('#mmap-fw-block').getAttribute('aria-disabled')).toBe('false');
                 $('#mmap-fw-block').click();
                 expect(rowText()).toContain('Recherche d\'un détour');
                 await settle();

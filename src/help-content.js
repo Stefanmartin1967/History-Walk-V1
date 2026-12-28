@@ -860,8 +860,8 @@ export const GUIDE_MES_CIRCUITS = {
                 du départ ? <strong>« Commencer ici »</strong> fait partir la marche de là : une
                 boucle se fait alors en entier et se termine où vous avez commencé. Ensuite, le
                 tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
-                <strong>prochain lieu</strong> <span class="help-muted">(son numéro d'étape et la
-                distance pour y arriver, le long du tracé)</span>. Après quelques dizaines de mètres, le nom du
+                <strong>prochain lieu</strong> <span class="help-muted">(la distance pour y arriver, le
+                long du tracé, et son numéro d'étape)</span>. Après quelques dizaines de mètres, le nom du
                 circuit <strong>se replie</strong> pour laisser voir la carte ; touchez le tableau pour le
                 revoir. À environ 30 m d'un lieu du circuit, son <strong>aperçu s'ouvre tout
                 seul</strong>, une fois, avec une vibration brève <span class="help-muted">(pas sur
@@ -894,7 +894,7 @@ export const GUIDE_MES_CIRCUITS = {
                 Touchez un lieu : son aperçu dit à quelle distance il se trouve, et son
                 <strong>haut-parleur</strong> lit la description sans ouvrir la fiche.</p>
                 <p><strong>Une note en marchant</strong> : <strong>« Note »</strong>, dans le dock
-                de la carte, ou au centre du bas pendant le suivi. Écrivez (ou dictez) un mot :
+                de la carte, ou dans la barre du bas pendant le suivi. Écrivez (ou dictez) un mot :
                 un passage barré, un lieu à ajouter au circuit… Heripia y ajoute l'endroit,
                 l'heure et le circuit suivi. La note est gardée sur ce téléphone, et suit votre
                 compte Google s'il est relié. Relisez-la sous les étapes du circuit
@@ -904,8 +904,8 @@ export const GUIDE_MES_CIRCUITS = {
                 <span class="help-muted">(pour l'administrateur, elle part vers le PC, tout de
                 suite ou dès le retour du réseau ; son compte s'affiche sur « Note » en
                 attendant)</span>.</p>
-                <p><strong>Un lieu découvert</strong> : <strong>« Nouveau lieu »</strong>, en bas à
-                gauche, sur la carte comme pendant le suivi.</p>
+                <p><strong>Un lieu découvert</strong> : l'épingle avec un +, en bas à
+                gauche, sur la carte comme pendant le suivi <span class="help-muted">(« Lieu »)</span>.</p>
                 <p><strong>À activer côté téléphone</strong> : la <strong>localisation</strong>.
                 Sans elle, pas de point bleu pendant le suivi — et vos photos prises pendant la
                 marche ne pourront pas être associées automatiquement aux lieux ensuite.</p>
@@ -917,6 +917,41 @@ export const GUIDE_MES_CIRCUITS = {
     ],
     footnote: `Astuce : le tri <strong>Proximité</strong> se base sur votre <strong>lieu de
         résidence</strong> — vous pouvez le modifier à tout moment depuis le panneau Filtres.`,
+};
+
+// ============================================================================
+// Contenu d'aide « Pendant la balade » (28/12/2026) : le « ? » de l'écran du
+// suivi (mobile-map.js). On le lit dans la rue : un écran, pas plus. Le détail
+// est au §6 de « Utiliser Mes circuits ».
+// ============================================================================
+
+export const GUIDE_SUIVI = {
+    title: 'Pendant la balade',
+    html: `
+        <dl class="help-buttons">
+            <dt><i data-lucide="map-pin-plus"></i></dt>
+            <dd><strong>Lieu</strong> : crée un lieu là où vous êtes.</dd>
+            <dt><i data-lucide="notebook-pen"></i></dt>
+            <dd><strong>Note</strong> : garde un mot, avec l'endroit et l'heure.</dd>
+            <dt><i data-lucide="route-blocked"></i></dt>
+            <dd><strong>Bloqué</strong> : le chemin est coupé. Heripia note l'endroit et cherche un
+            détour <span class="help-muted">(avec du réseau)</span>.</dd>
+            <dt><i data-lucide="layers"></i></dt>
+            <dd><strong>Satellite</strong> ou <strong>Plan</strong> : change le fond de carte.</dd>
+            <dt><i data-lucide="navigation-2"></i></dt>
+            <dd><strong>Position</strong> : ramène la carte sur vous. Un autre toucher la tourne dans le
+            sens de la marche, ou remet le nord en haut.</dd>
+        </dl>
+        <h3>Par où partir ?</h3>
+        <p>Suivez les flèches posées sur le tracé. Faites quelques mètres : la distance vers le
+        prochain lieu, en haut, doit diminuer.</p>
+        <h3>Je me suis écarté du tracé</h3>
+        <p>À plus de 50 m, le téléphone sonne et vibre <span class="help-muted">(pas de vibration sur
+        iPhone)</span>, si l'écran est allumé. Un pointillé montre le point du tracé le plus proche. Pour
+        un détour voulu, coupez le son avec le haut-parleur.</p>
+        <h3>Revoir le nom du circuit</h3>
+        <p>En marchant, il se replie pour laisser voir la carte. Touchez le tableau du haut : il
+        revient, avec le « ? ».</p>`,
 };
 
 // ============================================================================

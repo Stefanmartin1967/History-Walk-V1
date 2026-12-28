@@ -12,10 +12,21 @@ vi.mock('../src/map.js', () => ({ trackRenderer: () => ({}) }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
 vi.mock('../src/geo-permission.js', () => ({ inAppGeoSentence: () => g.inApp }));
 
-import { followTitle, mountFollowScreen, createWakeLock } from '../src/follow-screen.js';
+import { followTitle, mountFollowScreen, createWakeLock, stepNames } from '../src/follow-screen.js';
 
 const base = { done: 0, left: 6900, share: 0, off: false, offM: 0, nearest: [0, 0], direction: 'le nord', next: null, toStart: null };
 const names = (i) => ['Mosquée Sidi Salem', 'Marché aux poissons'][i];
+
+describe('stepNames : les noms des étapes pendant la marche', () => {
+    it('sans la parenthèse finale, sauf si elle distingue deux lieux du circuit', () => {
+        expect(stepNames(['Église Saint-Pierre (Montignies)', 'Château (Monceau) nord', 'Lavoir']))
+            .toEqual(['Église Saint-Pierre', 'Château (Monceau) nord', 'Lavoir']);
+        expect(stepNames(['Calvaire (Gilly)', 'Calvaire (Ransart)', 'Potale (Gilly)']))
+            .toEqual(['Calvaire (Gilly)', 'Calvaire (Ransart)', 'Potale']);
+        // Une boucle repasse par son départ : le même lieu, pas un homonyme.
+        expect(stepNames(['Église (Gilly)', 'Lavoir', 'Église (Gilly)'])).toEqual(['Église', 'Lavoir', 'Église']);
+    });
+});
 
 describe('followTitle', () => {
     it('sans « Circuit de », comme le suivi d\'aujourd\'hui', () => {
