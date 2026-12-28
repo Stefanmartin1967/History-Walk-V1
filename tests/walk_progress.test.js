@@ -426,3 +426,57 @@ describe('createWalkTracker, parti à l’envers', () => {
         expect(s.left).toBeLessThan(290);
     });
 });
+
+// 28/12/2026 : au retour d'une impasse, l'aller et le retour sont aussi proches ;
+// la progression suivait l'aller à reculons.
+describe('createWalkTracker, demi-tour au bout d’une impasse', () => {
+    const FORK = [LAT, LON + 0.004];         // 284 m après le départ
+    const TIP = [LAT + 0.002, LON + 0.004];  // impasse de 221 m, vers le nord
+    const END = [LAT, LON + 0.008];
+    const track = [[LAT, LON], FORK, TIP, FORK, END];
+    const places = [[LAT, LON], TIP, END];
+    // Une position tous les ~5,5 m, avec un écart de quelques mètres.
+    const to = (a, b) => {
+        const n = Math.ceil(Math.hypot((b[0] - a[0]) * 110540, (b[1] - a[1]) * 71000) / 5.5);
+        return Array.from({ length: n }, (_, i) => [
+            a[0] + (b[0] - a[0]) * (i + 1) / n + (i % 3 - 1) * 0.00002,
+            a[1] + (b[1] - a[1]) * (i + 1) / n + (i % 2) * 0.00003,
+        ]);
+    };
+    const walk = (t, points) => points.map(p => t.update(p)).at(-1);
+    const start = () => {
+        const t = createWalkTracker(track, places, { guideToStart: true });
+        t.update([LAT, LON]);
+        return t;
+    };
+
+    it('au retour, la distance continue d’avancer', () => {
+        const t = start();
+        const tip = walk(t, [...to([LAT, LON], FORK), ...to(FORK, TIP)]);
+        const back = walk(t, to(TIP, [LAT + 0.001, LON + 0.004])); // 111 m sur le retour
+        expect(back.done - tip.done).toBeGreaterThan(90);
+        expect(back.done - tip.done).toBeLessThan(130);
+        expect(back.next.index).toBe(2);
+        const end = walk(t, [...to([LAT + 0.001, LON + 0.004], FORK), ...to(FORK, END)]);
+        expect(end.left).toBeLessThan(15);
+    });
+
+    it('revenu un peu sur ses pas, puis reparti : la distance recule, puis reprend', () => {
+        const t = start();
+        const half = [LAT + 0.001, LON + 0.004], less = [LAT + 0.0006, LON + 0.004];
+        const at = walk(t, [...to([LAT, LON], FORK), ...to(FORK, half)]).done;
+        expect(walk(t, to(half, less)).done).toBeLessThan(at - 30);
+        const tip = walk(t, to(less, TIP));
+        expect(tip.done).toBeGreaterThan(490);
+        expect(tip.done).toBeLessThan(515);
+    });
+
+    it('l’impasse quittée avant son bout : la marche continue après elle', () => {
+        const t = start();
+        const near = [LAT + 0.0015, LON + 0.004]; // 55 m avant le bout
+        const s = walk(t, [...to([LAT, LON], FORK), ...to(FORK, near), ...to(near, FORK), ...to(FORK, [LAT, LON + 0.005])]);
+        expect(s.next.index).toBe(2);
+        expect(s.left).toBeGreaterThan(195);
+        expect(s.left).toBeLessThan(230);
+    });
+});

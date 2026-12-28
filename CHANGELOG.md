@@ -6,6 +6,10 @@
 
 ---
 
+- SUIVI : LE DEMI-TOUR AU BOUT D'UNE IMPASSE (v3.7.678).
+  - Corrigé : au retour d'un chemin pris à l'aller et au retour, la distance repartait en arrière et le prochain lieu était faux un moment ; sur un circuit entièrement en aller-retour, le « reste » pouvait l'être jusqu'à la fin. Vérifié sur les 39 circuits publiés, par des marches simulées.
+  - Une impasse quittée avant son bout est comprise : la marche continue après elle.
+
 - SUIVI : PARTI À L'ENVERS (v3.7.677). Idée de Stefan le 28/12/2026, d'après Wikiloc.
   - Au début de la marche, après 50 m à l'envers, le téléphone vibre et le tableau demande : « Vous marchez dans l'autre sens. Faire le circuit dans ce sens ? ». Oui : les flèches, le prochain lieu et les distances se retournent, pour cette marche seulement ; les numéros des lieux ne changent pas. Non : le tableau attend qu'on revienne, sans reposer la question.
   - Corrigé : partir à l'envers sur une boucle affichait vite « Tous les lieux sont passés » et presque tout le circuit fait (vérifié sur les 8 boucles publiées de Charleroi).

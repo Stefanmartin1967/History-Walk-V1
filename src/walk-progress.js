@@ -44,6 +44,13 @@
 // compare ce qu'il aurait fallu marcher dans chaque sens ; à l'envers, la
 // progression attend et le tableau propose de faire le circuit dans ce sens
 // (idée de Stefan, d'après Wikiloc). Rien ne bascule sans son accord.
+//
+// Le demi-tour au bout d'une impasse (28/12/2026) : au retour, l'aller et le
+// retour sont aussi proches, et la position seule ne dit pas lequel. La
+// progression suivait l'aller à reculons (111 marches simulées sur 234 avec, à
+// un moment, plus de 120 m d'erreur). Maintenant on garde toutes les places
+// possibles le long du tracé, chacune avec ce qu'elle suppose d'invraisemblable :
+// des mètres marchés à reculons, ou un saut (createMatcher).
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
@@ -69,6 +76,9 @@ const ASK_REVERSE_M = 50;   // la question, après tant à l'envers
 const STARTED_M = 150;      // le bon sens pris sur tant : la question ne vient plus
 const SAME_WAY_M = 15;      // l'aller et le retour par la même rue
 const JUMP_M = 150;         // une position qui saute (écran éteint) : attendre de voir
+// Les places possibles : un nouveau pas du calcul tous les tant de mètres
+// marchés, l'imprécision du GPS ne compte pas comme de la marche.
+const MATCH_STEP_M = 5;
 const TREND_M = 20;         // ... dans quel sens on marche, sur tant
 
 const M_PER_DEG_LAT = 110540;
@@ -120,7 +130,8 @@ function passages(cands) {
     return out;
 }
 
-// Projection d'un point sur le segment i : { i, along, distM, point }.
+// Projection d'un point sur le segment i : { i, t, along, distM, point }, `t` étant
+// sa place sur le segment, de 0 à 1.
 function projectOn(prep, i, p) {
     const a = prep.pts[i], b = prep.pts[i + 1];
     const kx = mPerDegLon(p[0]);
@@ -129,7 +140,7 @@ function projectOn(prep, i, p) {
     const len2 = dx * dx + dy * dy;
     const t = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
     const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    return { i, along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
+    return { i, t, along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
 }
 
 function projectAll(p, prep) {
@@ -158,6 +169,50 @@ export function locateOnTrack(p, prep, prevAlong = null) {
     // Avant, on repartait du passage le plus proche : à l'arrivée d'une boucle,
     // en continuant sur le début du tracé, la marche recommençait à zéro.
     return { i: best.i, along: prevAlong, distM: best.distM, point: best.point };
+}
+
+// Les places possibles pour un point : chaque creux de la distance au tracé. Au
+// bout d'une impasse, l'aller et le retour en font deux.
+function placesNear(p, prep) {
+    const all = projectAll(p, prep);
+    const max = Math.min(...all.map((c) => c.distM)) + AMBIGUITY_M;
+    // Un creux est au milieu d'un segment, ou à un sommet dont les deux segments
+    // s'éloignent, ou à un bout du tracé.
+    return all.filter(({ i, t, distM }) => distM <= max && (t === 0
+        ? i === 0
+        : t < 1 || i === all.length - 1 || all[i + 1].t === 0));
+}
+
+/**
+ * La place le long du tracé, d'une position à l'autre. Chaque place possible
+ * garde son coût : l'écart entre ce qu'on a marché et ce que le tracé fait
+ * avancer, plus les mètres faits à reculons. La moins chère est la bonne. Un
+ * vrai retour sur ses pas est donc suivi, tant qu'il ne ressemble pas plus à la
+ * suite du circuit (une impasse qu'on n'a pas faite jusqu'au bout).
+ */
+function createMatcher(prep, along, pos) {
+    let from = { pos, list: [{ along, cost: 0 }] };
+    function look(p) {
+        const walked = from.pos ? metersBetween(from.pos, p) : 0;
+        const list = placesNear(p, prep).map((c) => ({
+            ...c,
+            cost: Math.min(...from.list.map((h) => {
+                const d = c.along - h.along;
+                return h.cost + Math.abs(Math.abs(d) - walked) + Math.max(0, -d);
+            })),
+        }));
+        return { walked, list, best: list.reduce((m, c) => (c.cost < m.cost ? c : m)) };
+    }
+    return {
+        /** La place de `p`, sans rien retenir. */
+        look: (p) => look(p).best,
+        /** On est passé par `p`. */
+        step(p) {
+            const { walked, list, best } = look(p);
+            if (from.pos && walked < MATCH_STEP_M) return;
+            from = { pos: p, list: list.map((c) => ({ along: c.along, cost: c.cost - best.cost })) };
+        },
+    };
 }
 
 /**
@@ -243,6 +298,21 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
     let refused = false; // « Non » : la question ne revient pas
     let reversed = false;
     let lastPos = null;
+    let matcher = null; // la place le long du tracé, une fois parti
+
+    // La marche est à `a` : on repart de là.
+    function placeAt(a, pos = lastPos) {
+        along = a;
+        matcher = createMatcher(prep, a, pos);
+    }
+
+    // Où est `p` dans la suite de la marche. Un grand recul d'un coup n'est pas
+    // suivi : la progression reste où elle était (l'arrivée d'une boucle dépassée,
+    // sur le début du tracé).
+    function locate(p) {
+        const hit = matcher.look(p);
+        return hit.along >= along - BACKTRACK_M ? hit : { ...hit, along };
+    }
 
     // Ce qu'il aurait fallu marcher pour être en `p`, dans chaque sens. Tous les
     // segments proches comptent, pas les passages : au bout d'une impasse,
@@ -285,7 +355,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
     // passés, le prochain est le premier après ce point.
     function begin(hit) {
         joinedAt = hit.along;
-        along = hit.along;
+        placeAt(hit.along, hit.point);
         const first = nextPlace(alongs, hit.along, prep.total);
         passed = first ? first.index : alongs.length;
         here = null;
@@ -309,7 +379,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
         alongs = kept.map(k => k.a);
         order = kept.map(k => k.i);
         joinedAt = 0;
-        along = 0;
+        placeAt(0, hit.point);
         passed = 0;
         here = null;
     }
@@ -327,10 +397,10 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
             return { prep, stops: alongs.map((a, i) => ({ index: order[i], along: a })) };
         },
         /** Où est `p` le long du tracé (m), dans la suite de la marche. */
-        alongOf(p) { return locateOnTrack(p, prep, along).along; },
+        alongOf(p) { return along == null ? locateOnTrack(p, prep).along : locate(p).along; },
         /** Le circuit rejoint plus loin, au bout d'un détour : les lieux d'avant sont passés. */
         resumeAt(a) {
-            along = a;
+            placeAt(a);
             off = false;
             early = false;
             turn = null;
@@ -354,7 +424,7 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
             order = list;
             alongs = placesAlong(list.map((i) => places[i]), prep);
             joinedAt = loop ? 0 : total - joinedAt;
-            along = joinedAt + turn.m;
+            placeAt(joinedAt + turn.m);
             const first = nextPlace(alongs, along, total);
             passed = first ? first.index : alongs.length;
             turn = null;
@@ -386,13 +456,16 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
          *   `backwards` : on marche à l'envers, la progression attend
          */
         update(p) {
-            const hit = locateOnTrack(p, prep, along);
+            const hit = along == null ? locateOnTrack(p, prep) : locate(p);
             off = off ? hit.distM > OFF_TRACK_BACK_M : hit.distM > OFF_TRACK_M;
             if (!off) {
                 if (along != null) {
                     if (early) watchTurn(p);
-                    if (!turn) along = hit.along;
-                } else if (!guideToStart) along = hit.along;
+                    if (!turn) {
+                        along = hit.along;
+                        matcher.step(p);
+                    }
+                } else if (!guideToStart) placeAt(hit.along, p);
                 else if (hit.along <= START_NEAR_M) begin(hit);
                 else here = hit; // loin du départ : on le vise toujours
             } else if (along == null) {
