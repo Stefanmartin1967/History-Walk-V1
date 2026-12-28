@@ -9,12 +9,23 @@ import { map, focusPlace } from './map.js';
 import { highlightQuery, searchPlaces } from './place-search.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { getIconForFeature } from './poi-icons.js';
+import { readPlusCode } from './plus-code.js';
+import { showToast } from './toast.js';
 import { escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
 const MAX_ROWS = 50;
 // Des coordonnées collées, « 33.8787, 10.8413 ».
 const COORDS = /^(-?\d+(\.\d+)?)[,\s]+(-?\d+(\.\d+)?)$/;
+
+/** Une position tapée : des coordonnées, ou un code de Google Maps (plus-code.js). */
+function typedPosition(query) {
+    const m = query.match(COORDS);
+    return m ? { lat: parseFloat(m[1]), lng: parseFloat(m[3]) } : readPlusCode(query, map?.getCenter());
+}
+
+/** Le code court sans ville connue : le dire, il a pu être mal placé. */
+const guessNote = ({ town }) => `${town ? `« ${town} » n'est pas connue ici` : 'Code sans nom de ville'} : position prise au plus près du centre de la carte.`;
 
 let _found = []; // les lieux de la liste, dans l'ordre des lignes
 
@@ -44,10 +55,12 @@ export function setupSearch() {
     if (!query) return;
 
     const note = (text) => `<p class="sr-note" role="status">${text}</p>`;
-    const found = searchPlaces(query);
+    const position = typedPosition(query);
+    const found = position ? [] : searchPlaces(query);
     let html;
-    if (COORDS.test(query)) {
-        html = note('Appuyez sur Entrée pour aller à ces coordonnées.');
+    if (position) {
+        html = note(`Appuyez sur Entrée pour aller à ${COORDS.test(query) ? 'ces coordonnées' : 'ce code de Google Maps'}.`)
+            + (position.guessed ? note(escapeXml(guessNote(position))) : '');
     } else if (!found.length) {
         html = note(`Aucun lieu trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
     } else {
@@ -104,7 +117,7 @@ function onSearchKey(e) {
         moveSelection(e.key === 'ArrowDown' ? 1 : -1);
     } else if (e.key === 'Escape') {
         closeResults();
-    } else if (e.key === 'Enter' && !COORDS.test(DOM.searchInput.value.trim())) {
+    } else if (e.key === 'Enter' && !typedPosition(DOM.searchInput.value.trim())) {
         if (DOM.searchResults.classList.contains('is-hidden')) setupSearch();
         const row = DOM.searchResults.querySelector('[aria-selected="true"]') || DOM.searchResults.querySelector('.sr-row');
         if (row) { e.preventDefault(); choosePlace(_found[row.dataset.row]); }
@@ -124,13 +137,13 @@ export function setupSmartSearch() {
         if (e.key === 'Enter') {
             const query = DOM.searchInput.value.trim();
             
-            const match = query.match(COORDS);
+            const position = typedPosition(query);
 
-            if (match) {
-                const lat = parseFloat(match[1]);
-                const lng = parseFloat(match[3]);
+            if (position) {
+                const { lat, lng } = position;
 
                 if (map) {
+                    if (position.guessed) showToast(guessNote(position), 'info');
                     map.flyTo([lat, lng], 18, { duration: 1.5 });
                     closeResults();
                     DOM.searchInput.value = '';
