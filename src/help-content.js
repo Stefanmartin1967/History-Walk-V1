@@ -943,8 +943,8 @@ export const GUIDE_SUIVI = {
             sens de la marche, ou remet le nord en haut.</dd>
         </dl>
         <h3>Par où partir ?</h3>
-        <p>Suivez les flèches posées sur le tracé. Faites quelques mètres : la distance vers le
-        prochain lieu, en haut, doit diminuer.</p>
+        <p>Suivez les flèches posées sur le tracé. Si vous partez dans l'autre sens,
+        Heripia vous propose de faire le circuit ainsi.</p>
         <h3>Je me suis écarté du tracé</h3>
         <p>À plus de 50 m, le téléphone sonne et vibre <span class="help-muted">(pas de vibration sur
         iPhone)</span>, si l'écran est allumé. Un pointillé montre le point du tracé le plus proche. Pour

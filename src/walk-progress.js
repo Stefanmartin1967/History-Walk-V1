@@ -38,6 +38,12 @@
 // Maintenant : le passage le plus proche de la marche, un grand recul n'est pas
 // suivi (la progression attend qu'on revienne), et la marche commence à 30 m
 // du départ.
+//
+// Parti à l'envers (28/12/2026) : sur les 8 boucles publiées de Charleroi,
+// le tableau croyait la boucle finie après 30 à 200 m. Au début de la marche, on
+// compare ce qu'il aurait fallu marcher dans chaque sens ; à l'envers, la
+// progression attend et le tableau propose de faire le circuit dans ce sens
+// (idée de Stefan, d'après Wikiloc). Rien ne bascule sans son accord.
 
 /** Au-delà, on est « hors du tracé » ; on y revient sous OFF_TRACK_BACK_M. */
 export const OFF_TRACK_M = 50;
@@ -55,6 +61,15 @@ const PASSED_M = 15;
 const START_NEAR_M = 30;
 // Une boucle : l'arrivée du tracé à moins de tant de son départ.
 const LOOP_M = 100;
+// À l'envers : un sens est retenu quand l'autre demanderait SURE_M de plus. Un
+// bout de chemin pris à l'aller et au retour ne dit donc rien : on attend que
+// les deux se séparent.
+const SURE_M = 100;
+const ASK_REVERSE_M = 50;   // la question, après tant à l'envers
+const STARTED_M = 150;      // le bon sens pris sur tant : la question ne vient plus
+const SAME_WAY_M = 15;      // l'aller et le retour par la même rue
+const JUMP_M = 150;         // une position qui saute (écran éteint) : attendre de voir
+const TREND_M = 20;         // ... dans quel sens on marche, sur tant
 
 const M_PER_DEG_LAT = 110540;
 const mPerDegLon = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
@@ -117,6 +132,12 @@ function projectOn(prep, i, p) {
     return { i, along: prep.cum[i] + (prep.cum[i + 1] - prep.cum[i]) * t, distM: Math.hypot(ax + t * dx, ay + t * dy), point };
 }
 
+function projectAll(p, prep) {
+    const cands = [];
+    for (let i = 0; i < prep.pts.length - 1; i++) cands.push(projectOn(prep, i, p));
+    return cands;
+}
+
 /**
  * Où en est-on sur le tracé ?
  * @param {number[]} p position [lat, lon]
@@ -125,9 +146,7 @@ function projectOn(prep, i, p) {
  * @returns {{along: number, distM: number, point: number[]}}
  */
 export function locateOnTrack(p, prep, prevAlong = null) {
-    const cands = [];
-    for (let i = 0; i < prep.pts.length - 1; i++) cands.push(projectOn(prep, i, p));
-    const ps = passages(cands);
+    const ps = passages(projectAll(p, prep));
     // 1er fix : le premier passage (le départ d'une boucle, pas sa fin).
     if (prevAlong == null) return ps[0];
     // Ensuite : le passage le plus proche de la marche. Avant le 20/12/2026, on
@@ -213,11 +232,54 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
     let alongs = placesAlong(places, prep);
     let order = alongs.map((_, i) => i); // lieu du tableau → lieu du circuit
     const start = prep.pts[0];
+    const loop = metersBetween(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
     let along = null;   // progression retenue (gelée hors du tracé)
     let joinedAt = 0;   // où la marche a commencé : on compte depuis là
     let off = false;
     let passed = 0;     // lieux déjà dépassés : on ne les « dé-passe » pas en tournant autour
     let here = null;    // sur le tracé loin du départ, pas encore commencé
+    let early = guideToStart; // le sens de la marche n'est pas encore sûr
+    let turn = null;    // on marche à l'envers : { m, from, jumped, ask }
+    let refused = false; // « Non » : la question ne revient pas
+    let reversed = false;
+    let lastPos = null;
+
+    // Ce qu'il aurait fallu marcher pour être en `p`, dans chaque sens. Tous les
+    // segments proches comptent, pas les passages : au bout d'une impasse,
+    // l'aller et le retour se suivent et n'en font qu'un.
+    function bothWays(p) {
+        let ahead = Infinity, back = Infinity;
+        const cands = projectAll(p, prep);
+        const near = Math.min(...cands.map((c) => c.distM)) + SAME_WAY_M;
+        for (const { along: a, distM } of cands) {
+            if (distM > near) continue;
+            if (loop) {
+                ahead = Math.min(ahead, a);
+                back = Math.min(back, prep.total - a);
+            } else if (a >= joinedAt) ahead = Math.min(ahead, a - joinedAt);
+            else back = Math.min(back, joinedAt - a);
+        }
+        return { ahead, back };
+    }
+
+    // Au début de la marche, sur le tracé : va-t-on à l'envers ?
+    function watchTurn(p) {
+        const { ahead, back } = bothWays(p);
+        if (back + SURE_M >= ahead) {
+            turn = null;
+            if (ahead >= STARTED_M && back > ahead + SURE_M) early = false;
+            return;
+        }
+        turn ??= { from: back, jumped: !!lastPos && metersBetween(lastPos, p) > JUMP_M, ask: false };
+        turn.m = back;
+        if (turn.jumped && back <= turn.from - TREND_M) {
+            // Retrouvé loin, et on se rapproche de l'arrivée : c'était le bon sens.
+            turn = null;
+            early = false;
+        } else if (back >= ASK_REVERSE_M && (!turn.jumped || back >= turn.from + TREND_M)) {
+            turn.ask = !refused;
+        }
+    }
 
     // La marche commence à `hit` : les lieux d'avant ne comptent pas comme
     // passés, le prochain est le premier après ce point.
@@ -270,6 +332,39 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
         resumeAt(a) {
             along = a;
             off = false;
+            early = false;
+            turn = null;
+        },
+        /** Le circuit se fait dans l'autre sens. */
+        get reversed() { return reversed; },
+        /**
+         * « Oui, dans ce sens » : le tracé et ses lieux se retournent, ce qui est
+         * déjà marché à l'envers compte.
+         * @returns {boolean} faux si l'on ne marche pas à l'envers
+         */
+        reverse() {
+            if (!turn) return false;
+            const { total } = prep;
+            const list = [...order].reverse();
+            // Une boucle dont le départ n'est pas répété à la fin : il reste premier.
+            const startsHere = loop && alongs[0] <= START_NEAR_M;
+            const endsHere = alongs[alongs.length - 1] >= total - START_NEAR_M;
+            if (startsHere && !endsHere) list.unshift(list.pop());
+            prep = prepareTrack([...prep.pts].reverse());
+            order = list;
+            alongs = placesAlong(list.map((i) => places[i]), prep);
+            joinedAt = loop ? 0 : total - joinedAt;
+            along = joinedAt + turn.m;
+            const first = nextPlace(alongs, along, total);
+            passed = first ? first.index : alongs.length;
+            turn = null;
+            reversed = !reversed;
+            return true;
+        },
+        /** « Non » : la progression attend qu'on revienne, sans reposer la question. */
+        keepWay() {
+            refused = true;
+            if (turn) turn.ask = false;
         },
         /**
          * « Commencer ici » : la marche part du dernier point du tracé où l'on
@@ -278,7 +373,6 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
          */
         startHere() {
             if (!here) return false;
-            const loop = metersBetween(prep.pts[0], prep.pts[prep.pts.length - 1]) <= LOOP_M;
             if (loop) rotate(here);
             else begin(here);
             return true;
@@ -288,19 +382,23 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
          *   offM: number, nearest: number[], direction: string,
          *   next: {index: number, inM: number}|null,
          *   toStart: {m: number, direction: string, point: number[]}|null,
-         *   canStartHere: boolean}}
+         *   canStartHere: boolean, backwards: boolean, askReverse: boolean}}
+         *   `backwards` : on marche à l'envers, la progression attend
          */
         update(p) {
             const hit = locateOnTrack(p, prep, along);
             off = off ? hit.distM > OFF_TRACK_BACK_M : hit.distM > OFF_TRACK_M;
             if (!off) {
-                if (along != null) along = hit.along;
-                else if (!guideToStart) along = hit.along;
+                if (along != null) {
+                    if (early) watchTurn(p);
+                    if (!turn) along = hit.along;
+                } else if (!guideToStart) along = hit.along;
                 else if (hit.along <= START_NEAR_M) begin(hit);
                 else here = hit; // loin du départ : on le vise toujours
             } else if (along == null) {
                 here = null;
             }
+            lastPos = p;
             const done = along == null ? 0 : along - joinedAt;
             const length = prep.total - joinedAt;
             let next = along == null ? null : nextPlace(alongs, along, prep.total);
@@ -322,6 +420,8 @@ export function createWalkTracker(track, places, { guideToStart = false } = {}) 
                 next: passed >= alongs.length || !next ? null : { index: order[next.index], inM: next.inM },
                 toStart,
                 canStartHere: !!here,
+                backwards: !!turn,
+                askReverse: !!turn?.ask,
             };
         },
     };
