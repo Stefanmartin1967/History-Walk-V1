@@ -20,14 +20,15 @@
 // avec la page (PR 8b).
 
 import { state, setActiveFilter } from './state.js';
-import { getPoiId } from './data.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { escapeHtml, getZoneFromCoords } from './utils.js';
+import { escapeHtml } from './utils.js';
 import { isCircuitTested } from './circuit.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { getEffectiveCircuitSort, getBaseCircuitSort } from './circuit-sort.js';
 import { openStartPointModal } from './start-point.js';
-import { groupZones, openCommunes, phoneZoneRow, toggleCommune, zoneRowsHtml } from './zone-list.js';
+import { toggleCommune } from './zone-list.js';
+import { bindPhoneZoneField, phoneZonesHtml, showPhoneZone } from './phone-zones.js';
+import { getZoneAroundKm, zoneWithAround } from './zone-around.js';
 import { getMobileSort, setMobileSort, DEFAULT_MOBILE_SORT } from './mobile-state.js';
 
 // ─── État des filtres (réplique PC) ──────────────────────────────────────────
@@ -42,6 +43,7 @@ let filterVisibility   = 'visible'; // 'visible' | 'hidden' | 'all' (Phase 1c �
 
 // Le contenu monté : { el, body, onChange }.
 let sheet = null;
+let zonesOpen = false; // la liste des zones est dépliée
 
 // Tri réellement appliqué (règle partagée avec le PC, cf. circuit-sort.js).
 function getEffectiveSort(sort = getMobileSort()) {
@@ -50,9 +52,10 @@ function getEffectiveSort(sort = getMobileSort()) {
 
 /**
  * Les circuits de la destination, filtrés et triés (le tiroir de la carte).
+ * @param {{skipZone?: boolean}} [opts] skipZone : sans le filtre Zone, pour compter les circuits de chacune
  * @returns {object[]} circuits enrichis (getProcessedCircuits)
  */
-export function filterCircuits() {
+export function filterCircuits({ skipZone = false } = {}) {
     // Tri : 'verified_first' → délégué au service en 'proximity_asc' puis reorder.
     const sortMode = getEffectiveSort();
     const baseSortMode = getBaseCircuitSort(sortMode);
@@ -61,9 +64,10 @@ export function filterCircuits() {
     let circuits = getProcessedCircuits(
         baseSortMode,
         legacyFilterTodo,
-        state.activeFilters.zone || null,
+        (!skipZone && state.activeFilters.zone) || null,
         null,
-        filterVisibility
+        filterVisibility,
+        getZoneAroundKm()
     );
 
     // Filtre completion 'done' : circuits déjà marqués fait (post-service)
@@ -111,7 +115,7 @@ export function getActiveCircuitFilters() {
     if (filterMinKm > 0 || filterMaxKm < DIST_MAX_KM) {
         out.push({ id: 'distance', label: `${filterMinKm} → ${filterMaxKm} km` });
     }
-    if (state.activeFilters?.zone) out.push({ id: 'zone', label: state.activeFilters.zone });
+    if (state.activeFilters?.zone) out.push({ id: 'zone', label: zoneWithAround(state.activeFilters.zone) });
     if (filterCompletion !== 'all') {
         out.push({ id: 'completion', label: filterCompletion === 'todo' ? 'À faire' : 'Faits' });
     }
@@ -138,7 +142,7 @@ export function removeCircuitFilter(id) {
     else if (id === 'verified') filterTypeVerified = false;
     else if (id === 'resto') filterTypeResto = false;
     else if (id === 'distance') { filterMinKm = 0; filterMaxKm = DIST_MAX_KM; }
-    else if (id === 'zone') setActiveFilter('zone', null);
+    else if (id === 'zone') setZone(null);
     else if (id === 'completion') {
         filterCompletion = 'all';
     }
@@ -146,6 +150,20 @@ export function removeCircuitFilter(id) {
     else if (id === 'sort') setMobileSort(DEFAULT_MOBILE_SORT);
     else return false;
     return true;
+}
+
+function setZone(zone) {
+    setActiveFilter('zone', zone);
+    setActiveFilter('zoneAround', null);
+}
+
+// Comme les autres nombres des filtres : ce que donnerait chaque zone, les
+// autres filtres gardés.
+function zonesData() {
+    const circuits = filterCircuits({ skipZone: true });
+    const counts = {};
+    circuits.forEach(({ _zoneName: z }) => { if (z && z !== 'Inconnue') counts[z] = (counts[z] || 0) + 1; });
+    return { counts, total: circuits.length };
 }
 
 /** Tous les filtres à leur défaut. Celui qui appelle redessine sa liste. */
@@ -158,7 +176,7 @@ export function resetCircuitFilters() {
     filterCompletion   = 'all';
     filterVisibility   = 'visible';
     setMobileSort(DEFAULT_MOBILE_SORT);
-    setActiveFilter('zone', null);
+    setZone(null);
 }
 
 /** La phrase d'une liste vidée par les filtres : le filtre le plus probable d'abord. */
@@ -187,6 +205,8 @@ export function circuitsEmptyHint() {
  */
 export function mountCircuitFilters(container, { onChange }) {
     sheet = { el: container, body: container, onChange };
+    zonesOpen = false;
+    bindPhoneZoneField(container, zonesData);
     renderFilterSheetBody();
 }
 
@@ -217,20 +237,6 @@ function renderFilterSheetBody() {
     const minPct = (filterMinKm / DIST_MAX_KM) * 100;
     const maxPct = (filterMaxKm / DIST_MAX_KM) * 100;
 
-    // Zones disponibles (un compteur par zone visible)
-    const zonesMap = {};
-    const allCircuits = [...(state.officialCircuits || []), ...(state.myCircuits || [])];
-    allCircuits.forEach(c => {
-        const validPois = (c.poiIds || [])
-            .map(id => state.loadedFeatures.find(f => getPoiId(f) === id))
-            .filter(f => f);
-        if (validPois.length > 0) {
-            const [lng, lat] = validPois[0].geometry.coordinates;
-            const z = getZoneFromCoords(lat, lng);
-            if (z) zonesMap[z] = (zonesMap[z] || 0) + 1;
-        }
-    });
-    const currentZone = state.activeFilters?.zone || null;
     const currentSort = getEffectiveSort();
 
     body.innerHTML = `
@@ -306,12 +312,8 @@ function renderFilterSheetBody() {
         </div>
 
         <!-- Zone -->
-        <div class="filter-section">
-            <div class="lbl">Zone</div>
-            <div class="ms-zone-list" id="ms-zone-list">
-                ${phoneZoneRow({ value: '', label: 'Toutes les zones' }, !currentZone, 'globe')}
-                ${zoneRowsHtml(groupZones(zonesMap), currentZone, openCommunes(body), phoneZoneRow)}
-            </div>
+        <div class="filter-section mf-zones">
+            ${phoneZonesHtml(zonesData(), zonesOpen, body)}
         </div>
 
         <!-- Mon parcours -->
@@ -384,15 +386,16 @@ function renderFilterSheetBody() {
         });
     }
 
-    // Zone list
-    body.querySelector('#ms-zone-list').addEventListener('click', (e) => { toggleCommune(e.target); });
-    body.querySelectorAll('.ms-zone-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const v = btn.dataset.zone || null;
-            setActiveFilter('zone', v);
-            renderFilterSheetBody();
-            changed();
-        });
+    // Zone : la liste, puis le choix
+    body.querySelector('.mf-zones').addEventListener('click', (e) => {
+        if (toggleCommune(e.target)) return;
+        const zone = e.target.closest('[data-zone]');
+        if (!zone && !e.target.closest('[data-zones]')) return;
+        zonesOpen = !zone && !zonesOpen;
+        if (zone) setZone(zone.dataset.zone || null);
+        renderFilterSheetBody();
+        showPhoneZone(body, zonesOpen);
+        if (zone) changed();
     });
 
     // Mon parcours (segmented)

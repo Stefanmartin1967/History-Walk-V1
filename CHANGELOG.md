@@ -6,6 +6,8 @@
 
 ---
 
+- LE FILTRE ZONE DU TÉLÉPHONE, COMME SUR PC (v3.7.687). Choisir une zone place la carte dessus. La liste des zones a un champ pour taper le nom, et la jauge « Et autour » montre aussi les lieux et les circuits proches. Dans l'onglet Circuits, la liste est repliée, comme dans l'onglet Lieux, et ses nombres suivent les autres filtres.
+
 - LES ZONES DANS LA RECHERCHE (v3.7.686). Sur PC, taper « Trazegnies » ou « Courcelles » propose d'abord la zone, avec son nombre de lieux. La choisir n'affiche qu'elle : c'est le filtre Zone, avec sa jauge « Et autour ». Une commune se choisit en entier, ou par une de ses localités.
 
 - AJOUTER UN LIEU AU CIRCUIT DEPUIS LA RECHERCHE (v3.7.685). Sur PC, pendant la création ou la modification d'un circuit, chaque lieu trouvé a son bouton « + Ajouter » et sa distance, à vol d'oiseau de l'étape la plus proche : les plus proches d'abord, en orange au-delà de 2 km. La liste reste ouverte pour en ajouter plusieurs ; un lieu déjà pris montre son numéro d'étape. Entrée ajoute. Un clic sur le nom montre le lieu sur la carte sans quitter le circuit.

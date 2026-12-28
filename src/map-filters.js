@@ -34,7 +34,9 @@ import {
 import { getIconHtml } from './poi-icons.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml } from './utils.js';
-import { groupZones, openCommunes, phoneZoneRow, toggleCommune, zoneRowsHtml } from './zone-list.js';
+import { toggleCommune } from './zone-list.js';
+import { bindPhoneZoneField, phoneZonesHtml, showPhoneZone } from './phone-zones.js';
+import { bindZoneGauge, keepGaugeFocus, zoneGaugeHtml } from './zone-gauge.js';
 
 const CLOSE_MS = 240;
 
@@ -110,6 +112,8 @@ export function openMapFilters(opts) {
         if (e.target.closest('[data-reset]')) resetTab();
     });
     placesBody.addEventListener('click', onPlacesClick);
+    bindPhoneZoneField(placesBody, zonesData);
+    bindZoneGauge(placesBody);
 
     // Les filtres changent, ici ou ailleurs (une puce retirée de la bande) :
     // les deux onglets suivent (la zone est dans les deux).
@@ -156,8 +160,8 @@ function showTab(tab) {
     refreshMeta();
 }
 
-// Les nombres des onglets, « Tout réinitialiser » et « Voir … ».
-function refreshMeta() {
+/** Les nombres des onglets, « Tout réinitialiser » et « Voir … ». La carte l'appelle, arrivée sur la zone. */
+export function refreshMeta() {
     if (!win) return;
     const counts = { places: getActiveFilters().length, circuits: getActiveCircuitFilters().length };
     win.el.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -216,13 +220,15 @@ function onPlacesClick(e) {
     if (e.target.closest('[data-zones]')) {
         zonesOpen = !zonesOpen;
         renderPlaces();
+        showPhoneZone(e.currentTarget, zonesOpen);
         return;
     }
     if (toggleCommune(e.target)) return;
     const zone = e.target.closest('[data-zone]');
     if (zone) {
         zonesOpen = false;
-        setPlaceFilters({ zone: zone.dataset.zone || null });
+        setPlaceFilters({ zone: zone.dataset.zone || null, zoneAround: null });
+        showPhoneZone(e.currentTarget, false);
         return;
     }
     const seg = e.target.closest('[data-seg]');
@@ -257,7 +263,7 @@ function renderPlaces() {
     if (!win) return;
     const body = win.el.querySelector('[data-body="places"]');
     const f = state.activeFilters || {};
-    body.innerHTML = zoneSection(f.zone || null, openCommunes(body))
+    keepGaugeFocus(body, () => { body.innerHTML = zoneSection(body)
         + categoriesSection(Array.isArray(f.categories) ? f.categories : [])
         + `<div class="filter-section"><div class="lbl">Mon parcours</div>
             ${segRow('vus', 'Lieux visités', f.vus)}
@@ -270,25 +276,19 @@ function renderPlaces() {
         </div>`
         + `<div class="filter-section"><div class="lbl">État de la fiche</div>
             ${getFicheFilterRows().map(({ key, label }) => segRow(key, label, f[key])).join('')}
-        </div>`;
+        </div>`; });
     createIcons({ icons: appIcons, root: body });
 }
 
-function zoneSection(current, open) {
+function zonesData() {
     const data = getZonesData();
-    // Repliée : la zone choisie, qu'on touche pour la liste (le menu du PC).
-    const list = zonesOpen
-        ? `<div class="ms-zone-list mf-zone-list">
-            ${phoneZoneRow({ value: '', label: 'Toutes les zones', count: data?.totalVisible }, !current, 'globe')}
-            ${zoneRowsHtml(groupZones(data?.zoneCounts || {}), current, open, phoneZoneRow)}
-        </div>`
-        : '';
-    return `<div class="filter-section"><div class="lbl">Zone</div>
-        <button type="button" class="mf-zone-select${current ? ' is-on' : ''}" data-zones aria-expanded="${zonesOpen}">
-            <i data-lucide="${current ? 'map-pin' : 'globe'}"></i>
-            <span class="mf-zone-value">${escapeHtml(current || 'Toutes les zones')}</span>
-            <i data-lucide="chevron-down" class="mf-zone-chev"></i>
-        </button>${list}</div>`;
+    return { counts: data?.zoneCounts || {}, total: data?.totalVisible ?? 0 };
+}
+
+// La zone, sa liste, et « Et autour » sous la zone choisie (zone-gauge.js).
+function zoneSection(body) {
+    return `<div class="filter-section">${phoneZonesHtml(zonesData(), zonesOpen, body)}
+        <div class="hw-fp-zone-around">${zonesOpen ? '' : zoneGaugeHtml(win.opts.placesCount())}</div></div>`;
 }
 
 function categoriesSection(selected) {

@@ -66,6 +66,12 @@ export function getZoneAroundKm() {
     return zone && zoneAround?.zone === zone ? zoneAround.km : 0;
 }
 
+/** « Farciennes et 3 km autour » : la zone, là où sa jauge ne se voit pas (téléphone). */
+export function zoneWithAround(zone) {
+    const km = getZoneAroundKm();
+    return km > 0 ? `${zone} et ${String(km).replace('.', ',')} km autour` : zone;
+}
+
 export function setZoneAroundKm(km) {
     setActiveFilter('zoneAround', { zone: state.activeFilters.zone, km });
 }

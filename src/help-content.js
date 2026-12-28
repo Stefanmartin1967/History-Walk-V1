@@ -861,6 +861,10 @@ export const GUIDE_MES_CIRCUITS = {
                 <strong>« Reprendre »</strong> y revient. Avant le tracé, la distance est
                 <strong>à vol d'oiseau</strong> : à pied, comptez plus. Pour changer un de vos circuits
                 enregistrés, ouvrez-le et touchez <strong>« Modifier »</strong>.</p>
+                <p><strong>« Filtre »</strong>, en bas, choisit ce que la carte montre. Pour une
+                <strong>zone</strong>, tapez son nom ou touchez-la dans la liste : la carte s'y
+                place, et la jauge <strong>« Et autour »</strong> ajoute les lieux et les circuits
+                proches, jusqu'à 10 km.</p>
                 <p>Touchez <strong>« Suivre ce circuit »</strong> <span class="help-muted">(seulement
                 si le circuit a un itinéraire tracé)</span> : la carte garde le tracé et montre
                 votre position. Tant que vous n'êtes pas au départ, le <strong>tableau de

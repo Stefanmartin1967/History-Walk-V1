@@ -84,6 +84,7 @@ const h = vi.hoisted(() => {
         // La fenêtre « Filtres » (PR 7)
         openMapFilters: vi.fn(),
         closeMapFilters: vi.fn(),
+        refreshFilterCounts: vi.fn(),
         toggleDone: vi.fn(async () => ({ success: true })),
         size: null,          // taille de la carte : null tant qu'elle n'est pas mesurée
         // L'écran d'un circuit (PR 4)
@@ -289,6 +290,7 @@ vi.mock('../src/circuit-filters.js', () => ({
 vi.mock('../src/map-filters.js', () => ({
     openMapFilters: h.openMapFilters,
     closeMapFilters: h.closeMapFilters,
+    refreshMeta: h.refreshFilterCounts,
 }));
 vi.mock('../src/circuit-routing.js', () => ({
     routeWholeCircuit: h.route,
@@ -2134,6 +2136,35 @@ describe('l\'écran d\'un circuit', () => {
         await settle();
         setHash('#circuit');
     }
+
+    it('une zone choisie : la carte s\'y place, une fois ; pas aux autres filtres', () => {
+        openMap();
+        h.fitBounds.mockClear();
+        h.state.activeFilters = { zone: 'Midoun' };
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).toHaveBeenCalledTimes(1);
+        // La carte arrivée, « Voir N circuits » se recompte.
+        h.refreshFilterCounts.mockClear();
+        h.mapHandlers.moveend();
+        expect(h.refreshFilterCounts).toHaveBeenCalled();
+        // « Et autour » élargit : la vue suit.
+        h.state.activeFilters = { zone: 'Midoun', zoneAround: { zone: 'Midoun', km: 3 } };
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).toHaveBeenCalledTimes(2);
+        h.state.activeFilters = {};
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).toHaveBeenCalledTimes(2);
+    });
+
+    it('sur l\'écran d\'un circuit, la zone ne déplace pas la carte', async () => {
+        await openCircuitScreen();
+        h.fitBounds.mockClear();
+        h.state.activeFilters = { zone: 'Midoun' };
+        h.listeners['data:filtered'](h.filtered);
+        expect(h.fitBounds).not.toHaveBeenCalled();
+    });
 
     it('le tracé, les lieux numérotés et le départ, cadrés au-dessus de son tiroir à mi-hauteur', async () => {
         phoneScreen();

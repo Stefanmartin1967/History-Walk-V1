@@ -84,6 +84,8 @@ function open(extra = {}) {
     openMapFilters(opts);
 }
 
+Element.prototype.scrollIntoView = vi.fn(); // absent de jsdom
+
 beforeEach(() => {
     document.body.innerHTML = '';
     g.state.activeFilters = {};
@@ -181,6 +183,29 @@ describe('la fenêtre et ses deux onglets', () => {
 });
 
 describe('l\'onglet Lieux : les filtres du PC', () => {
+    it('au moins dix zones : un champ pour taper ; Entrée prend la première', () => {
+        const names = ['Andenne', 'Beaumont', 'Charleroi', 'Courcelles', 'Dinant', 'Farciennes', 'Fleurus', 'Namur', 'Thuin', 'Walcourt'];
+        g.zones = { totalVisible: 100, zoneCounts: Object.fromEntries(names.map((n) => [n, 10])), sortedZones: names };
+        open();
+        $('[data-zones]').click();
+        const field = $('[data-body="places"] .mf-zone-field');
+        const type = (v) => { field.value = v; field.dispatchEvent(new Event('input', { bubbles: true })); };
+        type('zzz');
+        expect($('.mf-zone-none')).not.toBeNull();
+        type('farc');
+        expect($$('[data-body="places"] [data-zone]').map((el) => el.dataset.zone)).toEqual(['Farciennes']);
+        g.state.activeFilters = { zoneAround: { zone: 'Dinant', km: 3 } };
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(g.state.activeFilters).toMatchObject({ zone: 'Farciennes', zoneAround: null });
+        expect($('.mf-zone-field')).toBeNull(); // repliée sur son choix
+    });
+
+    it('peu de zones : pas de champ', () => {
+        open();
+        $('[data-zones]').click();
+        expect($('.mf-zone-field')).toBeNull();
+    });
+
     it('la zone, repliée comme sur PC : touchée, « Toutes les zones » puis chacune, avec ses lieux', () => {
         open();
         expect($('[data-zones]').textContent.trim()).toBe('Toutes les zones');

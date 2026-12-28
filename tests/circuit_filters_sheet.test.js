@@ -60,6 +60,8 @@ vi.mock('../src/start-point.js', () => ({
 
 let cf;
 
+Element.prototype.scrollIntoView = vi.fn(); // absent de jsdom
+
 beforeEach(async () => {
     vi.resetModules();
     vi.useFakeTimers();
@@ -140,5 +142,30 @@ describe('le tri par défaut ne compte pas comme un filtre', () => {
         cf.resetCircuitFilters();
         expect(cf.getActiveCircuitFilters()).toEqual([]);
         state.homeLocation = null;
+    });
+});
+
+describe('la zone des circuits', () => {
+    it('repliée ; ses nombres suivent les autres filtres, pas la zone ; le choix la referme et remet « Et autour » à 0', async () => {
+        const { state } = await import('../src/state.js');
+        const { getProcessedCircuits } = await import('../src/circuit-list-service.js');
+        state.activeFilters = { zone: 'Midoun', zoneAround: { zone: 'Midoun', km: 3 } };
+        getProcessedCircuits.mockImplementation(() => [
+            { id: 'a', isOfficial: true, _zoneName: 'Midoun' }, { id: 'b', isOfficial: true, _zoneName: 'Ajim' }, { id: 'c', _zoneName: 'Ajim' },
+        ]);
+        mount();
+        expect(host.querySelectorAll('[data-zone]')).toHaveLength(0);
+        expect(host.querySelector('.mf-zone-value').textContent).toBe('Midoun et 3 km autour');
+        expect(cf.getActiveCircuitFilters().find((f) => f.id === 'zone').label).toBe('Midoun et 3 km autour');
+        cf.filterCircuits();
+        expect(getProcessedCircuits.mock.lastCall[2]).toBe('Midoun');
+        expect(getProcessedCircuits.mock.lastCall[5]).toBe(3);
+        host.querySelector('[data-zones]').click();
+        expect(getProcessedCircuits.mock.lastCall[2]).toBeNull();
+        expect([...host.querySelectorAll('[data-zone]')].map((el) => [el.dataset.zone, el.querySelector('.ms-zone-count').textContent]))
+            .toEqual([['', '3'], ['Ajim', '2'], ['Midoun', '1']]);
+        host.querySelector('[data-zone="Ajim"]').click();
+        expect(state.activeFilters).toMatchObject({ zone: 'Ajim', zoneAround: null });
+        expect(host.querySelectorAll('[data-zone]')).toHaveLength(0);
     });
 });
