@@ -235,7 +235,7 @@
     "name": "Boucle autour d'Église Saint-François-Xavier (Wainage)",
     "file": "charleroi/Boucle autour d'Église Saint-François-Xavier (Wainage).gpx",
     "description": "",
-    "distance": "5.1 km",
+    "distance": "5.5 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Farciennes",
@@ -243,15 +243,14 @@
       "HW-01M616BS2219HW7WNCGR9A6SGM",
       "HW-01M616BNZ733WCZ7GXJF7KFBR5",
       "HW-01MARK0HSAWBXXDFRPMTBTKNJY",
-      "HW-01M616BN8BQ2TNGXGBJQP4T02A",
       "HW-01M616BMVXBVFSZ0DR5PBWMTXP",
       "HW-01M616BSV8W2738HPQEG1EAMH5",
       "HW-01M616BS32X8NB7DQR9JGHP5EH",
       "HW-01M616BS2219HW7WNCGR9A6SGM"
     ],
-    "trackHash": "154-6d5801dd",
-    "stepsHash": "8-7dae1cbb",
-    "ascend": 71,
+    "trackHash": "184-07d60748",
+    "stepsHash": "7-526a762c",
+    "ascend": 64,
     "routing": {
       "variant": "chemins",
       "force": 1
@@ -261,7 +260,6 @@
         "HW-01M616BS2219HW7WNCGR9A6SGM",
         "HW-01M616BNZ733WCZ7GXJF7KFBR5",
         "HW-01MARK0HSAWBXXDFRPMTBTKNJY",
-        "HW-01M616BN8BQ2TNGXGBJQP4T02A",
         "HW-01M616BMVXBVFSZ0DR5PBWMTXP",
         "HW-01M616BSV8W2738HPQEG1EAMH5",
         "HW-01M616BS32X8NB7DQR9JGHP5EH",
@@ -270,8 +268,16 @@
       "passages": {
         "HW-01M616BMVXBVFSZ0DR5PBWMTXP>HW-01M616BSV8W2738HPQEG1EAMH5#0": [
           [
-            50.429692,
-            4.527408
+            50.427851,
+            4.531146
+          ],
+          [
+            50.427887,
+            4.52646
+          ],
+          [
+            50.429174,
+            4.522831
           ]
         ]
       }
