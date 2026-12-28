@@ -131,6 +131,23 @@
     background: var(--gps); border: 3px solid #fff;
     box-shadow: 0 1px 4px rgba(0,0,0,.4), 0 0 0 1px rgba(18,87,198,.35);
 }
+/* Pendant le suivi : à l'arrêt, un faisceau vers où le téléphone est tourné ; en
+   marchant, une flèche dans le sens de la marche (28/12/2026). */
+.gps-marker :is(.gps-beam, .gps-way) { display: none; position: absolute; rotate: var(--way, 0deg); }
+.gps-marker .gps-beam {
+    inset: -24px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(26, 115, 232, .75) 0, rgba(26, 115, 232, .42) 45%, transparent 70%);
+    -webkit-mask: conic-gradient(from calc(-1 * var(--half, 30deg)), #000 calc(2 * var(--half, 30deg)), transparent 0);
+    mask: conic-gradient(from calc(-1 * var(--half, 30deg)), #000 calc(2 * var(--half, 30deg)), transparent 0);
+}
+.gps-marker .gps-way { inset: 0; }
+.gps-marker .gps-way svg {
+    position: absolute; left: 50%; top: 11px; width: 24px; height: 17px; margin-left: -12px; overflow: visible;
+    fill: var(--gps); stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; paint-order: stroke;
+}
+.gps-marker .has-beam .gps-beam,
+.gps-marker .has-way .gps-way { display: block; }
+.gps-marker :is(.has-beam, .has-way) .gps-pulse { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .gps-marker .gps-pulse { animation: none; opacity: 0; }
 }

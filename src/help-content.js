@@ -932,7 +932,7 @@ export const GUIDE_SUIVI = {
             <dt><i data-lucide="map-pin-plus"></i></dt>
             <dd><strong>Lieu</strong> : crée un lieu là où vous êtes.</dd>
             <dt><i data-lucide="notebook-pen"></i></dt>
-            <dd><strong>Note</strong> : garde un mot, avec l'endroit et l'heure.</dd>
+            <dd><strong>Note</strong> : garde un mot, l'endroit et l'heure.</dd>
             <dt><i data-lucide="route-blocked"></i></dt>
             <dd><strong>Bloqué</strong> : le chemin est coupé. Heripia note l'endroit et cherche un
             détour <span class="help-muted">(avec du réseau)</span>.</dd>
@@ -943,8 +943,9 @@ export const GUIDE_SUIVI = {
             sens de la marche, ou remet le nord en haut.</dd>
         </dl>
         <h3>Par où partir ?</h3>
-        <p>Suivez le trait épais et les flèches. Si vous partez dans l'autre sens,
-        Heripia vous propose de faire le circuit ainsi.</p>
+        <p>Suivez le trait épais et les flèches. À l'arrêt, le
+        faisceau bleu montre où pointe le téléphone (moins sûr en ville). Parti dans
+        l'autre sens, Heripia vous propose de le garder.</p>
         <h3>Je me suis écarté du tracé</h3>
         <p>À plus de 50 m, le téléphone sonne et vibre <span class="help-muted">(pas de vibration sur
         iPhone)</span>, si l'écran est allumé. Un pointillé montre le point du tracé le plus proche. Pour
