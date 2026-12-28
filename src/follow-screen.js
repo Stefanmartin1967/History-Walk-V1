@@ -36,6 +36,7 @@ export const CAR_FROM_M = 1000;
 // Marché sur le tracé, au-delà : le nom du circuit se replie.
 export const FOLD_FROM_M = 50;
 import { arrowPositions, metersPerPixel } from './follow-arrows.js';
+import { pointsBetween } from './blocked-way.js';
 import { inAppGeoSentence } from './geo-permission.js';
 
 const ARROW_SPACING_PX = 90; // écart entre deux flèches, constant à l'écran (comme le suivi)
@@ -376,27 +377,43 @@ export function mountFollowScreen(host, opts) {
  * un écart constant à l'écran, recalculé à chaque zoom, sous les lieux.
  * @param {L.Map} map
  * @param {number[][]|null} track [[lat, lng], …]
- * @returns {{remove: () => void}}
+ * @returns {{passed: (along: number) => void, remove: () => void}}
  */
 export function createFollowArrows(map, track) {
     const group = L.layerGroup().addTo(map);
     const usable = Array.isArray(track) && track.length >= 2;
+    let arrows = [];
+    let from = 0; // où l'on en est : les flèches d'avant s'en vont
+    function show() {
+        arrows.forEach(({ marker, along }) => {
+            if (along < from) group.removeLayer(marker);
+            else marker.addTo(group);
+        });
+    }
     function draw() {
         group.clearLayers();
+        arrows = [];
         if (!usable) return;
         const spacingM = ARROW_SPACING_PX * metersPerPixel(map.getCenter().lat, map.getZoom());
-        arrowPositions(track, spacingM).forEach(({ lat, lng, bearing }) => {
-            L.marker([lat, lng], {
+        arrows = arrowPositions(track, spacingM).map(({ lat, lng, bearing, along }) => ({
+            along,
+            marker: L.marker([lat, lng], {
                 icon: arrowIcon(bearing),
                 interactive: false,
                 keyboard: false,
                 zIndexOffset: -1000, // sous les lieux et le point bleu
-            }).addTo(group);
-        });
+            }),
+        }));
+        show();
     }
     map.on('zoomend', draw);
     draw();
     return {
+        passed(along) {
+            if (along === from) return;
+            from = along;
+            show();
+        },
         remove() {
             map.off('zoomend', draw);
             group.remove();
@@ -442,6 +459,55 @@ export function createGuideLine(map) {
         },
         clear() {
             group.clearLayers();
+        },
+        remove() {
+            group.remove();
+        },
+    };
+}
+
+const NEXT_M = 100;      // les prochains mètres, en trait épais
+const REDRAW_M = 2;      // en deçà, rien ne se voit
+
+/**
+ * La marche sur le tracé (28/12/2026) : ce qui est fait plus pâle, et les 100
+ * prochains mètres plus épais, pour voir par où continuer. Le reste à faire est
+ * redessiné sur le pâle : là où le circuit repasse, il garde sa couleur.
+ * @param {L.Map} map
+ * @returns {{show: Function, clear: Function, remove: Function}}
+ */
+export function createWalkedLine(map) {
+    const group = L.layerGroup().addTo(map);
+    // Posés une fois, dans cet ordre, puis déplacés : redessinés, ils passeraient
+    // sur le détour et le pointillé.
+    const line = (className) => L.polyline([], {
+        className, interactive: false, renderer: trackRenderer(),
+    }).addTo(group);
+    const done = line('mmap-fw-done');
+    const left = line('mmap-cs-trace');
+    const aheadHalo = line('mmap-fw-next-halo');
+    const ahead = line('mmap-fw-next');
+    let shown = null;
+    return {
+        /**
+         * @param {object} prep le tracé de la marche (tracker.course().prep)
+         * @param {number} along où l'on en est (m)
+         * @param {boolean} next montrer les prochains mètres (pas sur un détour)
+         */
+        show(prep, along, next) {
+            if (shown && shown.prep === prep && shown.next === next && Math.abs(shown.along - along) < REDRAW_M) return;
+            shown = { prep, along, next };
+            const part = (from, to) => pointsBetween(prep, from, Math.min(to, prep.total)) || [];
+            done.setLatLngs(part(0, along));
+            left.setLatLngs(part(along, prep.total));
+            const soon = next ? part(along, along + NEXT_M) : [];
+            aheadHalo.setLatLngs(soon);
+            ahead.setLatLngs(soon);
+        },
+        clear() {
+            if (!shown) return;
+            shown = null;
+            [done, left, aheadHalo, ahead].forEach((l) => l.setLatLngs([]));
         },
         remove() {
             group.remove();

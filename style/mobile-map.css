@@ -913,6 +913,26 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+/* Pendant le suivi : ce qui est fait, plus pâle ; les 100 prochains mètres, plus
+   épais (28/12/2026). */
+.leaflet-overlay-pane path:is(.mmap-fw-done, .mmap-fw-next, .mmap-fw-next-halo) {
+    fill: none;
+    stroke-opacity: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.leaflet-overlay-pane path.mmap-fw-done {
+    stroke: color-mix(in srgb, var(--trace-color) 38%, var(--map-pin-ring));
+    stroke-width: var(--trace-width);
+}
+.leaflet-overlay-pane path.mmap-fw-next-halo {
+    stroke: var(--map-pin-ring);
+    stroke-width: calc(var(--trace-width) + 9px);
+}
+.leaflet-overlay-pane path.mmap-fw-next {
+    stroke: var(--trace-color);
+    stroke-width: calc(var(--trace-width) + 4px);
+}
 .leaflet-overlay-pane path.mmap-cs-link {
     fill: none;
     stroke: var(--map-link-dash);

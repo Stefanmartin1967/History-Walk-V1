@@ -943,7 +943,7 @@ export const GUIDE_SUIVI = {
             sens de la marche, ou remet le nord en haut.</dd>
         </dl>
         <h3>Par où partir ?</h3>
-        <p>Suivez les flèches posées sur le tracé. Si vous partez dans l'autre sens,
+        <p>Suivez le trait épais et les flèches. Si vous partez dans l'autre sens,
         Heripia vous propose de faire le circuit ainsi.</p>
         <h3>Je me suis écarté du tracé</h3>
         <p>À plus de 50 m, le téléphone sonne et vibre <span class="help-muted">(pas de vibration sur

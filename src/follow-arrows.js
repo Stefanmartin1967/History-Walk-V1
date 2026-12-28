@@ -30,7 +30,7 @@ function bearingDeg(a, b) {
  * Positions des flèches le long d'un tracé, régulièrement espacées.
  * @param {number[][]} track  points [lat, lng] dans le sens de la marche
  * @param {number} spacingM   écart entre deux flèches, en mètres
- * @returns {{lat: number, lng: number, bearing: number}[]}
+ * @returns {{lat: number, lng: number, bearing: number, along: number}[]}
  *   La première flèche est à une demi-distance du départ (pas collée au point
  *   de départ) ; `bearing` = cap du segment qui la porte.
  */
@@ -48,7 +48,7 @@ export function arrowPositions(track, spacingM) {
         const bearing = bearingDeg(a, b);
         while (next <= walked + d) {
             const t = (next - walked) / d;
-            out.push({ lat: a[0] + (b[0] - a[0]) * t, lng: a[1] + (b[1] - a[1]) * t, bearing });
+            out.push({ lat: a[0] + (b[0] - a[0]) * t, lng: a[1] + (b[1] - a[1]) * t, bearing, along: next });
             next += spacingM;
         }
         walked += d;
