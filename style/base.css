@@ -532,7 +532,9 @@ body {
     text-align: left;
     cursor: pointer;
 }
-.sr-row:last-child { border-bottom: none; }
+.sr-places .sr-row:last-child { border-bottom: none; }
+.sr-zone .sr-ico { color: var(--brand); }
+.sr-zone .sr-ico svg { width: 20px; height: 20px; }
 .sr-row:hover,
 .sr-row[aria-selected="true"] { background-color: var(--surface-muted); }
 .sr-row[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--brand); }

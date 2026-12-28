@@ -6,7 +6,9 @@ import { askNearbyBeforeCreate } from './place-twins-ui.js';
 import { state, setGhostMarker } from './state.js';
 import { getFilteredFeatures, getPatrimonialName, getPoiId } from './data.js';
 import { map, focusPlace } from './map.js';
-import { highlightQuery, searchPlaces } from './place-search.js';
+import { highlightQuery, searchPlaces, searchZones } from './place-search.js';
+import { getZonesData } from './circuit-actions.js';
+import { selectZone } from './filter-panel.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
 import { addPoiToCircuit } from './circuit.js';
 import { isPickingPlaces } from './cluster-fan.js';
@@ -105,14 +107,26 @@ function rowsHtml(query) {
     }).join('');
 }
 
+/** Les zones trouvées, au-dessus des lieux : « Trazegnies, Localité de Courcelles · 17 lieux ». */
+function zonesHtml(zones, query) {
+    return zones.map(({ value, label, count, kind, exact }, i) => `
+            <div class="sr-row sr-zone" id="sr-z${i}" role="option" aria-selected="false" data-zone="${escapeXml(value)}"${exact ? ' data-exact' : ''} title="N'afficher que cette zone">
+                <span class="sr-ico"><i data-lucide="map-pin"></i></span>
+                <span class="sr-main">
+                    <span class="sr-name">${highlightQuery(label, query)}</span>
+                    <span class="sr-line">${kind === 'Zone' ? '' : `${escapeXml(kind)} · `}${count}\u00A0lieu${count > 1 ? 'x' : ''}</span>
+                </span>
+                <span class="sr-step">Zone</span>
+            </div>`).join('');
+}
+
 /** Ajoute au circuit et garde la liste ouverte, dans le même ordre, pour le suivant. */
 function addFromSearch(feature) {
     if (!addPoiToCircuit(feature)) return;
     const list = DOM.searchResults;
     const { scrollTop } = list;
     const selected = list.querySelector('[aria-selected="true"]')?.id;
-    list.querySelectorAll('.sr-row').forEach((r) => r.remove());
-    list.insertAdjacentHTML('afterbegin', rowsHtml(DOM.searchInput.value.trim()));
+    list.querySelector('.sr-places').innerHTML = rowsHtml(DOM.searchInput.value.trim());
     if (selected) document.getElementById(selected)?.setAttribute('aria-selected', 'true');
     list.scrollTop = scrollTop;
     DOM.searchInput.focus();
@@ -127,23 +141,32 @@ export function setupSearch() {
     const note = (text) => `<p class="sr-note" role="status">${text}</p>`;
     const position = typedPosition(query);
     const found = position ? [] : searchPlaces(query);
+    const zones = position ? [] : searchZones(query, getZonesData()?.zoneCounts || {});
     let html;
     if (position) {
         html = note(`Appuyez sur Entrée pour aller à ${COORDS.test(query) ? 'ces coordonnées' : 'ce code de Google Maps'}.`)
             + (position.guessed ? note(escapeXml(guessNote(position))) : '');
-    } else if (!found.length) {
-        html = note(`Aucun lieu trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
+    } else if (!found.length && !zones.length) {
+        html = note(`Aucun lieu ni zone trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
     } else {
         _found = (canAdd() ? nearestFirst(found) : found).slice(0, MAX_ROWS);
-        html = rowsHtml(query);
+        html = `${zonesHtml(zones, query)}<div class="sr-places" role="presentation">${rowsHtml(query)}</div>`;
         if (found.length > MAX_ROWS) {
             html += note(`Les ${MAX_ROWS} premiers lieux sur ${found.length}. Ajoutez un mot pour préciser, par exemple la localité.`);
         }
     }
     DOM.searchResults.innerHTML = html;
+    if (zones.length) createIcons({ icons: appIcons, root: DOM.searchResults });
     DOM.searchResults.scrollTop = 0;
     DOM.searchResults.classList.remove('is-hidden');
     DOM.searchInput.setAttribute('aria-expanded', 'true');
+}
+
+/** Une zone choisie : le filtre Zone, avec sa jauge « Et autour ». */
+function chooseZone(zone) {
+    DOM.searchInput.value = '';
+    closeResults();
+    selectZone(zone);
 }
 
 /** Un lieu choisi : la carte y va, sa fiche s'ouvre, « Mes Circuits » se filtre. */
@@ -181,19 +204,23 @@ function moveSelection(by) {
 function onSearchKey(e) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (!_found.length || DOM.searchResults.classList.contains('is-hidden')) setupSearch();
+        if (!DOM.searchResults.querySelector('.sr-row')) setupSearch();
         moveSelection(e.key === 'ArrowDown' ? 1 : -1);
     } else if (e.key === 'Escape') {
         closeResults();
     } else if (e.key === 'Enter' && !typedPosition(DOM.searchInput.value.trim())) {
         if (DOM.searchResults.classList.contains('is-hidden')) setupSearch();
         const rows = [...DOM.searchResults.querySelectorAll('.sr-row')];
-        // En création, Entrée ajoute : la ligne choisie, sinon la première qui
-        // n'est pas déjà une étape.
+        // La ligne choisie ; sinon la zone au nom exact (« courcelles »), puis le
+        // premier lieu (« chapelle » n'est pas Chapelle-lez-Herlaimont). En
+        // création, Entrée ajoute : le premier qui n'est pas déjà une étape.
         const row = rows.find((r) => r.getAttribute('aria-selected') === 'true')
-            || rows.find((r) => r.querySelector('.sr-add')) || rows[0];
+            || rows.find((r) => 'exact' in r.dataset)
+            || rows.find((r) => r.querySelector('.sr-add'))
+            || rows.find((r) => r.dataset.row) || rows[0];
         if (!row) return;
         e.preventDefault();
+        if (row.dataset.zone) { chooseZone(row.dataset.zone); return; }
         const feature = _found[row.dataset.row];
         if (row.querySelector('.sr-add')) addFromSearch(feature); else choosePlace(feature);
     }
@@ -204,6 +231,7 @@ export function setupSmartSearch() {
     DOM.searchResults.addEventListener('click', (e) => {
         const row = e.target.closest('.sr-row');
         if (!row) return;
+        if (row.dataset.zone) { chooseZone(row.dataset.zone); return; }
         const feature = _found[row.dataset.row];
         if (!e.target.closest('.sr-add')) { choosePlace(feature); return; }
         e.stopPropagation(); // la ligne se redessine : le clic paraîtrait venir d'ailleurs, et fermerait la liste

@@ -12,6 +12,7 @@ import { getCurrentPatrimonialLang } from './patrimonial-names.js';
 import { foldForSearch } from './text-search.js';
 import { escapeHtml, getDerivedZone, getPoiProp } from './utils.js';
 import { fullZoneName } from './zones.js';
+import { groupZones } from './zone-list.js';
 
 // « église de Trazegnies » : ces mots-là ne disent rien du lieu.
 const LINK_WORDS = new Set(['de', 'du', 'des', 'd', 'la', 'le', 'les', 'l', 'et', 'en', 'au', 'aux', 'a']);
@@ -75,6 +76,37 @@ export function searchPlaces(query, features = state.loadedFeatures) {
         .filter((r) => r.rank >= 0)
         .sort((a, b) => a.rank - b.rank || compare(a.name, b.name))
         .map((r) => r.feature);
+}
+
+const MAX_ZONES = 3;
+
+/**
+ * Les zones dont le nom commence par le texte tapé (sans son article :
+ * « louviere » trouve La Louvière), trois au plus. Le nom exact d'abord, puis la
+ * commune entière avant ses localités.
+ * @param {string} query
+ * @param {Object<string, number>} counts nombre de lieux par zone
+ * @returns {{value: string, label: string, count: number, kind: string, exact: boolean}[]}
+ *   value : le filtre Zone ; kind : « Commune », « Localité de Courcelles » ou « Zone »
+ */
+export function searchZones(query, counts) {
+    const whole = foldForSearch(query);
+    if (whole.length < 3) return [];
+    const starts = (text) => {
+        const words = wordsOf(text);
+        while (words.length > 1 && LINK_WORDS.has(words[0])) words.shift();
+        return foldForSearch(text).startsWith(whole) || words.join('').startsWith(whole);
+    };
+    return groupZones(counts)
+        .flatMap(({ places, ...g }) => [
+            { ...g, kind: places.length ? 'Commune' : 'Zone' },
+            ...places.map((p) => ({ ...p, kind: `Localité de ${g.label}` })),
+        ])
+        .filter((z) => starts(z.label) || starts(fullZoneName(z.value)))
+        .map((z) => ({ ...z, exact: foldForSearch(z.label) === whole }))
+        .sort((a, b) => b.exact - a.exact || (b.kind === 'Commune') - (a.kind === 'Commune')
+            || a.label.localeCompare(b.label, 'fr'))
+        .slice(0, MAX_ZONES);
 }
 
 /**
