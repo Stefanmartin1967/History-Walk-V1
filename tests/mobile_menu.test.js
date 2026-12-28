@@ -199,6 +199,19 @@ describe('renderMobileMenu — render structure', () => {
         expect(document.getElementById('mob-action-admin-config-token')).toBeNull();
     });
 
+    it("« Changer de destination » : pas pour un visiteur, sauf avec le lien d'essai", () => {
+        renderMobileMenu();
+        expect(document.getElementById('mob-action-switch-dest')).toBeNull();
+        localStorage.setItem('hw_essai', '1');
+        renderMobileMenu();
+        expect(document.getElementById('mob-action-switch-dest')).not.toBeNull();
+        expect(document.getElementById('mob-action-admin-control-center')).toBeNull();
+        state.isAdmin = true;
+        renderMobileMenu();
+        expect(document.querySelectorAll('#mob-action-switch-dest')).toHaveLength(1);
+        localStorage.removeItem('hw_essai');
+    });
+
     it("« Nouvelle carte (essai) » est partie : la carte est l'écran d'ouverture (PR 8)", () => {
         state.isAdmin = true;
         renderMobileMenu();

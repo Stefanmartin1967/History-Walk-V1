@@ -17,6 +17,7 @@ import { showStatisticsModal } from './statistics.js';
 import { showAdminLoginModal, logoutAdmin } from './admin.js';
 import { openControlCenter } from './admin-control-center.js';
 import { openDestinationSheet } from './mobile-destinations.js';
+import { hasTrialAccess } from './trial-access.js';
 import { openSaveModal } from './save-modal-ui.js';
 import { cycleTheme, getCurrentTheme, THEME_LABELS } from './theme.js';
 import { getCurrentPatrimonialLang, setPatrimonialLang } from './patrimonial-names.js';
@@ -93,6 +94,10 @@ function buildSections(subs) {
                 // Une nouvelle version attend (25/12/2026) : l'annonce ne dure que 10 s.
                 ...(isUpdateReady()
                     ? [{ id: 'mob-action-update', ico: 'refresh-cw', label: 'Mettre à jour', sub: 'Une nouvelle version est prête', variant: 'attention' }]
+                    : []),
+                // Lien d'essai : les destinations pas encore publiées, sans être admin.
+                ...(!state.isAdmin && hasTrialAccess()
+                    ? [{ id: 'mob-action-switch-dest', ico: 'map', label: 'Changer de destination', sub: subs.destSwitch }]
                     : []),
                 { id: 'mob-action-scan', ico: 'scan-line', label: 'Scanner un circuit', sub: subs.scan },
                 { id: 'mob-action-backup', ico: 'hard-drive', label: 'Sauvegarder', sub: subs.backup },
@@ -254,8 +259,8 @@ export function renderMobileMenu() {
         else showAdminLoginModal();
     });
 
+    document.getElementById('mob-action-switch-dest')?.addEventListener('click', () => openDestinationSheet());
     if (state.isAdmin) {
-        document.getElementById('mob-action-switch-dest')?.addEventListener('click', () => openDestinationSheet());
         document.getElementById('mob-action-admin-control-center')?.addEventListener('click', openControlCenter);
     }
 }

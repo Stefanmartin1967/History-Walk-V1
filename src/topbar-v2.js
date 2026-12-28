@@ -17,6 +17,7 @@ import { setTheme, getCurrentTheme } from './theme.js';
 import { getCurrentPatrimonialLang, setPatrimonialLang } from './patrimonial-names.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { isDestinationPublished } from './utils.js';
+import { canSeeDestination } from './trial-access.js';
 import { countryName } from './countries.js';
 
 const FILTERS_BTN_ID = 'hw-topbar-filters-btn';
@@ -128,9 +129,8 @@ export function renderDestinationMenu(destinations, activeMapId) {
     const entries = Object.entries(maps);
     if (entries.length === 0) return;
 
-    const isAdmin = state.isAdmin;
-    // Badge admin-only signalant une destination non encore publiée (brouillon).
-    const draftBadge = (dest) => (isAdmin && !isDestinationPublished(dest))
+    // Badge d'une destination non encore publiée (admin, ou lien d'essai).
+    const draftBadge = (dest) => (!isDestinationPublished(dest))
         ? '<span class="hw-dest-item-badge">Brouillon</span>' : '';
 
     // Met à jour la pastille du sélecteur (drapeau + nom de la dest active)
@@ -163,7 +163,7 @@ export function renderDestinationMenu(destinations, activeMapId) {
 
     // Les autres
     const others = entries.filter(([id, dest]) =>
-        id !== activeMapId && (isAdmin || isDestinationPublished(dest)));
+        id !== activeMapId && canSeeDestination(dest));
     if (others.length > 0) {
         html.push('<div class="hw-dest-menu-section-title is-divided">Autres destinations</div>');
         for (const [id, dest] of others) {

@@ -5,8 +5,8 @@
 // (localStorage `hw_active_dest` + reload `?map=`). Déclenchée depuis le Menu admin.
 //
 // Réservé admin (l'entrée du Menu est dans la section admin) → on liste TOUTES les
-// destinations, avec un badge « Brouillon » sur les `status:draft`. Aucune fuite
-// possible vers un visiteur (il n'a jamais l'entrée).
+// destinations, avec un badge « Brouillon » sur les `status:draft`. Un visiteur
+// n'a jamais l'entrée, sauf s'il a ouvert le lien d'essai (trial-access.js).
 import { state } from './state.js';
 import { escapeHtml, isDestinationPublished } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';

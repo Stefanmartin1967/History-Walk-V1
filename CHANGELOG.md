@@ -6,6 +6,9 @@
 
 ---
 
+- LIEN D'ESSAI (v3.7.675). Demandé par Stefan le 28/12/2026, pour essayer la Wallonie sur un iPhone sans s'y connecter en admin.
+  - Le lien ouvert une fois, l'appareil voit aussi les destinations pas encore publiées, et en change (menu du téléphone, barre du haut sur PC). Aucun droit d'admin. `?essai=fin` le retire.
+
 - PLACER UN LIEU PAR SES COORDONNÉES (v3.7.674). Demandé par Stefan les 20/09 et 26/12/2026 : glisser le marqueur est facile en campagne, moins en ville.
   - Éditeur, sous « Déplacer » : « ou coller des coordonnées ». Heripia dit de combien le lieu se déplace ; rien n'est écrit avant « Enregistrer » ; vider le champ revient en arrière.
   - Refusé à plus de 10 km du lieu (latitude et longitude inversées, autre destination).

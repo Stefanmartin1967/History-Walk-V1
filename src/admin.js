@@ -1,5 +1,6 @@
 import { state, setIsAdmin } from './state.js';
 import { eventBus } from './events.js';
+import { sha256Hex } from './sha256.js';
 import { getPoiId } from './utils.js';
 import { showToast } from './toast.js';
 import { showAlert, showConfirm } from './modal.js';
@@ -14,15 +15,6 @@ import { initAdminControlCenter, openControlCenter, addToDraft, updateButtonBadg
 // par résistance pré-image (mot de passe 16 caractères, entropie ~104 bits).
 // Pour changer le mdp : node -e "crypto.createHash('sha256').update('NOUVEAU').digest('hex')"
 const ADMIN_PASSWORD_HASH = '92f0d12e77f7c551f3c1f57fe8376599a29518275d50978cd51175c8f8f44e03';
-
-/** Hash SHA-256 d'une chaîne, retourne l'hex en minuscules. */
-async function sha256Hex(str) {
-    const bytes = new TextEncoder().encode(str);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(digest))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-}
 
 /** Comparaison constant-time de deux chaînes de même longueur. */
 function constantTimeEqual(a, b) {
