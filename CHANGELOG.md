@@ -6,6 +6,8 @@
 
 ---
 
+- LES CODES DE GOOGLE MAPS (v3.7.684). « F86H+JW Courcelles », copié depuis Google Maps, se colle dans la recherche sur PC (puis Entrée) comme des coordonnées, et dans « Coller des coordonnées » de l'éditeur. Le calcul se fait dans Heripia, sans rien demander à Google. La ville peut être une commune ou une localité ; si elle est inconnue, la position est prise au plus près du centre de la carte et Heripia le dit. Un code est précis à 9 m près.
+
 - RECHERCHE SUR PC : DES RÉSULTATS LISIBLES (v3.7.683). Chaque lieu trouvé montre son icône, sa localité, sa catégorie et le nombre de circuits où il est. Les mots se tapent dans n'importe quel ordre et peuvent venir du nom, de la localité, de la commune ou de la catégorie : « eglise trazegnies ». Les flèches et Entrée choisissent un résultat. La liste dit quand rien n'est trouvé, et quand elle s'arrête à 50 lieux. Un lieu caché par les filtres est signalé ; choisi, la carte y va quand même et le montre.
 
 - LOCALITÉ ET COMMUNE (v3.7.682). En Wallonie, chaque lieu connaît sa localité (l'ancienne commune : Trazegnies) et sa commune (Courcelles). La fiche montre les deux, « Trazegnies (Courcelles) » ; les listes, les circuits et le suivi montrent la localité seule. Deux localités du même nom gardent leur commune partout : « Saint-Denis (Mons) ». Le filtre Zone range les localités sous leur commune, sur PC et sur téléphone : on choisit toute la commune, ou une seule localité. « Mes Circuits » et la recherche du téléphone trouvent un circuit par sa localité ou par sa commune. « Mon Carnet de Voyage » compte les zones par commune. Dans le Centre de Contrôle, « Compléter les quartiers » récupère les deux niveaux ; « Subdiviser un quartier », devenu inutile, est retiré. Djerba et Hammamet ne changent pas.

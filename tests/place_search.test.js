@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {} }));
-vi.mock('../src/map.js', () => ({ map: { flyTo: vi.fn() }, focusPlace: h.focusPlace }));
+vi.mock('../src/map.js', () => ({ map: { flyTo: vi.fn(), getCenter: () => ({ lat: 50.5, lng: 4.5 }) }, focusPlace: h.focusPlace }));
 vi.mock('../src/ui-details.js', () => ({ openDetailsPanel: h.openDetailsPanel }));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: vi.fn() }));
 vi.mock('../src/ui-dom.js', () => ({ DOM: h.dom }));
@@ -98,6 +98,10 @@ describe('la liste sous le champ', () => {
         expect(list().textContent).toContain('Aucun lieu trouvé');
         type('50.45, 4.33');
         expect(list().textContent).toContain('Appuyez sur Entrée');
+        type('F86H+JW Souvret');
+        expect(list().textContent).toBe('Appuyez sur Entrée pour aller à ce code de Google Maps.');
+        type('F86H+JW Ailleurs');
+        expect(list().textContent).toContain('« Ailleurs » n\'est pas connue ici');
         state.loadedFeatures = Array.from({ length: 60 }, (_, i) => place(`c${i}`, `Chapelle ${i}`, 'Chapelle', 4.5));
         type('chapelle');
         expect(list().querySelectorAll('.sr-row')).toHaveLength(50);

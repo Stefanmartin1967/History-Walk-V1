@@ -3,6 +3,7 @@
 // ville »). Module pur.
 
 import { calculateDistance } from './utils.js';
+import { readPlusCode } from './plus-code.js';
 
 // Un lieu se corrige de quelques mètres à quelques kilomètres. Au-delà, c'est une
 // erreur : latitude et longitude inversées, ou un lieu d'une autre destination.
@@ -45,11 +46,12 @@ const say = (m) => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).re
  *   coords null : refusé, et `message` dit pourquoi
  */
 export function readPastedCoords(text, from) {
-    const coords = parseCoords(text);
-    if (!coords) return { coords: null, message: 'Coordonnées non reconnues. Exemple : 33.818887, 10.789256' };
+    const code = readPlusCode(text, from);
+    const coords = code ? { lat: code.lat, lng: code.lng } : parseCoords(text);
+    if (!coords) return { coords: null, message: 'Coordonnées non reconnues. Exemples : 33.818887, 10.789256 ou F86H+JW Courcelles' };
     if (!from) return { coords, message: 'Position lue.' };
     const move = calculateDistance(from.lat, from.lng, coords.lat, coords.lng);
-    if (move <= MAX_MOVE_M) return { coords, message: `Le lieu se déplace de ${say(move)}.` };
+    if (move <= MAX_MOVE_M) return { coords, message: `Le lieu se déplace de ${say(move)}.${code ? ' Un code de Google Maps est précis à 9 m près.' : ''}` };
     const swapped = calculateDistance(from.lat, from.lng, coords.lng, coords.lat) <= MAX_MOVE_M;
     return {
         coords: null,

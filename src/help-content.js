@@ -594,7 +594,8 @@ export const GUIDE_LIEU = {
                         <strong>« Nouveau lieu »</strong> s'ouvre.</li>
                 </ul>
                 <p class="help-muted">Deux autres entrées mènent à la même fiche : des
-                <strong>coordonnées GPS</strong> collées dans la recherche (puis Entrée), et
+                <strong>coordonnées GPS</strong> ou un code de Google Maps
+                (« F86H+JW Courcelles ») collés dans la recherche (puis Entrée), et
                 « Créer un lieu » à l'import photo.</p>
                 <p><strong>Sur téléphone</strong> : le bouton <strong>« Nouveau lieu »</strong>,
                 en bas à gauche de la carte <span class="help-muted">(aussi pendant le suivi d'un
@@ -683,7 +684,8 @@ export const GUIDE_LIEU = {
                         fiche)</span> : réajuster le point sur la carte.</li>
                     <li><strong>« Coller des coordonnées »</strong> : pour un point précis, copié
                         depuis Google Maps ou OpenStreetMap <span class="help-muted">(latitude
-                        d'abord ; à 10 km au plus du lieu)</span>. Heripia dit de combien le lieu se
+                        d'abord ; à 10 km au plus du lieu)</span>. Un code de Google Maps
+                        (« F86H+JW Courcelles ») va aussi, à 9 m près. Heripia dit de combien le lieu se
                         déplace. Videz le champ pour revenir en arrière.</li>
                     <li><strong>« Enregistrer »</strong> : le lieu rejoint <strong>votre
                         version</strong> d'Heripia. <strong>« Annuler »</strong> ferme sans
