@@ -339,6 +339,10 @@ export const GUIDE_CIRCUIT = {
                 ajouté devient une <strong>étape</strong> numérotée, là où il allonge le moins la
                 marche. Rangé entre deux étapes, un message le dit, et <strong>« Mettre à la
                 fin »</strong> le déplace.</p>
+                <p><strong>Ou cherchez-le</strong> en haut de l'écran : chaque lieu trouvé a son
+                bouton <strong>« + Ajouter »</strong> et sa distance <span class="help-muted">(à vol
+                d'oiseau de l'étape la plus proche, en orange au-delà de 2 km)</span>, les plus
+                proches d'abord. Un clic sur son nom le montre sur la carte.</p>
                 <ul class="help-list">
                     <li><strong>Réordonner</strong> : glissez-déposez une étape
                         <span class="help-muted">(ou les flèches « Monter » / « Descendre »)</span>.</li>

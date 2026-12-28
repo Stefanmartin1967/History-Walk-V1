@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // Recherche de lieux du PC (Stefan, 28/12/2026) : « eglise trazegnies ».
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {} }));
+const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {}, addPoiToCircuit: vi.fn() }));
 vi.mock('../src/map.js', () => ({ map: { flyTo: vi.fn(), getCenter: () => ({ lat: 50.5, lng: 4.5 }) }, focusPlace: h.focusPlace }));
 vi.mock('../src/ui-details.js', () => ({ openDetailsPanel: h.openDetailsPanel }));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: vi.fn() }));
+vi.mock('../src/circuit.js', () => ({ addPoiToCircuit: h.addPoiToCircuit }));
 vi.mock('../src/ui-dom.js', () => ({ DOM: h.dom }));
 vi.mock('../src/circuit-list-service.js', () => ({ getProcessedCircuits: () => h.circuits }));
 
@@ -132,5 +133,90 @@ describe('la liste sous le champ', () => {
         type('barbe');
         list().querySelector('.sr-name').click();
         expect(h.focusPlace).toHaveBeenCalledWith('barbe');
+    });
+});
+
+describe('pendant la création d\'un circuit', () => {
+    const $ = (sel) => h.dom.searchResults.querySelector(sel);
+    const type = (v) => { h.dom.searchInput.value = v; setupSearch(); };
+    const enter = () => h.dom.searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const rows = () => [...h.dom.searchResults.querySelectorAll('.sr-row')].map((r) => [
+        r.querySelector('.sr-name').textContent, r.querySelector('.sr-dist')?.textContent.replace(/\u00A0/g, ' '), r.lastElementChild.textContent.replace(/\u00A0/g, ' ')]);
+    const A = place('a', 'Chapelle A', 'Chapelle', 4.6);
+    const B = place('b', 'Chapelle B', 'Chapelle', 4.51);
+    const C = place('c', 'Chapelle C', 'Chapelle', 4.5);
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        document.body.innerHTML = '<div class="search-container"><input id="i"><div id="r" class="is-hidden"></div></div>';
+        h.dom.searchInput = document.getElementById('i');
+        h.dom.searchResults = document.getElementById('r');
+        h.circuits = [];
+        h.addPoiToCircuit.mockImplementation((f) => { state.currentCircuit = [...state.currentCircuit, f]; return true; });
+        state.loadedFeatures = [A, B, C];
+        state.isCircuitCreationMode = true;
+        state.activeCircuitId = null;
+        state.routePanelOpen = false;
+        state.currentCircuit = [C];
+        setupSmartSearch();
+    });
+    afterEach(() => { state.isCircuitCreationMode = false; state.currentCircuit = []; state.routePanelOpen = false; });
+
+    it('les plus proches d\'abord, les lointains en orange, les étapes à la fin', () => {
+        type('chapelle');
+        expect(rows()).toEqual([
+            ['Chapelle B', 'à 710 m', '+ Ajouter'],
+            ['Chapelle A', 'à 7,1 km', '+ Ajouter'],
+            ['Chapelle C', undefined, 'Étape 1'],
+        ]);
+        expect([...h.dom.searchResults.querySelectorAll('.is-far')]).toHaveLength(1);
+    });
+
+    it('sans étape : l\'ordre habituel, sans distance', () => {
+        state.currentCircuit = [];
+        type('chapelle');
+        expect(rows().map((r) => r[0])).toEqual(['Chapelle A', 'Chapelle B', 'Chapelle C']);
+        expect($('.sr-dist')).toBeNull();
+        expect($('.sr-add')).not.toBeNull();
+    });
+
+    it('« + Ajouter » ajoute, la liste reste ouverte dans le même ordre', () => {
+        const outside = vi.fn();
+        document.addEventListener('click', outside, { once: true });
+        type('chapelle');
+        $('.sr-add').click();
+        expect(outside).not.toHaveBeenCalled();
+        expect(h.addPoiToCircuit).toHaveBeenCalledWith(B);
+        expect(h.openDetailsPanel).not.toHaveBeenCalled();
+        expect(rows().map((r) => [r[0], r[2]])).toEqual([['Chapelle B', 'Étape 2'], ['Chapelle A', '+ Ajouter'], ['Chapelle C', 'Étape 1']]);
+        enter(); // la première qui n'est pas une étape
+        expect(h.addPoiToCircuit).toHaveBeenLastCalledWith(A);
+    });
+
+    it('un ajout refusé (30 étapes) ne change rien', () => {
+        h.addPoiToCircuit.mockReturnValue(false);
+        type('chapelle');
+        $('.sr-add').click();
+        expect(rows()[0][2]).toBe('+ Ajouter');
+    });
+
+    it('le nom montre le lieu sans quitter le circuit ; un clic dans le champ rouvre la liste', () => {
+        type('chapelle');
+        $('.sr-name').click();
+        expect(h.focusPlace).toHaveBeenCalledWith('b');
+        expect(h.openDetailsPanel).not.toHaveBeenCalled();
+        expect(h.addPoiToCircuit).not.toHaveBeenCalled();
+        expect(h.dom.searchResults.classList.contains('is-hidden')).toBe(true);
+        h.dom.searchInput.click();
+        expect(rows()).toHaveLength(3);
+    });
+
+    it('panneau « Itinéraire » ouvert : on montre, on n\'ajoute pas', () => {
+        state.routePanelOpen = true;
+        type('chapelle');
+        expect($('.sr-add')).toBeNull();
+        enter();
+        expect(h.addPoiToCircuit).not.toHaveBeenCalled();
+        expect(h.openDetailsPanel).not.toHaveBeenCalled();
     });
 });

@@ -513,6 +513,9 @@ let currentDrawnLine = null;
 
 // Le lieu cherché que les filtres cachent : son repère, le temps de le regarder.
 let _lonePin = null;
+// Le lieu cherché, mis en valeur aussi quand il sort d'un rond en arrivant dessus.
+let _focused = null;
+const highlight = ({ target }) => target.getElement()?.classList.add('marker-highlight');
 
 /** Amène la carte sur un lieu et le met en valeur, même caché par les filtres. */
 export function focusPlace(poiId, zoom = 16) {
@@ -522,8 +525,9 @@ export function focusPlace(poiId, zoom = 16) {
     state.geojsonLayer.eachLayer(layer => {
         if (!layer.feature || getPoiId(layer.feature) !== poiId) return;
         found = true;
+        _focused = layer.on('add', highlight);
+        highlight({ target: layer });
         map.flyTo(layer.getLatLng(), zoom);
-        layer.getElement()?.classList.add('marker-highlight');
     });
     if (found) return;
     const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
@@ -537,6 +541,8 @@ export function focusPlace(poiId, zoom = 16) {
 }
 
 export function clearMarkerHighlights() {
+    _focused?.off('add', highlight);
+    _focused = null;
     _lonePin?.remove();
     _lonePin = null;
     if (state.geojsonLayer) {

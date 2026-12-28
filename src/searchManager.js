@@ -8,13 +8,19 @@ import { getFilteredFeatures, getPatrimonialName, getPoiId } from './data.js';
 import { map, focusPlace } from './map.js';
 import { highlightQuery, searchPlaces } from './place-search.js';
 import { getProcessedCircuits } from './circuit-list-service.js';
+import { addPoiToCircuit } from './circuit.js';
+import { isPickingPlaces } from './cluster-fan.js';
+import { formatDistance } from './walk-progress.js';
 import { getIconForFeature } from './poi-icons.js';
 import { readPlusCode } from './plus-code.js';
 import { showToast } from './toast.js';
-import { escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
+import { calculateDistance, escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
 const MAX_ROWS = 50;
+// Au-delà, à vol d'oiseau de l'étape la plus proche, le détour se compte en
+// kilomètres : la distance passe en orange.
+const FAR_M = 2000;
 // Des coordonnées collées, « 33.8787, 10.8413 ».
 const COORDS = /^(-?\d+(\.\d+)?)[,\s]+(-?\d+(\.\d+)?)$/;
 
@@ -37,6 +43,33 @@ function closeResults() {
     DOM.searchInput.removeAttribute('aria-activedescendant');
 }
 
+// ─── Pendant la création d'un circuit : « + Ajouter » et la distance ─────────
+
+/** Peut-on ajouter ? Comme un clic sur la carte (handleMarkerClick). */
+const canAdd = () => isPickingPlaces() && !state.routePanelOpen;
+
+/** Son numéro dans le circuit en cours, ou 0. */
+const stepNumber = (feature) => {
+    const id = getPoiId(feature);
+    return (state.currentCircuit || []).findIndex((f) => getPoiId(f) === id) + 1;
+};
+
+/** Mètres à vol d'oiseau jusqu'à l'étape la plus proche ; null sans étape. */
+function metersToCircuit(feature) {
+    const [lng, lat] = feature.geometry.coordinates;
+    const all = (state.currentCircuit || []).map(({ geometry: { coordinates: [x, y] } }) => calculateDistance(lat, lng, y, x));
+    return all.length ? Math.min(...all) : null;
+}
+
+/** Les plus proches du circuit d'abord ; ses étapes, déjà prises, à la fin. */
+function nearestFirst(features) {
+    if (!state.currentCircuit?.length) return features;
+    return features
+        .map((feature) => ({ feature, m: stepNumber(feature) ? Infinity : metersToCircuit(feature) }))
+        .sort((a, b) => (a.m === b.m ? 0 : a.m - b.m))
+        .map((r) => r.feature);
+}
+
 /** « Trazegnies · Église · dans 1 circuit », et si les filtres le cachent. */
 function placeLine(feature, circuits, visible) {
     const id = getPoiId(feature);
@@ -47,6 +80,43 @@ function placeLine(feature, circuits, visible) {
         n ? `dans\u00A0${n}\u00A0circuit${n > 1 ? 's' : ''}` : '',
         visible.has(feature) ? '' : 'caché par vos filtres',
     ].filter(Boolean).join(' · ');
+}
+
+/** Les lignes de `_found`, dans leur ordre. */
+function rowsHtml(query) {
+    const circuits = getProcessedCircuits();
+    const visible = new Set(getFilteredFeatures());
+    const adding = canAdd();
+    return _found.map((feature, i) => {
+        const step = adding ? stepNumber(feature) : 0;
+        const m = adding && !step ? metersToCircuit(feature) : null;
+        const distance = m === null ? '' : `<span class="sr-dist${m > FAR_M ? ' is-far' : ''}" title="À vol d'oiseau de l'étape la plus proche">à\u00A0${formatDistance(m).replace(' ', '\u00A0')}</span> · `;
+        const action = step ? `<span class="sr-step">Étape\u00A0${step}</span>`
+            : adding ? '<button type="button" class="sr-add" tabindex="-1">+\u00A0Ajouter</button>' : '';
+        return `
+            <div class="sr-row" id="sr-${i}" role="option" aria-selected="false" data-row="${i}"${adding ? ' title="Voir sur la carte"' : ''}>
+                <span class="sr-ico">${getIconForFeature(feature)}</span>
+                <span class="sr-main">
+                    <span class="sr-name" dir="auto">${highlightQuery(getPatrimonialName(feature), query)}</span>
+                    <span class="sr-line">${distance}${escapeXml(placeLine(feature, circuits, visible))}</span>
+                </span>
+                ${action}
+            </div>`;
+    }).join('');
+}
+
+/** Ajoute au circuit et garde la liste ouverte, dans le même ordre, pour le suivant. */
+function addFromSearch(feature) {
+    if (!addPoiToCircuit(feature)) return;
+    const list = DOM.searchResults;
+    const { scrollTop } = list;
+    const selected = list.querySelector('[aria-selected="true"]')?.id;
+    list.querySelectorAll('.sr-row').forEach((r) => r.remove());
+    list.insertAdjacentHTML('afterbegin', rowsHtml(DOM.searchInput.value.trim()));
+    if (selected) document.getElementById(selected)?.setAttribute('aria-selected', 'true');
+    list.scrollTop = scrollTop;
+    DOM.searchInput.focus();
+    DOM.searchInput.select(); // le nom suivant se tape directement
 }
 
 export function setupSearch() {
@@ -64,17 +134,8 @@ export function setupSearch() {
     } else if (!found.length) {
         html = note(`Aucun lieu trouvé pour «\u00A0${escapeXml(query)}\u00A0».`);
     } else {
-        _found = found.slice(0, MAX_ROWS);
-        const circuits = getProcessedCircuits();
-        const visible = new Set(getFilteredFeatures());
-        html = _found.map((feature, i) => `
-            <button type="button" class="sr-row" id="sr-${i}" role="option" aria-selected="false" tabindex="-1" data-row="${i}">
-                <span class="sr-ico">${getIconForFeature(feature)}</span>
-                <span class="sr-main">
-                    <span class="sr-name" dir="auto">${highlightQuery(getPatrimonialName(feature), query)}</span>
-                    <span class="sr-line">${escapeXml(placeLine(feature, circuits, visible))}</span>
-                </span>
-            </button>`).join('');
+        _found = (canAdd() ? nearestFirst(found) : found).slice(0, MAX_ROWS);
+        html = rowsHtml(query);
         if (found.length > MAX_ROWS) {
             html += note(`Les ${MAX_ROWS} premiers lieux sur ${found.length}. Ajoutez un mot pour préciser, par exemple la localité.`);
         }
@@ -87,6 +148,13 @@ export function setupSearch() {
 
 /** Un lieu choisi : la carte y va, sa fiche s'ouvre, « Mes Circuits » se filtre. */
 function choosePlace(feature) {
+    // Un circuit en création : le lieu se montre, on reste sur le circuit. Le
+    // texte reste aussi : un clic dans le champ rouvre la liste.
+    if (isPickingPlaces()) {
+        closeResults();
+        focusPlace(getPoiId(feature));
+        return;
+    }
     DOM.searchInput.value = '';
     closeResults();
     const id = getPoiId(feature);
@@ -119,8 +187,15 @@ function onSearchKey(e) {
         closeResults();
     } else if (e.key === 'Enter' && !typedPosition(DOM.searchInput.value.trim())) {
         if (DOM.searchResults.classList.contains('is-hidden')) setupSearch();
-        const row = DOM.searchResults.querySelector('[aria-selected="true"]') || DOM.searchResults.querySelector('.sr-row');
-        if (row) { e.preventDefault(); choosePlace(_found[row.dataset.row]); }
+        const rows = [...DOM.searchResults.querySelectorAll('.sr-row')];
+        // En création, Entrée ajoute : la ligne choisie, sinon la première qui
+        // n'est pas déjà une étape.
+        const row = rows.find((r) => r.getAttribute('aria-selected') === 'true')
+            || rows.find((r) => r.querySelector('.sr-add')) || rows[0];
+        if (!row) return;
+        e.preventDefault();
+        const feature = _found[row.dataset.row];
+        if (row.querySelector('.sr-add')) addFromSearch(feature); else choosePlace(feature);
     }
 }
 
@@ -128,7 +203,14 @@ export function setupSmartSearch() {
     DOM.searchInput.addEventListener('keydown', onSearchKey);
     DOM.searchResults.addEventListener('click', (e) => {
         const row = e.target.closest('.sr-row');
-        if (row) choosePlace(_found[row.dataset.row]);
+        if (!row) return;
+        const feature = _found[row.dataset.row];
+        if (!e.target.closest('.sr-add')) { choosePlace(feature); return; }
+        e.stopPropagation(); // la ligne se redessine : le clic paraîtrait venir d'ailleurs, et fermerait la liste
+        addFromSearch(feature);
+    });
+    DOM.searchInput.addEventListener('click', () => {
+        if (DOM.searchInput.value.trim() && DOM.searchResults.classList.contains('is-hidden')) setupSearch();
     });
 
     // Écouteur pour la recherche GPS intelligente (Touche Entrée)
