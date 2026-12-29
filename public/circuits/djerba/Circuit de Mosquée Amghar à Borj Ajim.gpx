@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.634" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Amghar à Borj Ajim</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,43 +8,65 @@
     </metadata>
     <wpt lat="33.74086" lon="10.735">
       <name>Mosquée Amghar</name>
-      <desc>Ancienne mosquée servant aujourd&apos;hui d&apos;abri pour les pêcheurs. A servi de décor dans la saga Star Wars. Fresque Invader sur un de ses murs.</desc>
+      <desc>Mosquée au bord de la mer, à 3 kilomètres d&apos;Ajim, sur la route de Sidi Jmour.
+Elle est, sous le nom de « Imghar », l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 273, sur la côte ouest d&apos;Ajim : poste de garde et mosquée abandonnée, de datation « ancien ».
+Selon l&apos;Office national du tourisme tunisien, ce petit édifice a perdu sa fonction religieuse et sert aujourd&apos;hui d&apos;abri aux pêcheurs. Sa date de construction est inconnue, mais son volume cubique à contreforts, son mihrab et ses deux voûtes en berceau le rattachent à l&apos;architecture djerbienne.
+Toujours selon l&apos;Office, il a servi de décor à la maison de Ben (Obi-Wan Kenobi) lors du tournage de Star Wars en 1976, et l&apos;un de ses murs extérieurs porte une mosaïque de l&apos;artiste Invader représentant Obi-Wan Kenobi.</desc>
     </wpt>
     <wpt lat="33.7358968" lon="10.7461277">
       <name>Mosquée El Faqia Amor</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;Ajim, nommée El Faqia Amor sur OpenStreetMap et Google Maps.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 261 sous le nom de Fakih Omar : mausolée et lieu de culte complété par une nouvelle mosquée adjacente, de datation « ancien ».
+OpenStreetMap y indique une mosquée avec son minaret et, à quelques mètres, un mausolée.</desc>
     </wpt>
     <wpt lat="33.735889" lon="10.747509">
       <name>Mosquée Bazin</name>
-      <desc>Mosquée ibadite wahbite dont la date de construction estimée se situe aux environs du 17ème siècle, entre 1680 et 1720.Monument historique classé (INP, 2022).</desc>
+      <desc>Mosquée d&apos;Ajim.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 260 sous le nom de Salat ou Bazin : mosquée ibadite wahbite à laquelle a été ajoutée une nouvelle construction attenante, de datation « ancienne ».
+La liste Wikipédia des mosquées de Djerba la nomme Ettouil ou Bazin, dans le quartier de Ferjiine ; OpenStreetMap la nomme Jamaa Ettouil, avec Bazin comme autre nom.</desc>
     </wpt>
     <wpt lat="33.73099196399276" lon="10.752058554446307">
       <name>Mosquée Saïd Jrab</name>
-      <desc></desc>
+      <desc>Mosquée du quartier Aissi, à Ajim.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 342 sous le nom de Sidi Said Jrab : mausolée et lieu de culte en bon état, de datation « ancien ».</desc>
     </wpt>
     <wpt lat="33.733528" lon="10.759222">
       <name>Mosquée Limes</name>
-      <desc></desc>
+      <desc>Mosquée du quartier Daouey, à Ajim.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 262 : mosquée ibadite wahbite reconstruite, de datation « ancienne », construite selon lui sur le site d&apos;une église byzantine.
+OpenStreetMap indique, à environ 80 mètres, un site archéologique nommé « Beni Limes - ancienne église ».</desc>
     </wpt>
     <wpt lat="33.7288674" lon="10.7590638">
       <name>Mosquée Ben Ouiren</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Touiren, à Houmet Ajim.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 266 sous le nom de Ben Ouiran : mosquée ibadite wahbite, du 9ᵉ siècle de l&apos;hégire, soit le 15ᵉ siècle. La liste Wikipédia des mosquées de Djerba la situe à Touiren et la date elle aussi du 15ᵉ siècle.
+Selon la fiche de Houda Ben Younes dans la collection « The North-African Ibadite Mosques&apos; Collection » (iDAI.objects), c&apos;est une mosquée urbaine voisine d&apos;un cimetière, en bordure de Houmet Ajim sur la route de Houmet El May. Elle occupe environ 2 000 m², entourée d&apos;un muret ; plusieurs entrées donnent sur une esplanade à trois niveaux, avec neuf puits (majel) et une citerne ; la salle de prière occupe le centre, légèrement décalée vers l&apos;ouest, avec un portique à l&apos;angle sud-est. L&apos;auteure la date d&apos;après le 16ᵉ siècle et note qu&apos;elle est défigurée par de nouvelles extensions.
+21 octobre 2026 : la photo Maps de mars 2024 a plus de deux ans, État vidé jusqu&apos;à une photo plus récente ou une visite. osm_ref : bâtiment way/1446820349 au lieu du point node/13274901440.</desc>
     </wpt>
     <wpt lat="33.725446" lon="10.751489">
       <name>Mosquée El Fguira (Ajim)</name>
-      <desc>Mosquée ibadite wahbite datée de 1117 de l&apos;hégire, soit 1705</desc>
+      <desc>Mosquée du quartier Ben Daoued, à Ajim.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 265 sous le nom de Fguira : mosquée ibadite wahbite, datée de 1117 de l&apos;hégire, soit 1705-1706.</desc>
     </wpt>
     <wpt lat="33.72404" lon="10.750008">
       <name>Lieu de tournage Star Wars – Cantina extérieure</name>
-      <desc>Un des lieux de tournage de Star Wars</desc>
+      <desc>Lieu de tournage de Star Wars, au centre d&apos;Ajim.
+Le site de l&apos;agence Galaxy Tours, qui organise des circuits sur les lieux de tournage, indique qu&apos;il s&apos;agit d&apos;une ancienne boulangerie dont la façade a servi de décor extérieur à la cantina de Mos Eisley dans Star Wars, épisode IV : Un nouvel espoir (1977), tourné ici début avril 1976. Une fausse entrée avait été ajoutée, et la place voisine ainsi que deux ruelles faisaient partie du décor.
+Selon la même source, le bâtiment est abandonné et la plupart des repères du tournage ont disparu ; une mosaïque de l&apos;artiste Invader représentant un stormtrooper a été posée sur la façade nord en novembre 2019.</desc>
     </wpt>
     <wpt lat="33.724257" lon="10.748454">
       <name>Mosquée El Hawanit</name>
-      <desc></desc>
+      <desc>Mosquée du centre d&apos;Ajim, à 90 mètres de la mosquée El Jadid.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 264 sous le nom de Hawanit : mosquée ibadite wahbite reconstruite à la fin du 20ᵉ siècle, de datation « ancienne ».</desc>
     </wpt>
     <wpt lat="33.72475" lon="10.747667">
       <name>Mosquée El Jadid (Ajim)</name>
-      <desc>Mosquée malékite construite au 20ᵉ siècle</desc>
+      <desc>Mosquée du centre d&apos;Ajim.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 263 sous le nom de Jadid : mosquée malékite, du 20ᵉ siècle. La liste Wikipédia des mosquées de Djerba la donne également du 20ᵉ siècle, sous le nom d&apos;Ejdid.
+Appelée Mosquée Neuve sur OSM.</desc>
     </wpt>
     <wpt lat="33.720723389971724" lon="10.744851529598238">
       <name>Restaurant MBAREK</name>
@@ -52,7 +74,10 @@
     </wpt>
     <wpt lat="33.71986" lon="10.74423">
       <name>Borj Ajim</name>
-      <desc>L&apos;accès est restreint et demande des autorisations</desc>
+      <desc>Fort côtier d&apos;Ajim, au sud de l&apos;île.
+Selon la page de Vikidia consacrée aux monuments de Djerba, qui ne cite pas de source pour ce passage, il défend le mouillage profond d&apos;Ajim, face au Djorf, seul passage praticable pour les navires de fort tonnage. Il a été édifié au milieu du 16ᵉ siècle par Dragut et disposait de deux bastions et d&apos;une tobjia, une plateforme d&apos;artillerie. Il est aussi appelé Borj El Marsa, le fort du port.
+Le site du palais Ben Ayed publie une image du fort datée de 1873.
+Ce même site cite les lettres du Cheikh Mohamed al Mosaabi : en 1200 de l&apos;hégire, soit 1786, un navire vénitien capturé par le gouverneur de Djerba, Hamida Ben Ayed, devait être déplacé de Houmt Souk vers la Marsa d&apos;Ajim. Pris en chasse par un autre navire vénitien, les marins d&apos;Ajim le sabordèrent près de Borj Jlij et regagnèrent la côte à la nage ; les Vénitiens finirent par l&apos;incendier.</desc>
     </wpt><trk><name>Circuit de Mosquée Amghar à Borj Ajim</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.740853" lon="10.735029"/>
       <trkpt lat="33.740824" lon="10.735046"/>
       <trkpt lat="33.740791" lon="10.735089"/>
