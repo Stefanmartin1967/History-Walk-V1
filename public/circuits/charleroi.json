@@ -101,7 +101,7 @@
     "distance": "9.1 km",
     "isOfficial": true,
     "hasRealTrack": true,
-    "zone": "Ham-sur-Heure-Nalinnes",
+    "zone": "Nalinnes",
     "poiIds": [
       "HW-01M6EV6W5QVEX5YRFVH681CNNG",
       "HW-01M616BNAR8FA2THSPYGTF9HF6",
@@ -111,7 +111,7 @@
       "HW-01M6EV6W5QVEX5YRFVH681CNNG"
     ],
     "trackHash": "231-4aea57cf",
-    "stepsHash": "6-79aa638f",
+    "stepsHash": "6-3bfe9f3f",
     "ascend": 73,
     "routing": {
       "variant": "chemins",
