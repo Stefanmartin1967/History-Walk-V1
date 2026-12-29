@@ -132,8 +132,6 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": false,
-        "lat": 36.34466344164818,
-        "lng": 10.300403277816873,
         "Zone": "Bou Achir",
         "accessPoint": [
           10.30107,
@@ -159,8 +157,6 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": false,
-        "lat": 36.345287852540324,
-        "lng": 10.30102438743569,
         "Zone": "Bou Achir",
         "accessPoint": [
           10.3012683,
@@ -186,8 +182,6 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": false,
-        "lat": 36.34486656381335,
-        "lng": 10.30150773213943,
         "Zone": "Bou Achir",
         "accessPoint": [
           10.30135,
@@ -264,8 +258,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.4764711011162,
-        "lng": 10.51340773701668,
         "Zone": "Latrach",
         "accessPoint": [
           10.5132603,
@@ -292,8 +284,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.393972964748016,
-        "lng": 10.560991466045381,
         "Zone": "Manaret El Hammamet",
         "accessPoint": [
           10.5607766,
@@ -322,15 +312,12 @@
         "verified": false,
         "Zone": "Bou Achir",
         "Accès": "",
-        "info_gpx": "",
         "description": "Mosquée de la Miséricorde — Bou Achir",
         "Source": "",
         "Téléphone": "",
         "Horaires": "",
         "Facebook": "",
         "introuvableCarte": false,
-        "lat": 36.33789165905702,
-        "lng": 10.337114185094835,
         "accessPoint": [
           10.3368586,
           36.3381052
@@ -355,8 +342,6 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": false,
-        "lat": 36.34518064982155,
-        "lng": 10.300564392717614,
         "Zone": "Bou Achir",
         "accessPoint": [
           10.3012883,
@@ -381,8 +366,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.42071817400521,
-        "lng": 10.619359412316815,
         "Zone": "Hammamet Nord"
       }
     },
@@ -533,8 +516,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.4689446968409,
-        "lng": 10.785095393657686,
         "Zone": "Beni Khiar",
         "accessPoint": [
           10.7850122,
@@ -707,8 +688,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.410253700358936,
-        "lng": 10.609862549146108,
         "Zone": "Hammamet Nord",
         "accessPoint": [
           10.6098372,
@@ -799,13 +778,10 @@
         "Catégorie": "Marabout",
         "HW_ID": "HW-01KVGFQ3GGCPS137899YWVCD0D",
         "Zone": "Neapolis",
-        "lat": 36.43215520793591,
-        "lng": 10.703156590461731,
         "Nom du site arabe": "",
         "Sous-type": "",
         "État": "",
         "Accès": "Extérieur seulement",
-        "info_gpx": "",
         "description": "",
         "Temps_minutes": 0,
         "Prix_TND": 0,
@@ -1065,8 +1041,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.44141441199846,
-        "lng": 10.717871580554675,
         "Zone": "Neapolis"
       }
     },
@@ -1193,7 +1167,6 @@
         "verified": false,
         "Nom du site arabe": "",
         "Accès": "",
-        "info_gpx": "",
         "description": "",
         "Source": "",
         "Téléphone": "",
@@ -1463,7 +1436,6 @@
           36.3948182
         ],
         "Nom du site arabe": "",
-        "info_gpx": "",
         "Source": "",
         "Téléphone": "",
         "Horaires": "",
@@ -1541,8 +1513,6 @@
         "Prix_TND": 0,
         "verified": false,
         "introuvableCarte": false,
-        "lat": 36.40846430936416,
-        "lng": 10.632906854152681,
         "Zone": "Hammamet Nord",
         "accessPoint": [
           10.6329766,
@@ -1767,7 +1737,6 @@
         "Sous-type": "",
         "État": "",
         "Accès": "",
-        "info_gpx": "",
         "description": "Hôtel 3 étoiles",
         "Source": "",
         "Téléphone": "",
@@ -1842,8 +1811,6 @@
         "Prix_TND": 0,
         "verified": false,
         "HW_ID": "HW-01KVJTTEV7PYV9A6DH1FAMZWQZ",
-        "lat": 36.331341471727825,
-        "lng": 10.360279083251955,
         "Zone": "Bou Achir"
       }
     },
@@ -1869,8 +1836,6 @@
           10.3508954,
           36.3270003
         ],
-        "lat": 36.32722504055143,
-        "lng": 10.350995957851412,
         "Zone": "Bou Achir"
       }
     },
@@ -1897,8 +1862,6 @@
           10.3522137,
           36.3261652
         ],
-        "lat": 36.32629162368733,
-        "lng": 10.352402385134127,
         "Zone": "Bou Achir"
       }
     },
@@ -1928,7 +1891,6 @@
         "Zone": "Bou Achir",
         "Nom du site arabe": "",
         "Sous-type": "",
-        "info_gpx": "",
         "description": "",
         "Source": "",
         "Téléphone": "",
@@ -2137,8 +2099,6 @@
           10.484808683395388,
           36.527294814546245
         ],
-        "lat": 36.529457621213325,
-        "lng": 10.483274566515178,
         "Zone": "Ain Tebournok"
       }
     },
