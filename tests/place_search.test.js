@@ -2,7 +2,8 @@
 // Recherche de lieux du PC (Stefan, 28/12/2026) : « eglise trazegnies ».
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {}, addPoiToCircuit: vi.fn(), selectZone: vi.fn() }));
+const h = vi.hoisted(() => ({ focusPlace: vi.fn(), openDetailsPanel: vi.fn(), circuits: [], dom: {}, addPoiToCircuit: vi.fn(), selectZone: vi.fn(), pin: vi.fn() }));
+vi.mock('../src/position-pin.js', () => ({ showPositionPin: h.pin }));
 vi.mock('../src/map.js', () => ({ map: { flyTo: vi.fn(), getCenter: () => ({ lat: 50.5, lng: 4.5 }) }, focusPlace: h.focusPlace }));
 vi.mock('../src/ui-details.js', () => ({ openDetailsPanel: h.openDetailsPanel }));
 vi.mock('../src/place-twins-ui.js', () => ({ askNearbyBeforeCreate: vi.fn() }));
@@ -116,6 +117,13 @@ describe('la liste sous le champ', () => {
             ['Église Saint-Martin', 'Trazegnies · Église · dans 2 circuits · caché par vos filtres'],
             ['Grotte Notre-Dame de Lourdes', 'Trazegnies · Église · dans 1 circuit · caché par vos filtres'],
         ]);
+    });
+
+    it('Entrée sur des coordonnées : un repère à cet endroit, le champ se vide', () => {
+        type('50.45, 4.33');
+        key('Enter');
+        expect(h.pin).toHaveBeenCalledWith(50.45, 4.33);
+        expect(input().value).toBe('');
     });
 
     it('rien trouvé, plus de 50, des coordonnées : la liste le dit', () => {

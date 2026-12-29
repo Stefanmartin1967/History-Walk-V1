@@ -80,7 +80,8 @@ const ENGINE_WATCH_MS = 5000;
 
 // Sous les outils : ce que fait un clic sur la carte.
 const HINTS = {
-    point: "Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Toutes les variantes passent par vos points.",
+    target: (seg) => `Les points que vous posez vont entre les étapes ${seg + 1} et ${seg + 2}, même si une autre partie du tracé est plus proche. Cliquez encore ${seg + 1} → ${seg + 2} pour revenir au plus proche.`,
+    point: "Cliquez dans la rue voulue, ou tirez le tracé jusqu'à elle : un point s'y pose et le tracé y passe. Pour garder un endroit tel quel, cliquez dessus. Cliquez un point pour le retirer. Toutes les variantes passent par vos points. Pour choisir le passage qui reçoit vos points, cliquez-le dans la liste.",
     place: "Cliquez un lieu sur la carte, ou cherchez-le par son nom : il rejoint le circuit là où il allonge le moins la marche, et le tracé suit. Vos points de passage restent.",
 };
 
@@ -143,6 +144,8 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
         // Ce que fait un clic sur la carte : 'point' (« Poser un point », actif dès
         // l'ouverture, décision de Stefan, 13/11/2026), 'place' (« Ajouter un lieu »), ou rien.
         tool: 'point',
+        // Passage choisi dans la liste : les points posés y vont ; null = le plus proche.
+        target: null,
         hover: null,
         fitted: false,
         runs: Object.fromEntries(VARIANTS.map(v => [v, newRun(v === ON_DEMAND && v !== init.variant ? 'idle' : 'pending')])),
@@ -177,6 +180,7 @@ export async function openRouteCompare({ features, initial, waypointsBySeg = {},
     cv.offCalque = L.layerGroup().addTo(map);
     map.on('click', onMapClick);
     syncAddMode();
+    eventBus.emit('route-panel:toggled');
     drawMarkers();
     cv.engine = await resolveEngine({ local: state.isAdmin });
     if (!cv) return; // annulé pendant la sonde
@@ -288,12 +292,39 @@ function selectedSegments() {
 function onMapClick(e) {
     if (cv && cv.suppressClick) { cv.suppressClick = false; return; }
     if (!cv || cv.tool !== 'point' || cv.applying) return;
+    addPassagePoint(e.latlng, cv.target);
+}
+
+/**
+ * Pose un point de passage. `seg` : le passage voulu, ou null pour le plus proche.
+ * Une boucle repasse souvent près de son départ : le plus proche peut être le
+ * retour alors qu'on corrige l'aller (Saint-Benoît, 29/12/2026).
+ * @returns {boolean} false : rien de calculé encore, rien où poser
+ */
+export function addPassagePoint({ lat, lng }, seg = null) {
+    if (!cv || cv.applying) return false;
     const segs = selectedSegments();
-    if (!segs || !segs.length) return; // rien de calculé encore : rien où poser
-    const seg = nearestPassage(segs, e.latlng);
-    const at = insertionIndex(cv.points, seg, segs[seg]?.coords || [], e.latlng);
-    cv.points.splice(at, 0, { id: newPointId(), seg, lat: e.latlng.lat, lng: e.latlng.lng });
-    pointsChanged([seg]);
+    if (!segs || !segs.length) return false;
+    const to = seg ?? nearestPassage(segs, { lat, lng });
+    const at = insertionIndex(cv.points, to, segs[to]?.coords || [], { lat, lng });
+    cv.points.splice(at, 0, { id: newPointId(), seg: to, lat, lng });
+    pointsChanged([to]);
+    return true;
+}
+
+/**
+ * Les passages du circuit pour un point à poser en `latlng`.
+ * @returns {{passages: Object[][], preferred: number, nearest: number}} passages :
+ *   [lieu de départ, lieu d'arrivée] ; nearest : -1 tant que rien n'est calculé
+ */
+export function passageChoices(latlng) {
+    const segs = selectedSegments();
+    const nearest = segs?.length ? nearestPassage(segs, latlng) : -1;
+    return {
+        passages: cv.features.slice(1).map((to, i) => [cv.features[i], to]),
+        preferred: cv.target ?? Math.max(nearest, 0),
+        nearest,
+    };
 }
 
 function removePoint(id) {
@@ -351,6 +382,7 @@ export function updateCompareSteps(features) {
     const lost = cv.points.length;
     next.points = carryPoints(prev, base, next).map(p => ({ id: newPointId(), ...p }));
     cv.features = features.slice();
+    cv.target = null; // les passages ne sont plus les mêmes
     cv.points = next.points;
     cv.base = { ids: base.ids, points: base.points, segments: base.segments, after: pointsKey() };
     // Pas de question en fermant si seule la liste a déplacé les points.
@@ -905,6 +937,7 @@ function teardown() {
     cv = null;
     state.routePanelOpen = false;
     state.routeAddPlace = false;
+    eventBus.emit('route-panel:toggled');
 }
 
 function onPanelClick(e) {
@@ -929,6 +962,14 @@ function onPanelClick(e) {
     // « Calque » ajoute un GPX guide ; afficher / masquer / retirer chaque calque
     // se fait dans le panneau Circuit, à droite (puces des calques).
     if (act === 'layer') { importReferenceGpx(() => window.dispatchEvent(new CustomEvent('reference-layers:changed'))); return; }
+    if (act === 'target') {
+        const seg = Number(target.dataset.seg);
+        cv.target = cv.target === seg ? null : seg;
+        if (cv.target !== null) cv.tool = 'point';
+        syncAddMode();
+        render();
+        return;
+    }
     if (act === 'clear-seg') { clearPassage(Number(target.dataset.seg)); return; }
     if (act === 'weight') {
         const w = Number(target.dataset.w);
@@ -1108,7 +1149,8 @@ function renderPoints() {
     };
     tool('add', cv.tool === 'point');
     tool('place', cv.tool === 'place');
-    p.querySelector('.pp-hint').textContent = HINTS[cv.tool] || HINTS.point;
+    p.querySelector('.pp-hint').textContent = cv.tool === 'point' && cv.target !== null
+        ? HINTS.target(cv.target) : HINTS[cv.tool] || HINTS.point;
     tool('ways', zoneVisible);
     // Numéros des points de chaque passage (ceux de la carte).
     const nums = pointNumbers();
@@ -1118,6 +1160,8 @@ function renderPoints() {
     const ci = calqueIndex();
     const calqueLabel = ci.count > 1 ? 'les calques' : `« ${esc(ci.name)} »`;
     const list = p.querySelector('.pp-list');
+    // Le rendu remplace les lignes : le focus clavier revient sur la même.
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.seg : null;
     list.innerHTML = cv.features.slice(1).map((_, seg) => {
         const ns = (bySeg[seg] || []).sort((a, b) => a - b);
         const c = ns.length;
@@ -1133,13 +1177,16 @@ function renderPoints() {
             const ratio = r == null ? '' : `<span class="pp-ratio${m.ratio.forced ? ' is-forced' : ''}" title="Longueur ÷ vol d'oiseau entre les deux lieux${m.ratio.forced ? ` : au-delà de ×${String(FORCED_RATIO).replace('.', ',')} avec un long détour, le passage est forcé` : ''}">×${r.toFixed(1).replace('.', ',')}</span>`;
             meta = `<span class="pp-meta">${km} km${ratio}</span>`;
         }
+        const on = cv.target === seg;
+        const pick = `<button class="pp-target" type="button" data-act="target" data-seg="${seg}" aria-pressed="${on}" aria-label="Poser les points entre les étapes ${seg + 1} et ${seg + 2}" title="${on ? 'Revenir au passage le plus proche' : 'Poser les points sur ce passage'}">${ends}${meta}</button>`;
         const follow = m && m.follow
             ? `<span class="pp-follow" title="Part du passage à moins de 30 m d'un calque affiché ; le reste est surligné sur la carte">Suit ${calqueLabel} à ${Math.round(m.follow.share * 100)} %</span>`
             : '';
         return c
-            ? `<li>${ends}${meta}<span class="pp-pts">${which}</span><button class="pp-x" type="button" data-act="clear-seg" data-seg="${seg}" aria-label="Retirer les points du passage ${seg + 1} → ${seg + 2}"><i data-lucide="x"></i></button>${follow}</li>`
-            : `<li>${ends}${meta}<span class="pp-pts is-none">aucun</span>${follow}</li>`;
+            ? `<li>${pick}<span class="pp-pts">${which}</span><button class="pp-x" type="button" data-act="clear-seg" data-seg="${seg}" aria-label="Retirer les points du passage ${seg + 1} → ${seg + 2}"><i data-lucide="x"></i></button>${follow}</li>`
+            : `<li>${pick}<span class="pp-pts is-none">aucun</span>${follow}</li>`;
     }).join('');
+    if (focused !== null) list.querySelector(`.pp-target[data-seg="${focused}"]`)?.focus();
     createIcons({ icons: appIcons, root: list });
 }
 
