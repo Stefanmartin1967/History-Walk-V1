@@ -372,6 +372,7 @@
     "poiIds": [
       "HW-01M616BSHP533V2TNGE35C8T9C",
       "HW-01M616BP9RKAEFXTR209REP4JS",
+      "HW-01MB0ARYXHFXZ52F1Z2ZGH5QAW",
       "HW-01M616BPAC6X4C7H27F2B6JK7D",
       "HW-01M616BNEE2DAJYSX8RJ30K3DA",
       "HW-01M616BRF487CWEH96AB9C8GBK",
@@ -379,9 +380,9 @@
       "HW-01MB08YXH5STRNPJGD655CCV0H",
       "HW-01M616BSHP533V2TNGE35C8T9C"
     ],
-    "trackHash": "170-1c3c9d25",
-    "stepsHash": "8-8e51ea81",
-    "ascend": 43,
+    "trackHash": "171-7c37d328",
+    "stepsHash": "9-f866eb38",
+    "ascend": 44,
     "routing": {
       "variant": "chemins",
       "force": 2,
