@@ -359,5 +359,33 @@
         ]
       }
     }
+  },
+  {
+    "id": "HW-01MB084TSY3EFVSRX28DGTCRNX",
+    "name": "Boucle autour de Centre Evangélique Vie Nouvelle",
+    "file": "charleroi/Boucle autour de Centre Evangélique Vie Nouvelle.gpx",
+    "description": "",
+    "distance": "5.4 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Ransart",
+    "poiIds": [
+      "HW-01M616BSHP533V2TNGE35C8T9C",
+      "HW-01M616BP9RKAEFXTR209REP4JS",
+      "HW-01M616BPAC6X4C7H27F2B6JK7D",
+      "HW-01M616BNEE2DAJYSX8RJ30K3DA",
+      "HW-01M616BRF487CWEH96AB9C8GBK",
+      "HW-01M616BNQMWHEM3G118NVCCA24",
+      "HW-01M616BSHP533V2TNGE35C8T9C"
+    ],
+    "trackHash": "156-04f7dd19",
+    "stepsHash": "7-b18cf9ff",
+    "ascend": 41,
+    "routing": {
+      "variant": "chemins",
+      "force": 3,
+      "avoid": true,
+      "weight": 100
+    }
   }
 ]
