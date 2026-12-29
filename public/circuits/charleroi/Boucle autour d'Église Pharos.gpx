@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.690" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Pharos</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,39 +8,62 @@
     </metadata>
     <wpt lat="50.4499934" lon="4.4816616">
       <name>Église Pharos</name>
-      <desc></desc>
+      <desc>Église évangélique de la rue Paul Pastur, à Ransart.
+Selon son site, elle fait partie des Assemblées de Dieu Francophones de Belgique. Issue d&apos;un mouvement de Pentecôte né à Dampremy, la communauté de Ransart s&apos;est d&apos;abord réunie au cinéma « L&apos;Eden », puis dans une maison de la rue du Vigneron ; elle est devenue une église autonome en 1950.
+Toujours selon son site, un deuxième temple a été inauguré le 1er mai 1956, et le troisième, l&apos;actuel, le 19 janvier 2025. Nommée Centre Évangélique Vie Nouvelle de Ransart, l&apos;église a pris le nom de Pharos le 29 octobre 2017.
+Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
     </wpt>
     <wpt lat="50.4469067" lon="4.4837264">
       <name>Église Saint-Pierre (Ransart)</name>
-      <desc></desc>
+      <desc>Église du quartier de Ransart-Bois, à Ransart.
+L&apos;inventaire du patrimoine de Wallonie la décrit comme un édifice néo-gothique construit principalement en brique et terminé en 1888 par E. Tirou. Sa façade à trois entrées est surmontée d&apos;une tour carrée de trois niveaux, avec une balustrade en pierre, quatre pinacles et une haute flèche d&apos;ardoises. La nef et les collatéraux comptent six travées.
+Selon Wikipédia, l&apos;architecte Émile Tirou a aussi dessiné l&apos;ancien hôtel de ville de Ransart, dont il a remis les plans en 1884.</desc>
     </wpt>
     <wpt lat="50.45144" lon="4.489463">
       <name>Coron d&apos;Appaumée</name>
-      <desc></desc>
+      <desc>Coron de l&apos;ancien charbonnage d&apos;Appaumée, rue Appaumée, à Ransart.
+L&apos;inventaire du patrimoine de Wallonie décrit dix-huit maisons accolées, alignées perpendiculairement à la rue, chacune avec un jardin à l&apos;avant et une cour à l&apos;arrière. Les façades, sous pignon, sont en brique cimentée, colorée à l&apos;origine ; la plupart gardent leurs rives de bois festonnées, peintes de couleurs vives.
+Selon Wikipédia, le charbonnage a fermé en octobre 1959 et les maisons ont été vendues à des particuliers. Le coron, seul vestige significatif de cette activité, est classé comme ensemble architectural depuis le 22 mars 1994.
+Les datations varient selon les sources : fin du 19ᵉ ou début du 20ᵉ siècle pour l&apos;inventaire, années 1920 pour Wikipédia, qui l&apos;attribue à la Société des Houillères unies du Bassin de Charleroi.</desc>
     </wpt>
     <wpt lat="50.4519576" lon="4.4888324">
       <name>Foyer Emmanuel</name>
-      <desc></desc>
+      <desc>Église évangélique de la rue Appaumée, à Ransart.
+Selon la Banque-Carrefour des Entreprises, l&apos;association Foyer Emmanuel - Communauté chrétienne Ransart-Charleroi existe depuis le 20 octobre 1947 et a son siège au n° 58.
+L&apos;inventaire du patrimoine de Wallonie décrit à ce numéro une imposante bâtisse de la fin du 19ᵉ siècle, l&apos;ancienne maison du directeur du charbonnage d&apos;Appaumée : trois niveaux de baies, en arc surbaissé au rez-de-chaussée et en plein cintre à l&apos;étage, sous un toit de tuiles débordant. Le coron du charbonnage lui fait face.</desc>
     </wpt>
     <wpt lat="50.45255" lon="4.4899143">
       <name>Monument aux morts (Ransart)</name>
-      <desc></desc>
+      <desc>Monument aux morts de Ransart, rue Appaumée, à droite de la maison communale annexe.
+Selon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, il réunit deux stèles de la guerre 1914-1918 et un monument élevé après la guerre 1940-1945. Tous se trouvaient à l&apos;ancien hôtel de ville, sur l&apos;actuelle place Louis Delhaize ; ils ont été déplacés ici en 1985, avec les services communaux.
+Selon la même brochure, les stèles en pierre blanche, inaugurées en 1921, sont l&apos;œuvre du sculpteur Désiré Weygers. À gauche, une mère entretient auprès de ses enfants le souvenir du héros disparu ; à droite, une femme assise sur une mappemonde tient un livre et un flambeau, symbole d&apos;une humanité de paix.
+Toujours selon la brochure, le monument en pierre bleue, conçu par Georges Boulmant et Zéphyr Busine, a été inauguré le 11 novembre 1948. Son relief en creux montre l&apos;archange Michel terrassant le dragon, au-dessous d&apos;un personnage abandonné dans la mort.</desc>
     </wpt>
     <wpt lat="50.4575847" lon="4.4911816">
       <name>Chapelle des Raspes</name>
-      <desc></desc>
+      <desc>Chapelle de la rue Jean Volders, dans le quartier des Raspes, à Ransart.
+OpenStreetMap la rattache à la paroisse Saint-Martin. Selon un article de La Dernière Heure du 31 octobre 2002, l&apos;église de Ransart, située dans le prolongement de la piste de l&apos;aéroport, venait d&apos;être rasée ; sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.
+Selon Wikipédia, cette église, dédiée à saint Martin, se trouvait dans le hameau de Fonteny.</desc>
     </wpt>
     <wpt lat="50.4596949" lon="4.4813973">
       <name>Stèle de la libération des camps (Ransart)</name>
-      <desc></desc>
+      <desc>Stèle au coin de la rue Albert Ier et de la rue d&apos;Heppignies, à Ransart.
+Selon le site Bel-Memorial, elle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive, et l&apos;inscription « 8-6-1975, arbre du 30ème anniversaire de la libération des camps ». La pierre vient d&apos;Écaussinnes.
+Une brochure de la Ville de Charleroi, à propos d&apos;un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.</desc>
     </wpt>
     <wpt lat="50.450839" lon="4.476767">
       <name>Monument à Louis Jasmes</name>
-      <desc></desc>
+      <desc>Monument à Louis Jasmes, à l&apos;école communale du Tailleny, rue Paul Pastur, à Ransart.
+Selon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, Louis Jasmes était conseiller communal et l&apos;une des chevilles ouvrières des Mutualités socialistes de Charleroi. Démis de ses fonctions de comptable en 1942 pour avoir refusé de collaborer avec l&apos;occupant, il s&apos;engage dans la Résistance et aide les réfractaires. Il est abattu à 51 ans, le 18 août 1944, au Bois du Rognac, à Courcelles, avec les autres otages d&apos;un groupe de 18, en représailles de l&apos;assassinat du bourgmestre rexiste Oswald Englebin.
+La même brochure date le monument de novembre 1945 : l&apos;ensemble de pierre est l&apos;œuvre de l&apos;entreprise Th. Clamot, le médaillon de bronze celle du sculpteur Alphonse Darville.
+Selon le site Bel-Memorial, il porte l&apos;inscription « Louis Jasmes, 1893-1944, conseiller communal, martyr de la barbarie ennemie ».</desc>
     </wpt>
     <wpt lat="50.4499934" lon="4.4816616">
       <name>Église Pharos</name>
-      <desc></desc>
+      <desc>Église évangélique de la rue Paul Pastur, à Ransart.
+Selon son site, elle fait partie des Assemblées de Dieu Francophones de Belgique. Issue d&apos;un mouvement de Pentecôte né à Dampremy, la communauté de Ransart s&apos;est d&apos;abord réunie au cinéma « L&apos;Eden », puis dans une maison de la rue du Vigneron ; elle est devenue une église autonome en 1950.
+Toujours selon son site, un deuxième temple a été inauguré le 1er mai 1956, et le troisième, l&apos;actuel, le 19 janvier 2025. Nommée Centre Évangélique Vie Nouvelle de Ransart, l&apos;église a pris le nom de Pharos le 29 octobre 2017.
+Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
     </wpt><trk><name>Boucle autour d&apos;Église Pharos</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.449888" lon="4.481368"/>
       <trkpt lat="50.448894" lon="4.482239"/>
       <trkpt lat="50.448665" lon="4.482525"/>
