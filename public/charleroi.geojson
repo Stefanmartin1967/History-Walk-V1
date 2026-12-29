@@ -3674,7 +3674,7 @@
         "Sous-type": "À porte",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue Jean Volders, dans le quartier des Raspes, à Ransart.\nOpenStreetMap la rattache à la paroisse Saint-Martin. Selon un article de La Dernière Heure du 31 octobre 2002, l'église de Ransart, située dans le prolongement de la piste de l'aéroport, venait d'être rasée ; sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.\nSelon Wikipédia, cette église, dédiée à saint Martin, se trouvait dans le hameau de Fonteny.",
+        "description": "Chapelle du quartier des Raspes, au n° 21 de la rue Jean Volders, à Ransart. Elle sert aujourd'hui de lieu de culte à la paroisse Saint-Martin.\nCette paroisse avait auparavant son église ailleurs à Ransart, dans le hameau de Fonteny selon Wikipédia, près de l'aéroport de Charleroi. Un article de La Dernière Heure du 31 octobre 2002 rapporte que l'église venait d'être rasée, car elle était dans le prolongement de la piste. Sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.\nSelon le site Egliseinfo, la paroisse occupe la chapelle depuis que son église a été démolie.\nUne petite chapelle en brique se dresse à côté, au bord de la rue.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "La Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)",
@@ -3685,7 +3685,10 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Ransart"
+        "Zone": "Ransart",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BRF487CWEH96AB9C8GBK_1798570020575.jpg"
+        ]
       }
     },
     {
