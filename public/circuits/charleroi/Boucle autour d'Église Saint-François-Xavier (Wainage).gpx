@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.689" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Saint-François-Xavier (Wainage)</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,31 +8,50 @@
     </metadata>
     <wpt lat="50.4396538" lon="4.5315871">
       <name>Église Saint-François-Xavier (Wainage)</name>
-      <desc></desc>
+      <desc>Église paroissiale du Wainage, quartier de Farciennes, rue des Écoles.
+Selon la fabrique d&apos;église, l&apos;église et sa cloche ont été consacrées le 19 décembre 1915 par le chanoine Lalieu, doyen de Charleroi, et la première messe y a été célébrée le 25 décembre. L&apos;article Wikipédia consacré à Farciennes la dit de style néo-gothique, construite en 1916 d&apos;après les plans des architectes J. et H. Dal.
+Selon l&apos;unité pastorale, une grotte Notre-Dame de Lourdes a été élevée en 1937 au Wainage, sur la prairie qui longe le mur de la cure, et bénie le 1ᵉʳ mai 1938 ; la procession de bénédiction est partie de l&apos;église.
+Contre l&apos;église, un monument aux morts porte les noms des héros et des victimes civiles des deux guerres mondiales.</desc>
     </wpt>
     <wpt lat="50.4382581" lon="4.5382045">
       <name>Trémie (Terril des Aulniats)</name>
-      <desc></desc>
+      <desc>Ancienne trémie en béton, au pied du terril des Aulniats, à Farciennes.
+Selon le site Destination Terrils, elle fait partie des vestiges de l&apos;exploitation minière qui subsistent au pied du terril, avec une citerne, un déversoir et une tuyauterie de bassin à schlamm.</desc>
     </wpt>
     <wpt lat="50.434394" lon="4.5383266">
       <name>Tour du Roton</name>
-      <desc></desc>
+      <desc>Tour d&apos;extraction en béton de l&apos;ancien charbonnage du Roton, à Farciennes.
+Selon la commune de Farciennes, elle a été construite en 1959, lors de la modernisation du site, pour traiter 3 000 tonnes de charbon par jour ; elle culmine à 56 mètres. Le charbonnage, dont la concession remontait à 1801, a fermé le 30 septembre 1984 : c&apos;était la dernière mine en activité en Wallonie.
+Toujours selon la commune, un club de spéléologie s&apos;y entraîne depuis 2013, et ses quatre faces sont éclairées la nuit depuis septembre 2024.
+Un article de La DH de septembre 2026 annonce sa transformation : l&apos;enveloppe extérieure doit être reconstruite, avec un chantier prévu à partir du début de 2027 au plus tard et jusqu&apos;en 2028.
+Sur place, un wagonnet est exposé sur la pelouse, près de la tour.</desc>
     </wpt>
     <wpt lat="50.430305" lon="4.5390165">
       <name>Moulin du Louat</name>
-      <desc></desc>
+      <desc>Ancien moulin à vent du Louat, à Farciennes, au milieu du Quartier du Moulin, qui lui doit son nom.
+Selon la base de données des moulins belges Molenecho&apos;s, ce moulin à grain en maçonnerie a été bâti en 1818, ou en 1828 selon une autre notice de la même page. Une vue de 1884 semble indiquer qu&apos;il avait déjà perdu son troisième étage. Il n&apos;en reste qu&apos;une tour raccourcie, sans ailes ni mécanisme.
+L&apos;article Wikipédia consacré à Farciennes précise que son exploitation est attestée à partir de 1828, qu&apos;il a été transformé en habitation après sa vente en 1890, puis acquis par la commune en 1962.
+Sur place, la porte est murée.</desc>
     </wpt>
     <wpt lat="50.4303484" lon="4.5240162">
       <name>Chapelle Notre-Dame de Fátima (Pironchamps)</name>
-      <desc></desc>
+      <desc>Chapelle dédiée à Notre-Dame de Fátima, rue du Bois, à Pironchamps (Farciennes).
+Selon l&apos;article Wikipédia qui lui est consacré, le curé de Pironchamps l&apos;a fait construire en 1947, à l&apos;occasion du passage en Belgique de la « Vierge pèlerine », une réplique de la statue de Fátima ; elle fut le premier lieu de culte dédié à Notre-Dame de Fátima en Belgique.
+Le même article décrit un bâtiment rectangulaire de dimension modeste, au pignon surmonté d&apos;une statue de la Vierge, et, autour du domaine, un chemin de croix dont les stations, en azulejos (carreaux de faïence portugais), sont un don du sanctuaire de Fátima.
+L&apos;unité pastorale Notre-Dame de Fatima, qui réunit les paroisses de Châtelineau et de Farciennes, y organise des célébrations.</desc>
     </wpt>
     <wpt lat="50.436642" lon="4.527949">
       <name>Mosquée Assakina</name>
-      <desc></desc>
+      <desc>Mosquée du Wainage, quartier de Farciennes, rue du Wainage.
+Selon un article de La DH d&apos;octobre 2011, elle est considérée comme l&apos;une des plus anciennes de Belgique, sinon la première : elle a ouvert au début des années 1960 dans les bâtiments d&apos;une ancienne maternité et accueillait les mineurs musulmans du charbonnage du Roton et leurs familles. Des mineurs turcs, marocains et algériens, notamment, ont travaillé au Roton après la guerre et jusqu&apos;à sa fermeture, en 1984.
+Le même article rapporte que le permis d&apos;un nouveau centre, prévu rue du Wainage, a été annulé par le Conseil d&apos;État pour des questions de procédure.</desc>
     </wpt>
     <wpt lat="50.4396538" lon="4.5315871">
       <name>Église Saint-François-Xavier (Wainage)</name>
-      <desc></desc>
+      <desc>Église paroissiale du Wainage, quartier de Farciennes, rue des Écoles.
+Selon la fabrique d&apos;église, l&apos;église et sa cloche ont été consacrées le 19 décembre 1915 par le chanoine Lalieu, doyen de Charleroi, et la première messe y a été célébrée le 25 décembre. L&apos;article Wikipédia consacré à Farciennes la dit de style néo-gothique, construite en 1916 d&apos;après les plans des architectes J. et H. Dal.
+Selon l&apos;unité pastorale, une grotte Notre-Dame de Lourdes a été élevée en 1937 au Wainage, sur la prairie qui longe le mur de la cure, et bénie le 1ᵉʳ mai 1938 ; la procession de bénédiction est partie de l&apos;église.
+Contre l&apos;église, un monument aux morts porte les noms des héros et des victimes civiles des deux guerres mondiales.</desc>
     </wpt><trk><name>Boucle autour d&apos;Église Saint-François-Xavier (Wainage)</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.439822" lon="4.531591"/>
       <trkpt lat="50.43982" lon="4.531871"/>
       <trkpt lat="50.440086" lon="4.531787"/>
