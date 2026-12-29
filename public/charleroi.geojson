@@ -1397,11 +1397,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Stèle de la libération des camps (Ransart)",
         "Catégorie": "Monument",
         "osm_ref": "node/12909273898",
-        "candidate": true,
         "HW_ID": "HW-01M616BNQMWHEM3G118NVCCA24",
+        "Sous-type": "Mémorial",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Stèle au coin de la rue Albert Ier et de la rue d'Heppignies, à Ransart.\nSelon le site Bel-Memorial, elle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive, et l'inscription « 8-6-1975, arbre du 30ème anniversaire de la libération des camps ». La pierre vient d'Écaussinnes.\nUne brochure de la Ville de Charleroi, à propos d'un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Bel-Memorial, « Stèle du 30ème anniversaire de la libération des camps » | https://bel-memorial.org/cities/hainaut/ransart/ransart_stele_30_ans_libe_camps.htm\nVille de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 12 | https://www.charleroi.be/assets/publications/Monuments-web.pdf",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Ransart"
       }
     },
@@ -4392,11 +4405,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Centre Evangélique Vie Nouvelle",
+        "Nom du site FR": "Église Pharos",
         "Catégorie": "Église",
         "osm_ref": "way/1239398805",
-        "candidate": true,
         "HW_ID": "HW-01M616BSHP533V2TNGE35C8T9C",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Église évangélique de la rue Paul Pastur, à Ransart.\nSelon son site, elle fait partie des Assemblées de Dieu Francophones de Belgique. Issue d'un mouvement de Pentecôte né à Dampremy, la communauté de Ransart s'est d'abord réunie au cinéma « L'Eden », puis dans une maison de la rue du Vigneron ; elle est devenue une église autonome en 1950.\nToujours selon son site, un deuxième temple a été inauguré le 1er mai 1956, et le troisième, l'actuel, le 19 janvier 2025. Nommée Centre Évangélique Vie Nouvelle de Ransart, l'église a pris le nom de Pharos le 29 octobre 2017.\nAppelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Église Pharos, « Notre histoire » | https://www.eglisepharos.com/notre-histoire",
+        "maps_ref": "https://maps.app.goo.gl/H3eFUg6C7JKjBj4W6",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Ransart"
       }
     },
