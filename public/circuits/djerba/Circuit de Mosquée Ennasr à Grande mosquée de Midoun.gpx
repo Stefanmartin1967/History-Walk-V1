@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.616" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ennasr à Grande mosquée de Midoun</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,27 +8,43 @@
     </metadata>
     <wpt lat="33.816849" lon="11.016661">
       <name>Mosquée Ennasr</name>
-      <desc></desc>
+      <desc>Mosquée de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 313 sous le nom de Yati dit Nasser (quartier de Hadada) : mosquée malékite rénovée, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la nomme « Sidi Yati / Nasser », la donne en activité et la dit ancienne ou récente.
+Sur place, une plaque porte l&apos;inscription « جامع النصر » (mosquée Ennasr) et, en dessous, « سيدي ياتي » (Sidi Yati). Une inscription peinte sur un mur porte « كتاب جامع ياتي » (kouttab de la mosquée Yati).</desc>
     </wpt>
     <wpt lat="33.81675" lon="11.003139">
       <name>Mosquée Mgarsa</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Mguersa, à Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 322 sous le nom de Mguersa : mosquée malékite d&apos;origine nokkarite, à laquelle une nouvelle mosquée a été accolée, de datation « ancienne ».
+Sur place, une plaque porte le nom « جامع المڨارسة » et date sa fondation du 1er dhou al-qi&apos;da 1050 de l&apos;hégire, soit février 1641.</desc>
     </wpt>
     <wpt lat="33.822139" lon="10.99425">
       <name>Mosquée Sidi Soufien</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Mguersa, à Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 323 sous le nom de Sidi Soufien : mosquée malékite d&apos;origine nokkarite, à laquelle une nouvelle mosquée a été accolée, de datation « ancienne ».
+Appelée Mosque Sidi Sofiane sur OSM.</desc>
     </wpt>
     <wpt lat="33.810779" lon="10.990991">
       <name>Mosquée Errahmen (Midoun)</name>
-      <desc></desc>
+      <desc>Mosquée du centre de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 296 sous le nom de Mosquée Errahmen (« Clément ») : mosquée malékite rénovée, de datation « ancienne ».
+Sur place, une plaque porte le nom « جامع الرحمان ».
+À ne pas confondre avec la mosquée Errahmen de Guechaine, à 8 kilomètres.</desc>
     </wpt>
     <wpt lat="33.8106" lon="10.99173">
       <name>Huilerie Traditionnelle Souterraine Fessili</name>
-      <desc></desc>
+      <desc>Huilerie traditionnelle souterraine, à Midoun.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Selon Kapitalis (mars 2024), elle appartient à la municipalité de Midoun à la suite d&apos;un don de la famille Fessili, et son exploitation a été confiée à Djerba Management Organisation, qui y a inauguré le 1er mars 2024 un circuit culturel et culinaire consacré à l&apos;huile d&apos;olive. La visite peut s&apos;accompagner d&apos;ateliers : cuisine du terroir, fabrication de savon à l&apos;huile d&apos;olive, dégustation d&apos;huiles.
+Sur place, un panneau de Djerba Destination présente la visite comme une expérience culturelle pour découvrir les méthodes ancestrales des Djerbiens pour obtenir l&apos;huile d&apos;olive.
+OpenStreetMap y indique un musée, ouvert du mardi au dimanche de 9 h à 17 h (de 10 h à 16 h pendant le ramadan).</desc>
     </wpt>
     <wpt lat="33.80639" lon="10.99135">
       <name>Grande mosquée de Midoun</name>
-      <desc></desc>
+      <desc>Mosquée du centre de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 294 sous le nom de La grande mosquée : mosquée malékite d&apos;origine nokkarite ibadite, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba l&apos;appelle Grande mosquée ou Mosquée centrale, et la dit active.
+Appelée Mosquée Midoun sur OSM.
+Sur place, un panneau à l&apos;entrée, en quatre langues, en interdit l&apos;accès aux non-musulmans.</desc>
     </wpt><trk><name>Circuit de Mosquée Ennasr à Grande mosquée de Midoun</name><desc><![CDATA[Les courageux peuvent aller de leur hôtel vers le point de départ  à pied
 
 Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.762885" lon="10.968738"/>
