@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mausolée Cité Ziatine à Mosquée Fadhloun</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,47 +8,67 @@
     </metadata>
     <wpt lat="33.8153944" lon="10.9825064">
       <name>Mausolée Cité Ziatine</name>
-      <desc></desc>
+      <desc>Tombeau de Midoun, en bordure de l&apos;avenue de la Liberté.
+OpenStreetMap y indique un tombeau, sans nom.</desc>
     </wpt>
     <wpt lat="33.815585" lon="10.976983">
       <name>Mosquée Ouled Helal (Nouvelle)</name>
-      <desc></desc>
+      <desc>Mosquée récente de Midoun, rue Khazroun, voisine de la mosquée Ouled Helal (Ancienne).
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 284 sous le nom d&apos;Ouled Helal, à Khazroun, avec l&apos;ancienne : mosquée ibadite ancienne, abandonnée au profit d&apos;une nouvelle mosquée attenante, elle-même récente.</desc>
     </wpt>
     <wpt lat="33.815395" lon="10.976534">
       <name>Mosquée Ouled Helal (Ancienne)</name>
-      <desc></desc>
+      <desc>Mosquée de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 284 sous le nom d&apos;Ouled Helal, à Khazroun : mosquée ibadite ancienne, abandonnée au profit d&apos;une nouvelle mosquée attenante.</desc>
     </wpt>
     <wpt lat="33.814972" lon="10.96475">
       <name>Mosquée Mrabet Messaoud</name>
-      <desc></desc>
+      <desc>Mosquée du village de Khazroun, à Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 283 sous le nom de Mrabet Messaoued : mosquée malékite à origine nokkarite ibadite, de datation « ancienne ».
+Appelée Mosquée Khazroun sur OSM.
+Sur place, deux paroles du Prophète sont peintes sur les murs ; l&apos;une invite à ne pas s&apos;envier ni se haïr, et à être des frères.</desc>
     </wpt>
     <wpt lat="33.81490529972222" lon="10.964457899722222">
       <name>Huilerie traditionnelle (Khazroun)</name>
-      <desc></desc>
+      <desc>Huilerie de Khazroun, à Midoun, à côté de la mosquée Mrabet Messaoud.
+OpenStreetMap y indique une huilerie d&apos;olive historique.</desc>
     </wpt>
     <wpt lat="33.815109099999994" lon="10.964283099722222">
       <name>Qubba Fguira Massouda</name>
-      <desc></desc>
+      <desc>Mausolée de Khazroun, à Midoun, dans le cimetière voisin de la mosquée Mrabet Messaoud.
+OpenStreetMap y indique un mausolée, sans nom.
+Le nom de cette fiche reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.8176394" lon="10.9545388">
       <name>Mausolée Fadhloun</name>
-      <desc></desc>
+      <desc>Mausolée de Midoun.
+OpenStreetMap y indique un mausolée, sans nom, d&apos;accès privé.</desc>
     </wpt>
     <wpt lat="33.820722" lon="10.953778">
       <name>Mosquée El Jadid (Sedghaiane)</name>
-      <desc></desc>
+      <desc>Mosquée de Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 146 sous le nom de Mosquée Jadid : mosquée ibadite wahbite, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la reprend sous le nom d&apos;Ejdid, également wahbite et ancienne.
+Sur place, la mosquée est blanche, avec un minaret carré et des portes vertes.</desc>
     </wpt>
     <wpt lat="33.820257" lon="10.945768">
       <name>Mosquée El Gayed</name>
-      <desc></desc>
+      <desc>Mosquée du village d&apos;El Gayed, à Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 140 sous le nom de Gaied : mosquée-médersa malékite, datée de 1205 de l&apos;hégire et de 1785.
+Le site du palais Ben Ayed indique que le caïd et général Hmida Ben Kassem Ben Ayed l&apos;édifie en 1785 comme école (médersa), avec neuf grandes chambres qui accueillaient des élèves venus de l&apos;extérieur de l&apos;île ; le cheikh Kassem Ben Ahmed Al Methni, d&apos;Ajim, formé à Al-Azhar, puis le cheikh Ahmed Ben Romdhane El Ghoul, imam de la mosquée des Gebliyin à Guellala, y enseignent jusqu&apos;en 1814.
+Sur place, une plaque porte le nom « جامع القايد », attribue la construction au caïd Hmida Ben Kassem Ben Ayed et donne aussi ces deux dates ; elles ne concordent pas, 1205 de l&apos;hégire correspondant à 1790-1791.</desc>
     </wpt>
     <wpt lat="33.824055" lon="10.945969">
       <name>Qubba Dajwi</name>
-      <desc></desc>
+      <desc>Petit mausolée à coupole (qubba) de Sedghaiane.
+Selon Martine Gendron, spécialiste des mosquées de Djerba, il s&apos;appelle « Qubba Dajwi ». OpenStreetMap le classe parmi les tombeaux et le nomme « Eddjoui » (« الدجوي »).
+Sur place, c&apos;est un petit bâtiment à coupole dont l&apos;entrée est sans porte, bordé d&apos;un muret de pierres.</desc>
     </wpt>
     <wpt lat="33.824759" lon="10.959326">
       <name>Mosquée Fadhloun</name>
-      <desc></desc>
+      <desc>Mosquée de Khazroun, non loin du site de Henchir Bourgou.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 285 : mosquée et médersa ibadite nokkarite devenue malékite, de datation « ancienne », récemment restaurée.
+Selon l&apos;Agence de mise en valeur du patrimoine et de promotion culturelle (AMVPPC), elle daterait probablement du 8ᵉ siècle de l&apos;hégire, soit le 14ᵉ siècle, par comparaison avec des mosquées semblables. La salle de prière s&apos;élève au milieu d&apos;une cour close ; autour se trouvent des dépendances (école coranique, salle des ablutions, moulin à grains et boulangerie, ces trois derniers du 19ᵉ siècle) et deux citernes, qui fournissaient aussi l&apos;eau aux maisons voisines. Ses aspects défensifs la rattachent à une chaîne de mosquées proches de la côte, qui formaient une deuxième ligne de défense derrière les postes de surveillance du littoral.</desc>
     </wpt><trk><name>Circuit de Mausolée Cité Ziatine à Mosquée Fadhloun</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.815314" lon="10.982496"/>
       <trkpt lat="33.815325" lon="10.982372"/>
       <trkpt lat="33.815356" lon="10.982197"/>
