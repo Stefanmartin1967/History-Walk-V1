@@ -6,6 +6,8 @@
 
 ---
 
+- UN CIRCUIT PAS ENCORE PUBLIÉ (v3.7.694). En admin, un circuit tracé mais jamais publié n'invite plus à passer par « Sauvegarder » : la phrase dit qu'il est sur cet appareil seulement, et de le publier pour le rendre public. Rien ne change pour les visiteurs.
+
 - UNE SEULE DESCRIPTION PAR LIEU (v3.7.693). Idée de Stefan (26/12/2026) : la description publiée de la fiche part maintenant dans le GPX des circuits, pour Wikiloc et les autres applications de marche. « Info GPX » (« Description courte » dans l'éditeur), un second texte à tenir à jour, disparaît de l'éditeur, de la fiche et du menu ⋮. « Catégorie Commons », inutilisée, disparaît aussi, avec « Photos Commons » du menu ⋮. Une description en brouillon ne part jamais dans un GPX publié. Le Centre de contrôle signale les circuits dont le GPX est à republier.
 
 - LE BROUILLON SAUVEGARDÉ, LE CIRCUIT À ENREGISTRER (v3.7.692). Constaté par Stefan le 29/12/2026 : un lieu ajouté à un circuit n'était que dans le brouillon, l'étiquette disait « auto-sauvegardé » et le Centre de contrôle « Aucun changement ». En haut du circuit, l'étiquette dit maintenant « Brouillon sauvegardé · circuit à enregistrer », « Modification » (rien n'a changé) ou « Circuit enregistré ». Le Tableau de bord montre le circuit à enregistrer, et un clic l'ouvre.
