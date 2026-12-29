@@ -1937,10 +1937,10 @@
         "HW_ID": "HW-01M616BPAC6X4C7H27F2B6JK7D",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Église évangélique de la rue Appaumée, à Ransart.\nSelon la Banque-Carrefour des Entreprises, l'association Foyer Emmanuel - Communauté chrétienne Ransart-Charleroi existe depuis le 20 octobre 1947 et a son siège au n° 58.\nL'inventaire du patrimoine de Wallonie décrit à ce numéro une imposante bâtisse de la fin du 19ᵉ siècle, l'ancienne maison du directeur du charbonnage d'Appaumée : trois niveaux de baies, en arc surbaissé au rez-de-chaussée et en plein cintre à l'étage, sous un toit de tuiles débordant. Le coron du charbonnage lui fait face.",
+        "description": "Église évangélique de la rue Appaumée, à Ransart. L'enseigne « Église évangélique Foyer Emmanuel » se trouve sur un bâtiment en brique, à gauche d'une grande maison qui porte le n° 58. Sur la porte vitrée entre les deux, un culte est annoncé le dimanche à 10 h.\nSelon la Banque-Carrefour des Entreprises, l'association Foyer Emmanuel - Communauté chrétienne Ransart-Charleroi existe depuis le 20 octobre 1947 et a son siège au n° 58.\nL'inventaire du patrimoine de Wallonie décrit à ce numéro une imposante bâtisse de la fin du 19ᵉ siècle, l'ancienne maison du directeur du charbonnage d'Appaumée : trois niveaux de baies, en arc surbaissé au rez-de-chaussée et en plein cintre à l'étage, sous un toit de tuiles débordant. Le coron du charbonnage lui fait face.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Banque-Carrefour des Entreprises, « Foyer Emmanuel - Communauté chrétienne Ransart-Charleroi », n° 0408.932.796 | https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=408932796\nInventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 172 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/172.pdf",
+        "Source": "Banque-Carrefour des Entreprises, « Foyer Emmanuel - Communauté chrétienne Ransart-Charleroi », n° 0408.932.796 | https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=408932796\nInventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 172 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/172.pdf\nObservation sur place, le 29 décembre 2026",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -1949,7 +1949,11 @@
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "Zone": "Ransart",
-        "Sous-type": "Protestante"
+        "Sous-type": "Protestante",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BPAC6X4C7H27F2B6JK7D_1798571412796.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BPAC6X4C7H27F2B6JK7D_1798571414873.jpg"
+        ]
       }
     },
     {
@@ -3674,7 +3678,7 @@
         "Sous-type": "À porte",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle du quartier des Raspes, au n° 21 de la rue Jean Volders, à Ransart. Elle sert aujourd'hui de lieu de culte à la paroisse Saint-Martin.\nCette paroisse avait auparavant son église ailleurs à Ransart, dans le hameau de Fonteny selon Wikipédia, près de l'aéroport de Charleroi. Un article de La Dernière Heure du 31 octobre 2002 rapporte que l'église venait d'être rasée, car elle était dans le prolongement de la piste. Sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.\nSelon le site Egliseinfo, la paroisse occupe la chapelle depuis que son église a été démolie.\nUne petite chapelle en brique se dresse à côté, au bord de la rue.",
+        "description": "Egliseinfo, « Saint-Martin (Chapelle des Raspes) à Ransart » | https://www.egliseinfo.be/lieu/60/ransart/saint-martin\nLa Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)\nObservation sur place, le 29 décembre 2026",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "La Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)",
