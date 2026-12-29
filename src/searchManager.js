@@ -1,9 +1,7 @@
 // searchManager.js
-import L from 'leaflet';
 import { DOM } from './ui-dom.js';
 import { openDetailsPanel } from './ui-details.js';
-import { askNearbyBeforeCreate } from './place-twins-ui.js';
-import { state, setGhostMarker } from './state.js';
+import { state } from './state.js';
 import { getFilteredFeatures, getPatrimonialName, getPoiId } from './data.js';
 import { map, focusPlace } from './map.js';
 import { MAX_PLACES, highlightQuery, searchPlaces, searchZones } from './place-search.js';
@@ -15,8 +13,9 @@ import { canAddPlace, isPickingPlaces } from './cluster-fan.js';
 import { formatDistance } from './walk-progress.js';
 import { getIconForFeature } from './poi-icons.js';
 import { typedPosition } from './coords-paste.js';
+import { showPositionPin } from './position-pin.js';
 import { showToast } from './toast.js';
-import { calculateDistance, escapeXml, getDerivedZone, getPoiProp, openCoordsOnMap } from './utils.js';
+import { calculateDistance, escapeXml, getDerivedZone, getPoiProp } from './utils.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 
 // Au-delà, à vol d'oiseau de l'étape la plus proche, le détour se compte en
@@ -228,159 +227,16 @@ export function setupSmartSearch() {
         if (DOM.searchInput.value.trim() && DOM.searchResults.classList.contains('is-hidden')) setupSearch();
     });
 
-    // Écouteur pour la recherche GPS intelligente (Touche Entrée)
-    // Permet de coller des coordonnées comme "33.8787, 10.8413"
+    // Des coordonnées (« 33.8787, 10.8413 ») ou un code de Google Maps, puis
+    // Entrée : la carte y va, avec un repère (position-pin.js).
     DOM.searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            const query = DOM.searchInput.value.trim();
-            
-            const position = typedPosition(query, map?.getCenter());
-
-            if (position) {
-                const { lat, lng } = position;
-
-                if (map) {
-                    if (position.note) showToast(position.note, 'info');
-                    map.flyTo([lat, lng], 18, { duration: 1.5 });
-                    closeResults();
-                    DOM.searchInput.value = '';
-                    DOM.searchInput.blur(); // Masque le clavier sur mobile
-
-                    // --- GESTION MARQUEUR FANTÔME ---
-                    // 1. Suppression de l'ancien marqueur s'il existe
-                    if (state.ghostMarker) {
-                        state.ghostMarker.remove();
-                        setGhostMarker(null);
-                    }
-
-                    // 2. Création du nouveau marqueur
-                    const marker = L.marker([lat, lng], {
-                        draggable: true, // RENDU DÉPLAÇABLE
-                        title: "Déplacez-moi pour ajuster"
-                    }).addTo(map);
-                    setGhostMarker(marker);
-
-                    // 3. Contenu de la popup (Style harmonisé avec le clic droit)
-                    const popupContent = document.createElement('div');
-                    popupContent.className = 'ghost-popup';
-
-                    popupContent.innerHTML = `
-                        <div class="ghost-popup-title">Nouveau lieu ?</div>
-                        <div class="ghost-popup-links">
-                            <button type="button" class="ghost-popup-link" data-provider="gmaps">
-                                <i data-lucide="map-pin"></i><span>Maps</span>
-                            </button>
-                            <button type="button" class="ghost-popup-link" data-provider="osm">
-                                <i data-lucide="map"></i><span>OSM</span>
-                            </button>
-                        </div>
-                        <div class="ghost-popup-hint">Glissez pour ajuster</div>
-                        <button id="btn-create-poi-ghost" class="action-btn ghost-popup-btn">
-                            Valider cette position
-                        </button>
-                    `;
-                    // Boutons Maps/OSM : lisent la position COURANTE du marqueur
-                    // au clic — pas besoin de re-binder après drag.
-                    popupContent.querySelectorAll('.ghost-popup-link').forEach(btn => {
-                        btn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            const { lat: cLat, lng: cLng } = marker.getLatLng();
-                            openCoordsOnMap(cLat, cLng, btn.dataset.provider);
-                        });
-                    });
-
-                    // Bouton « Valider cette position » : lié DIRECTEMENT sur l'élément
-                    // popup (comme les liens Maps/OSM ci-dessus, et comme le flux clic-droit
-                    // de desktopMode), AVANT bindPopup/openPopup. L'ancien binding via
-                    // 'popupopen' était posé APRÈS le openPopup() initial → le handler
-                    // n'existait qu'à la RÉ-ouverture (donc après un drag) : c'était le bug
-                    // « je ne peux valider que si je déplace le marqueur ». La position est
-                    // lue au clic (toujours fraîche, post-drag éventuel).
-                    popupContent.querySelector('#btn-create-poi-ghost')?.addEventListener('click', async () => {
-                        const { lat: cLat, lng: cLng } = marker.getLatLng();
-                        if (state.ghostMarker) {
-                            state.ghostMarker.remove();
-                            setGhostMarker(null);
-                        }
-                        // Un lieu existe déjà tout près ? On demande avant de créer (écran 47).
-                        if (await askNearbyBeforeCreate(cLat, cLng) !== 'create') return;
-                        const { RichEditor } = await import('./richEditor.js');
-                        RichEditor.openForCreate(cLat, cLng);
-                    });
-
-                    // Convertit les <i data-lucide> en SVG avant binding (sinon
-                    // le scan global ne les attrape pas et la boîte de 12px
-                    // reste vide → décalage à gauche du texte).
-                    createIcons({ icons: appIcons, root: popupContent });
-
-                    // 4. Binding Popup
-                    marker.bindPopup(popupContent, { minWidth: 200, closeOnClick: false }).openPopup();
-
-                    let isDragging = false;
-
-                    // Gestion du Drag
-                    marker.on('dragstart', () => {
-                        isDragging = true;
-                        marker.closePopup();
-                    });
-
-                    marker.on('dragend', () => {
-                        isDragging = false;
-                        // Boutons Maps/OSM lisent marker.getLatLng() à la volée,
-                        // rien à rafraîchir ici. On rouvre juste la popup.
-                        setTimeout(() => {
-                            if (state.ghostMarker) state.ghostMarker.openPopup();
-                        }, 100);
-                    });
-
-                    // 6. Suppression uniquement si la popup est fermée explicitement (pas par un drag)
-                    // On ne supprime plus automatiquement sur popupclose pour éviter les conflits avec le drag
-                    // La suppression se fera :
-                    // - Au clic sur "Valider" (géré plus haut)
-                    // - Au lancement d'une nouvelle recherche (géré au début de setupSmartSearch)
-                    // - On ajoute un listener global au clic map pour nettoyer si besoin, ou on laisse l'utilisateur gérer via la croix
-
-                    // Pour garder le comportement "propre", on supprime si on ferme la popup SANS drag
-                    // Mais on utilise une approche plus robuste : on détecte le click sur le bouton fermer
-                    marker.getPopup().on('remove', () => {
-                        if (!isDragging && state.ghostMarker) {
-                            // Petite sécurité : on vérifie si le marqueur est encore sur la carte
-                            // S'il est en cours de drag, il ne doit pas être supprimé
-                            // Mais 'remove' de la popup est appelé par closePopup() qui est appelé par dragstart...
-                            // Donc on est revenu au point de départ si on utilise l'event de la popup.
-
-                            // SOLUTION : On ne supprime PAS le marqueur automatiquement à la fermeture de la popup.
-                            // On laisse le marqueur sur la carte. L'utilisateur peut le fermer via la croix (ferme popup, garde marqueur)
-                            // Pour le supprimer vraiment, il faudra cliquer ailleurs ou refaire une recherche.
-                        }
-                    });
-
-                    // Ajout d'un événement unique pour nettoyer le marqueur au clic ailleurs sur la carte
-                    const cleanUp = (e) => {
-                        if (state.ghostMarker && isDragging) return;
-
-                        // Vérifie si le clic a eu lieu sur le marker ou la popup
-                        // Leaflet 'click' sur la map ne se déclenche PAS si on clique sur un marker/popup (sauf propagation)
-                        // Donc un clic reçu ici est forcément sur la carte "vide".
-
-                        if (state.ghostMarker) {
-                            state.ghostMarker.remove();
-                            setGhostMarker(null);
-                            map.off('click', cleanUp);
-                        }
-                    };
-
-                    // On utilise un petit délai pour ne pas capter le clic initial qui pourrait (théoriquement) propager
-                    setTimeout(() => {
-                        map.on('click', cleanUp);
-                    }, 100);
-
-                    // Nettoyage de l'écouteur si le marqueur est supprimé autrement
-                    marker.on('remove', () => {
-                        map.off('click', cleanUp);
-                    });
-                }
-            }
-        }
+        if (e.key !== 'Enter') return;
+        const position = typedPosition(DOM.searchInput.value.trim(), map?.getCenter());
+        if (!position || !map) return;
+        if (position.note) showToast(position.note, 'info');
+        closeResults();
+        DOM.searchInput.value = '';
+        DOM.searchInput.blur(); // Masque le clavier sur mobile
+        showPositionPin(position.lat, position.lng);
     });
 }

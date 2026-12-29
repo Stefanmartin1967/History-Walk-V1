@@ -416,6 +416,12 @@ export const GUIDE_CIRCUIT = {
                 tracé suit. Vous pouvez aussi retirer ou déplacer une étape à droite. Le panneau
                 reste ouvert et vos points de passage sont gardés, sauf ceux d'un passage qui
                 n'existe plus.</p>
+                <p>Un point va d'office sur le passage <strong>le plus proche</strong>. Sur une boucle,
+                ce peut être le retour alors que vous corrigez l'aller : cliquez d'abord le passage
+                voulu dans la liste <span class="help-muted">(« 1 → 2 »)</span>, les points suivants y
+                vont ; cliquez-le encore pour revenir au plus proche. Vous avez des
+                <strong>coordonnées</strong> ou un code de Google Maps ? Collez-les dans la recherche,
+                puis Entrée : la bulle demande entre quelles étapes passer, et y pose le point.</p>
                 <p>La liste donne aussi la <strong>longueur</strong> de chaque passage et son
                 <strong>rapport au vol d'oiseau</strong> <span class="help-muted">(« ×2,1 »)</span>.
                 En orange <span class="help-muted">(au-delà de ×1,8 avec plus de 800 m de
@@ -601,7 +607,8 @@ export const GUIDE_LIEU = {
                 </ul>
                 <p class="help-muted">Deux autres entrées mènent à la même fiche : des
                 <strong>coordonnées GPS</strong> ou un code de Google Maps
-                (« F86H+JW Courcelles ») collés dans la recherche (puis Entrée), et
+                (« F86H+JW Courcelles ») collés dans la recherche (puis Entrée ; fermer la bulle retire le
+                repère), et
                 « Créer un lieu » à l'import photo.</p>
                 <p><strong>Sur téléphone</strong> : le bouton <strong>« Nouveau lieu »</strong>,
                 en bas à gauche de la carte <span class="help-muted">(aussi pendant le suivi d'un

@@ -296,6 +296,15 @@
     display: grid; place-items: center; font-size: 10.5px; font-weight: var(--weight-bold); flex-shrink: 0;
 }
 .pp-arrow { color: var(--ink-faint); }
+/* Le passage qui reçoit les points posés : on le choisit en cliquant sa ligne. */
+.pp-target {
+    display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 32px; padding: 0 6px; margin-left: -6px;
+    border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.pp-target:hover { background: var(--on-brand-strong); }
+.pp-target:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.pp-target[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.pp-target[aria-pressed="true"] .pp-meta, .pp-target[aria-pressed="true"] .pp-ratio, .pp-target[aria-pressed="true"] .pp-arrow { color: inherit; }
 .pp-list li { flex-wrap: wrap; row-gap: 0; }
 /* Longueur et rapport au vol d'oiseau du passage (17/11/2026) */
 .pp-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }

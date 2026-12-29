@@ -6,6 +6,8 @@
 
 ---
 
+- UN POINT DE PASSAGE PAR SES COORDONNÉES (v3.7.695). Constaté par Stefan le 29/12/2026 en contournant un chemin interdit : des coordonnées collées dans la recherche ne proposaient que de créer un lieu, et un point posé là se rangeait sur le retour de la boucle, plus proche, au lieu de l'aller. Panneau « Itinéraire » ouvert, la bulle demande maintenant « Passer par ici ? » et entre quelles étapes. Dans la liste des points de passage, cliquer « 1 → 2 » choisit le passage qui reçoit les points suivants. Et fermer la bulle d'une position cherchée retire son repère ; avant, il restait sur la carte.
+
 - UN CIRCUIT PAS ENCORE PUBLIÉ (v3.7.694). En admin, un circuit tracé mais jamais publié n'invite plus à passer par « Sauvegarder » : la phrase dit qu'il est sur cet appareil seulement, et de le publier pour le rendre public. Rien ne change pour les visiteurs.
 
 - UNE SEULE DESCRIPTION PAR LIEU (v3.7.693). Idée de Stefan (26/12/2026) : la description publiée de la fiche part maintenant dans le GPX des circuits, pour Wikiloc et les autres applications de marche. « Info GPX » (« Description courte » dans l'éditeur), un second texte à tenir à jour, disparaît de l'éditeur, de la fiche et du menu ⋮. « Catégorie Commons », inutilisée, disparaît aussi, avec « Photos Commons » du menu ⋮. Une description en brouillon ne part jamais dans un GPX publié. Le Centre de contrôle signale les circuits dont le GPX est à republier.

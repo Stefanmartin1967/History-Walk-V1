@@ -230,6 +230,13 @@
 .ghost-popup-hint    { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
 .ghost-popup-btn     { background: var(--cta-bg); color: var(--cta-fg); padding: 4px 8px; font-size: 12px; cursor: pointer; margin: 0 auto; }
 
+/* « Entre quelles étapes ? » (position-pin.js) : le fond du popup est toujours blanc. */
+.ghost-popup .ghost-popup-select {
+    max-width: 100%; margin: 4px 0 6px; padding: 5px 6px; font-size: 12px;
+    color: #222; background: #fff; border: 1px solid var(--cta-bg); border-radius: 6px;
+}
+.ghost-popup-steps { max-width: 240px; margin: 0 auto 8px; font-size: 13px; line-height: 1.35; color: #222; overflow-wrap: anywhere; }
+
 /* Boutons Maps / OSM dans la popup "Nouveau Lieu ?" (clic droit carte +
    recherche par coordonnées). Remplacent l'ancienne ligne de coords texte
    (qu'il fallait sélectionner-copier pour aller vérifier ailleurs). */
