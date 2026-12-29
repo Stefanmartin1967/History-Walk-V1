@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Kharroubi à Mosquée Om Turkiya</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,23 +8,35 @@
     </metadata>
     <wpt lat="33.809167" lon="10.900167">
       <name>Mosquée Kharroubi</name>
-      <desc>Ruine de la mosquée Kharroubi</desc>
+      <desc>Ruines de la mosquée Kharroubi, à Houmt Ouchachna (El May).
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 149 : mosquée abandonnée et délabrée, de datation « ancienne ».
+Sur place, seuls des pans de murs en pierre subsistent.
+Ruines d&apos;une petite mosquée en pierre calcaire de l&apos;époque médiévale (réparations ultérieures évidentes, fragment in situ d&apos;une colonne romaine antique de seconde main).
+Petr Jenč - OpenStreetMap, 2026</desc>
     </wpt>
     <wpt lat="33.811861" lon="10.897611">
       <name>Mosquée Bab El Hadj</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El May.
+OpenStreetMap la nomme « مسجد باب الحاج » (Mosquée Bab El Hadj) ; la liste Wikipédia des mosquées de Djerba la mentionne sous le nom de Bab El Haj, sans autre précision.</desc>
     </wpt>
     <wpt lat="33.808034" lon="10.890278">
       <name>Mosquée Ennour (Ouchachna)</name>
-      <desc></desc>
+      <desc>Mosquée du quartier d&apos;Ouchachna, à El May.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 158 sous le nom de Mosquée Ouchachna : mosquée malékite, de datation « très récente ». La liste Wikipédia des mosquées de Djerba la reprend sous le même nom.
+Sur place, une plaque porte l&apos;inscription « جامع النور » (Mosquée Ennour), avec les dates 1405 de l&apos;hégire et 1984. OpenStreetMap porte ce nom, avec Ouchachna comme autre nom.</desc>
     </wpt>
     <wpt lat="33.809667" lon="10.871472">
       <name>Mosquée Goujil</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Bani Dight, à Erriadh.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 84 sous le nom de Goujil : mosquée ibadite wahbite, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la nomme également Goujil et la dit ancienne.
+Sur place, une plaque au-dessus de la porte porte l&apos;inscription « جامع قوجيل ».</desc>
     </wpt>
     <wpt lat="33.802222" lon="10.883389">
       <name>Mosquée Om Turkiya</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El May.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 147 sous le nom de Mosquée Turquiya : mosquée ibadite nokkarite devenue malékite, du 1ᵉʳ siècle de l&apos;hégire, soit le 7ᵉ siècle. La liste Wikipédia des mosquées de Djerba la date, elle, du 17ᵉ siècle.
+Selon le calendrier 2017 de l&apos;Association djerbienne en France, c&apos;est la grande mosquée d&apos;El May, connue sous le nom de mosquée Ommi Tourkia ou mosquée Lalla Takhzent, en référence à une femme et à sa fille qui en assuraient l&apos;entretien ; d&apos;après l&apos;historien Cheikh Salem ben Yaqoub, ce serait à l&apos;origine une église ou un fort, transformé en mosquée dans la seconde moitié du 1ᵉʳ siècle de l&apos;hégire.
+Sur place, une plaque d&apos;entrée porte le nom « جامع الماي المركزي » (mosquée centrale d&apos;El May).</desc>
     </wpt><trk><name>Circuit de Mosquée Kharroubi à Mosquée Om Turkiya</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.808935" lon="10.900423"/>
       <trkpt lat="33.808979" lon="10.900481"/>
       <trkpt lat="33.809107" lon="10.900836"/>
