@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Braa à Mosquée Hadher Bach</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,23 +8,35 @@
     </metadata>
     <wpt lat="33.791889" lon="10.951278">
       <name>Mosquée Braa</name>
-      <desc></desc>
+      <desc>Mosquée du hameau de Braa, à El Mahboubine.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 221 sous le nom de Mosquée Albaraa : mosquée malékite à origine nokkarite, de datation « ancienne ».
+Sur place, une plaque porte le nom « جامع براء ».</desc>
     </wpt>
     <wpt lat="33.796345" lon="10.964379">
       <name>Mosquée El Kateb</name>
-      <desc></desc>
+      <desc>Mosquée de Mahboubine (« les bien-aimés »), à 3 kilomètres de Midoun.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 220 : mosquée malékite à origine nokkarite, datée de 1210 de l&apos;hégire, soit 1795-1796.
+L&apos;article Wikipédia consacré à Mahboubine la dit construite au début du 20ᵉ siècle par Ali El Kateb, sans citer de source.</desc>
     </wpt>
     <wpt lat="33.79195986809296" lon="10.970237553119661">
       <name>Mausolée Jeddi Saïd</name>
-      <desc></desc>
+      <desc>Mausolée d&apos;El Mahboubine.
+OpenStreetMap y indique un mausolée nommé « جدي سعيد » (Jeddi Saïd) ; les chemins qui y mènent y sont signalés comme privés.
+Sur place, des tombes sont visibles autour du mausolée.</desc>
     </wpt>
     <wpt lat="33.795488" lon="10.9775885">
       <name>Mosquée Errahma (Mahboubine)</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El Mahboubine, entre Mahboubine et Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 291 : mosquée malékite à origine nokkarite ibadite, de datation « ancienne ».
+Sur place, une plaque porte le nom « مسجد الرحمة ». Le mausolée Sidi Akhil se trouve à une soixantaine de mètres.</desc>
     </wpt>
     <wpt lat="33.801556" lon="10.984389">
       <name>Mosquée Hadher Bach</name>
-      <desc></desc>
+      <desc>Mosquée sur la route de Mahboubine, à un kilomètre de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 223 : mosquée malékite à origine nokkarite, de datation « ancienne ».
+Sa date reste incertaine. La plaque de la mosquée indique une fondation au 10ᵉ siècle de l&apos;hégire, soit le 16ᵉ siècle. Le site du palais Ben Ayed l&apos;attribue à Ali Ben Ayed, dit Ali Hadherbach, oncle du caïd Hmida Ben Ayed, et en déduit qu&apos;elle daterait du 18ᵉ siècle, ce qui en ferait l&apos;aînée de la mosquée El Gayed (1785). Cette même source réfute l&apos;attribution, parfois avancée, à Mahmoud Ben Ayed.
+Selon elle encore, Salah Ben Youssef y aurait appris à lire et à écrire le Coran.</desc>
     </wpt><trk><name>Circuit de Mosquée Braa à Mosquée Hadher Bach</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.791972" lon="10.951425"/>
       <trkpt lat="33.791882" lon="10.951528"/>
       <trkpt lat="33.791839" lon="10.951561"/>
