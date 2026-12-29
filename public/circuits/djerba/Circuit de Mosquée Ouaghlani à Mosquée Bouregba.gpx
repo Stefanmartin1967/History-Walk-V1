@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.535" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ouaghlani à Mosquée Bouregba</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,35 +8,50 @@
     </metadata>
     <wpt lat="33.747039" lon="10.9145338">
       <name>Mosquée Ouaghlani</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Tamast, à Sedouikech.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 175 sous le nom d&apos;Ouaghlani : mosquée ibadite wahbite ancienne, en cours de restauration. La liste Wikipédia des mosquées de Djerba la reprend sous le même nom, la donne en activité et la date « ancienne / récente ».
+OpenStreetMap la nomme Oueghlani.</desc>
     </wpt>
     <wpt lat="33.7472583" lon="10.9128014">
       <name>Mausolée Sidi El Harith</name>
-      <desc></desc>
+      <desc>Mausolée de Sedouikech.
+OpenStreetMap y indique un mausolée nommé Sidi El Harith. La liste Wikipédia des mosquées de Djerba le nomme Sidi Belhareth et le donne pour abandonné, de datation ancienne.</desc>
     </wpt>
     <wpt lat="33.7502956" lon="10.9051089">
       <name>Mosquée Ghaouar</name>
-      <desc></desc>
+      <desc>Mosquée de Sedouikech.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 180 sous le nom de Ghaouar : mosquée ibadite wahbite ancienne, relativement en bon état mais nécessitant une rénovation. La liste Wikipédia des mosquées de Djerba la donne pour dégradée.
+OpenStreetMap y indique des ruines, sous le nom de Ghwouar.</desc>
     </wpt>
     <wpt lat="33.750723" lon="10.916908">
       <name>Mosquée de Benian</name>
-      <desc></desc>
+      <desc>Lieu de culte musulman de Sedouikech.
+OpenStreetMap y indique un lieu de culte musulman, sans nom.
+Le nom de cette fiche reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.75175" lon="10.92375">
       <name>Mosquée Rihia</name>
-      <desc></desc>
+      <desc>Mosquée de Sedouikech.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 172 sous le nom de Rihia : mosquée nokkarite ancienne, totalement abandonnée au profit d&apos;une nouvelle mosquée attenante, elle-même récente. La liste Wikipédia des mosquées de Djerba la donne en activité.
+OpenStreetMap la nomme Errihia.</desc>
     </wpt>
     <wpt lat="33.7453829" lon="10.9278278">
       <name>Mausolée Ben Omran</name>
-      <desc></desc>
+      <desc>Mausolée de Sedouikech.
+La plaque à l&apos;entrée, d&apos;après une photographie publiée sur Commons, indique « مقام الولي الصالح بن عمران » (mausolée du saint Ben Omran).
+OpenStreetMap y indique un mausolée nommé Ben Omran.</desc>
     </wpt>
     <wpt lat="33.74408288" lon="10.919787">
       <name>Mosquée Ben Omrane (Sedouikech)</name>
-      <desc></desc>
+      <desc>Mosquée de Sedouikech.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 173 sous le nom de Ben Omrane, dite Abou Bakr : mosquée ibadite wahbite, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la reprend sous ces deux noms et la donne en activité.</desc>
     </wpt>
     <wpt lat="33.74640544422446" lon="10.920675697047313">
       <name>Mosquée Bouregba</name>
-      <desc></desc>
+      <desc>Mosquée de Sedouikech.
+La plaque à l&apos;entrée, d&apos;après une photographie publiée sur Google Maps, indique « جامع بورقبة » (Mosquée Bouregba).
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 174 sous le nom de Bouregba : mosquée ibadite wahbite, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la donne en activité.
+Le site de Galaxy Tours, consacré aux lieux de tournage de Star Wars, indique que l&apos;ensemble comprend la mosquée, un atelier de tissage de laine et un cimetière, et le date de la fin du 19ᵉ siècle. L&apos;atelier a été repéré en novembre 1975 pour le premier film de la saga ; selon le site, la proximité du cimetière l&apos;aurait rendu impropre au tournage.</desc>
     </wpt><trk><name>Circuit de Mosquée Ouaghlani à Mosquée Bouregba</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.746706" lon="10.914473"/>
       <trkpt lat="33.746712" lon="10.914371"/>
       <trkpt lat="33.746768" lon="10.914038"/>
