@@ -1948,7 +1948,8 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Ransart"
+        "Zone": "Ransart",
+        "Sous-type": "Protestante"
       }
     },
     {
@@ -4435,7 +4436,8 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Ransart"
+        "Zone": "Ransart",
+        "Sous-type": "Protestante"
       }
     },
     {
