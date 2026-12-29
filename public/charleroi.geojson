@@ -50808,6 +50808,85 @@
         ],
         "Zone": "Ransart"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.4762502,
+          50.4511986
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Chapelle Sainte-Thérèse (Ransart)",
+        "Catégorie": "Chapelle",
+        "Sous-type": "À porte",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de la rue Paul Pastur, à Ransart, à côté de l'école Sainte-Marie.\nL'inventaire du patrimoine de Wallonie la décrit comme un petit édifice cubique construit vers 1930 en brique, moellons de grès et pierre calcaire. La façade, sous pignon, est influencée par l'Art déco, surtout dans le dessin des baies ; un lourd bulbe de calcaire planté d'une croix la surmonte. À l'arrière, un court chevet à cinq pans ferme l'édifice.\nSur place, la porte du n° 53A porte l'enseigne de la Société de Saint-Vincent de Paul.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 174 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/174.pdf\nInventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 175 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/175.pdf\nEnseigne de la porte, relevée sur place le 29 décembre 2026",
+        "osm_ref": "way/1418080449",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-29",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB1E0KDNDRQFHGSYYZWG8H9S",
+        "accessPoint": [
+          4.4765867,
+          50.4510692
+        ],
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB1E0KDNDRQFHGSYYZWG8H9S_1798566258286.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB1E0KDNDRQFHGSYYZWG8H9S_1798566260344.jpg"
+        ],
+        "Zone": "Ransart"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.4899916,
+          50.4515954
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Machine Detombay",
+        "Catégorie": "Vestige industriel",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Ancienne machine exposée sur une pelouse du parc d'Appaumée, à Ransart, près du coron de l'ancien charbonnage.\nSur place, le bâti porte en relief le nom « Detombay », et une autre pièce les numéros 16482 et 109.\nSelon le site industrie.lu, les Ateliers Detombay, fondés en 1845, étaient établis route de Philippeville, à Marcinelle. Vers 1910, ils construisaient des locomotives à vapeur et du matériel pour les hauts fourneaux et les laminoirs.\nOpenStreetMap y indique une sculpture, sans nom. L'usage de la machine et la date de son installation dans le parc restent inconnus.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inscriptions en relief sur la machine et observation sur place, le 29 décembre 2026\nindustrie.lu, « Ateliers Detombay, Marcinelle - Charleroi (Belgique) » | https://industrie.lu/DetombayMarcinelle.html",
+        "osm_ref": "node/9760504146",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-29",
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB1EAH9A10W4KXR790QHQAYW",
+        "accessPoint": [
+          4.4901683,
+          50.4516459
+        ],
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB1EAH9A10W4KXR790QHQAYW_1798566262539.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB1EAH9A10W4KXR790QHQAYW_1798566264970.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB1EAH9A10W4KXR790QHQAYW_1798566267098.jpg"
+        ],
+        "Zone": "Ransart"
+      }
     }
   ]
 }
