@@ -1114,11 +1114,23 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument aux morts (Ransart)",
         "Catégorie": "Monument",
         "osm_ref": "node/9760184936",
-        "candidate": true,
         "HW_ID": "HW-01M616BNEE2DAJYSX8RJ30K3DA",
+        "Sous-type": "Aux morts",
+        "Accès": "Extérieur seulement",
+        "description": "Monument aux morts de Ransart, rue Appaumée, à droite de la maison communale annexe.\nSelon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, il réunit deux stèles de la guerre 1914-1918 et un monument élevé après la guerre 1940-1945. Tous se trouvaient à l'ancien hôtel de ville, sur l'actuelle place Louis Delhaize ; ils ont été déplacés ici en 1985, avec les services communaux.\nSelon la même brochure, les stèles en pierre blanche, inaugurées en 1921, sont l'œuvre du sculpteur Désiré Weygers. À gauche, une mère entretient auprès de ses enfants le souvenir du héros disparu ; à droite, une femme assise sur une mappemonde tient un livre et un flambeau, symbole d'une humanité de paix.\nToujours selon la brochure, le monument en pierre bleue, conçu par Georges Boulmant et Zéphyr Busine, a été inauguré le 11 novembre 1948. Son relief en creux montre l'archange Michel terrassant le dragon, au-dessous d'un personnage abandonné dans la mort.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Ville de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 29 | https://www.charleroi.be/assets/publications/Monuments-web.pdf",
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": true,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Ransart"
       }
     },
@@ -50655,6 +50667,40 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MAW4744KVNCDQ6TBCX4JERFW_1798387937567.jpg"
         ],
         "Zone": "Trazegnies"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.476767,
+          50.450839
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Monument à Louis Jasmes",
+        "Catégorie": "Monument",
+        "Sous-type": "Mémorial",
+        "Accès": "Extérieur seulement",
+        "description": "Monument à Louis Jasmes, à l'école communale du Tailleny, rue Paul Pastur, à Ransart.\nSelon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, Louis Jasmes était conseiller communal et l'une des chevilles ouvrières des Mutualités socialistes de Charleroi. Démis de ses fonctions de comptable en 1942 pour avoir refusé de collaborer avec l'occupant, il s'engage dans la Résistance et aide les réfractaires. Il est abattu à 51 ans, le 18 août 1944, au Bois du Rognac, à Courcelles, avec les autres otages d'un groupe de 18, en représailles de l'assassinat du bourgmestre rexiste Oswald Englebin.\nLa même brochure date le monument de novembre 1945 : l'ensemble de pierre est l'œuvre de l'entreprise Th. Clamot, le médaillon de bronze celle du sculpteur Alphonse Darville.\nSelon le site Bel-Memorial, il porte l'inscription « Louis Jasmes, 1893-1944, conseiller communal, martyr de la barbarie ennemie ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Ville de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 29 | https://www.charleroi.be/assets/publications/Monuments-web.pdf\nBel-Memorial, « Monument à la mémoire de Louis Jasmes » | https://bel-memorial.org/cities/hainaut/ransart/ransart_mon_comm_louis_jasmes.htm",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-29",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB08YXH5STRNPJGD655CCV0H",
+        "accessPoint": [
+          4.4765869,
+          50.4508769
+        ],
+        "Zone": "Ransart"
       }
     }
   ]
