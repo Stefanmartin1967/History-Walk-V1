@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.690'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.691'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -17,7 +17,9 @@ export let POI_CATEGORIES = getCategoryLabels();
 
 export function setPoiCategories(arr) {
     if (!Array.isArray(arr) || arr.length === 0) return;
-    POI_CATEGORIES = [...arr].sort();
+    // Tri français : le tri par défaut rangeait « Édifice civil » et « Église » après
+    // « Vestige industriel » (É vient après Z dans l'ordre des codes).
+    POI_CATEGORIES = [...arr].sort((a, b) => a.localeCompare(b, 'fr'));
 }
 
 /**

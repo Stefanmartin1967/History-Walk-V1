@@ -2,7 +2,7 @@
 // + « À voûtes en berceau » le 24/10/2026 = 28 ; + Chapelle « À porte » et
 // « À grille » le 01/11/2026 = 30 ; + Potale le 01/11/2026 = 31 ; + Château (3),
 // Monument (3) et Vestige industriel (3) le 05/11/2026 = 40 ; + Édifice civil (4)
-// le 05/11/2026 = 44).
+// le 05/11/2026 = 44 ; + Église « Protestante » le 29/12/2026 = 45).
 // Refonte 20/05/2026 (PR2 chantier iconification) : remplace les icônes MDI
 // legacy par les SVGs custom validés. viewBox 0 0 96 96. Variante OCRE PLEINE
 // pour la carte (markers). Variante outline = PR3 (panneau filtres, fiche).
@@ -11,7 +11,7 @@
 // - Mosquée : 4 sous-types (À minaret / À coupoles / À voûtes en berceau /
 //   Fortifiée) + icône
 //   « Mosquée » sans sous-type (forme indéterminée ou pas encore classée).
-// - Église : 2 sous-types (Catholique / Orthodoxe).
+// - Église : 3 sous-types (Catholique / Orthodoxe / Protestante).
 // - Chapelle : 2 sous-types (À porte / À grille).
 // - Château : 3 sous-types (Château fort / Château résidentiel / Château-ferme).
 // - Monument : 3 sous-types (Aux morts / Mémorial / Statue).
@@ -45,7 +45,7 @@ function svgFor(paths, raw) {
         paths + '</g></svg>';
 }
 
-// ───── Les 44 icônes (paths inline, wrapper appliqué dynamiquement) ─────
+// ───── Les 45 icônes (paths inline, wrapper appliqué dynamiquement) ─────
 
 // Lieux de culte — Mosquée (4 sous-types + icône sans sous-type)
 const I_MOSQUEE_MINARET = svgFor(G +
@@ -130,7 +130,7 @@ const I_MAUSOLEE = svgFor(G +
     door('M42 82 L42 64 Q42 60 48 60 Q54 60 54 64 L54 82 Z')
 );
 
-// Lieux de culte — Église (2 sous-types)
+// Lieux de culte — Église (3 sous-types)
 const I_EGLISE_CATHO = svgFor(G +
     '<path d="M14 82 L14 50 L48 26 L82 50 L82 82 Z"/>' +
     '<rect x="40" y="18" width="16" height="32"/>' +
@@ -154,6 +154,19 @@ const I_EGLISE_ORTHO = svgFor(G +
     '<line x1="76" y1="18" x2="76" y2="24" stroke-width="2"/>' +
     '<line x1="74" y1="21" x2="78" y2="21" stroke-width="2"/>' +
     door('M42 82 L42 64 Q42 60 48 60 Q54 60 54 64 L54 82 Z')
+);
+
+// Ajoutée le 29/12/2026 (variante B choisie par Stefan) : pignon sans clocher,
+// croix et Bible ouverte, d'après le livre sculpté au-dessus de la porte du
+// temple de Charleroi. Couvre aussi évangéliques, pentecôtistes, baptistes et
+// adventistes.
+const I_EGLISE_PROTESTANTE = svgFor(G +
+    '<path d="M14 82 L14 48 L48 24 L82 48 L82 82 Z"/>' +
+    '<line x1="48" y1="6" x2="48" y2="24" stroke-width="2.5"/>' +
+    '<line x1="42" y1="12" x2="54" y2="12" stroke-width="2.5"/>' +
+    '<path d="M48 44 Q41 39 34 42 L34 53 Q41 50 48 55 Q55 50 62 53 L62 42 Q55 39 48 44 Z" fill="#F4EFE6" stroke-width="1.8"/>' +
+    '<line x1="48" y1="44" x2="48" y2="55" stroke-width="1.8"/>' +
+    door('M41 82 L41 68 Q41 61 48 61 Q55 61 55 68 L55 82 Z')
 );
 
 // Lieux de culte — Chapelle (2 sous-types, 01/11/2026, variantes A et C choisies
@@ -608,6 +621,7 @@ const POI_ICONS = {
     'Église': {
         'Catholique': I_EGLISE_CATHO,
         'Orthodoxe': I_EGLISE_ORTHO,
+        'Protestante': I_EGLISE_PROTESTANTE,
         // Par défaut Catholique : la taxonomie n'a pas de « générique » pour Église.
         _default: I_EGLISE_CATHO,
     },
@@ -758,9 +772,9 @@ const GENERIC_LABELS = { 'Artisanat': 'Atelier', 'Mosquée': 'Mosquée', 'Vestig
  *  - `isMulti=false` : catégorie mono-icône (variants = 1 entrée = la catégorie).
  *  - `isMulti=true`  : catégorie à sous-types ; variants = chaque sous-type
  *    nommé + une entrée générique si le `_default` n'est pas déjà l'un d'eux.
- * Total des variants sur l'ensemble = 44 (27 du handoff #22 + voûtes en berceau
+ * Total des variants sur l'ensemble = 45 (27 du handoff #22 + voûtes en berceau
  * + les deux chapelles + potale + 3 châteaux, 3 monuments, 3 vestiges industriels
- * + 4 édifices civils).
+ * + 4 édifices civils + l'église protestante).
  */
 export function getLegendGroups() {
     return Object.entries(POI_ICONS).map(([category, entry]) => {
