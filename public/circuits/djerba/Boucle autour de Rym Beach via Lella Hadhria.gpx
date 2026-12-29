@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.535" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Rym Beach via Lella Hadhria</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,15 +8,22 @@
     </metadata>
     <wpt lat="33.826540531288295" lon="11.046173596441804">
       <name>Rym Beach</name>
-      <desc></desc>
+      <desc>Hôtel-club 4 étoiles de la côte nord, au pied du phare de Taguermess.
+Le site de l&apos;hôtel indique 352 chambres réparties dans sept petits bâtiments de style djerbien, au bord d&apos;une plage de sable fin, dans une palmeraie de 11 hectares.
+Il annonce une cuisine internationale et des spécialités locales, trois buffets à thème par semaine (italien, tunisien, pêcheur) et une journée tunisienne hebdomadaire.
+Lors de séjours en 2025 et 2026, la journée tunisienne avait lieu le jeudi et une soirée djerbienne le dimanche.</desc>
     </wpt>
     <wpt lat="33.799559" lon="11.059521">
       <name>Mausolée Lella Hadhria</name>
-      <desc></desc>
+      <desc>Vestiges d&apos;un mausolée au lieu-dit Lalla Hadria, à Arkou.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 336 sous le nom de Lella Hadhria, près de l&apos;ancien hôtel Tanit : poste de garde et mausolée dont ne restent que les fondations, de datation « ancien ». La liste Wikipédia des mosquées de Djerba le donne également réduit à ses fondations.</desc>
     </wpt>
     <wpt lat="33.826540531288295" lon="11.046173596441804">
       <name>Rym Beach</name>
-      <desc></desc>
+      <desc>Hôtel-club 4 étoiles de la côte nord, au pied du phare de Taguermess.
+Le site de l&apos;hôtel indique 352 chambres réparties dans sept petits bâtiments de style djerbien, au bord d&apos;une plage de sable fin, dans une palmeraie de 11 hectares.
+Il annonce une cuisine internationale et des spécialités locales, trois buffets à thème par semaine (italien, tunisien, pêcheur) et une journée tunisienne hebdomadaire.
+Lors de séjours en 2025 et 2026, la journée tunisienne avait lieu le jeudi et une soirée djerbienne le dimanche.</desc>
     </wpt><trk><name>Boucle autour de Rym Beach via Lella Hadhria</name><desc><![CDATA[Boucle du Rym Beach au mausolée Lella Hadhria, dont il ne reste que des vestiges. Le parcours alterne petite route et pistes ; au retour, une piste en bord de sebkha peut être boueuse après la pluie.
 
 Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.825842" lon="11.046446"/>
