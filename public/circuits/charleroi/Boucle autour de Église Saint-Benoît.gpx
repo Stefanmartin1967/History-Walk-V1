@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.543" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Église Saint-Benoît</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,7 +8,10 @@
     </metadata>
     <wpt lat="50.3427513" lon="4.46986">
       <name>Église Saint-Benoît</name>
-      <desc></desc>
+      <desc>Église du Bultia, un hameau de Nalinnes.
+Selon Wikipédia, le père Jacques Clemens a été nommé chapelain du Bultia en 1944. La messe y a d&apos;abord été célébrée dans une grange aménagée en lieu de culte, puis l&apos;église a été bâtie dans le verger voisin.
+Les plaques de l&apos;église en donnent les étapes : première pierre posée le 24 mars 1957, bénédiction le 13 octobre 1957, consécration par Mgr Himmer, évêque de Tournai, le 14 décembre 1958. Elles nomment l&apos;architecte, H. Saucin, et l&apos;entrepreneur, J. Royet.
+Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 105 ans, et passait alors pour le plus vieux curé du monde. Il est mort en mars 2018, à 108 ans.</desc>
     </wpt>
     <wpt lat="50.36276738140881" lon="4.459564094362497">
       <name>Grotte des Sarrasins</name>
@@ -28,7 +31,10 @@
     </wpt>
     <wpt lat="50.3427513" lon="4.46986">
       <name>Église Saint-Benoît</name>
-      <desc></desc>
+      <desc>Église du Bultia, un hameau de Nalinnes.
+Selon Wikipédia, le père Jacques Clemens a été nommé chapelain du Bultia en 1944. La messe y a d&apos;abord été célébrée dans une grange aménagée en lieu de culte, puis l&apos;église a été bâtie dans le verger voisin.
+Les plaques de l&apos;église en donnent les étapes : première pierre posée le 24 mars 1957, bénédiction le 13 octobre 1957, consécration par Mgr Himmer, évêque de Tournai, le 14 décembre 1958. Elles nomment l&apos;architecte, H. Saucin, et l&apos;entrepreneur, J. Royet.
+Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 105 ans, et passait alors pour le plus vieux curé du monde. Il est mort en mars 2018, à 108 ans.</desc>
     </wpt><trk><name>Boucle autour de Église Saint-Benoît</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.342515" lon="4.470083"/>
       <trkpt lat="50.342379" lon="4.469735"/>
       <trkpt lat="50.342998" lon="4.468827"/>
