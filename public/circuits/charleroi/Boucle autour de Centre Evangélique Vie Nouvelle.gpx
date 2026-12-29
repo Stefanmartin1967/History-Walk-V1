@@ -30,6 +30,10 @@
       <name>Lieu inconnu</name>
       <desc></desc>
     </wpt>
+    <wpt lat="50.450839" lon="4.476767">
+      <name>Monument à Louis Jasmes</name>
+      <desc></desc>
+    </wpt>
     <wpt lat="50.4499934" lon="4.4816616">
       <name>Centre Evangélique Vie Nouvelle</name>
       <desc></desc>
@@ -173,6 +177,20 @@
       <trkpt lat="50.452384" lon="4.478101"/>
       <trkpt lat="50.45222" lon="4.478181"/>
       <trkpt lat="50.451404" lon="4.478543"/>
+      <trkpt lat="50.451407" lon="4.478114"/>
+      <trkpt lat="50.451448" lon="4.477583"/>
+      <trkpt lat="50.451247" lon="4.477326"/>
+      <trkpt lat="50.451044" lon="4.477282"/>
+      <trkpt lat="50.451062" lon="4.476726"/>
+      <trkpt lat="50.451069" lon="4.476587"/>
+      <trkpt lat="50.450951" lon="4.476589"/>
+      <trkpt lat="50.450877" lon="4.476587"/>
+      <trkpt lat="50.450951" lon="4.476589"/>
+      <trkpt lat="50.451069" lon="4.476587"/>
+      <trkpt lat="50.451062" lon="4.476726"/>
+      <trkpt lat="50.451044" lon="4.477282"/>
+      <trkpt lat="50.451001" lon="4.47808"/>
+      <trkpt lat="50.450997" lon="4.478142"/>
       <trkpt lat="50.450967" lon="4.478695"/>
       <trkpt lat="50.450804" lon="4.478648"/>
       <trkpt lat="50.450743" lon="4.478672"/>
