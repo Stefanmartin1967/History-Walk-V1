@@ -32359,8 +32359,26 @@
         "Nom du site FR": "Église Saint-Benoît",
         "Catégorie": "Église",
         "osm_ref": "way/690422877",
-        "candidate": true,
         "HW_ID": "HW-01M6EV6W5QVEX5YRFVH681CNNG",
+        "Sous-type": "Catholique",
+        "État": "En activité",
+        "Accès": "Intérieur visitable",
+        "description": "Église du Bultia, un hameau de Nalinnes.\nSelon Wikipédia, le père Jacques Clemens a été nommé chapelain du Bultia en 1944. La messe y a d'abord été célébrée dans une grange aménagée en lieu de culte, puis l'église a été bâtie dans le verger voisin.\nLes plaques de l'église en donnent les étapes : première pierre posée le 24 mars 1957, bénédiction le 13 octobre 1957, consécration par Mgr Himmer, évêque de Tournai, le 14 décembre 1958. Elles nomment l'architecte, H. Saucin, et l'entrepreneur, J. Royet.\nToujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 105 ans, et passait alors pour le plus vieux curé du monde. Il est mort en mars 2018, à 108 ans.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Plaques de l'église, relevées sur place le 13 novembre 2026\nWikipédia, « Église Saint-Benoît de Nalinnes » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Beno%C3%AEt_de_Nalinnes",
+        "maps_ref": "https://maps.app.goo.gl/AUvAqAQUhvTLAfzx5",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV6W5QVEX5YRFVH681CNNG_1798547286932.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV6W5QVEX5YRFVH681CNNG_1798547288963.jpg"
+        ],
         "Zone": "Nalinnes"
       }
     },
