@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.626" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Cimetière français de Belle-Motte</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,35 +8,52 @@
     </metadata>
     <wpt lat="50.4035074" lon="4.6034907">
       <name>Cimetière français de Belle-Motte</name>
-      <desc></desc>
+      <desc>Cimetière militaire français du lieu-dit de la Belle-Motte, à Aiseau (Aiseau-Presles).
+Selon l&apos;article Wikipédia consacré à Aiseau, qui s&apos;appuie sur « Mémoire et Souvenirs d&apos;Aiseau » de Marie-Rose Piefort, il rassemble des soldats tombés lors de la bataille de Charleroi, du 21 au 23 août 1914, notamment autour de la ferme de la Belle-Motte, qui brûla pendant les combats. 4 057 soldats français y sont inhumés : 1 182 dans des tombes, 2 875 dans deux ossuaires. Les soldats allemands, d&apos;abord enterrés là aussi, ont ensuite été transférés au cimetière de Vladslo.
+L&apos;article le dit construit après la guerre ; la Wallonie indique qu&apos;il a été créé en 1917 par les Allemands. Les datations varient selon les sources.
+Il est l&apos;un des 16 sites wallons inscrits le 20 septembre 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO, dans le bien « Sites funéraires et mémoriels de la Première Guerre mondiale (Front Ouest) ».
+Sur place, les piliers de l&apos;entrée portent l&apos;inscription « Cimetière français de Belle-Motte » et les dates 1914 et 1918.</desc>
     </wpt>
     <wpt lat="50.4095722" lon="4.5871737">
       <name>Chapelle Sainte-Marie d&apos;Oignies (Aiseau)</name>
-      <desc></desc>
+      <desc>Chapelle du centre d&apos;Aiseau, près de l&apos;église Saint-Martin.
+Selon l&apos;article Wikipédia qui lui est consacré, Marie d&apos;Oignies, mystique née à Nivelles en 1177, rejoignit vers 1207 une communauté de béguines installée près du prieuré d&apos;Oignies, où elle mourut en 1213. Le même article signale un buste-reliquaire de la sainte, attribué à Henri Libert (1622), conservé dans l&apos;église Saint-Martin d&apos;Aiseau.
+Sur place, la plaque au-dessus de la porte porte l&apos;inscription « Ste Marie d&apos;Ongnies, priez pour nous ».</desc>
     </wpt>
     <wpt lat="50.4099469" lon="4.5872298">
       <name>Église Saint-Martin (Aiseau)</name>
-      <desc></desc>
+      <desc>Église paroissiale d&apos;Aiseau, à Aiseau-Presles.
+Selon l&apos;article Wikipédia consacré à Aiseau, le culte se tenait d&apos;abord dans une chapelle dédiée à saint Martin, bâtie dans la cour du château ; démolie en 1729, elle a été remplacée par une église élevée en face du château et inaugurée en 1732, aux frais du prieuré et de la communauté. Fermée au culte en novembre 1954, cette église a été entièrement démolie après l&apos;effondrement de son clocher en octobre 1970. L&apos;église actuelle, en brique, béton et bois, a été construite en 1991 par l&apos;architecte H. Moonen.
+L&apos;article Wikipédia consacré à Marie d&apos;Oignies signale qu&apos;elle conserve un buste-reliquaire de la sainte, attribué à Henri Libert (1622).</desc>
     </wpt>
     <wpt lat="50.4098908" lon="4.5861476">
       <name>Chapelle (Rue du Centre)</name>
-      <desc></desc>
+      <desc>Chapelle de la rue du Centre, à Aiseau, près de l&apos;église Saint-Martin.
+L&apos;article Wikipédia consacré à Aiseau signale, près de cette église, un caveau édifié par la comtesse d&apos;Egger. Aucun nom ni aucune inscription ne figure sur l&apos;édifice : rien n&apos;indique sur place s&apos;il s&apos;agit de ce caveau.</desc>
     </wpt>
     <wpt lat="50.4103409" lon="4.5840633">
       <name>Chapelle (Rue Joseph Martin)</name>
-      <desc></desc>
+      <desc>Chapelle de la rue Joseph Martin, à Aiseau.
+Sur place, aucune plaque ne donne sa dédicace ; à l&apos;intérieur, une bannière représente Notre-Dame de Fátima.</desc>
     </wpt>
     <wpt lat="50.4120232" lon="4.5800459">
       <name>Chapelle Notre-Dame des Sept Douleurs (Aiseau)</name>
-      <desc></desc>
+      <desc>Chapelle Notre-Dame des Sept Douleurs, à Aiseau.
+Sur place, le fronton porte l&apos;inscription « N-D des 7 douleurs ».</desc>
     </wpt>
     <wpt lat="50.4175771" lon="4.5861374">
       <name>Chapelle Saint-Roch (Aiseau)</name>
-      <desc></desc>
+      <desc>Chapelle de la rue du Centre, à Aiseau-Presles.
+Google Maps la nomme chapelle Saint-Roch ; OpenStreetMap y indique un oratoire de bord de chemin, sans nom.
+Sur place, aucune dédicace n&apos;est inscrite ; une plaque indique que sa restauration a obtenu le Prix du patrimoine 2012 de la Société royale d&apos;Archéologie, d&apos;Histoire et de Paléontologie de Charleroi.</desc>
     </wpt>
     <wpt lat="50.4035074" lon="4.6034907">
       <name>Cimetière français de Belle-Motte</name>
-      <desc></desc>
+      <desc>Cimetière militaire français du lieu-dit de la Belle-Motte, à Aiseau (Aiseau-Presles).
+Selon l&apos;article Wikipédia consacré à Aiseau, qui s&apos;appuie sur « Mémoire et Souvenirs d&apos;Aiseau » de Marie-Rose Piefort, il rassemble des soldats tombés lors de la bataille de Charleroi, du 21 au 23 août 1914, notamment autour de la ferme de la Belle-Motte, qui brûla pendant les combats. 4 057 soldats français y sont inhumés : 1 182 dans des tombes, 2 875 dans deux ossuaires. Les soldats allemands, d&apos;abord enterrés là aussi, ont ensuite été transférés au cimetière de Vladslo.
+L&apos;article le dit construit après la guerre ; la Wallonie indique qu&apos;il a été créé en 1917 par les Allemands. Les datations varient selon les sources.
+Il est l&apos;un des 16 sites wallons inscrits le 20 septembre 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO, dans le bien « Sites funéraires et mémoriels de la Première Guerre mondiale (Front Ouest) ».
+Sur place, les piliers de l&apos;entrée portent l&apos;inscription « Cimetière français de Belle-Motte » et les dates 1914 et 1918.</desc>
     </wpt><trk><name>Boucle autour de Cimetière français de Belle-Motte</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.40351" lon="4.603525"/>
       <trkpt lat="50.403485" lon="4.603532"/>
       <trkpt lat="50.40317" lon="4.603609"/>
