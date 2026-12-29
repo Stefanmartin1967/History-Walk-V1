@@ -1404,10 +1404,10 @@
         "Sous-type": "Mémorial",
         "État": "Conservé",
         "Accès": "Extérieur seulement",
-        "description": "Stèle au coin de la rue Albert Ier et de la rue d'Heppignies, à Ransart.\nSelon le site Bel-Memorial, elle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive, et l'inscription « 8-6-1975, arbre du 30ème anniversaire de la libération des camps ». La pierre vient d'Écaussinnes.\nUne brochure de la Ville de Charleroi, à propos d'un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.",
+        "description": "Stèle au coin de la rue Albert Ier et de la rue d'Heppignies, à Ransart.\nElle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive, et l'inscription « 8-6-1975, arbre du 30ème anniversaire de la libération des camps ». Selon le site Bel-Memorial, la pierre vient d'Écaussinnes.\nUne brochure de la Ville de Charleroi, à propos d'un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.\nSur place, un arbre se dresse juste derrière la stèle. Rien ne confirme que ce soit celui de 1975.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Bel-Memorial, « Stèle du 30ème anniversaire de la libération des camps » | https://bel-memorial.org/cities/hainaut/ransart/ransart_stele_30_ans_libe_camps.htm\nVille de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 12 | https://www.charleroi.be/assets/publications/Monuments-web.pdf",
+        "Source": "Bel-Memorial, « Stèle du 30ème anniversaire de la libération des camps » | https://bel-memorial.org/cities/hainaut/ransart/ransart_stele_30_ans_libe_camps.htm\nVille de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 12 | https://www.charleroi.be/assets/publications/Monuments-web.pdf\nObservation sur place, le 29 décembre 2026",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -1415,7 +1415,11 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Ransart"
+        "Zone": "Ransart",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BNQMWHEM3G118NVCCA24_1798572136163.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BNQMWHEM3G118NVCCA24_1798572139105.jpg"
+        ]
       }
     },
     {
