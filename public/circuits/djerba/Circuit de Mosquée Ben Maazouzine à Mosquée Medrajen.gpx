@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ben Maazouzine à Mosquée Medrajen</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,31 +8,52 @@
     </metadata>
     <wpt lat="33.84092" lon="10.95825">
       <name>Mosquée Ben Maazouzine</name>
-      <desc>Mosquée Ibadite restaurée en août 2025</desc>
+      <desc>Mosquée de Mezraia.
+Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range, sous le nom de « mosquée el Kbob », parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 58 sous le nom de Ben Maazouz : mosquée wahbite abandonnée, datée de 700 de l&apos;hégire, soit 1300-1301. La liste Wikipédia des mosquées de Djerba la donne également pour abandonnée, du 13ᵉ siècle.
+Un article de La Presse (26 août 2025) la rattache au 5ᵉ siècle de l&apos;hégire (1009-1106) et la range parmi les mosquées ibadites dites « Ghaba », à rôle éducatif, religieux et juridique. Elle comprendrait une petite salle de prière, un logement pour étudiants, une cuisine et un puits.
+Un chantier-école de restauration s&apos;est tenu du 10 au 25 août 2025, avec une cinquantaine d&apos;étudiants en architecture de l&apos;ESAD et de l&apos;ENAU, sous la direction de Mouldi Chaabani, directeur de l&apos;ESAD (Tunisie.fr). La Presse mentionne aussi des ingénieurs et des mécènes locaux, et des dégradations antérieures (fouilles à la recherche de trésors, vol de pierres).
+Les datations varient selon les sources.
+Un atelier d&apos;été de 2026, réunissant l&apos;ENAU et l&apos;ESAD, a porté sur la restauration de l&apos;intérieur de la mosquée : une vidéo publiée en ligne en septembre 2026 le présente.</desc>
     </wpt>
     <wpt lat="33.84365238152852" lon="10.953460343293337">
       <name>Mosquée Haja Loulou</name>
-      <desc></desc>
+      <desc>Mosquée en ruine de Mazraia.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 57 sous le nom de Mrabet Jallouli ou Loulou : mosquée wahbite abandonnée, de datation « ancienne ».
+Appelée Haja Loulou sur OSM.
+Sur place, l&apos;édifice est en ruine.</desc>
     </wpt>
     <wpt lat="33.84594580893958" lon="10.94515085352863">
       <name>Mosquée Khouch</name>
-      <desc></desc>
+      <desc>Mosquée en ruine de Mazraia.
+Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 53 sous le nom de Mosquée Khouch : mosquée wahbite en ruines, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la nomme aussi Sidi Krouch.
+Sur place, l&apos;édifice est en ruine.</desc>
     </wpt>
     <wpt lat="33.84399" lon="10.93747">
       <name>Mosquée Ben Daoued</name>
-      <desc>Mosquée se trouvant dans un environnement semi-rural, à proximité de petites voies et de terrains sablonneux.</desc>
+      <desc>Mosquée du village de Mezraya.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 54 sous le nom de Ben Daoued : mosquée wahbite restaurée mais quasi abandonnée, du 4ᵉ siècle de l&apos;hégire, soit le 10ᵉ siècle. La liste Wikipédia des mosquées de Djerba la nomme « Ben Daoued / Mihrab Louata » et la date du 10ᵉ siècle ; l&apos;article Wikipédia consacré aux Laguatan cite une mosquée « Beni Daouad », connue sous le nom de « Mihrab Louata » et construite au 10ᵉ siècle, parmi les héritages de cette confédération berbère sur l&apos;île, sans préciser le village.
+Sur place, une plaque porte le nom « Mosquée Ben Daoued » (جامع بن داود). La mosquée est désaffectée et son intérieur est accessible. À quelques mètres, un petit édifice cubique à coupole est cartographié comme mausolée sur OpenStreetMap ; aucun nom n&apos;a été relevé.</desc>
     </wpt>
     <wpt lat="33.843722" lon="10.93325">
       <name>Mosquée Mrabet Belgassem</name>
-      <desc></desc>
+      <desc>Mosquée de Mazraia.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 55 sous le nom de Mosquée Mrabet Belgacem : mosquée wahbite en bon état mais abandonnée, du 11ᵉ siècle de l&apos;hégire, soit le 17ᵉ siècle. La liste Wikipédia des mosquées de Djerba et OSM la nomment Mrabet Belgacem El Meknassi.</desc>
     </wpt>
     <wpt lat="33.850917" lon="10.945556">
       <name>Mosquée Ami Zayed Ellough</name>
-      <desc></desc>
+      <desc>Mosquée de Mezraya.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 52 sous le nom de Zaied Ellough : mosquée wahbite, de 1615.
+Sur place, la mosquée est en bon état, et un panneau de carreaux de céramique porte l&apos;inscription « مسجد أمي زايد اللوغ » (mosquée Ami Zayed Ellough).</desc>
     </wpt>
     <wpt lat="33.851231" lon="10.954642">
       <name>Mosquée Medrajen</name>
-      <desc></desc>
+      <desc>Mosquée-forteresse de Mezraya, à Mazraia.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 50 sous le nom de Mosquée de Medrajen : mosquée forteresse wahbite, qui a subi des restaurations, de 1077 de l&apos;hégire, soit 1666-1667.
+Sur place, un panneau de l&apos;association Djerba Ettawasol (section d&apos;Erriadh) et de l&apos;Association djerbienne en France la fait remonter au 6ᵉ siècle de l&apos;hégire (12ᵉ siècle) et en fait une école savante fréquentée par les étudiants de Mezraya et de Sedghiane ; il cite parmi ses maîtres Yahia ben Yaacoub El Yazmerteni, cheikh des azzaba au 16ᵉ siècle, et Abou Nnamaa Zayed ben Amor Ellough, grand des azzaba, mort en 950 de l&apos;hégire, soit 1543-1544. Cette fondation et la date de Jalel ne concordent pas.</desc>
     </wpt><trk><name>Circuit de Mosquée Ben Maazouzine à Mosquée Medrajen</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.840977" lon="10.958319"/>
       <trkpt lat="33.841027" lon="10.958261"/>
       <trkpt lat="33.841032" lon="10.958237"/>
