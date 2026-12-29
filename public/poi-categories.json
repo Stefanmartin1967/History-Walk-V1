@@ -36,7 +36,8 @@
       "libelleDerive": false,
       "sousTypes": [
         { "label": "Catholique", "portee": "générique" },
-        { "label": "Orthodoxe", "portee": "générique" }
+        { "label": "Orthodoxe", "portee": "générique" },
+        { "label": "Protestante", "portee": "générique" }
       ],
       "etats": ["En activité", "Désaffecté", "Ruine"],
       "acces": { "valeurs": ["Intérieur visitable", "Extérieur seulement", "Non visitable"], "defaut": "Intérieur visitable" }

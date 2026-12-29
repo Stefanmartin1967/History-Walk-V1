@@ -649,7 +649,8 @@ export const GUIDE_LIEU = {
                         Vestige industriel, Édifice civil, Artisanat), il choisit aussi l'icône sur la carte : une
                         mosquée à minaret, à coupoles, à voûtes en berceau ou fortifiée n'a pas le
                         même pictogramme, ni une chapelle à porte et une chapelle à grille, ni un
-                        château fort et un château-ferme.</span></li>
+                        château fort et un château-ferme, ni une église catholique et une
+                        église protestante.</span></li>
                     <li><strong>État</strong> — par exemple <em>En activité</em>,
                         <em>Désaffecté</em>, <em>Ruine</em>.</li>
                     <li><strong>Accès</strong> — <em>Intérieur visitable</em>, <em>Extérieur

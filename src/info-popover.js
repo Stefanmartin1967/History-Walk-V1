@@ -34,7 +34,8 @@ let _onResize = null;
 const OTHER_LABEL = 'Autre';
 
 /**
- * Catégories de la légende, par famille (ordre de taxonomy.js).
+ * Catégories de la légende, par famille (ordre de taxonomy.js), alphabétiques
+ * dans chaque famille, comme les filtres.
  * - Une icône n'est montrée que si un lieu VISIBLE de la destination la porte
  *   (même lecture que la carte : getIconForFeature). Sans lieu chargé, tout
  *   est montré.
@@ -46,7 +47,7 @@ const OTHER_LABEL = 'Autre';
 export function getLegendFamilies(features) {
     const shown = (features || []).filter(isShownToUser);
     const used = shown.length ? new Set(shown.map(getIconForFeature)) : null;
-    const groups = getLegendGroups();
+    const groups = getLegendGroups().sort((a, b) => a.category.localeCompare(b.category, 'fr'));
     return getGroups().map(family => {
         const rows = [];
         const singles = [];

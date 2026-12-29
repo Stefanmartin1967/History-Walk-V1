@@ -52,6 +52,13 @@ describe('taxonomie ↔ icônes', () => {
         expect(getIconHtml('Monument', '')).toBe(getIconHtml('Monument', 'Mémorial'));
     });
 
+    it('Église : Catholique, Orthodoxe, Protestante, trois icônes ; sans sous-type = Catholique', () => {
+        const eglise = getLegendGroups().find(g => g.category === 'Église');
+        expect(eglise.variants.map(v => v.label)).toEqual(['Catholique', 'Orthodoxe', 'Protestante']);
+        expect(new Set(eglise.variants.map(v => v.svg)).size).toBe(3);
+        expect(getIconHtml('Église', '')).toBe(getIconHtml('Église', 'Catholique'));
+    });
+
     it('Édifice civil : hôtel de ville, beffroi isolé ou accolé, demeure ; sans sous-type = la demeure', () => {
         const groups = getLegendGroups();
         const civil = groups.find(g => g.category === 'Édifice civil');

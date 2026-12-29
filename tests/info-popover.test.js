@@ -73,16 +73,17 @@ describe('showInfoPopover — contenu légende', () => {
 });
 
 describe('showInfoPopover — sections ajoutées en PR PC-3', () => {
-    it('sans lieu chargé : toutes les icônes (44), rangées dans les six familles des filtres', () => {
+    it('sans lieu chargé : toutes les icônes (45), rangées dans les six familles des filtres', () => {
         showInfoPopover();
         const txt = document.getElementById('info-popover').textContent;
         expect(txt).toContain('Catégories de lieux');
-        expect(document.querySelectorAll('.info-popover-cat-item')).toHaveLength(44);
+        expect(document.querySelectorAll('.info-popover-cat-item')).toHaveLength(45);
         const families = Array.from(document.querySelectorAll('.info-popover-family-title')).map(el => el.textContent);
         expect(families).toEqual(['Lieux de culte', 'Site historique', 'Architecture traditionnelle', 'Culture & découvertes', 'Manger & boire', 'Services & commodités']);
         // Les 8 catégories à sous-types ont chacune leur ligne, nommée.
         const rowNames = Array.from(document.querySelectorAll('.info-popover-cat-rowname')).map(el => el.textContent).filter(Boolean);
-        expect(rowNames.sort()).toEqual(['Artisanat', 'Chapelle', 'Château', 'Monument', 'Mosquée', 'Vestige industriel', 'Édifice civil', 'Église'].sort());
+        // Alphabétiques dans chaque famille, É rangé avec E (29/12/2026).
+        expect(rowNames).toEqual(['Chapelle', 'Église', 'Mosquée', 'Château', 'Édifice civil', 'Monument', 'Vestige industriel', 'Artisanat']);
         expect(txt).toContain('À minaret');
         expect(txt).toContain('Huilerie');
         expect(txt).toContain('Restaurant');
@@ -202,7 +203,7 @@ describe('showInfoPopover — robustesse', () => {
 });
 
 // Refonte du 11/11/2026 (maquette validée par Stefan) : la légende listait les
-// 44 icônes de l'app quelle que soit la destination, variantes éparpillées.
+// 45 icônes de l'app quelle que soit la destination, variantes éparpillées.
 describe('getLegendFamilies — seulement ce que la destination contient', () => {
     const poi = (id, cat, sub) => ({ properties: { HW_ID: id, 'Catégorie': cat, ...(sub ? { 'Sous-type': sub } : {}) } });
 

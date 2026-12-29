@@ -144,7 +144,7 @@ function getAvailableCategories() {
                 .map(effectiveCategory)
                 .filter(c => c && c.trim() !== '')
         );
-        return Array.from(cats).sort();
+        return Array.from(cats).sort((a, b) => a.localeCompare(b, 'fr'));
     }
     return POI_CATEGORIES;
 }
