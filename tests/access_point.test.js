@@ -120,6 +120,27 @@ describe('access-point — prepoSeAccessPoint (mocks complets)', () => {
         vi.doUnmock('../src/gist-sync.js');
     });
 
+    it('suggestAccessPoint propose sans rien écrire sur le lieu', async () => {
+        const { suggestAccessPoint } = await import('../src/access-point.js');
+        const poi = makeFeature('POI_SUGG', 10.94, 33.80);
+        mocks.nearestHighway.mockResolvedValueOnce({ coords: [10.95, 33.81], distance: 18 });
+        expect(await suggestAccessPoint(poi)).toEqual({ status: 'osm', coords: [10.95, 33.81], distance: 18 });
+        mocks.nearestHighway.mockResolvedValueOnce({ coords: [10.95, 33.81], distance: 4 });
+        expect((await suggestAccessPoint(poi)).status).toBe('on-track');
+        mocks.nearestHighway.mockRejectedValueOnce(new Error('Overpass down'));
+        expect((await suggestAccessPoint(poi)).status).toBe('failed');
+        expect(state.userData).toEqual({});
+        expect(mocks.savePoiData).not.toHaveBeenCalled();
+    });
+
+    it('« aucune voie » relu du cache reste failed et garde le drapeau', async () => {
+        mocks.getCachedNearestWay.mockResolvedValue({ coords: null, distance: null });
+        const { prepoSeAccessPoint } = await import('../src/access-point.js');
+        state.userData.POI_CACHE = { accessPoint: [10.9, 33.8] };
+        expect((await prepoSeAccessPoint(makeFeature('POI_CACHE', 10.94, 33.80))).status).toBe('failed');
+        expect(state.userData.POI_CACHE.accessPoint).toEqual([10.9, 33.8]);
+    });
+
     function makeFeature(id, lon, lat) {
         return {
             type: 'Feature',

@@ -72,6 +72,28 @@ describe('osm-overpass — internals', () => {
             expect(best).not.toBeNull();
             expect(best.distance).toBe(0);
         });
+        it('prend le point sur la rue, pas le coin le plus proche', () => {
+            // Rue est-ouest de 200 m environ, le lieu à 11 m au nord de son milieu.
+            const json = { elements: [{ type: 'way', geometry: [
+                { lat: 50.45, lon: 4.476 }, { lat: 50.45, lon: 4.479 },
+            ] }] };
+            const best = nearestPointFromWays(json, 50.4501, 4.4775);
+            expect(best.lat).toBeCloseTo(50.45, 6);
+            expect(best.lon).toBeCloseTo(4.4775, 6);
+            expect(best.distance).toBeCloseTo(11.1, 0);
+        });
+        it('au-delà du bout de la rue, prend le bout', () => {
+            const json = { elements: [{ type: 'way', geometry: [
+                { lat: 50.45, lon: 4.476 }, { lat: 50.45, lon: 4.477 },
+            ] }] };
+            expect(nearestPointFromWays(json, 50.4501, 4.478)).toMatchObject({ lat: 50.45, lon: 4.477 });
+        });
+        it('ne relie pas deux nœuds par-dessus un nœud invalide', () => {
+            const json = { elements: [{ type: 'way', geometry: [
+                { lat: 50.45, lon: 4.476 }, null, { lat: 50.45, lon: 4.479 },
+            ] }] };
+            expect(nearestPointFromWays(json, 50.4501, 4.4774).lon).toBe(4.476);
+        });
         it('ignore les ways sans geometry', () => {
             const json = { elements: [{ type: 'way' }, { type: 'node' }] };
             expect(nearestPointFromWays(json, 0, 0)).toBeNull();
