@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.633" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour du Rym Beach</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,35 +8,54 @@
     </metadata>
     <wpt lat="33.826540531288295" lon="11.046173596441804">
       <name>Rym Beach</name>
-      <desc></desc>
+      <desc>Hôtel-club 4 étoiles de la côte nord, au pied du phare de Taguermess.
+Le site de l&apos;hôtel indique 352 chambres réparties dans sept petits bâtiments de style djerbien, au bord d&apos;une plage de sable fin, dans une palmeraie de 11 hectares.
+Il annonce une cuisine internationale et des spécialités locales, trois buffets à thème par semaine (italien, tunisien, pêcheur) et une journée tunisienne hebdomadaire.
+Lors de séjours en 2025 et 2026, la journée tunisienne avait lieu le jeudi et une soirée djerbienne le dimanche.</desc>
     </wpt>
     <wpt lat="33.82269956652683" lon="11.042709897308695">
       <name>Phare de Taguermess</name>
-      <desc></desc>
+      <desc>Phare de la pointe orientale de Djerba, à Ras Taguermess.
+Selon l&apos;article Wikipédia qui lui est consacré, il est mis en service en août 1895 ; c&apos;est une tour tronconique de 49 mètres, peinte en blanc avec trois bandes rouges, présentée comme le plus haut phare de Tunisie. L&apos;article le situe sur un site ouvert au public, sans que le phare se visite.
+Sur place, le phare se trouve en zone militaire : il ne peut être ni approché ni photographié.</desc>
     </wpt>
     <wpt lat="33.818556" lon="11.035722">
       <name>Mosquée Ibn El Abbas</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Taguermess, à Arkou.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 321 sous le nom de Ben Abbes, anciennement Boumeliane : mosquée récente, construite sur le site d&apos;une ancienne.
+Selon Nadhoor Bikes, loueur de vélos de Djerba, elle a été bâtie par un membre de la famille Maamar, et on l&apos;appelle aujourd&apos;hui « Ibn Abbess Maamar ».
+Sur place, une plaque porte le nom « جامع ابن العباس ». Un panneau près de la porte explique qu&apos;elle porte le nom d&apos;Abdallah Ibn El Abbas, « حبر الأمة » (le savant de la communauté), et date son inauguration du 12 rajab 1433 de l&apos;hégire, soit juin 2012.
+Appelée aussi El Ababsa sur OSM.</desc>
     </wpt>
     <wpt lat="33.8202469" lon="11.0297835">
       <name>Mosquée Elmaghfira</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Mguersa, à Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 320 sous le nom de Sidi Roubil ou Almaghfira, « le pardon » : mosquée malékite à origine nokkarite, à laquelle fut ajoutée une nouvelle mosquée adjacente, de datation « ancienne ».
+Une plaque porte le nom « مسجد المغفرة » (photo de Rais Mounir sur Wikimedia Commons, septembre 2026). Appelée Sidi Roubil sur OSM.</desc>
     </wpt>
     <wpt lat="33.819583" lon="11.025722">
       <name>Mosquée Ténafsa</name>
-      <desc></desc>
+      <desc>Mosquée du quartier Ténafsa, à Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 318 : mosquée malékite à origine nokkarite, de datation « ancienne ».
+Sur place, le nom « جامع التنافسة » est peint sur le mur de la mosquée ; deux mosquées sont accolées, l&apos;une plus ancienne, l&apos;autre plus récente.
+Appelée Ben Tanfouss sur OSM et Maps.</desc>
     </wpt>
     <wpt lat="33.822634" lon="11.02411">
       <name>Mosquée Sidi Gharbi</name>
-      <desc></desc>
+      <desc>Mosquée de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 319 sous le nom de Sidi Gharbi, au quartier Tenafsa : mosquée abandonnée mais en excellent état, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la donne également abandonnée et ancienne.</desc>
     </wpt>
     <wpt lat="33.830837" lon="11.029991">
       <name>Mausolée Cheikh Sidi Slimen</name>
-      <desc></desc>
+      <desc>Mausolée de Midoun.
+Le répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 334 un Sidi Slimane à la plage de Dar Djerba : mausolée et poste de garde, de datation « ancien ». OpenStreetMap le nomme Cheikh Sidi Slimen.</desc>
     </wpt>
     <wpt lat="33.826540531288295" lon="11.046173596441804">
       <name>Rym Beach</name>
-      <desc></desc>
+      <desc>Hôtel-club 4 étoiles de la côte nord, au pied du phare de Taguermess.
+Le site de l&apos;hôtel indique 352 chambres réparties dans sept petits bâtiments de style djerbien, au bord d&apos;une plage de sable fin, dans une palmeraie de 11 hectares.
+Il annonce une cuisine internationale et des spécialités locales, trois buffets à thème par semaine (italien, tunisien, pêcheur) et une journée tunisienne hebdomadaire.
+Lors de séjours en 2025 et 2026, la journée tunisienne avait lieu le jeudi et une soirée djerbienne le dimanche.</desc>
     </wpt><trk><name>Boucle autour du Rym Beach</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.825842" lon="11.046446"/>
       <trkpt lat="33.825796" lon="11.046435"/>
       <trkpt lat="33.825672" lon="11.0465"/>
