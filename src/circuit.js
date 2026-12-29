@@ -27,7 +27,7 @@ import { getActiveCircuit, findCircuitById, getAllCircuits, canEditCircuitInPlac
 import { takenCircuitNames, uniqueAutoCircuitName } from './circuit-name.js';
 import { autoCircuitBaseName, withDe, isAutoCircuitName } from './gpx-steps.js';
 import { persistCircuit } from './circuit-store.js';
-import { writeCircuitDraft, noteCircuitDraft, getPendingDraft, ownsDraft } from './circuit-draft.js';
+import { writeCircuitDraft, noteCircuitDraft, getPendingDraft, ownsDraft, noteEditingStarted } from './circuit-draft.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { rememberPublishedTrack } from './track-fingerprint.js';
 import { stampVisited } from './visited-state.js';
@@ -248,6 +248,7 @@ async function resumeCircuitEdit(draft) {
         .filter(Boolean);
 
     // Même bascule que convertToDraft (admin), avec les étapes du brouillon.
+    noteEditingStarted();
     markEditingStart(toFeatures(saved.poiIds)); // POI préexistants = étapes enregistrées
     setCurrentCircuit(toFeatures(draft.poiIds));
     setCustomDraftName(draft.customDraftName || null);
@@ -315,6 +316,15 @@ export async function continueDraft() {
     if (points.length) eventBus.emit('map:fit-bounds-to-points', { points, options: { padding: [50, 50], maxZoom: 16 } });
 }
 
+/** Le nom d'un brouillon : tapé à la main, sinon celui de son circuit, sinon l'automatique. */
+export function draftName(draft) {
+    return draft.customDraftName || findCircuitById(draft.circuitId)?.name
+        || autoCircuitNameFor(draft.poiIds.map(id => state.loadedFeatures.find(f => getPoiId(f) === id)).filter(Boolean));
+}
+
+// Le brouillon rejoint ou quitte le circuit enregistré : l'étiquette le dit.
+eventBus.on('circuit:draft-changed', () => View.updateModeTag());
+
 /**
  * « Modifier » le circuit qu'on regarde, alors qu'un brouillon attend : le sien,
  * on y revient ; celui d'un autre, on demande, car il n'y en a qu'un à la fois.
@@ -327,8 +337,7 @@ export async function startEditing() {
             return;
         }
         const n = new Set(pending.poiIds).size;
-        const name = pending.customDraftName || findCircuitById(pending.circuitId)?.name
-            || autoCircuitNameFor(pending.poiIds.map(id => state.loadedFeatures.find(f => getPoiId(f) === id)).filter(Boolean));
+        const name = draftName(pending);
         if (!await showConfirm('Un autre circuit est en cours',
             `« ${escapeXml(name)} » (${n} lieu${n > 1 ? 'x' : ''}) n'est pas enregistré. Si vous modifiez celui-ci, ${pending.circuitId ? 'ses changements seront perdus' : 'il sera effacé'}.`,
             'Modifier celui-ci', 'Garder l\'autre', true)) return;
@@ -967,6 +976,7 @@ export function convertToDraft() {
         // PR 4/5 chantier drapeaux v2 : snapshot des POI préexistants AVANT
         // d'entrer en édition (règle cadenas — leurs drapeaux seront rouges
         // non-draggables, à modifier depuis la fiche POI).
+        noteEditingStarted();
         markEditingStart(state.currentCircuit || []);
         setEditingMode(true);
         // Fix bug pré-existant (signalé par Stefan post #715) : en édition admin,

@@ -11,10 +11,14 @@ import { saveAppState } from './database.js';
 import { eventBus } from './events.js';
 import { findCircuitById } from './circuit-lookup.js';
 import { stripCircuitSignature } from './circuit-description.js';
+import { getPoiId } from './utils.js';
 
 const TRANSPORT_KEYS = ['allerTemps', 'allerCout', 'retourTemps', 'retourCout'];
 
 let _pending = null;
+// Le circuit enregistré en dernier pendant qu'on le modifie ; null dès qu'une
+// modification commence.
+let _savedId = null;
 
 /**
  * Ce brouillon contient-il quelque chose qui n'est pas enregistré ?
@@ -50,6 +54,32 @@ export async function writeCircuitDraft(draft) {
 export function getPendingDraft() {
     if (_pending?.circuitId && !findCircuitById(_pending.circuitId)) return null;
     return _pending;
+}
+
+/** Un circuit vient d'être enregistré (circuit-store.js). */
+export function noteCircuitSaved(id) {
+    _savedId = id == null ? null : String(id);
+}
+
+/** On commence à modifier un circuit : rien n'a encore été enregistré. */
+export function noteEditingStarted() {
+    _savedId = null;
+}
+
+const UNSAVED_TEXT = 'Brouillon sauvegardé · circuit à enregistrer';
+
+/**
+ * L'étiquette en haut du circuit qu'on crée ou modifie. « Auto-sauvegardé » ne
+ * disait que la moitié : le brouillon l'était, le circuit non, et le Centre de
+ * contrôle n'y voyait aucun changement (Stefan, 29/12/2026).
+ */
+export function draftStatusText() {
+    const active = state.activeCircuitId ? String(state.activeCircuitId) : null;
+    if (!active) return state.currentCircuit.length ? UNSAVED_TEXT : 'Nouveau circuit';
+    const pending = _pending && String(_pending.circuitId ?? '') === active;
+    const steps = state.currentCircuit.map(getPoiId).join('|');
+    if (pending || steps !== (findCircuitById(active)?.poiIds || []).join('|')) return UNSAVED_TEXT;
+    return _savedId === active ? 'Circuit enregistré' : 'Modification';
 }
 
 /**

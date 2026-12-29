@@ -17,6 +17,7 @@ import { renderSentences, syncSentenceBoxes, applySentenceBox } from './sentence
 import { syncAllNotes, notesInConflict } from './note-sync.js';
 import { listPhotosToMove, movePhotosToRepo } from './photos-move.js';
 import { countATraiter, summaryText } from './a-traiter.js';
+import { getPendingDraft } from './circuit-draft.js';
 
 // Ce fichier gère l'affichage (HTML, CSS, Interactions UI) du panneau d'administration
 
@@ -864,7 +865,7 @@ export function renderTab(tab, diffData, callbacks) {
             </div>`;
         container.innerHTML = tab === 'tools'
             ? toolsHtml
-            : notesHtml + heroHtml + (totalCount > 0 ? statsHtml : '') + '<div id="cc-a-traiter-slot"></div>' + verifyHtml;
+            : notesHtml + heroHtml + (totalCount > 0 ? statsHtml : '') + '<div id="cc-draft-slot"></div><div id="cc-a-traiter-slot"></div>' + verifyHtml;
 
         setTimeout(() => {
             // Hero CTA — uniquement no-token (variant pending n'a plus de bouton
@@ -936,6 +937,24 @@ export function renderTab(tab, diffData, callbacks) {
                 createIcons({ icons: appIcons, root: slot });
                 bindCardAction('btn-cc-a-traiter', () => { void openATraiter('dashboard'); });
             }).catch((e) => console.warn('[À traiter] compte indisponible :', e));
+
+            // Un circuit modifié ou créé, pas encore enregistré : « Tout publier » ne
+            // le voit pas (Stefan, 29/12/2026 : « le circuit n'annonce pas de différence »).
+            const draft = getPendingDraft();
+            const draftSlot = container.querySelector('#cc-draft-slot');
+            if (draft && draftSlot) void import('./circuit.js').then(({ draftName, continueDraft }) => {
+                draftSlot.innerHTML = `
+                    <div class="cc-card cc-card--row cc-card--todo" role="button" tabindex="0" id="btn-cc-draft" aria-label="Ouvrir le circuit à enregistrer">
+                        <div class="cc-card-ico"><i data-lucide="route"></i></div>
+                        <div class="cc-card-text">
+                            <div class="cc-card-title">${escapeXml(draftName(draft))}</div>
+                            <div class="cc-card-sub">Brouillon sauvegardé, circuit à enregistrer · « Tout publier » ne prend pas ces changements</div>
+                        </div>
+                        <div class="cc-card-meta">Ouvrir <i data-lucide="chevron-right"></i></div>
+                    </div>`;
+                createIcons({ icons: appIcons, root: draftSlot });
+                bindCardAction('btn-cc-draft', () => { closeCCModal(); void continueDraft(); });
+            }).catch((e) => console.warn('[CC] brouillon de circuit indisponible :', e));
 
             // « N lieux à vérifier » → la carte n'affiche que ces lieux.
             bindCardAction('btn-cc-to-verify', async () => {

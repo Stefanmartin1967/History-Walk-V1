@@ -9,6 +9,7 @@ import { stripCircuitSignature } from './circuit-description.js';
 import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { getStepCategoryDisplay } from './poi-icons.js';
+import { draftStatusText } from './circuit-draft.js';
 import { stepNumHtml } from './step-number.js';
 import Sortable from 'sortablejs';
 
@@ -246,6 +247,14 @@ export function applyCircuitMode(opts = {}) {
     panel.setAttribute('data-flag', flag);
 }
 
+/** « Brouillon sauvegardé · circuit à enregistrer », « Modification » ou « Circuit enregistré ». */
+export function updateModeTag() {
+    const el = document.getElementById('cp-mode-tag-text');
+    if (!el) return;
+    const isConsult = document.getElementById('circuit-panel')?.getAttribute('data-mode') === 'consult';
+    el.textContent = isConsult ? '' : draftStatusText();
+}
+
 /**
  * Met à jour l'identité du circuit dans l'UI V2 :
  * cp-mode-tag, cp-breadcrumb (zone, n POI, distance, fait), cp-title, cp-flag.
@@ -258,18 +267,8 @@ export function updateCircuitHeader(data) {
     const isConsult = panel?.getAttribute('data-mode') === 'consult';
     const flag = panel?.getAttribute('data-flag') || 'perso';
 
-    // 2. Tag mode (Brouillon / Édition / -)
-    const tagText = document.getElementById('cp-mode-tag-text');
-    if (tagText) {
-        if (isConsult) {
-            // Tag masqué via CSS data-mode="consult"
-            tagText.textContent = '';
-        } else {
-            tagText.textContent = state.activeCircuitId
-                ? 'Édition · auto-sauvegardé'
-                : 'Brouillon · auto-sauvegardé';
-        }
-    }
+    // 2. Étiquette (en consultation, masquée par le CSS)
+    updateModeTag();
 
     // 3. Breadcrumb : zone · n POI · X km
     const zoneText = document.getElementById('cp-zone-text');

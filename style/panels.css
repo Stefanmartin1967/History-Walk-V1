@@ -2262,7 +2262,7 @@
     border-right: 1px dashed var(--line);
 }
 /* Mode création : pas de ruban gauche (le mode est déjà visuellement
-   distinct via le badge "Brouillon · auto-sauvegardé" + breadcrumb +
+   distinct via l'étiquette (#cp-mode-tag) + breadcrumb +
    absence de cover photo). Pas la peine d'ajouter un signal redondant. */
 #circuit-panel[data-mode="create"] .cp-flag-rail {
     background: transparent;
@@ -2411,7 +2411,7 @@
 .circuit-ident { padding: 14px 18px 8px; }
 #circuit-panel[data-mode="create"] .circuit-ident { padding: 16px 18px 8px; }
 
-/* Tag mode création (Brouillon · auto-sauvegardé) */
+/* Étiquette du circuit qu'on crée ou modifie (draftStatusText, circuit-draft.js) */
 .cp-mode-tag {
     display: inline-flex;
     align-items: center;
