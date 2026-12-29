@@ -31,7 +31,7 @@
       "HW-01M616BPTAFCEQFANX8N44P62T"
     ],
     "trackHash": "306-8f1c1f92",
-    "stepsHash": "20-c64e1904",
+    "stepsHash": "20-ccf2a0f8",
     "ascend": 65,
     "routing": {
       "variant": "direct",
@@ -47,7 +47,7 @@
     "distance": "8.3 km",
     "isOfficial": true,
     "hasRealTrack": true,
-    "zone": "Villers-la-Ville",
+    "zone": "Marbais",
     "poiIds": [
       "HW-01M6EV4ZREXDF263DBM6FD9DRR",
       "HW-01M6EV51FF6DC7QDXZH3FGY7EZ",
@@ -59,6 +59,7 @@
       "HW-01M6EV4ZREXDF263DBM6FD9DRR"
     ],
     "trackHash": "209-4a5f3b85",
+    "stepsHash": "8-a388b9d7",
     "ascend": 70,
     "routing": {
       "variant": "chemins",
@@ -127,7 +128,7 @@
     "distance": "6.9 km",
     "isOfficial": true,
     "hasRealTrack": true,
-    "zone": "Aiseau-Presles",
+    "zone": "Aiseau",
     "poiIds": [
       "HW-01MA4MPQGFYDCQ388BMV0VZ357",
       "HW-01MA4P7AA1JTA93WPE228XWJXS",
@@ -139,7 +140,7 @@
       "HW-01MA4MPQGFYDCQ388BMV0VZ357"
     ],
     "trackHash": "198-a7147189",
-    "stepsHash": "8-bf18d76b",
+    "stepsHash": "8-ac3d742a",
     "ascend": 120,
     "routing": {
       "variant": "chemins",
@@ -221,7 +222,7 @@
       "HW-01M616BPRY9600BW5DYDB6CMMH"
     ],
     "trackHash": "112-bb8411e9",
-    "stepsHash": "7-7550e072",
+    "stepsHash": "7-ce3b7b12",
     "ascend": 41,
     "routing": {
       "variant": "chemins",
@@ -249,7 +250,7 @@
       "HW-01M616BS2219HW7WNCGR9A6SGM"
     ],
     "trackHash": "184-07d60748",
-    "stepsHash": "7-526a762c",
+    "stepsHash": "7-5c459f9e",
     "ascend": 64,
     "routing": {
       "variant": "chemins",
@@ -291,7 +292,7 @@
     "distance": "3.4 km",
     "isOfficial": true,
     "hasRealTrack": true,
-    "zone": "Courcelles",
+    "zone": "Trazegnies",
     "poiIds": [
       "HW-01MAV5P3GT5BZDQ2F796M43VYY",
       "HW-01M616BMZPJSN8WDT9KR2NKZD1",
@@ -303,7 +304,7 @@
       "HW-01MAV5P3GT5BZDQ2F796M43VYY"
     ],
     "trackHash": "136-66d54b58",
-    "stepsHash": "8-bd88e840",
+    "stepsHash": "8-c267c893",
     "ascend": 13,
     "routing": {
       "variant": "chemins",
@@ -381,7 +382,7 @@
       "HW-01M616BSHP533V2TNGE35C8T9C"
     ],
     "trackHash": "171-7c37d328",
-    "stepsHash": "9-f866eb38",
+    "stepsHash": "9-4a0c2786",
     "ascend": 44,
     "routing": {
       "variant": "chemins",
