@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Sidi Salem à Marché aux poissons de Houmt Souk</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,39 +8,57 @@
     </metadata>
     <wpt lat="33.896083" lon="10.826917">
       <name>Mosquée Sidi Salem</name>
-      <desc></desc>
+      <desc>Mosquée du bord de mer, dans le quartier de Bani Bandou, à Bou Melel.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 2 sous le nom de Sidi Salem : mosquée-marabout, de datation « très ancienne ».
+Sur place, le nom « جامع سيدي سالم » est peint sur le mur de la mosquée.</desc>
     </wpt>
     <wpt lat="33.87920299349094" lon="10.838884410025315">
       <name>Mausolée Abdallah Ben Hassine</name>
-      <desc></desc>
+      <desc>Mausolée du quartier de Bani Bandou, à Bou Melel.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 1 sous le nom d&apos;Abdallah Ben Hassine : marabout malékite, de datation « très ancien ».</desc>
     </wpt>
     <wpt lat="33.879667" lon="10.840583">
       <name>Mosquée Sidi Msahel (Bou Melel)</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Bani Bandou, à Bou Melel.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 3 sous le nom de Sidi Msahel : mosquée malékite, ancienne mosquée ibadite, de datation « très ancienne ».
+Sur place, une plaque bleue, en partie écaillée, est fixée à côté de la porte ; des tombes sont visibles autour de la mosquée.</desc>
     </wpt>
     <wpt lat="33.87855468821014" lon="10.841127333516292">
       <name>Mosquée Ben Mimoun</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Bani Bandou, à Bou Melel.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 4 sous le nom de Ben Mimoun : mosquée wahbite abandonnée, de datation « très ancienne ». La liste Wikipédia des mosquées de Djerba la donne également abandonnée et très ancienne.
+Sur place, le portail de l&apos;enceinte est fermé ; à l&apos;intérieur de l&apos;enceinte, rien ne montre d&apos;activité.</desc>
     </wpt>
     <wpt lat="33.87950695174614" lon="10.842136591672897">
       <name>Ancien atelier de tissage</name>
-      <desc>Anciens ateliers de tissage</desc>
+      <desc>Anciens bâtiments ayant abrité des ateliers de tissage, selon une habitante du quartier.</desc>
     </wpt>
     <wpt lat="33.881472" lon="10.847222">
       <name>Mosquée Sidi Bousaïd (Boumellal)</name>
-      <desc></desc>
+      <desc>Mosquée de Bou Melel.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 12 sous le nom de Sidi Bousaid : mosquée malékite, de datation « très ancienne ».
+À côté, dans le cimetière, OpenStreetMap indique un mausolée, sans nom.
+Sur place, une plaque porte le nom « جامع سيدي بوسعيد ».</desc>
     </wpt>
     <wpt lat="33.881" lon="10.854083">
       <name>Mosquée Sidi Elbahri</name>
-      <desc></desc>
+      <desc>Mosquée de Bou Melel.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 6 sous le nom de Sidi Bahri : mosquée mausolée malékite, de datation « très ancienne ».
+Sur place, une plaque porte le nom « جامع سيدي البحري » ; un bâtiment voisin porte, peinte sur le mur, l&apos;inscription « كتّاب سيدي البحري » (école coranique de Sidi Elbahri) ; des tombes sont visibles autour de la mosquée.</desc>
     </wpt>
     <wpt lat="33.884576169924706" lon="10.856090779389143">
       <name>Église grecque orthodoxe Saint-Nicolas</name>
-      <desc>Église grecque orthodoxe dédiée à saint Nicolas, patron des marins, des pêcheurs, des enfants et des commerçants.</desc>
+      <desc>Église grecque orthodoxe de Houmt Souk, dédiée à saint Nicolas.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Selon le panneau du Centre culturel grec de Tunis exposé dans l&apos;église, les Grecs de Djerba, venus surtout de Kalymnos, de Symi et de Kastellorizo, s&apos;installent sur l&apos;île à la fin du 19ᵉ siècle et y prospèrent jusqu&apos;aux premières décennies du 20ᵉ siècle, grâce à la pêche aux éponges. La plaque commémorant la construction de l&apos;église porte la date de 1903, mais de nombreux témoignages en font remonter l&apos;existence à 1890 ; l&apos;armateur Sakellaris Kindynis, qui avait acquis le terrain, en donne une partie en 1906 à la communauté orthodoxe et participe à la construction.
+Selon Webdo (2020), une restauration, dont celle de plusieurs icônes, est menée en février 2019 sous la supervision de Dimitri Mavrothalassitis, qui veillait sur l&apos;église. Selon Kapitalis (2021), la liturgie orthodoxe y est de nouveau célébrée le 23 mai 2021, après 60 ans d&apos;interruption.
+Sur place, la plaque de l&apos;église, en grec et en français, porte l&apos;emblème du patrimoine mondial.</desc>
     </wpt>
     <wpt lat="33.87548525371795" lon="10.858654975891115">
       <name>Marché aux poissons de Houmt Souk</name>
-      <desc></desc>
+      <desc>Marché aux poissons de Houmt Souk.
+Sur place, le poisson est vendu sur des étals ; à côté, plusieurs grills proposent de faire cuire le poisson qu&apos;on leur apporte.</desc>
     </wpt><trk><name>Circuit de Mosquée Sidi Salem à Marché aux poissons de Houmt Souk</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.895847" lon="10.827239"/>
       <trkpt lat="33.895726" lon="10.827371"/>
       <trkpt lat="33.895511" lon="10.827391"/>
