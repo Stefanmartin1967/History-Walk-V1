@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.633" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ghoula à Vieux bâtiments Djerbiens</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,35 +8,51 @@
     </metadata>
     <wpt lat="33.776948697531495" lon="10.794902295487537">
       <name>Mosquée Ghoula</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Khanansa, à Oued Ezzebib.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 250 sous le nom de Mosquée Ghoula (« l&apos;ogresse ») : mosquée ibadite abandonnée, récemment restaurée, de datation « ancienne ».
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.</desc>
     </wpt>
     <wpt lat="33.78470995166932" lon="10.7926082611084">
       <name>Houch Tghazouisni</name>
-      <desc></desc>
+      <desc>Maison traditionnelle (houch) du hameau de Taghazouissen, à El Groa.
+Le nom de cette fiche est celui de Google Maps (« حوش تغزويسني ») ; il reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.789972" lon="10.805833">
       <name>Mosquée Ouelhi</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;Oued Ezzebib.
+Elle est, sous le nom de « Welhi », l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 99 sous le nom de Ouelhi, à Jaabira : mosquée et médersa coranique à l&apos;état d&apos;abandon, restaurée récemment, du 8ᵉ siècle de l&apos;hégire, soit le 14ᵉ siècle.
+Selon l&apos;article Wikipédia qui lui est consacré, elle est aussi appelée mosquée d&apos;Oued Zbib, et son nom de Ouelhi, ou Wilhī, vient d&apos;une famille liée à la mosquée. La tradition attribue sa création, sans doute entre la fin du 13ᵉ et le début du 14ᵉ siècle, à un maître ibadite, Yaʿīsh ibn Mūsā ; la salle de prière est transformée en 1661 (inscription de rajab 1071) et le portique aménagé en 1758. Après l&apos;effondrement du portique en 1996-1997, une première restauration est conduite en 1998 par l&apos;Institut national du patrimoine et l&apos;Association pour la sauvegarde de l&apos;île de Djerba (Assidje).
+D&apos;après Kapitalis (19 août 2020), une nouvelle restauration avait été menée en 2018 avec l&apos;Association des architectes de Jerba ; le site est vandalisé par des chercheurs de trésors en août 2020. L&apos;article Wikipédia signale ensuite des nettoyages et des réparations par l&apos;Assidje, en 2020 et 2022.
+Sur place, l&apos;édifice est en bon état et une partie souterraine est accessible ; Wikipédia la rattache au groupe des mosquées souterraines de Djerba, avec une salle de prière excavée.
+Selon Virginie Prevost, la mosquée compte parmi celles de Djerba dotées de deux mihrabs côte à côte dans la salle de prière, signe d&apos;un agrandissement : l&apos;ancien mihrab a été conservé et un nouveau percé au centre de la salle agrandie.</desc>
     </wpt>
     <wpt lat="33.78591108333333" lon="10.812530555555536">
       <name>Mosquée Abrane</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;Oued Ezzebib.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 103 sous le nom d&apos;Abrane, à Oued Zbib : mosquée ibadite wahbite abandonnée, de datation « ancienne ».
+La liste Wikipédia des mosquées de Djerba la donne pour dégradée, et OpenStreetMap y indique un bâtiment en ruines.</desc>
     </wpt>
     <wpt lat="33.7779436" lon="10.8151331">
       <name>Mosquée Aljamii</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;Oued Ezzebib.
+OpenStreetMap y indique une mosquée nommée Ejjmia mosquée, à Aourir. La liste Wikipédia des mosquées de Djerba la nomme Aljamii et la donne pour malikite, de 2018.
+Le répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 255 une mosquée Aljamii à Srandi : mosquée malékite de 2018. Le rapprochement entre les deux n&apos;est pas établi.</desc>
     </wpt>
     <wpt lat="33.7736292" lon="10.8179202">
       <name>Mosquée Ben Moumen</name>
-      <desc></desc>
+      <desc>Mosquée du quartier d&apos;Ourir, à Oued Ezzebib.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 253 sous le nom de Ben Moomen, à Khanansa : mosquée ibadite wahbite, de datation « ancienne », qui compte trois parties, une mosquée souterraine, une ancienne et une nouvelle, adjacente. La liste Wikipédia des mosquées de Djerba la donne comme souterraine et abandonnée.</desc>
     </wpt>
     <wpt lat="33.7749813" lon="10.8214816">
       <name>Puits (Oued Ezzebib)</name>
-      <desc></desc>
+      <desc>Puits d&apos;Oued Ezzebib.
+OpenStreetMap y indique un puits, sans nom ; Google Maps le nomme « Bir Jebya ELMAY ».</desc>
     </wpt>
     <wpt lat="33.774928675883324" lon="10.823941826820374">
       <name>Vieux bâtiments Djerbiens</name>
-      <desc></desc>
+      <desc>Groupe de bâtiments à Oued Zbib, qui figurent sur OpenStreetMap sans nom ni usage indiqué.
+Le nom de cette fiche est un nom de travail ; la nature, l&apos;âge et l&apos;état des bâtiments restent à confirmer sur place.</desc>
     </wpt><trk><name>Circuit de Mosquée Ghoula à Vieux bâtiments Djerbiens</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.776906" lon="10.794809"/>
       <trkpt lat="33.776983" lon="10.794759"/>
       <trkpt lat="33.777094" lon="10.794723"/>
