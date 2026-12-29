@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.695" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Pharos</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -51,12 +51,13 @@ Selon Wikipédia, cette église, dédiée à saint Martin, se trouvait dans le h
 Selon le site Bel-Memorial, elle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive, et l&apos;inscription « 8-6-1975, arbre du 30ème anniversaire de la libération des camps ». La pierre vient d&apos;Écaussinnes.
 Une brochure de la Ville de Charleroi, à propos d&apos;un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.</desc>
     </wpt>
-    <wpt lat="50.450839" lon="4.476767">
+    <wpt lat="50.4502341" lon="4.4776926">
       <name>Monument à Louis Jasmes</name>
-      <desc>Monument à Louis Jasmes, à l&apos;école communale du Tailleny, rue Paul Pastur, à Ransart.
+      <desc>Monument à Louis Jasmes, à l&apos;école communale du Tailleny, rue Paul Pastur 62, à Ransart.
 Selon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, Louis Jasmes était conseiller communal et l&apos;une des chevilles ouvrières des Mutualités socialistes de Charleroi. Démis de ses fonctions de comptable en 1942 pour avoir refusé de collaborer avec l&apos;occupant, il s&apos;engage dans la Résistance et aide les réfractaires. Il est abattu à 51 ans, le 18 août 1944, au Bois du Rognac, à Courcelles, avec les autres otages d&apos;un groupe de 18, en représailles de l&apos;assassinat du bourgmestre rexiste Oswald Englebin.
 La même brochure date le monument de novembre 1945 : l&apos;ensemble de pierre est l&apos;œuvre de l&apos;entreprise Th. Clamot, le médaillon de bronze celle du sculpteur Alphonse Darville.
-Selon le site Bel-Memorial, il porte l&apos;inscription « Louis Jasmes, 1893-1944, conseiller communal, martyr de la barbarie ennemie ».</desc>
+Selon le site Bel-Memorial, il porte l&apos;inscription « Louis Jasmes, 1893-1944, conseiller communal, martyr de la barbarie ennemie ».
+Son emplacement exact dans l&apos;école reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="50.4499934" lon="4.4816616">
       <name>Église Pharos</name>
