@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.535" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Machouk à Henchir Tala</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,27 +8,40 @@
     </metadata>
     <wpt lat="33.7058435" lon="10.8708036">
       <name>Mosquée Machouk</name>
-      <desc></desc>
+      <desc>Site d&apos;une mosquée en ruine, près de Fahmine, à Guellala.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 197 sous le nom de Mosquée Machouk : mosquée ibadite wahbite complètement disparue, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la situe à Fahmine et la donne pour disparue.
+OpenStreetMap y indique un site archéologique médiéval, sous le nom de Mechouk.
+L&apos;état des vestiges reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.6944287875692" lon="10.874508179523637">
       <name>Mausolée Cheikh Khattab</name>
-      <desc></desc>
+      <desc>Mausolée et lieu de culte aux abords de Guellala.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 216 sous le nom de Cheikh Khattab : mausolée et lieu de culte abandonné, mais en bon état, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba le nomme « El Cheikh Khattab », le classe comme mausolée et le donne également abandonné et ancien.</desc>
     </wpt>
     <wpt lat="33.69735113689494" lon="10.88460266083396">
       <name>Mosquée Wersighen</name>
-      <desc></desc>
+      <desc>Mosquée en ruine du quartier de Ouersighen, à Guellala.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 188 sous le nom de Mosquée Ouersighen : mosquée ibadite wahbite en ruines, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la situe dans la houma de Tala, à Sedouikech, et la dit dégradée.
+Sur OpenStreetMap, le contributeur rjaksic la décrit en 2023 comme les bâtiments partiellement effondrés d&apos;une mosquée médiévale ; un puits est cartographié à proximité.</desc>
     </wpt>
     <wpt lat="33.70385277777778" lon="10.893236111111111">
       <name>Mosquée Gualfat</name>
-      <desc></desc>
+      <desc>Mosquée en ruine du quartier de Ouersighen, à Guellala.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 191 sous le nom de Mosquée Gualfat : mosquée ibadite wahbite en ruines, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la situe dans la houma de Tala, à Sedouikech, et la dit ruinée.
+OpenStreetMap y indique un site archéologique, sous le nom d&apos;El Galafat (القلفاط). Des photos de Rais Mounir, prises le 18 août 2026, en montrent les ruines.</desc>
     </wpt>
     <wpt lat="33.696253255075305" lon="10.903175620616295">
       <name>Mosquée El Hara</name>
-      <desc></desc>
+      <desc>Mosquée de Houmt Chott, aux limites de Sedouikech (quartier de Tala).
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 181 sous le nom de Hara dite Hira : mosquée forteresse abandonnée et en quasi-ruines, du 8ᵉ siècle de l&apos;hégire, soit le 14ᵉ siècle. La liste Wikipédia des mosquées de Djerba la nomme « El Hara / Hira », la donne abandonnée et la date également du 14ᵉ siècle.</desc>
     </wpt>
     <wpt lat="33.6992902" lon="10.9149486">
       <name>Henchir Tala</name>
-      <desc></desc>
+      <desc>Ruines d&apos;un fort byzantin et sanctuaire populaire de Lalla Tala, près de la route d&apos;El Kantara.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles range les « monuments du site archéologique Lella Tella » parmi les monuments historiques protégés, avec une zone de protection de 500 mètres.
+Selon Virginie Prevost (2026), le fort, à environ deux kilomètres au nord-ouest de Meninx, mesure 50 pieds romains de côté, soit près de 15 m ; une amphore prise dans sa maçonnerie le date de la seconde moitié du 6ᵉ siècle, après la reconquête byzantine. Il n&apos;en reste que des fondations d&apos;environ deux mètres de haut, autour d&apos;une citerne à deux chambres voûtées. Des stèles puniques trouvées à l&apos;ouest du site témoignent d&apos;un sanctuaire plus ancien.
+Une vingtaine de mètres plus au nord, le lieu reste vénéré sous le nom de Lalla Tala (« sainte Tala », tala désignant une source en berbère) : morceaux de tissu noués aux branches d&apos;un grand buisson épineux, offrandes au pied d&apos;un bosquet de palmiers. La tradition prête à la sainte le pouvoir de soigner les yeux. Victor Guérin signalait déjà ce culte en 1862.
+OpenStreetMap y indique un fort romain en ruines, nommé Henchir Tala (autre nom : Henchir Lalla Thala).</desc>
     </wpt><trk><name>Circuit de Mosquée Machouk à Henchir Tala</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.705893" lon="10.870593"/>
       <trkpt lat="33.705671" lon="10.870691"/>
       <trkpt lat="33.705015" lon="10.870958"/>
