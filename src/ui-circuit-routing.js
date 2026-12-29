@@ -289,11 +289,19 @@ function variantLineHtml() {
 // (légère) puis « Restaurer » sur le téléphone a été rejoué et fonctionne. Pas pour
 // un circuit officiel : il est publié, tous les appareils l'ont. Ni pour un user
 // relié à son compte Google (22/11/2026) : ses circuits suivent tout seuls,
-// la phrase serait fausse.
+// la phrase serait fausse. L'admin, lui, le publie : c'est ce que la phrase dit
+// (Stefan, 29/12/2026).
 function phoneHintHtml() {
     const c = activeCircuit();
     if (!c || c.isOfficial) return '';
-    if (!state.isAdmin && getLinkedAccount()) return '';
+    if (state.isAdmin) {
+        return `
+        <p class="trace-phone">
+            <i data-lucide="smartphone"></i>
+            <span>Ce circuit n'est pas encore publié : il est sur cet appareil seulement. Publiez-le pour le rendre public.</span>
+        </p>`;
+    }
+    if (getLinkedAccount()) return '';
     return `
         <p class="trace-phone">
             <i data-lucide="smartphone"></i>
