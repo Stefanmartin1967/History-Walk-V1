@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Sidi Abdessalem à Mosquée Al Hidaya (Sedghaiane)</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,35 +8,48 @@
     </metadata>
     <wpt lat="33.800583" lon="10.900861">
       <name>Mosquée Sidi Abdessalem</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El May.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 151 sous le nom de Sidi Abdessalem : mosquée malékite d&apos;origine ibadite nokkarite, à laquelle un minaret a été ajouté, de datation « ancienne ».
+Les mausolées Touririn et Fakira Salima se trouvent à moins de 400 mètres.</desc>
     </wpt>
     <wpt lat="33.7996137" lon="10.9036928">
       <name>Mausolée Touririn</name>
-      <desc></desc>
+      <desc>Mausolée d&apos;El May, à environ 280 m de la mosquée Sidi Abdessalam.
+OpenStreetMap y indique un mausolée, sans nom, près d&apos;un cimetière musulman.
+Un second mausolée, Fakira Salima, se trouve à une centaine de mètres, dans le cimetière.</desc>
     </wpt>
     <wpt lat="33.7995531" lon="10.9047781">
       <name>Mausolée Fakira Salima (El May)</name>
-      <desc></desc>
+      <desc>Mausolée d&apos;El May.
+OpenStreetMap y indique un mausolée nommé Fakira Salima. Un autre mausolée, nommé El Fakira Salima, est indiqué à El Khenensa.
+Sa nature et son nom restent à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.79916714833331" lon="10.914542646022236">
       <name>Mosquée Jefraine</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El May, dans le quartier d&apos;El Chergeyin.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 156 sous le nom de Jefraine : mosquée ibadite nokkarite, rénovée et agrandie, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la donne sous le même nom, d&apos;abord nokkarite puis malékite.
+OpenStreetMap la nomme Jamaa Ejjafline (جامع الجافلين), avec Jamaa El Jafereine comme autre nom.</desc>
     </wpt>
     <wpt lat="33.8107" lon="10.92292">
       <name>Mosquée Louta (Sedghaiane)</name>
-      <desc></desc>
+      <desc>Mosquée souterraine de Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 143 : mosquée ibadite wahbite, souterraine et ensevelie sous le sable, de datation « ancienne ».</desc>
     </wpt>
     <wpt lat="33.814167" lon="10.923306">
       <name>Mosquée Saïd Ben Salah</name>
-      <desc></desc>
+      <desc>Mosquée de Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 144 : mosquée ibadite wahbite agrandie et dotée d&apos;un nouveau minaret, du 11ᵉ siècle de l&apos;hégire, soit le 17ᵉ siècle.</desc>
     </wpt>
     <wpt lat="33.81395" lon="10.915338">
       <name>Mosquée Hallem</name>
-      <desc></desc>
+      <desc>Mosquée de Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 344 sous les noms de Hallem et d&apos;Abou Baker Seddik : mosquée malékite, datée de 2019.</desc>
     </wpt>
     <wpt lat="33.82360955754788" lon="10.914051608478248">
       <name>Mosquée Al Hidaya (Sedghaiane)</name>
-      <desc></desc>
+      <desc>Mosquée de Sedghaiane.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 150 : mosquée ibadite wahbite à laquelle fut ajoutée une salle de prière, de datation « ancienne ».
+La liste Wikipédia des mosquées de Djerba la nomme Al Hidaia / Al Nakhla.</desc>
     </wpt><trk><name>Circuit de Mosquée Sidi Abdessalem à Mosquée Al Hidaya (Sedghaiane)</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.800876" lon="10.901088"/>
       <trkpt lat="33.801125" lon="10.901621"/>
       <trkpt lat="33.801227" lon="10.901892"/>
