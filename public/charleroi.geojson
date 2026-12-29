@@ -1124,9 +1124,9 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Ville de Charleroi, « Patrimoine et mémoire. À la découverte des monuments commémoratifs de Charleroi », p. 29 | https://www.charleroi.be/assets/publications/Monuments-web.pdf",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": false,
         "mapsHasPhoto": false,
@@ -1887,7 +1887,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Pierre",
+        "Nom du site FR": "Église Saint-Pierre (Ransart)",
         "Catégorie": "Église",
         "osm_ref": "way/150038653",
         "HW_ID": "HW-01M616BP9RKAEFXTR209REP4JS",
@@ -3641,11 +3641,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle des Raspes (Paroisse Saint-Martin)",
-        "Catégorie": "Église",
+        "Nom du site FR": "Chapelle des Raspes",
+        "Catégorie": "Chapelle",
         "osm_ref": "way/665938668",
-        "candidate": true,
         "HW_ID": "HW-01M616BRF487CWEH96AB9C8GBK",
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de la rue Jean Volders, dans le quartier des Raspes, à Ransart.\nOpenStreetMap la rattache à la paroisse Saint-Martin. Selon un article de La Dernière Heure du 31 octobre 2002, l'église de Ransart, située dans le prolongement de la piste de l'aéroport, venait d'être rasée ; sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.\nSelon Wikipédia, cette église, dédiée à saint Martin, se trouvait dans le hameau de Fonteny.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "La Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Ransart"
       }
     },
