@@ -59,7 +59,7 @@
     "id": "HW-01KVR7EJQWVCS6BQHD994HPP9D",
     "name": "Circuit de Beb Haouara à Mosquée El Ihsen",
     "file": "hammamet/Circuit de Beb Haouara à Mosquée El Ihsen.gpx",
-    "description": "Circuit généré par Heripia — heripia.com",
+    "description": "",
     "distance": "4.5 km",
     "isOfficial": true,
     "hasRealTrack": true,
@@ -74,7 +74,9 @@
       "HW-01KVGFQ3DMAJD4K6JDHG72KME3",
       "HW-01KVGFQ3CS15CEBCJGKWHYMR2A",
       "HW-01KVGFQ3D79PYBAV9KRMBDERY0"
-    ]
+    ],
+    "trackHash": "194-bf7be550",
+    "stepsHash": "9-a45dbad7"
   },
   {
     "id": "HW-01KVR7M4N0TF0ZZ22ZA0GKYVBH",
