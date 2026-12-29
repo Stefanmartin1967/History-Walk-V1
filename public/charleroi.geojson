@@ -1926,8 +1926,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          4.4888324,
-          50.4519576
+          4.4887354,
+          50.4518683
         ]
       },
       "properties": {
@@ -3678,10 +3678,10 @@
         "Sous-type": "À porte",
         "État": "En activité",
         "Accès": "Extérieur seulement",
-        "description": "Egliseinfo, « Saint-Martin (Chapelle des Raspes) à Ransart » | https://www.egliseinfo.be/lieu/60/ransart/saint-martin\nLa Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)\nObservation sur place, le 29 décembre 2026",
+        "description": "Chapelle du quartier des Raspes, au n° 21 de la rue Jean Volders, à Ransart. Elle sert aujourd'hui de lieu de culte à la paroisse Saint-Martin.\nCette paroisse avait auparavant son église ailleurs à Ransart, dans le hameau de Fonteny selon Wikipédia, près de l'aéroport de Charleroi. Un article de La Dernière Heure du 31 octobre 2002 rapporte que l'église venait d'être rasée, car elle était dans le prolongement de la piste. Sa démolition avait été acceptée à condition que la chapelle des Raspes soit aménagée.\nSelon le site Egliseinfo, la paroisse occupe la chapelle depuis que son église a été démolie.\nUne petite chapelle en brique se dresse à côté, au bord de la rue.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "La Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)",
+        "Source": "Egliseinfo, « Saint-Martin (Chapelle des Raspes) à Ransart » | https://www.egliseinfo.be/lieu/60/ransart/saint-martin\nLa Dernière Heure, « L'église de Ransart n'est plus », 31 octobre 2002 | https://www.dhnet.be/archives-journal/2002/10/31/leglise-de-ransart-nest-plus-TCI5NHLXLVAULD3BOYJTLLAK5U/\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)\nObservation sur place, le 29 décembre 2026",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
