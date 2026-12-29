@@ -31,7 +31,7 @@ function trackAnchorOf(feature) {
  */
 export function generateGPXString(circuit, id, name, description, realTrack = null) {
     // <wpt> : toujours les coordonnées réelles du POI (repère visuel fidèle).
-    // Nom, « info GPX » (<desc>, visible côté Wikiloc / GPX Studio) et lien
+    // Nom, description (<desc>, visible côté Wikiloc / GPX Studio) et lien
     // Source : une seule définition, partagée avec le Centre de contrôle qui
     // compare ces étapes à celles du GPX publié (gpx-steps.js).
     const waypointsXML = gpxStepsOf(circuit).map(step => {

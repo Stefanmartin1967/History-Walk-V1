@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import { state } from '../src/state.js';
 import {
     gpxStepsOf, parseGpxSteps, stepsFingerprint, describeStepChanges,
     withDe, autoCircuitBaseName, isAutoCircuitName, isLooseAutoCircuitName, rememberPublishedSteps, publishedStepsFingerprint,
@@ -24,10 +25,10 @@ const toWpts = (steps) => steps.map(s => `
     </wpt>`).join('');
 
 describe('gpxStepsOf', () => {
-    it('reprend nom, info GPX, lien Source et position, overlay prioritaire', () => {
+    it('reprend nom, description, lien Source et position, overlay prioritaire', () => {
         const [s] = gpxStepsOf([poi('A', 10.85, 33.87,
-            { info_gpx: 'ancien', Source: 'https://a.example' },
-            { 'Nom du site FR': 'Mosquée Takwa (Bardaoui)', info_gpx: 'neuf' })]);
+            { description: 'ancien', descriptionPublic: true, Source: 'https://a.example' },
+            { 'Nom du site FR': 'Mosquée Takwa (Bardaoui)', description: 'neuf' })]);
         expect(s).toEqual({ name: 'Mosquée Takwa (Bardaoui)', desc: 'neuf', link: 'https://a.example', lat: 33.87, lon: 10.85 });
     });
 
@@ -36,9 +37,33 @@ describe('gpxStepsOf', () => {
     });
 });
 
+describe('la description dans le GPX (29/12/2026)', () => {
+    const desc = (props, ud) => gpxStepsOf([poi('A', 1, 2, props, ud)])[0].desc;
+    afterEach(() => { state.isAdmin = false; state.customFeatures = []; });
+
+    it("l'admin publie les GPX : jamais un brouillon, même d'un lieu créé ici", () => {
+        state.isAdmin = true;
+        state.customFeatures = [poi('A', 1, 2)];
+        expect(desc({ description: 'Brouillon' })).toBe('');
+        expect(desc({ description: 'Texte', descriptionPublic: true })).toBe('Texte');
+        expect(desc({ description: 'Texte' }, { descriptionPublic: true })).toBe('Texte');
+        expect(desc({ description: 'Texte', descriptionPublic: true }, { descriptionPublic: false })).toBe('');
+    });
+
+    it('un utilisateur emporte ce qu’il lit : le publié et ses propres textes', () => {
+        expect(desc({ description: 'Brouillon' })).toBe('');
+        expect(desc({ description: 'Brouillon' }, { description: 'Le mien' })).toBe('Le mien');
+    });
+
+    it("l'ancienne Info GPX n'est plus lue, le gras perd ses astérisques", () => {
+        expect(desc({ info_gpx: 'Court' })).toBe('');
+        expect(desc({ description: 'Une **tour**\nronde', descriptionPublic: true })).toBe('Une tour\nronde');
+    });
+});
+
 describe('parseGpxSteps + stepsFingerprint', () => {
     const features = [
-        poi('A', 10.851234567, 33.871234567, { info_gpx: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }),
+        poi('A', 10.851234567, 33.871234567, { descriptionPublic: true, description: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }),
         poi('B', 10.9, 33.8, { 'Nom du site FR': "Mosquée d'Ouled Hlel" }),
     ];
 
@@ -56,10 +81,10 @@ describe('parseGpxSteps + stepsFingerprint', () => {
     it('voit un renommage, un déplacement, un texte ou un lien changé', () => {
         const fp = stepsFingerprint(gpxStepsOf(features));
         const variants = [
-            [poi('A', 10.851234567, 33.871234567, { 'Nom du site FR': 'Autre', info_gpx: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }), features[1]],
-            [poi('A', 10.8513, 33.871234567, { info_gpx: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }), features[1]],
-            [poi('A', 10.851234567, 33.871234567, { info_gpx: 'Autre texte', Source: 'https://x.example/?a=1&b=2' }), features[1]],
-            [poi('A', 10.851234567, 33.871234567, { info_gpx: 'Coupole & minaret « blanc »' }), features[1]],
+            [poi('A', 10.851234567, 33.871234567, { 'Nom du site FR': 'Autre', descriptionPublic: true, description: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }), features[1]],
+            [poi('A', 10.8513, 33.871234567, { descriptionPublic: true, description: 'Coupole & minaret « blanc »', Source: 'https://x.example/?a=1&b=2' }), features[1]],
+            [poi('A', 10.851234567, 33.871234567, { descriptionPublic: true, description: 'Autre texte', Source: 'https://x.example/?a=1&b=2' }), features[1]],
+            [poi('A', 10.851234567, 33.871234567, { descriptionPublic: true, description: 'Coupole & minaret « blanc »' }), features[1]],
         ];
         variants.forEach(v => expect(stepsFingerprint(gpxStepsOf(v))).not.toBe(fp));
     });

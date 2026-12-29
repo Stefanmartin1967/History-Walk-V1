@@ -68,7 +68,7 @@ vi.mock('../src/help-popover.js', () => ({
     helpInline: () => document.createElement('span'),
 }));
 vi.mock('../src/help-content.js', () => ({
-    GUIDE_LIEU: {}, HELP_LIEU_ZONE: {}, HELP_LIEU_CATEGORIE: {}, HELP_LIEU_DESC_COURTE: {}, HELP_LIEU_SOURCE: {},
+    GUIDE_LIEU: {}, HELP_LIEU_ZONE: {}, HELP_LIEU_CATEGORIE: {}, HELP_LIEU_SOURCE: {},
 }));
 vi.mock('../src/work-photos.js', () => ({
     getWorkPhotosById: () => [], getKeptWorkPhotosById: () => [], setWorkPhotoKept: vi.fn(),

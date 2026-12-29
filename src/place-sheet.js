@@ -104,8 +104,7 @@ function sheetMarkup(feature, lead, action, pull, compose) {
     // Une description pas encore publiée ne se montre pas à un visiteur : même
     // règle que la fiche.
     const readable = isDescriptionVisible(feature);
-    const excerpt = (getPoiProp(feature, 'info_gpx')
-        || (readable && getPoiProp(feature, 'description')) || '').toString().trim();
+    const excerpt = ((readable && getPoiProp(feature, 'description')) || '').toString().trim();
     const on = !!getPoiProp(feature, actionField(action));
     const seen = compose && !!getPoiProp(feature, 'vu');
     // La photo du lieu suit la règle de la fiche (place-photo.js) : la photo

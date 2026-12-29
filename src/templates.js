@@ -1,7 +1,7 @@
 // templates.js
 import { getPatrimonialName } from './data.js';
 import { getCurrentPatrimonialLang } from './patrimonial-names.js';
-import { escapeXml, getPoiId, getDerivedZone, linkifyText, formatPhone, telHref, commonsCategoryUrl } from './utils.js';
+import { escapeXml, getPoiId, getDerivedZone, linkifyText, formatPhone, telHref } from './utils.js';
 import { state, getActiveDestinationCountry } from './state.js';
 import { getActiveDestinationCurrency } from './countries.js';
 import { isMobileView } from './mobile-state.js';
@@ -171,10 +171,9 @@ function buildPoiQuickBar() {
         </div>`;
 }
 
-// Popover du kebab — items secondaires : Partager (si le lieu a une page web) · Arabe · Desc. GPX · Position · Supprimer.
+// Popover du kebab — items secondaires : Partager (si le lieu a une page web) · Position · Supprimer.
 // IDs identiques à l'ancien menu pour réutiliser tous les handlers existants.
-function buildPoiKebabMenu({ hasGpxDesc, hasCommons, hasPage, isMobile }) {
-    const gpxId  = isMobile ? 'mobile-btn-toggle-gpx-desc' : 'btn-toggle-gpx-desc';
+function buildPoiKebabMenu({ hasPage, isMobile }) {
     const positionItem = isMobile
         ? `<button class="poi-pop-item" role="menuitem" id="mobile-move-poi-btn" type="button">
                <i data-lucide="locate-fixed"></i>Capturer ma position
@@ -195,13 +194,6 @@ function buildPoiKebabMenu({ hasGpxDesc, hasCommons, hasPage, isMobile }) {
                <i data-lucide="flag"></i>Point d'accès au tracé
            </button>`;
 
-    // Admin seul (choix de Stefan, 23/09/2026) — la catégorie est pourtant publiée.
-    const commonsItem = !state.isAdmin ? ''
-        : `<button class="poi-pop-item" role="menuitem" id="btn-open-commons" type="button"
-                   aria-disabled="${hasCommons ? 'false' : 'true'}">
-               <i data-lucide="image"></i>Photos Commons
-           </button>`;
-
     return `
         <div class="poi-kebab-pop is-hidden" id="poi-tools-pop" role="menu" aria-label="Outils du lieu">
             ${hasPage ? `<button class="poi-pop-item" role="menuitem" id="btn-share-place" type="button">
@@ -212,11 +204,6 @@ function buildPoiKebabMenu({ hasGpxDesc, hasCommons, hasPage, isMobile }) {
             </button>
             <button class="poi-pop-item" role="menuitem" id="btn-download-photos" type="button">
                 <i data-lucide="download"></i>Télécharger les photos
-            </button>
-            ${commonsItem}
-            <button class="poi-pop-item" role="menuitem" id="${gpxId}" type="button"
-                    aria-disabled="${hasGpxDesc ? 'false' : 'true'}">
-                <i data-lucide="file-text"></i>Info GPX
             </button>
             ${positionItem}
             ${accessPointItem}
@@ -268,12 +255,6 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     // descriptions publiées (scripts/generate-poi-pages.mjs).
     const isDescPublic = !!allProps.descriptionPublic;
     const descVisible = hasLongDesc && isDescriptionVisible(feature);
-
-    // Info GPX (texte exporté dans le <desc> des waypoints — visible côté
-    // Wikiloc / GPX Studio). Clé canonique `info_gpx` lowercase depuis le
-    // renommage de Description_courte.
-    const gpxDesc = (allProps.info_gpx || '').trim();
-    const hasGpxDesc = gpxDesc !== '';
 
     // Détails pratiques (Temps_minutes / Prix_TND : numbers depuis PR 5 chantier DM)
     let timeH = 0, timeM = 0;
@@ -352,14 +333,6 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
         ? `<div class="cartel-status">${statusItems.join('<span class="cartel-status-sep"></span>')}</div>`
         : '';
 
-
-    // Section GPX (cachée par défaut, ouverte par bouton tiroir)
-    const gpxSection = hasGpxDesc
-        ? `<section class="poi-section poi-gpx-section is-hidden" id="${mobile ? 'mobile-section-gpx-desc' : 'section-gpx-desc'}">
-              <h3 class="poi-section-title"><span class="ttl-text"><i data-lucide="file-text"></i>Info GPX</span></h3>
-              <p class="poi-desc" id="${mobile ? '' : 'panel-short-desc-display'}">${escapeXml(gpxDesc).replace(/\n/g, '<br>')}</p>
-           </section>`
-        : '';
 
     // Section Détails pratiques
     // - Si pas de temps de visite ET (prix vide OU prix=0) → "Visite libre" (1 chip englobante)
@@ -484,7 +457,7 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     // Mini-barre + popover kebab — communs PC + mobile.
     // Le kebab vit dans la mini-barre sur les deux (cohérence PC/mobile).
     const quickBarHtml = buildPoiQuickBar({ withKebab: true });
-    const kebabPopover = buildPoiKebabMenu({ hasGpxDesc, hasCommons: !!commonsCategoryUrl(allProps.commons_ref), hasPage: !!placePageUrl(feature), isMobile: mobile });
+    const kebabPopover = buildPoiKebabMenu({ hasPage: !!placePageUrl(feature), isMobile: mobile });
 
     // Eyebrow contextuel partagé PC/mobile.
     // zone et category sont escapés ; positionText est du HTML safe (chevrons + index).
@@ -523,7 +496,6 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
                         ${statusHtml}
                     </div>
                     ${twinSection}${descSection}
-                    ${gpxSection}
                     ${practicalSection}
                     ${suiviSection}
                 </div>
@@ -559,7 +531,6 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
             <div class="poi-body" data-poi-id="${dataPoiId}">
                 ${heroHtml}
                 ${twinSection}${descSection}
-                ${gpxSection}
                 ${practicalSection}
                 ${suiviSection}
             </div>

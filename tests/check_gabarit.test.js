@@ -204,11 +204,10 @@ describe('check-gabarit — caractères collés (21/10/2026)', () => {
     const RLM = String.fromCharCode(0x200F);      // marque droite-à-gauche, invisible
     const INSECABLE = String.fromCharCode(0x00A0); // espace insécable : typographie normale
 
-    it('apostrophe courbe dans le titre, la description, la Source et la Description GPX', () => {
+    it('apostrophe courbe dans le titre, la description et la Source', () => {
         expect(regles({ 'Nom du site FR': `Mosquée d${COURBE}Elyounsiine` })).toEqual(['apostrophe-courbe']);
         expect(regles({ description: `Du 9ᵉ siècle de l${COURBE}hégire, soit le 15ᵉ siècle.` })).toEqual(['apostrophe-courbe']);
         expect(regles({ Source: `Panneau de l${COURBE}entrée, relevé sur place le 4 novembre 2025` })).toEqual(['apostrophe-courbe']);
-        expect(regles({ info_gpx: `Vue sur l${COURBE}île` })).toEqual(['apostrophe-courbe']);
     });
 
     it('l\'apostrophe droite passe', () => {

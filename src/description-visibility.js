@@ -33,3 +33,17 @@ export function isDescriptionVisible(feature) {
     if ((state.customFeatures || []).some(f => getPoiId(f) === poiId)) return true;
     return text !== (props.description || '').trim();
 }
+
+/**
+ * Le texte de la fiche écrit dans le GPX d'un circuit (29/12/2026). Il a remplacé
+ * « Info GPX », un second texte à tenir à jour. L'admin voit ses brouillons mais
+ * publie les GPX : pour lui, seule une description publiée part. Un utilisateur
+ * emporte ce qu'il lit. Texte simple : le gras (**mot**) perd ses astérisques.
+ * @param {object} feature
+ * @returns {string}
+ */
+export function gpxDescription(feature) {
+    const goes = state.isAdmin ? !!getPoiProp(feature, 'descriptionPublic') : isDescriptionVisible(feature);
+    if (!goes) return '';
+    return String(getPoiProp(feature, 'description') || '').replace(/\*\*(.+?)\*\*/g, '$1').trim();
+}

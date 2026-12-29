@@ -12,7 +12,6 @@ import {
     saveAppState,
     saveCircuit,
     normalizeDescriptionCaseInPoiData,
-    renameDescriptionCourteToInfoGpxInPoiData,
     clearGenericSubtypeInPoiData
 } from './database.js';
 import { migrateLegacyUserData } from './legacy-user-data.js';
@@ -250,12 +249,6 @@ export async function displayGeoJSON(geoJSON, mapId) {
     try { await normalizeDescriptionCaseInPoiData(mapId); }
     catch (e) { console.warn('[data] normalizeDescriptionCaseInPoiData failed:', e); }
 
-    // Migration one-shot : renomme `Description_courte` → `info_gpx` dans le
-    // store `poiUserData`. Même pattern + même raison qu'au-dessus. Cf.
-    // chantier renommage info_gpx (PR à venir).
-    try { await renameDescriptionCourteToInfoGpxInPoiData(mapId); }
-    catch (e) { console.warn('[data] renameDescriptionCourteToInfoGpxInPoiData failed:', e); }
-
     // Migration one-shot : sous-type « Générique » → vide (10/10/2026, retiré
     // de la taxonomie). Sans elle, une surcharge locale ou une sauvegarde
     // restaurée ferait revenir le mot à la prochaine publication.
@@ -265,9 +258,9 @@ export async function displayGeoJSON(geoJSON, mapId) {
     const storedCustomFeatures = (await getAppState(`customPois_${mapId}`)) || [];
 
     // Migration : `customFeatures[i].properties.Description` → `.description`
-    // ET `.Description_courte` → `.info_gpx` (POIs créés via richEditor
-    // stockent déjà en lowercase, mais un backup restauré ou un POI venant
-    // du DM/scout peut porter les anciennes clés), et sous-type « Générique »
+    // (POIs créés via richEditor stockent déjà en lowercase, mais un backup
+    // restauré ou un POI venant du DM/scout peut porter l'ancienne clé), et
+    // sous-type « Générique »
     // → vide (cf. clearGenericSubtypeInPoiData). Persiste si touché — même
     // règle d'idempotence.
     let customDirty = false;
@@ -279,13 +272,6 @@ export async function displayGeoJSON(geoJSON, mapId) {
                 p.description = p.Description;
             }
             delete p.Description;
-            customDirty = true;
-        }
-        if ('Description_courte' in p) {
-            if (!('info_gpx' in p) || p.info_gpx == null) {
-                p.info_gpx = p.Description_courte;
-            }
-            delete p.Description_courte;
             customDirty = true;
         }
         if (p['Sous-type'] === 'Générique') {

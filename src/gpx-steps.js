@@ -1,7 +1,7 @@
 // gpx-steps.js — Les étapes (<wpt>) d'un GPX de circuit : écrites, relues, comparées.
 //
 // Un GPX publié porte, pour chaque étape, le nom de la fiche, sa position, son
-// « info GPX » et son lien Source. Jusqu'au 17/11/2026, rien ne surveillait ces
+// description publiée et son lien Source. Jusqu'au 17/11/2026, rien ne surveillait ces
 // valeurs : une fiche renommée, déplacée ou complétée laissait les GPX de ses
 // circuits tels quels (12 GPX sur 24 périmés à Djerba, mesuré ce jour-là), car
 // le Centre de contrôle ne voyait un circuit modifié que si son nom, sa
@@ -11,9 +11,9 @@
 // (gpx.js) et par le diff (admin-diff-engine.js), et une empreinte publiée dans
 // l'index (`stepsHash`), comme celle du tracé (track-fingerprint.js).
 //
-// Module pur (aucun état de l'app, aucun DOM), sauf la petite mémoire des
-// empreintes publiées pendant la session.
+// Aucun DOM ; une petite mémoire des empreintes publiées pendant la session.
 import { getPoiName } from './utils.js';
+import { gpxDescription } from './description-visibility.js';
 
 /**
  * Étapes telles que le GPX les écrit, dans l'ordre du circuit.
@@ -24,14 +24,11 @@ export function gpxStepsOf(features) {
     return (features || []).map(f => {
         const p = f.properties || {};
         const ud = p.userData || {};
-        // `info_gpx` : c'est ce texte qui voyage dans le <desc> du waypoint
-        // (visible côté Wikiloc / GPX Studio). userData prioritaire.
-        const desc = ud.info_gpx || p.info_gpx || '';
         const source = String(ud.Source || p.Source || '').trim();
         const coords = (f.geometry && f.geometry.coordinates) || [];
         return {
             name: getPoiName(f),
-            desc: String(desc),
+            desc: gpxDescription(f), // le <desc> du waypoint, lu par Wikiloc, GPX Studio…
             link: source.startsWith('http') ? source : '',
             lat: coords[1],
             lon: coords[0],

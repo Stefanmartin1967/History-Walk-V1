@@ -21,6 +21,8 @@ vi.mock('../src/utils.js', () => ({
     escapeXml: (s) => (s == null ? '' : String(s)),
     generateHWID: vi.fn(),
     getPoiName: (f) => f?.properties?.Nom || '',
+    getPoiId: (f) => f?.properties?.HW_ID,
+    getPoiProp: (f, k) => f?.properties?.userData?.[k] ?? f?.properties?.[k],
     // Reproduit getAccessPoint : overlay userData (prime) + validation [lon,lat].
     getAccessPoint: (f) => {
         const u = f?.properties?.userData?.accessPoint;
@@ -154,8 +156,8 @@ describe('generateGPXString — Cas B : point d\'accès (accessPoint) comme ancr
 describe('generateGPXString — <wpt> relus par parseGpxSteps', () => {
     it('même empreinte que les étapes des fiches', () => {
         const features = [
-            { properties: { HW_ID: 'A', Nom: 'Mosquée A', info_gpx: 'Coupole blanche', Source: 'https://a.example' }, geometry: { coordinates: [10.85, 33.87] } },
-            { properties: { HW_ID: 'B', Nom: 'Mosquée B', userData: { info_gpx: 'Minaret' } }, geometry: { coordinates: [10.9, 33.8] } },
+            { properties: { HW_ID: 'A', Nom: 'Mosquée A', description: 'Coupole blanche', descriptionPublic: true, Source: 'https://a.example' }, geometry: { coordinates: [10.85, 33.87] } },
+            { properties: { HW_ID: 'B', Nom: 'Mosquée B', userData: { description: 'Minaret', descriptionPublic: true } }, geometry: { coordinates: [10.9, 33.8] } },
         ];
         const gpx = generateGPXString(features, 'HW-1', 'Circuit', '', [[33.87, 10.85], [33.8, 10.9]]);
         expect(stepsFingerprint(parseGpxSteps(gpx))).toBe(stepsFingerprint(gpxStepsOf(features)));

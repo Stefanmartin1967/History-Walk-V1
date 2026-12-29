@@ -8,7 +8,7 @@ import { showToast } from './toast.js';
 import { buildDetailsPanelHtml as buildHTML, heroPhotoCountHtml } from './templates.js';
 import { copyCoordsForMap } from './copy-coords.js';
 import { sharePlace } from './share-place.js';
-import { sanitizeHTML, openPoiOnMap, commonsCategoryUrl, getPoiProp, getDerivedZone } from './utils.js';
+import { sanitizeHTML, openPoiOnMap, getPoiProp, getDerivedZone } from './utils.js';
 import { openPhotoGrid, downloadAllPhotos } from './ui-photo-grid.js';
 import { showConfirm } from './modal.js';
 import { switchSidebarTab } from './ui-sidebar.js';
@@ -574,21 +574,6 @@ function setupDownloadPhotosButton(poiId) {
     btn.addEventListener('click', () => downloadAllPhotos(poiId));
 }
 
-function setupGpxDescToggle() {
-    // Bouton "Desc. GPX" du tiroir → toggle visibilité de la section poi-gpx-section
-    const toggleBtn = document.getElementById('btn-toggle-gpx-desc') || document.getElementById('mobile-btn-toggle-gpx-desc');
-    const section = document.getElementById('section-gpx-desc') || document.getElementById('mobile-section-gpx-desc');
-    if (!toggleBtn || !section) return;
-    toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        section.classList.toggle('is-hidden');
-        // Scroll into view si on vient d'ouvrir
-        if (!section.classList.contains('is-hidden')) {
-            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    });
-}
-
 function setupHelpButton() {
     // v3 : l'aide « ? » est désormais une affordance du cartel (.cartel-help,
     // posée dans la rangée utilitaire par templates.js, dé-empilée du titre).
@@ -606,7 +591,6 @@ function setupDetailsEventListeners(poiId) {
     setupDownloadPhotosButton(poiId);
     setupKebab();
     setupEyebrowNav();
-    setupGpxDescToggle();
     setupHelpButton();
 
     // --- Boutons "Voir sur Maps / OSM" (par coordonnées, cf. openPoiOnMap) ---
@@ -662,17 +646,6 @@ function setupDetailsEventListeners(poiId) {
     document.getElementById('btn-share-place')?.addEventListener('click', () => {
         sharePlace(state.loadedFeatures.find(f => getPoiId(f) === poiId));
     });
-
-    // --- « Photos Commons » (admin, menu ⋮) — grisé sans catégorie (aria-disabled,
-    // intercepté par setupKebab avant d'arriver ici). ---
-    const commonsBtn = document.getElementById('btn-open-commons');
-    if (commonsBtn) {
-        commonsBtn.addEventListener('click', () => {
-            const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
-            const url = commonsCategoryUrl(getPoiProp(feature, 'commons_ref'));
-            if (url) window.open(url, '_blank', 'noopener,noreferrer');
-        });
-    }
 
     // --- Bouton "Point d'accès au tracé" (admin desktop — pose d'un drapeau) ---
     const accessPtBtn = document.getElementById('btn-set-access-point');

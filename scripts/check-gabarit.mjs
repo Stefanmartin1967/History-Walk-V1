@@ -64,8 +64,8 @@ export const mots = (re) => new RegExp(re.source.replace(/\\b/g, BORNE), re.flag
 // largeur (U+200B-D, U+2060-4), BOM. Les espaces insécables (U+00A0, U+202F)
 // sont de la typographie normale et ne sont PAS visés.
 const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
-/** Champs en français où l'on colle du texte : titre, description, Source, Description GPX. */
-const champsColles = (p) => [p['Nom du site FR'] || '', ...lignes(p.description), ...lignes(p.Source), ...lignes(p.info_gpx)]
+/** Champs en français où l'on colle du texte : titre, description, Source. */
+const champsColles = (p) => [p['Nom du site FR'] || '', ...lignes(p.description), ...lignes(p.Source)]
     .filter(Boolean);
 
 /** Chaque règle : un identifiant stable, le paragraphe du Gabarit, un titre,

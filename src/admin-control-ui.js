@@ -1703,7 +1703,7 @@ function renderCircuitsView(items) {
 // se règle sur le PC. Principe : overlay-base.js ; enregistrement des choix :
 // resolveConflicts (admin-control-center.js).
 
-const CONFLICT_LABELS = { position: 'Position', description: 'Description', info_gpx: 'Info GPX', 'Nom du site FR': 'Nom' };
+const CONFLICT_LABELS = { position: 'Position', description: 'Description', 'Nom du site FR': 'Nom' };
 const conflictLabel = (key) => CONFLICT_LABELS[key] || key;
 
 function renderConflictGroup(items) {

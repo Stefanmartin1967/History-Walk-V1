@@ -102,12 +102,12 @@ describe('migrateLegacyUserData', () => {
         expect(db.appState.userData).toBeUndefined();
     });
 
-    it('normalise les anciennes clés (Description, Description_courte) au rapatriement', async () => {
-        db.appState.userData = { A: { Description: 'Texte', Description_courte: 'Court', HW_ID: 'A' } };
+    it('normalise les anciennes clés (Description) au rapatriement', async () => {
+        db.appState.userData = { A: { Description: 'Texte', HW_ID: 'A' } };
 
         await migrateLegacyUserData('djerba', ['A']);
 
-        expect(db.batchSavePoiData).toHaveBeenCalledWith('djerba', [{ poiId: 'A', data: { description: 'Texte', info_gpx: 'Court' } }]);
+        expect(db.batchSavePoiData).toHaveBeenCalledWith('djerba', [{ poiId: 'A', data: { description: 'Texte' } }]);
     });
 
     it("écrit le store AVANT de réécrire la copie (un échec laisse la copie intacte)", async () => {

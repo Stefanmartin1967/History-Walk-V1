@@ -91,15 +91,6 @@ export function initializeDomReferences() {
         });
     }
 
-    // (Bloc « TOGGLE DESCRIPTION GPX (INTELLIGENT) » retiré 06/06/2026, PR1
-    // fiche lieu. Il forçait `display:flex` au boot et créait un DOUBLE BINDING
-    // avec setupGpxDescToggle dans ui-details.js → le toggle ne basculait plus
-    // (Stefan a observé : « ça ne bascule pas »). Comportement attendu désormais
-    // (option B2) : section Info GPX MASQUÉE par défaut via `is-hidden` du
-    // template, ouverte/fermée via le toggle propre du kebab. L'état « disabled »
-    // du bouton kebab quand le POI n'a pas d'info GPX est déjà géré par
-    // `aria-disabled` dans le template — pas besoin d'override en JS.)
-
     // Bouton « Sauvegarder » du menu Outils — point d'entrée PC vers la
     // modale de sauvegarde (PR3 dissolution Mon Espace : openSaveModal V2
     // via openHwModal, remplace l'ancien openUserSpace).

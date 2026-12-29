@@ -92,9 +92,9 @@ describe('le haut-parleur : la description lue sans ouvrir la fiche', () => {
     });
     afterEach(() => { closePlaceSheet(); vi.unstubAllGlobals(); });
 
-    it('lit la description, même quand une Info GPX est affichée, puis un second toucher arrête', () => {
+    it('lit la description, puis un second toucher arrête', () => {
         const onFiche = vi.fn();
-        openPlaceSheet(host, lu('A', { info_gpx: 'Texte court' }), { onFiche });
+        openPlaceSheet(host, lu('A'), { onFiche });
         host.querySelector('#pv-speak').click();
         expect(synth.speak.mock.calls[0][0].text).toBe('Texte A');
         host.querySelector('#pv-speak').click();
