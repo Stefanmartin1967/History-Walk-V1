@@ -18,6 +18,10 @@
 //    manuellement). La distinction OSM/déplacé via champ source viendra en PR2.
 //  - Barre d'action redesignée (.ap-bar) : pastille icône + titre + consigne +
 //    mesure d'écart LIVE pendant le drag + actions structurées.
+//
+// Rien n'est écrit avant « Enregistrer » (ou « Effacer ») : glisser, coller des
+// coordonnées ou pré-poser via OSM ne déplace que le drapeau affiché, et « Annuler »
+// laisse le lieu comme il était (Stefan, 29/12/2026).
 import L from 'leaflet';
 import { map } from './map.js';
 import { getPoiId, getPoiName, updatePoiData } from './data.js';
@@ -25,7 +29,8 @@ import { getAccessPoint, escapeXml } from './utils.js';
 import { showToast } from './toast.js';
 import { showConfirm } from './modal.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { prepoSeAccessPoint, getAccessPointStatus, eraseAccessPoint } from './access-point.js';
+import { suggestAccessPoint, getAccessPointStatus, eraseAccessPoint } from './access-point.js';
+import { readPastedCoords } from './coords-paste.js';
 import { eventBus } from './events.js';
 
 let _marker = null;     // drapeau draggable
@@ -38,6 +43,8 @@ let _poiId = null;
 let _poiFeature = null; // référence pour le bouton « Pré-poser via OSM »
 let _hadAccessPoint = false;
 let _prepopBtn = null;  // bouton « Pré-poser via OSM »
+let _coordsEl = null;   // champ « Coller des coordonnées »
+let _saysEl = null;     // pourquoi des coordonnées sont refusées
 let _flagState = 'moved'; // 'osm' | 'moved' — couleur courante du drapeau
 
 function flagIcon(state) {
@@ -87,6 +94,35 @@ function redrawLine() {
     updateMeasure();
 }
 
+// Pose le drapeau ailleurs. `state` : 'moved' (geste de l'admin) ou 'osm'.
+function moveFlag(latlng, state) {
+    _marker.setLatLng(latlng);
+    setFlagState(state);
+    redrawLine();
+}
+
+function sayCoords(message) {
+    _saysEl.textContent = message;
+    _coordsEl.setAttribute('aria-invalid', String(!!message));
+}
+
+// Le drapeau a bougé autrement : les coordonnées collées ne sont plus les siennes.
+function clearCoords() {
+    _coordsEl.value = '';
+    sayCoords('');
+}
+
+function onCoords() {
+    const text = _coordsEl.value.trim();
+    if (!text) { sayCoords(''); return; }
+    const [lat, lng] = _poiLatLng;
+    const { coords, message } = readPastedCoords(text, { lat, lng });
+    sayCoords(coords ? '' : message);
+    if (!coords) return;
+    moveFlag([coords.lat, coords.lng], 'moved');
+    map.panTo([coords.lat, coords.lng], { animate: true });
+}
+
 function teardown() {
     if (_onMapClick) { map.off('click', _onMapClick); _onMapClick = null; }
     if (_marker) { _marker.remove(); _marker = null; }
@@ -95,6 +131,8 @@ function teardown() {
     _toolbar = null;
     _measureEl = null;
     _prepopBtn = null;
+    _coordsEl = null;
+    _saysEl = null;
     _poiId = null;
     _poiLatLng = null;
     _poiFeature = null;
@@ -124,12 +162,14 @@ function buildToolbar(feature) {
             <button type="button" class="ap-bar-btn" data-act="prepop">
                 <i data-lucide="sparkles"></i> Pré-poser via OSM
             </button>
+            <input type="text" class="ap-bar-coords" data-coords placeholder="ou coller des coordonnées" aria-label="Coordonnées du drapeau" aria-describedby="ap-bar-says" autocomplete="off" spellcheck="false">
             <span class="grow"></span>
             <button type="button" class="ap-bar-btn" data-act="erase">Effacer</button>
             <button type="button" class="ap-bar-btn" data-act="cancel">Annuler</button>
             <button type="button" class="ap-bar-btn ap-bar-btn--primary" data-act="save">
                 <i data-lucide="check"></i> Enregistrer
             </button>
+            <p class="ap-bar-says" id="ap-bar-says" role="status"></p>
         </div>`;
     // Les clics sur la barre ne doivent pas atteindre la carte (sinon ils
     // déplaceraient le drapeau).
@@ -141,6 +181,9 @@ function buildToolbar(feature) {
     _prepopBtn = bar.querySelector('[data-act="prepop"]');
     _prepopBtn.addEventListener('click', onPrepop);
     _measureEl = bar.querySelector('[data-measure]');
+    _coordsEl = bar.querySelector('[data-coords]');
+    _saysEl = bar.querySelector('.ap-bar-says');
+    _coordsEl.addEventListener('input', onCoords);
     return bar;
 }
 
@@ -170,12 +213,12 @@ export function startAccessPointPlacement(feature) {
 
     // Drag = geste manuel → bascule visuelle vers vert (moved). Le status data
     // n'est écrit qu'au Save (onSave écrit 'moved').
-    _marker.on('drag', () => { setFlagState('moved'); redrawLine(); });
+    _marker.on('drag', () => { setFlagState('moved'); redrawLine(); clearCoords(); });
     _marker.on('dragend', redrawLine);
 
     // Clic sur la carte « vide » = (re)place le drapeau à cet endroit (geste
     // manuel → bascule en moved/vert).
-    _onMapClick = (e) => { _marker.setLatLng(e.latlng); setFlagState('moved'); redrawLine(); };
+    _onMapClick = (e) => { moveFlag(e.latlng, 'moved'); clearCoords(); };
     map.on('click', _onMapClick);
 
     _toolbar = buildToolbar(feature);
@@ -197,6 +240,12 @@ export function startAccessPointPlacement(feature) {
 
 async function onSave() {
     if (!_marker || !_poiId) return;
+    // Coordonnées refusées : le drapeau n'est pas là où l'admin croit l'avoir mis.
+    if (_coordsEl.getAttribute('aria-invalid') === 'true') {
+        showToast('Corrigez ou effacez les coordonnées collées.', 'warning');
+        _coordsEl.focus();
+        return;
+    }
     const { lat, lng } = _marker.getLatLng();
     const poiId = _poiId;
     // Si l'admin n'a rien touché (drapeau initial = orange OSM intact), on
@@ -213,7 +262,8 @@ async function onSave() {
 }
 
 async function onPrepop() {
-    if (!_poiFeature || !_prepopBtn) return;
+    const feature = _poiFeature;
+    if (!feature || !_prepopBtn) return;
     // Confirmation seulement si on s'apprête à ÉCRASER un drapeau déplacé
     // manuellement par l'admin (vert). Pas de drapeau OU orange OSM = direct.
     if (_flagState === 'moved' && _hadAccessPoint) {
@@ -226,35 +276,42 @@ async function onPrepop() {
         );
         if (!ok) return;
     }
-    // UI loading.
-    _prepopBtn.disabled = true;
-    const oldHtml = _prepopBtn.innerHTML;
-    _prepopBtn.innerHTML = '<i data-lucide="loader-2"></i> Recherche…';
-    createIcons({ icons: appIcons, attrs: { 'stroke-width': 2 }, nameAttr: 'data-lucide' });
+    // La session peut se fermer, ou passer à un autre lieu, pendant la confirmation
+    // ou la recherche : la réponse ne concerne alors plus le drapeau affiché.
+    const btn = _prepopBtn;
+    if (!btn || _poiFeature !== feature) return;
+    const refreshIcons = () => createIcons({ icons: appIcons, attrs: { 'stroke-width': 2 }, nameAttr: 'data-lucide' });
+    btn.disabled = true;
+    const oldHtml = btn.innerHTML;
+    btn.innerHTML = '<i data-lucide="loader-2"></i> Recherche…';
+    refreshIcons();
     try {
         // force:true → re-fetch même si cache (l'admin demande une fraîche
         // suggestion ; les drapeaux silencieux/passe globale utilisent le cache).
-        const result = await prepoSeAccessPoint(_poiFeature, { force: true });
+        const result = await suggestAccessPoint(feature, { force: true });
+        if (_prepopBtn !== btn) return;
         if (result.status === 'osm' && result.coords) {
             // Place le drapeau sur la suggestion OSM. État = osm (orange).
-            _marker.setLatLng([result.coords[1], result.coords[0]]);
-            setFlagState('osm');
-            _hadAccessPoint = true;
-            redrawLine();
-            showToast(`Drapeau posé sur la voie · ${Math.round(result.distance)} m`, 'success', 2500);
+            moveFlag([result.coords[1], result.coords[0]], 'osm');
+            clearCoords();
+            showToast(`Drapeau proposé sur la voie · ${Math.round(result.distance)} m. « Enregistrer » pour le garder.`, 'success', 3500);
         } else if (result.status === 'on-track') {
-            showToast(`POI déjà sur la voie (${Math.round(result.distance)} m). Pas de drapeau nécessaire.`, 'info', 3500);
-        } else if (result.status === 'failed') {
-            showToast('Aucune voie OSM trouvée dans le rayon — à reprendre plus tard.', 'warning', 4000);
+            const advice = _hadAccessPoint ? ' « Effacer » retire le drapeau actuel.' : '';
+            showToast(`Le lieu est déjà sur la voie (${Math.round(result.distance)} m) : pas besoin de drapeau.${advice}`, 'info', 4000);
+        } else if (result.error) {
+            console.error('[access-point] Recherche OSM échouée:', result.error);
+            showToast('OSM ne répond pas. Réessayez plus tard.', 'warning', 4000);
+        } else {
+            showToast('Aucune voie OSM à moins de 150 m.', 'warning', 4000);
         }
     } catch (e) {
         console.error('[access-point] Pré-pose OSM échouée:', e);
-        showToast('Échec de la recherche OSM (réseau ?). À reprendre plus tard.', 'warning', 4000);
+        showToast('Échec de la recherche OSM. Réessayez plus tard.', 'warning', 4000);
     } finally {
-        if (_prepopBtn) {
-            _prepopBtn.disabled = false;
-            _prepopBtn.innerHTML = oldHtml;
-            createIcons({ icons: appIcons, attrs: { 'stroke-width': 2 }, nameAttr: 'data-lucide' });
+        if (_prepopBtn === btn) {
+            btn.disabled = false;
+            btn.innerHTML = oldHtml;
+            refreshIcons();
         }
     }
 }

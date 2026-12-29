@@ -3,9 +3,9 @@
 // Utility Overpass pour le chantier « point d'accès au tracé » v2 :
 // trouver la voie OSM la plus proche d'un POI pour pré-poser un drapeau
 // (cf. project_offroad_poi_track_snapping). « Voie la plus proche » =
-// any way[highway=*] dans un rayon de 150 m, candidate la plus proche
-// retenue (distance Haversine, pas projection sur segment — approximation
-// acceptable au rayon visé, plus simple, suffisant pour le pré-pose).
+// any way[highway=*] dans un rayon de 150 m ; le point retenu est pris sur la
+// voie elle-même, entre deux nœuds aussi. Ne comparer que les nœuds envoyait le
+// drapeau au coin de rue suivant (Chapelle Sainte-Thérèse, Ransart, 29/12/2026).
 // Mutualisé avec le Scout (moisson bbox) et la création de destination (zones).
 //
 // Serveurs, dans l'ordre (28/10/2026) :
@@ -185,19 +185,38 @@ export async function testOverpassKey(key) {
     }
 }
 
-// Parcourt les `way.geometry` (liste de {lat, lon}), retourne le noeud le
-// plus proche du POI parmi tous les ways. Fallback si geometry absent.
+// Le point du segment [a, b] le plus proche du POI. À cette échelle (150 m), la
+// Terre est plate : il suffit de resserrer les longitudes selon la latitude.
+function nearestOnSegment(a, b, poiLat, poiLon) {
+    const kx = Math.cos(poiLat * Math.PI / 180);
+    const dx = (b.lon - a.lon) * kx;
+    const dy = b.lat - a.lat;
+    const len2 = dx * dx + dy * dy;
+    if (len2 === 0) return a;
+    const t = (((poiLon - a.lon) * kx) * dx + (poiLat - a.lat) * dy) / len2;
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    // 7 décimales, comme OSM (environ 1 cm).
+    const at = (from, to) => Number((from + t * (to - from)).toFixed(7));
+    return { lat: at(a.lat, b.lat), lon: at(a.lon, b.lon) };
+}
+
+// Parcourt les `way.geometry` (liste de {lat, lon}), retourne le point de voie
+// le plus proche du POI. Un nœud invalide coupe la voie : pas de segment à travers.
 function nearestPointFromWays(json, poiLat, poiLon) {
     const ways = (json && json.elements) || [];
     let best = null; // { lon, lat, distance }
     for (const w of ways) {
         if (!Array.isArray(w.geometry)) continue;
+        let prev = null;
         for (const p of w.geometry) {
-            if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon)) continue;
-            const d = distanceMeters([poiLat, poiLon], [p.lat, p.lon]);
+            if (!Number.isFinite(p?.lat) || !Number.isFinite(p?.lon)) { prev = null; continue; }
+            const q = nearestOnSegment(prev || p, p, poiLat, poiLon);
+            const d = distanceMeters([poiLat, poiLon], [q.lat, q.lon]);
             if (best === null || d < best.distance) {
-                best = { lon: p.lon, lat: p.lat, distance: d };
+                best = { lon: q.lon, lat: q.lat, distance: d };
             }
+            prev = p;
         }
     }
     return best;

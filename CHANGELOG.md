@@ -6,6 +6,8 @@
 
 ---
 
+- LE DRAPEAU PAR SES COORDONNÉES, ET UN « ANNULER » QUI ANNULE (v3.7.696). Constaté par Stefan le 29/12/2026 en plaçant les lieux de Ransart : le drapeau d'accès se glissait ou se pré-posait, mais ses coordonnées ne se saisissaient pas. La barre du drapeau a maintenant un champ où les coller (coordonnées, ou code de Google Maps). « Pré-poser via OSM » ne fait plus que proposer : rien n'est écrit avant « Enregistrer », et « Annuler » laisse le drapeau où il était. La proposition tombe au point de la rue le plus proche du lieu ; avant, elle allait au coin de rue ou au virage suivant.
+
 - UN POINT DE PASSAGE PAR SES COORDONNÉES (v3.7.695). Constaté par Stefan le 29/12/2026 en contournant un chemin interdit : des coordonnées collées dans la recherche ne proposaient que de créer un lieu, et un point posé là se rangeait sur le retour de la boucle, plus proche, au lieu de l'aller. Panneau « Itinéraire » ouvert, la bulle demande maintenant « Passer par ici ? » et entre quelles étapes. Dans la liste des points de passage, cliquer « 1 → 2 » choisit le passage qui reçoit les points suivants. Et fermer la bulle d'une position cherchée retire son repère ; avant, il restait sur la carte.
 
 - UN CIRCUIT PAS ENCORE PUBLIÉ (v3.7.694). En admin, un circuit tracé mais jamais publié n'invite plus à passer par « Sauvegarder » : la phrase dit qu'il est sur cet appareil seulement, et de le publier pour le rendre public. Rien ne change pour les visiteurs.

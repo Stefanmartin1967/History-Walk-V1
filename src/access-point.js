@@ -123,26 +123,20 @@ async function writeAccessPointStatusOnly(poiId, status) {
 }
 
 /**
- * Pré-pose ou évalue le point d'accès d'un POI via Overpass.
+ * Cherche où irait le drapeau d'un POI, via Overpass. N'ÉCRIT RIEN sur le POI :
+ * l'éditeur du drapeau (access-point-editor) montre la proposition, et seul
+ * « Enregistrer » la garde. La réponse d'Overpass est mise en cache.
  *
- * Comportement (silencieux par défaut — pas de toast en succès) :
- *  - Cache hit → utilise la donnée stockée, ne re-fetch pas.
- *  - Distance ≤ seuil → status='on-track', accessPoint=null (sur voie).
- *  - Distance > seuil → status='osm', accessPoint=[lon,lat] (pré-posé).
- *  - Échec Overpass OU aucune voie trouvée → status='failed', **accessPoint
- *    INCHANGÉ** (un drapeau existant survit — cf. writeAccessPointStatusOnly).
- *    Le caller décide s'il toast (création POI = toast 'à poser plus tard',
- *    clic bouton = err).
+ *  - Distance ≤ seuil → 'on-track' (sur la voie, pas besoin de drapeau).
+ *  - Distance > seuil → 'osm', avec les coordonnées proposées.
+ *  - Échec Overpass OU aucune voie dans le rayon → 'failed' (on ne sait pas).
  *
  * @param {object} feature - feature POI (lit coords + ID)
  * @param {object} [opts]
  * @param {boolean} [opts.force=false] - ignore le cache, force un re-fetch
- * @returns {Promise<{status: string, coords: [number,number]|null, distance: number|null}>}
- * @throws {Error} si Overpass échoue ET qu'on n'a pas pu écrire 'failed'.
- *                 Sinon retourne {status:'failed', ...} sans throw.
+ * @returns {Promise<{status: string, coords: [number,number]|null, distance: number|null, error?: Error}>}
  */
-export async function prepoSeAccessPoint(feature, opts = {}) {
-    const { force = false } = opts;
+export async function suggestAccessPoint(feature, { force = false } = {}) {
     const poiId = getPoiId(feature);
     const coords = feature?.geometry?.coordinates;
     if (!poiId || !Array.isArray(coords) || coords.length < 2) {
@@ -153,19 +147,14 @@ export async function prepoSeAccessPoint(feature, opts = {}) {
     if (!mapId) {
         // Garde défensive : sans destination active, on ne peut ni écrire dans
         // poiUserData (clé composite [mapId, poiId]) ni cacher la réponse OSM.
-        // No-op silencieux — un POI créé sans dest active est de toute façon
-        // anormal ; la passe globale PR3 rattrapera quand la dest sera active.
         throw new Error('currentMapId absent — pas de pré-pose possible');
     }
 
-    // 1. Cache hit (sauf si force).
     let response = null;
     if (!force) {
         const cached = await getCachedNearestWay(mapId, poiId);
         if (cached) response = { coords: cached.coords, distance: cached.distance };
     }
-
-    // 2. Fetch Overpass si pas de cache (ou force).
     if (!response) {
         try {
             response = await nearestHighway(poiLat, poiLon);
@@ -175,32 +164,35 @@ export async function prepoSeAccessPoint(feature, opts = {}) {
                 distance: response?.distance ?? null,
             });
         } catch (e) {
-            // Échec réseau / timeout → status='failed', toast côté caller.
-            // On n'a RIEN appris sur ce POI : le drapeau éventuel est conservé.
-            await writeAccessPointStatusOnly(poiId, 'failed');
             return { status: 'failed', coords: null, distance: null, error: e };
         }
     }
 
-    // 3. Décision sur la distance.
-    if (response === null) {
-        // Aucune voie dans le rayon (cas rare : POI vraiment isolé). Traité
-        // comme 'failed' à reprendre (la passe globale pourra élargir).
-        // Même raisonnement que l'échec réseau : ce statut dit « à reprendre »,
-        // donc il ne détruit pas un drapeau existant. Qu'Overpass ne trouve aucune
-        // voie n'invalide pas une coordonnée posée à la main — au contraire, un POI
-        // isolé est précisément celui où le drapeau manuel a le plus de valeur.
-        await writeAccessPointStatusOnly(poiId, 'failed');
-        return { status: 'failed', coords: null, distance: null };
-    }
-
+    // Aucune voie : null à la recherche, { coords: null } relu du cache.
+    if (!response?.coords) return { status: 'failed', coords: null, distance: null };
     if (response.distance <= ACCESS_POINT_THRESHOLD_M) {
-        await writeAccessPointSilent(poiId, null, 'on-track');
         return { status: 'on-track', coords: null, distance: response.distance };
     }
-
-    await writeAccessPointSilent(poiId, response.coords, 'osm');
     return { status: 'osm', coords: response.coords, distance: response.distance };
+}
+
+/**
+ * Pré-pose le point d'accès d'un POI, et l'ÉCRIT aussitôt (création d'un lieu,
+ * passe globale). Silencieux : le caller décide s'il toast.
+ *
+ *  - 'osm' → accessPoint=[lon,lat] ; 'on-track' → accessPoint=null.
+ *  - 'failed' → statut seul, **accessPoint INCHANGÉ** : on n'a rien appris sur ce
+ *    POI, un drapeau existant survit (cf. writeAccessPointStatusOnly). Un POI isolé
+ *    est justement celui où le drapeau posé à la main a le plus de valeur.
+ *
+ * Mêmes paramètres et même résultat que suggestAccessPoint.
+ */
+export async function prepoSeAccessPoint(feature, opts = {}) {
+    const result = await suggestAccessPoint(feature, opts);
+    const poiId = getPoiId(feature);
+    if (result.status === 'failed') await writeAccessPointStatusOnly(poiId, 'failed');
+    else await writeAccessPointSilent(poiId, result.coords, result.status);
+    return result;
 }
 
 /**
