@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.629" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Château de Monceau</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,11 +8,17 @@
     </metadata>
     <wpt lat="50.4091288" lon="4.3803744">
       <name>Château de Monceau</name>
-      <desc></desc>
+      <desc>Château dans un vaste parc à l&apos;anglaise, à Monceau-sur-Sambre.
+L&apos;inventaire du patrimoine de Wallonie le décrit comme une haute bâtisse en U, flanquée de tours circulaires aux angles, qui remonte pour l&apos;essentiel aux 17ᵉ et 18ᵉ siècles et mêle briques, moellons calcaires et pierre de taille. Un corps d&apos;entrée, seul vestige de l&apos;ancienne ferme castrale, la précède.
+L&apos;inventaire en retrace aussi l&apos;histoire. Mentionné comme forteresse dès le 14ᵉ siècle, le château passe à la famille de Hamal au 15ᵉ siècle : Jean de Hamal modernise le logis vers 1510, et Guillaume de Hamal l&apos;aurait fait rebâtir en 1607. Au milieu du 17ᵉ siècle, il échoit aux Gavre, marquis d&apos;Aiseau, qui le gardent jusqu&apos;en 1832 ; vers 1766, François-Joseph de Gavre fait bâtir l&apos;aile ouest, qui lui donne son plan en U. Racheté plus tard par l&apos;industriel Jules Houtart, qui le fait restaurer par l&apos;architecte Bruyenne, il est vendu avec le parc à la commune de Monceau en 1938. Depuis la fusion des communes de 1977, il appartient à la Ville de Charleroi.
+Selon Wikipédia, le parc offre 67 hectares de nature, accessibles depuis la place Albert Iᵉʳ, par l&apos;entrée grillagée du château, ou depuis la rue de Goutroux.</desc>
     </wpt>
     <wpt lat="50.4107422" lon="4.3813169">
       <name>Église Saint-Louis-de-Gonzague</name>
-      <desc></desc>
+      <desc>Église du centre de Monceau-sur-Sambre, dédiée à saint Louis de Gonzague, patron de la localité.
+L&apos;inventaire du patrimoine de Wallonie la décrit comme un édifice d&apos;inspiration néo-classique en brique, à la façade encadrée de pilastres et couronnée d&apos;un fronton triangulaire. La nef et les bas-côtés de sept travées sont l&apos;œuvre de l&apos;architecte J. Kuyper (1836-1838), le chevet et le transept celle de l&apos;architecte J. Bruyenne (1872) ; la tour latérale, coiffée d&apos;une terminaison bulbeuse, date de 1914. À gauche de l&apos;église, la cure néo-classique remonte au 19ᵉ siècle.
+Selon Wikipédia, le terrain a été donné par la comtesse d&apos;Egger, alors propriétaire du château de Monceau. La première pierre est posée le 9 août 1836 et l&apos;église est réceptionnée le 8 octobre 1838. Elle n&apos;est plus ouverte au culte depuis mai 2000 ; les offices sont célébrés à Marchienne-au-Pont.
+Toujours selon Wikipédia, une marche en l&apos;honneur de saint Louis de Gonzague a lieu chaque année le premier dimanche de juillet, depuis 1993.</desc>
     </wpt>
     <wpt lat="50.411681" lon="4.3816992">
       <name>Monument aux morts (Monceau-sur-Sambre)</name>
@@ -20,11 +26,14 @@
     </wpt>
     <wpt lat="50.412162" lon="4.3827564">
       <name>Monument à Yvonne Vieslet</name>
-      <desc></desc>
+      <desc>Monument à Yvonne Vieslet, rue Albert Camus, à Monceau-sur-Sambre.
+Selon la notice que lui consacre « Connaître la Wallonie », site de la Région wallonne, Yvonne Vieslet, née à Monceau-sur-Sambre le 8 juin 1908, est tuée à Marchienne-au-Pont le 12 octobre 1918, à dix ans : elle tend sa couque à un prisonnier de guerre français, près d&apos;un camp de passage de prisonniers, et la sentinelle allemande tire. Le drame a un retentissement international ; en 1919, le président français Raymond Poincaré lui décerne à titre posthume la médaille de la Reconnaissance française. La même notice signale une plaque posée dès 1919 dans la cour de l&apos;école de Monceau-sur-Sambre, et un second monument élevé en 1956 à Monceau, devant l&apos;école qu&apos;elle fréquentait, après un premier à Marchienne-au-Pont, à l&apos;endroit du drame.
+Selon Wikipédia, ce monument de Monceau est l&apos;œuvre du sculpteur Patris, originaire de Marchienne, et a été inauguré le 29 juillet 1956. Il représente la fillette tendant sa couque vers les prisonniers, sous le regard d&apos;une femme qui figure le Destin. La plaque de 1919 a été détruite par l&apos;armée allemande en 1940. Yvonne Vieslet est inhumée au cimetière de Monceau, à l&apos;entrée du carré d&apos;honneur.</desc>
     </wpt>
     <wpt lat="50.418934" lon="4.386591">
       <name>Chapelle du Ruau</name>
-      <desc></desc>
+      <desc>Chapelle du lieu-dit le Ruau, au nord-est de Monceau-sur-Sambre, vers Roux.
+OpenStreetMap la nomme chapelle du Ruau. Selon Wikipédia, le nom du lieu-dit vient du roman « rode », équivalent de « sart ».</desc>
     </wpt>
     <wpt lat="50.4161279" lon="4.3793189">
       <name>Chapelle du Saint-Sang (Monceau-sur-Sambre)</name>
@@ -32,7 +41,10 @@
     </wpt>
     <wpt lat="50.4091288" lon="4.3803744">
       <name>Château de Monceau</name>
-      <desc></desc>
+      <desc>Château dans un vaste parc à l&apos;anglaise, à Monceau-sur-Sambre.
+L&apos;inventaire du patrimoine de Wallonie le décrit comme une haute bâtisse en U, flanquée de tours circulaires aux angles, qui remonte pour l&apos;essentiel aux 17ᵉ et 18ᵉ siècles et mêle briques, moellons calcaires et pierre de taille. Un corps d&apos;entrée, seul vestige de l&apos;ancienne ferme castrale, la précède.
+L&apos;inventaire en retrace aussi l&apos;histoire. Mentionné comme forteresse dès le 14ᵉ siècle, le château passe à la famille de Hamal au 15ᵉ siècle : Jean de Hamal modernise le logis vers 1510, et Guillaume de Hamal l&apos;aurait fait rebâtir en 1607. Au milieu du 17ᵉ siècle, il échoit aux Gavre, marquis d&apos;Aiseau, qui le gardent jusqu&apos;en 1832 ; vers 1766, François-Joseph de Gavre fait bâtir l&apos;aile ouest, qui lui donne son plan en U. Racheté plus tard par l&apos;industriel Jules Houtart, qui le fait restaurer par l&apos;architecte Bruyenne, il est vendu avec le parc à la commune de Monceau en 1938. Depuis la fusion des communes de 1977, il appartient à la Ville de Charleroi.
+Selon Wikipédia, le parc offre 67 hectares de nature, accessibles depuis la place Albert Iᵉʳ, par l&apos;entrée grillagée du château, ou depuis la rue de Goutroux.</desc>
     </wpt><trk><name>Boucle autour de Château de Monceau</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.409187" lon="4.380627"/>
       <trkpt lat="50.40927" lon="4.380852"/>
       <trkpt lat="50.409548" lon="4.380496"/>
