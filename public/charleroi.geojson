@@ -50753,6 +50753,41 @@
         ],
         "Zone": "Ransart"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.489463,
+          50.45144
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Coron d'Appaumée",
+        "Catégorie": "Vestige industriel",
+        "Sous-type": "Mine",
+        "Accès": "Extérieur seulement",
+        "description": "Coron de l'ancien charbonnage d'Appaumée, rue Appaumée, à Ransart.\nL'inventaire du patrimoine de Wallonie décrit dix-huit maisons accolées, alignées perpendiculairement à la rue, chacune avec un jardin à l'avant et une cour à l'arrière. Les façades, sous pignon, sont en brique cimentée, colorée à l'origine ; la plupart gardent leurs rives de bois festonnées, peintes de couleurs vives.\nSelon Wikipédia, le charbonnage a fermé en octobre 1959 et les maisons ont été vendues à des particuliers. Le coron, seul vestige significatif de cette activité, est classé comme ensemble architectural depuis le 22 mars 1994.\nLes datations varient selon les sources : fin du 19ᵉ ou début du 20ᵉ siècle pour l'inventaire, années 1920 pour Wikipédia, qui l'attribue à la Société des Houillères unies du Bassin de Charleroi.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 172 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/172.pdf\nWikipédia, « Coron d'Appaumée » | https://fr.wikipedia.org/wiki/Coron_d%27Appaum%C3%A9e",
+        "osm_ref": "way/409742190",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-29",
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB0ARYXHFXZ52F1Z2ZGH5QAW",
+        "accessPoint": [
+          4.4897962,
+          50.4515836
+        ],
+        "Zone": "Ransart"
+      }
     }
   ]
 }
