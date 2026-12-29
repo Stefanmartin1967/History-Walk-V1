@@ -29,10 +29,6 @@ function normalizeLegacyEntry(data) {
         if (!('description' in data) || data.description == null) data.description = data.Description;
         delete data.Description;
     }
-    if ('Description_courte' in data) {
-        if (!('info_gpx' in data) || data.info_gpx == null) data.info_gpx = data.Description_courte;
-        delete data.Description_courte;
-    }
     return data;
 }
 

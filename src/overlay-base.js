@@ -88,7 +88,7 @@ export function sameValue(a, b) {
     return norm(a) === norm(b);
 }
 
-const TEXT_KEYS = new Set(['description', 'Description', 'Source', 'Horaires', 'info_gpx']);
+const TEXT_KEYS = new Set(['description', 'Description', 'Source', 'Horaires']);
 
 /** 'text' (trois zones) ou 'simple' (un choix). */
 export function kindOf(key, ...values) {

@@ -8,7 +8,7 @@ import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { copyCoordsForMap } from './copy-coords.js';
 import { readPastedCoords } from './coords-paste.js';
-import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, normalizeCommonsCategory, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
+import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
 import { addPoiFeature } from './data.js';
 import { saveAppState } from './database.js';
 import { persistPoiEdit, isCustomPoi, keepChangedFields, stripAdminOnlyFields } from './poi-persistence.js';
@@ -20,7 +20,7 @@ import { showConfirm, openHwModal, closeHwModal, suspendHwModal, resumeHwModal }
 import { createIcons, appIcons } from './lucide-icons.js';
 import { getSubtypes, getStates, getAccessValues } from './taxonomy.js';
 import { configureHelp, helpButton, helpInline } from './help-popover.js';
-import { GUIDE_LIEU, HELP_LIEU_ZONE, HELP_LIEU_CATEGORIE, HELP_LIEU_DESC_COURTE, HELP_LIEU_SOURCE } from './help-content.js';
+import { GUIDE_LIEU, HELP_LIEU_ZONE, HELP_LIEU_CATEGORIE, HELP_LIEU_SOURCE } from './help-content.js';
 import {
     getWorkPhotosById, getKeptWorkPhotosById, setWorkPhotoKept, uploadWorkPhoto, loadWorkPhotoBlob
 } from './work-photos.js';
@@ -41,7 +41,6 @@ const DOM_IDS = {
         NAME_AR: 'rich-poi-name-ar',
         CATEGORY: 'rich-poi-category',
         ZONE: 'rich-poi-zone',
-        DESC_SHORT: 'rich-poi-desc-short',
         DESC_LONG: 'rich-poi-desc-long',
         NOTES: 'rich-poi-notes',
         TIME_H: 'rich-poi-time-h',
@@ -50,7 +49,6 @@ const DOM_IDS = {
         SOURCE: 'rich-poi-source',
         OSM_REF: 'rich-poi-osm-ref',
         MAPS_REF: 'rich-poi-maps-ref',
-        COMMONS_REF: 'rich-poi-commons-ref',
         SUBTYPE: 'rich-poi-subtype',
         STATE: 'rich-poi-state',
         ACCESS: 'rich-poi-access',
@@ -253,13 +251,9 @@ const RICH_POI_BODY_HTML = `
         </div>
     </div>
 
-    <!-- Descriptions -->
+    <!-- Description -->
     <div class="input-group">
-        <label for="rich-poi-desc-short">Description Courte (Résumé)</label>
-        <input type="text" id="rich-poi-desc-short" class="editable-input" placeholder="Apparaît dans la liste...">
-    </div>
-    <div class="input-group">
-        <label for="rich-poi-desc-long">Description Complète</label>
+        <label for="rich-poi-desc-long">Description</label>
         <textarea id="rich-poi-desc-long" class="editable-input" rows="4"></textarea>
     </div>
 
@@ -302,11 +296,6 @@ const RICH_POI_BODY_HTML = `
     <div class="input-group">
         <label for="rich-poi-maps-ref">Lien Google Maps</label>
         <input type="url" id="rich-poi-maps-ref" class="editable-input" placeholder="Collez le lien du lieu (bouton Partager sur Maps)">
-    </div>
-    <!-- Réservé à l'admin (masqué dans showModal), mais publié avec le lieu comme osm_ref. -->
-    <div class="input-group" id="rich-poi-commons-group">
-        <label for="rich-poi-commons-ref">Catégorie Commons</label>
-        <input type="text" id="rich-poi-commons-ref" class="editable-input" placeholder="Coller l'URL de la catégorie Commons (ou Category:…)">
     </div>
     <div class="input-group">
         <label for="rich-poi-notes">Notes</label>
@@ -428,7 +417,6 @@ export const RichEditor = {
         const workWrap = document.getElementById('rich-work-photos');
         if (workWrap) workWrap.hidden = true;
 
-        setValue(DOM_IDS.INPUTS.DESC_SHORT, "");
         setValue(DOM_IDS.INPUTS.DESC_LONG, "");
         setValue(DOM_IDS.INPUTS.NOTES, "");
         setValue(DOM_IDS.INPUTS.TIME_H, "");
@@ -522,7 +510,6 @@ export const RichEditor = {
         const zoneInput = document.getElementById(DOM_IDS.INPUTS.ZONE);
         if (zoneInput) zoneInput.disabled = true;
 
-        setValue(DOM_IDS.INPUTS.DESC_SHORT, merged['info_gpx'] || "");
         // Description officielle non publiée : le visiteur ne la voit pas sur la
         // fiche, il ne doit pas la lire ici non plus (constat du 11/10/2026 : des
         // transcriptions de Jalel s'affichaient au clic sur « Modifier », alors que
@@ -546,7 +533,6 @@ export const RichEditor = {
         setValue(DOM_IDS.INPUTS.SOURCE, merged.Source || "");
         setValue(DOM_IDS.INPUTS.OSM_REF, merged.osm_ref || "");
         setValue(DOM_IDS.INPUTS.MAPS_REF, merged.maps_ref || "");
-        setValue(DOM_IDS.INPUTS.COMMONS_REF, merged.commons_ref || "");
         setValue(DOM_IDS.INPUTS.PHONE, merged['Téléphone'] || merged.telephone || "");
         setValue(DOM_IDS.INPUTS.HOURS, merged['Horaires'] || merged.horaires || "");
         setValue(DOM_IDS.INPUTS.FACEBOOK, merged['Facebook'] || "");
@@ -953,8 +939,6 @@ function showModal() {
     const dialCode = countryDialCode(getActiveDestinationCountry());
     if (phoneInput) phoneInput.placeholder = dialCode ? `+${dialCode} ...` : '';
 
-    const commonsGroup = document.getElementById('rich-poi-commons-group');
-    if (commonsGroup) commonsGroup.hidden = !state.isAdmin;
 
     // « Statut de la fiche » et « Vérifications » : vocabulaire de curation de
     // l'admin (Vérifié, Caché aux visiteurs, Jalel checké…), sans usage pour
@@ -1030,7 +1014,6 @@ function attachFieldHelp() {
     };
     put('rich-poi-zone', HELP_LIEU_ZONE);
     put('rich-poi-category', HELP_LIEU_CATEGORIE);
-    put('rich-poi-desc-short', HELP_LIEU_DESC_COURTE);
     put('rich-poi-source', HELP_LIEU_SOURCE);
 }
 
@@ -1495,7 +1478,6 @@ function readEditorForm() {
     // du moment du dernier VRAI check, cf. le but « relancer un re-scout »).
     const osmRefVal = normalizeOsmRef(getValue(DOM_IDS.INPUTS.OSM_REF));
     const mapsRefVal = getValue(DOM_IDS.INPUTS.MAPS_REF).trim();
-    const commonsRefVal = normalizeCommonsCategory(getValue(DOM_IDS.INPUTS.COMMONS_REF).trim());
     // isOsmChecked : même règle que l'affichage et le filtre (utils.js).
     const osmCheckedNow = isOsmChecked({ osmChecked: getOsmChecked(), osm_ref: osmRefVal });
     const wasOsmCheckedEffective = originalOsmState.checked || !!originalOsmState.ref;
@@ -1516,7 +1498,6 @@ function readEditorForm() {
         // Dégel de Zone : on ne PERSISTE plus la zone (elle se dérive des coordonnées).
         // L'input ZONE reste affiché en lecture seule (rempli par getZoneFromCoords à
         // l'ouverture) à titre informatif, mais n'entre plus dans les données sauvées.
-        'info_gpx': getValue(DOM_IDS.INPUTS.DESC_SHORT),
         'description': getValue(DOM_IDS.INPUTS.DESC_LONG),
         'notes': getValue(DOM_IDS.INPUTS.NOTES),
         'Temps_minutes': (parseInt(getValue(DOM_IDS.INPUTS.TIME_H)) || 0) * 60 + (parseInt(getValue(DOM_IDS.INPUTS.TIME_M)) || 0),
@@ -1528,7 +1509,6 @@ function readEditorForm() {
         // stocke le lien tel que collé, la garde http(s) s'applique à l'ouverture
         // (mapsPlaceUrl, cf. utils.js).
         'maps_ref': mapsRefVal,
-        'commons_ref': commonsRefVal,
         // Mis à la forme du pays de la destination (« +216 27 677 120 »), quelle
         // que soit la saisie. Non reconnu (deux numéros, un poste, un numéro
         // étranger) → conservé tel quel, cf. formatPhone.
@@ -1563,11 +1543,6 @@ async function handleSave(validate = false) {
         showToast("Corrigez ou effacez les coordonnées collées.", "warning");
         coordsField.focus();
         return;
-    }
-
-    const commonsRaw = getValue(DOM_IDS.INPUTS.COMMONS_REF).trim();
-    if (commonsRaw && !normalizeCommonsCategory(commonsRaw)) {
-        showToast("Catégorie Commons non reconnue (attendu : l'URL de la catégorie ou Category:…) — champ ignoré.", 'warning', 6000);
     }
 
     let data = readEditorForm();

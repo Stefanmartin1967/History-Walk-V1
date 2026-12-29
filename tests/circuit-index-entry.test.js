@@ -23,6 +23,7 @@ vi.mock('../src/state.js', () => {
 });
 vi.mock('../src/circuit-deletion-state.js', () => ({ setOfficialCircuitDeleted: vi.fn(), isOfficialCircuitDeleted: vi.fn(() => false) }));
 vi.mock('../src/utils.js', () => ({
+    getPoiProp: (f, k) => f?.properties?.userData?.[k] ?? f?.properties?.[k],
     getPoiId: (f) => f?.properties?.HW_ID,
     getPoiName: (f) => f?.properties?.Nom || '',
     getRealDistance: () => h.realDistance,
@@ -83,7 +84,7 @@ describe('buildCircuitIndexEntry — format index circuit', () => {
 
     it("porte l'empreinte des étapes écrites dans le GPX (stepsHash, 17/11/2026)", () => {
         const features = [
-            { properties: { HW_ID: 'p1', Nom: 'Mosquée A', info_gpx: 'x' }, geometry: { coordinates: [10.1, 33.8] } },
+            { properties: { HW_ID: 'p1', Nom: 'Mosquée A', description: 'x', descriptionPublic: true }, geometry: { coordinates: [10.1, 33.8] } },
             { properties: { HW_ID: 'p2', Nom: 'Mosquée B' }, geometry: { coordinates: [10.2, 33.9] } },
         ];
         const e = buildCircuitIndexEntry({ id: 'HW-S', name: 'C', realTrack: [[1, 2]], poiIds: ['p1', 'p2'] }, features, 'djerba');

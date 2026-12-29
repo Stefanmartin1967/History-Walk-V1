@@ -550,15 +550,6 @@ export const HELP_LIEU_CATEGORIE = {
         château fort, monument aux morts…</p>`,
 };
 
-/* === ANCRE — « ? » sur le label « Description Courte » === */
-export const HELP_LIEU_DESC_COURTE = {
-    title: 'Description courte',
-    html: `
-        <p>Ce texte s'affiche dans les <strong>applications de marche</strong>
-        <span class="help-muted">(Wikiloc, Komoot, Visorando…)</span>, via le GPX du circuit.</p>
-        <p class="help-muted">Inutile si vous utilisez Heripia seul.</p>`,
-};
-
 /* === ANCRE — « ? » sur le label « Source » === */
 export const HELP_LIEU_SOURCE = {
     title: 'Sources',
@@ -581,7 +572,7 @@ export const HELP_LIEU_SOURCE = {
    chantier (« Vue d'ensemble »). */
 export const GUIDE_LIEU = {
     title: 'Créer ou éditer un lieu',
-    intro: `Chaque lieu a une <strong>fiche</strong> : nom, catégorie, descriptions, infos
+    intro: `Chaque lieu a une <strong>fiche</strong> : nom, catégorie, description, infos
         pratiques, position. Vous <strong>créez</strong> un nouveau lieu, ou vous
         <strong>enrichissez</strong> un lieu existant. Tout est enregistré dans votre
         version d'Heripia.`,
@@ -666,12 +657,10 @@ export const GUIDE_LIEU = {
         {
             heading: `5 · Décrire`,
             html: `<ul class="help-list">
-                    <li><strong>Description courte</strong> — le texte qui voyage dans le
-                        <strong>GPX</strong> : il s'affiche dans les <strong>applications de
-                        marche</strong> <span class="help-muted">(Wikiloc, Komoot, Visorando…)</span>.
-                        <span class="help-muted">Inutile en usage Heripia seul.</span></li>
-                    <li><strong>Description complète</strong> — le texte détaillé du lieu,
-                        affiché sur sa fiche. Chaque retour à la ligne devient un nouveau
+                    <li><strong>Description</strong> — le texte détaillé du lieu,
+                        affiché sur sa fiche. Il voyage aussi dans le <strong>GPX</strong> du
+                        circuit, pour les <strong>applications de marche</strong>
+                        <span class="help-muted">(Wikiloc, Komoot, Visorando…)</span>. Chaque retour à la ligne devient un nouveau
                         paragraphe. Entourez un mot de <strong>deux astérisques</strong>
                         (<code>**ainsi**</code>) pour le mettre en gras ; un lien collé dans
                         le texte devient cliquable.</li>
@@ -990,7 +979,7 @@ export const GUIDE_SUIVI = {
 // Posé sur un « ? » à côté du titre du POI dans le panneau de détails
 // (sidebar onglet « Lieu » sur PC, mobile-container sur mobile).
 // Sources libellés vérifiées dans templates.js (hero, eyebrow, mini-barre,
-// kebab, sections Description / Info GPX / Détails pratiques / Mon suivi),
+// kebab, sections Description / Détails pratiques / Mon suivi),
 // ui-details.js (toggles, TTS), filter-panel.js (« Lieux visités/planifiés »),
 // data.js (deletePoi : masquage officiels / vraie suppression perso).
 // Conventions Stefan respectées : « Heripia », verbes neutres, dialogue
@@ -1037,8 +1026,7 @@ export const GUIDE_LIRE_LIEU = {
                         <strong>source</strong> en bas.</li>
                     <li>L'icône <strong>haut-parleur</strong> lit la description
                         <strong>à voix haute</strong>.</li>
-                    <li><strong>Info GPX</strong> <span class="help-muted">(dans le kebab)</span> :
-                        un texte court qui apparaît dans <strong>votre application de marche</strong>
+                    <li>Elle apparaît aussi dans <strong>votre application de marche</strong>
                         quand vous exportez le GPX du circuit.</li>
                 </ul>`,
         },
@@ -1100,10 +1088,6 @@ export const GUIDE_LIRE_LIEU = {
                     <li><strong>Partager le lieu</strong> : envoie un lien vers sa page web, qui
                         se lit sans Heripia <span class="help-muted">(sur PC, le lien est copié ;
                         absent si le lieu n'a pas encore de page)</span>.</li>
-                    <li><strong>Titre en arabe</strong> : bascule l'affichage du titre arabe si
-                        le lieu en a un.</li>
-                    <li><strong>Info GPX</strong> : ouvre/masque la section Info GPX
-                        <span class="help-muted">(désactivé si le lieu n'a pas d'info GPX)</span>.</li>
                     <li><strong>Déplacer le marqueur</strong> <span class="help-muted">(PC)</span>
                         ou <strong>Capturer ma position</strong> <span class="help-muted">(mobile)</span> :
                         pour rectifier la position du lieu sur la carte.</li>

@@ -237,12 +237,11 @@ describe('keepChangedFields', () => {
 // dans son overlay et masque ce que l'admin publiera ensuite (description
 // publiée plus tard, existence confirmée…).
 describe('stripAdminOnlyFields', () => {
-    it('retire les champs réservés à l\'admin (curation, Commons), garde les champs visibles', () => {
+    it('retire les champs réservés à l\'admin (curation), garde les champs visibles', () => {
         const data = stripAdminOnlyFields({
             'Nom du site FR': 'Mosquée Test', 'Catégorie': 'Mosquée', description: '', osm_ref: 'node/1',
             verified: false, introuvableCarte: false, descriptionPublic: false,
             osmChecked: true, osmCheckedDate: '2026-10-11', mapsChecked: false, mapsHasPhoto: false, jalelChecked: true,
-            commons_ref: 'Category:Test',
         });
         expect(Object.keys(data).sort()).toEqual(['Catégorie', 'Nom du site FR', 'description', 'osm_ref']);
     });

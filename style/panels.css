@@ -788,12 +788,6 @@
     padding-left: 10px;
 }
 
-/* Description GPX (toggle hidden by default) */
-.poi-gpx-section {
-    background: var(--surface-muted);
-}
-.poi-gpx-section.is-hidden { display: none !important; }
-
 /* Détails pratiques — chips */
 .poi-practical {
     display: flex;

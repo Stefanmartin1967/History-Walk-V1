@@ -186,7 +186,7 @@ export async function publishedTrackFor(remote) {
 
 /**
  * Étapes du GPX publié comparées à celles qu'on écrirait aujourd'hui (nom,
- * position, info GPX et lien de chaque fiche, gpx-steps.js). Ajoute les lignes
+ * position, description et lien de chaque fiche, gpx-steps.js). Ajoute les lignes
  * à `changes` et renvoie les extrémités du GPX publié quand il a fallu le
  * lire (pour reconnaître un nom automatique, freshAutoName).
  *
@@ -226,7 +226,7 @@ async function checkPublishedSteps(local, remote, changes) {
         if (d.others > 0) {
             changes.push({
                 key: 'Étapes du GPX', old: 'GPX publié',
-                new: `${d.others > 1 ? `${d.others} étapes` : '1 étape'} : position, info GPX ou lien`,
+                new: `${d.others > 1 ? `${d.others} étapes` : '1 étape'} : position, description ou lien`,
             });
         }
         if (!d.renamed.length && !d.countChanged && !d.others) {
@@ -489,9 +489,7 @@ export async function prepareDiffData(adminDraft) {
             if (key === 'Temps_minutes') displayKey = 'Durée (min)';
             if (key === 'Prix_TND') displayKey = 'Prix'; // la clé garde « TND », la valeur est dans la devise de la destination
             if (key === 'description') displayKey = 'Description';
-            if (key === 'info_gpx') displayKey = 'Info GPX';
             if (key === 'osm_ref') displayKey = 'Objet OSM';
-            if (key === 'commons_ref') displayKey = 'Catégorie Commons';
 
             if (key === 'photos') {
                 const oldLen = (oldVal || []).length;

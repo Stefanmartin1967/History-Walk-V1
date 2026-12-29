@@ -20,7 +20,7 @@ import { showToast } from './toast.js';
 import { eventBus } from './events.js';
 import { setAttention } from './attention.js';
 
-const LABELS = { description: 'Description', 'Nom du site FR': 'Nom', info_gpx: 'Info GPX', Horaires: 'Horaires', Source: 'Source' };
+const LABELS = { description: 'Description', 'Nom du site FR': 'Nom', Horaires: 'Horaires', Source: 'Source' };
 const labelOf = (key) => LABELS[key] || key;
 
 /** Retire des champs de l'overlay (retour à l'officiel), en mémoire et en base. */

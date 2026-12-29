@@ -146,11 +146,10 @@ export function keepChangedFields(current, initial) {
 }
 
 // Champs de l'éditeur masqués au non-admin : blocs « Statut de la fiche » et
-// « Vérifications » (11/10/2026, note de test 14), catégorie Commons (v3.7.414).
+// « Vérifications » (11/10/2026, note de test 14).
 const ADMIN_ONLY_KEYS = [
     'verified', 'introuvableCarte', 'descriptionPublic',
     'osmChecked', 'osmCheckedDate', 'mapsChecked', 'mapsHasPhoto', 'jalelChecked',
-    'commons_ref',
 ];
 
 /**

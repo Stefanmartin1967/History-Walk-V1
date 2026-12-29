@@ -72,7 +72,7 @@ export function buildCircuitIndexEntry(circuit, features, mapId) {
         // Empreinte du tracé publié : le diff y compare le tracé local, pour
         // qu'une retouche du seul tracé soit publiable et annulable.
         trackHash: trackFingerprint(circuit.realTrack) || undefined,
-        // Empreinte des étapes écrites dans le GPX (nom, position, info GPX et
+        // Empreinte des étapes écrites dans le GPX (nom, position, description et
         // lien de chaque fiche, 17/11/2026) : le diff y compare les fiches
         // d'aujourd'hui, pour republier un GPX qu'une fiche corrigée a périmé.
         stepsHash: stepsFingerprint(gpxStepsOf(features)) || undefined,

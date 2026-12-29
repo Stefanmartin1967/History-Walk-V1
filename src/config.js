@@ -109,4 +109,9 @@ export const PERSONAL_KEYS = [
     'workPhotosUpdatedAt', // date (ms) du dernier changement des photos de travail — synchro Gist (sync-stamps.js)
     '_officialBase',       // valeur officielle de chaque champ au moment où le user l'a modifié (overlay-base.js, 20/11/2026) — détecte « fiche officielle mise à jour depuis votre modification » ; jamais publiée.
     'noteSync',            // version du dépôt privé sur laquelle la note d'ici est basée, et conflit en attente (note-sync.js, 18/11/2026) — propre à l'appareil, jamais publiée.
+    // Champs retirés de l'éditeur (29/12/2026) : plus lus, plus publiés. Ce qui
+    // reste dans une carte en ligne part à la publication suivante des lieux.
+    'info_gpx',            // « Info GPX », remplacée par la description (gpxDescription)
+    'Description_courte',  // son ancien nom (sauvegardes)
+    'commons_ref',         // « Catégorie Commons »
 ];

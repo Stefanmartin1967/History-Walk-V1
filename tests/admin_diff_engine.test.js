@@ -1028,7 +1028,7 @@ describe('Admin Diff Engine', () => {
                 withRemote(entry, gpxWith([['A'], ['B', 10.1]]));
 
                 const c = (await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits.find(x => x.id === 'st4');
-                expect(c.changes).toEqual([{ key: 'Étapes du GPX', old: 'GPX publié', new: '1 étape : position, info GPX ou lien' }]);
+                expect(c.changes).toEqual([{ key: 'Étapes du GPX', old: 'GPX publié', new: '1 étape : position, description ou lien' }]);
             });
 
             it('GPX à jour, ou empreinte de l’index identique : rien à publier', async () => {
