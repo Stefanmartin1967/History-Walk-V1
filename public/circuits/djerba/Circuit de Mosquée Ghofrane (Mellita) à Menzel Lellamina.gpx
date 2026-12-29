@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.634" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ghofrane (Mellita) à Menzel Lellamina</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,23 +8,31 @@
     </metadata>
     <wpt lat="33.869916" lon="10.800722">
       <name>Mosquée Ghofrane (Mellita)</name>
-      <desc></desc>
+      <desc>Mosquée récente de Mellita.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 69 sous le nom de Ghofrane, « l&apos;absolution » : mosquée malékite du début du 21ᵉ siècle.</desc>
     </wpt>
     <wpt lat="33.863629878511645" lon="10.798814592842618">
       <name>Mosquée Sidi Tahar</name>
-      <desc></desc>
+      <desc>Mosquée de Mellita.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 68 : mosquée mausolée malékite.</desc>
     </wpt>
     <wpt lat="33.86202557545826" lon="10.806473154993117">
       <name>Mosquée Sidi Taieb</name>
-      <desc></desc>
+      <desc>Mosquée de Mellita.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 67 sous le nom de Sidi Taieb : mosquée mausolée malékite.</desc>
     </wpt>
     <wpt lat="33.86191783421097" lon="10.821201358600382">
       <name>Mosquée Abou Messouer</name>
-      <desc></desc>
+      <desc>Grande mosquée de Hachene, à l&apos;est de Mellita.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 63 sous le nom de Boumessouer Yasja Yahrasni, ou la grande mosquée : mosquée et grande médersa ibadite du 4ᵉ siècle de l&apos;hégire, soit le 10ᵉ siècle.
+Selon l&apos;article Wikipédia qui lui est consacré, fondé sur les travaux de Virginie Prevost (2023) et de Naïma Benkari-Boudidah (2014), la tradition en attribue la fondation à Abu Miswar Yusja al-Yahrasni, figure majeure de l&apos;ibadisme à Djerba, et son fils Fasil l&apos;aurait achevée ; la date reste incertaine, le plus souvent placée dans la première moitié du 10ᵉ siècle. Le complexe couvre près de 4 000 m² : une salle de prière carrée d&apos;environ 15 m de côté, un minaret bas à l&apos;angle nord-est, un vaste portique (riwaq) et, au nord de la cour, les chambres de la médersa. Un cadran solaire de marbre y porte la date de 1205 de l&apos;hégire, soit 1790-1791.
+Appelée aussi Jamaa El Kebir sur OSM.</desc>
     </wpt>
     <wpt lat="33.86118531763249" lon="10.821913959785203">
       <name>Menzel Lellamina</name>
-      <desc></desc>
+      <desc>Location de vacances de Hachene, près de la grande mosquée Abou Messouer.
+Selon sa fiche Booking, c&apos;est un appartement d&apos;une chambre, avec piscine privée, jardin et parking, géré par un particulier, à 3 km de l&apos;aéroport de Djerba-Zarzis.</desc>
     </wpt><trk><name>Circuit de Mosquée Ghofrane (Mellita) à Menzel Lellamina</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.870017" lon="10.800802"/>
       <trkpt lat="33.869779" lon="10.800792"/>
       <trkpt lat="33.869651" lon="10.800824"/>
