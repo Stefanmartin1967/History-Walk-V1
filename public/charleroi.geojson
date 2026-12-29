@@ -1910,7 +1910,7 @@
         "HW_ID": "HW-01M616BP9RKAEFXTR209REP4JS",
         "Sous-type": "Catholique",
         "Accès": "Extérieur seulement",
-        "description": "Église du quartier de Ransart-Bois, à Ransart.\nL'inventaire du patrimoine de Wallonie la décrit comme un édifice néo-gothique construit principalement en brique et terminé en 1888 par E. Tirou. Sa façade à trois entrées est surmontée d'une tour carrée de trois niveaux, avec une balustrade en pierre, quatre pinacles et une haute flèche d'ardoises. La nef et les collatéraux comptent six travées.\nSelon Wikipédia, l'architecte Émile Tirou a aussi dessiné l'ancien hôtel de ville de Ransart, dont il a remis les plans en 1884.",
+        "description": "Église du quartier de Ransart-Bois, à Ransart.\nL'inventaire du patrimoine de Wallonie la décrit comme un édifice néo-gothique construit principalement en brique et terminé en 1888 par Émile Tirou. Sa façade à trois entrées est surmontée d'une tour carrée de trois niveaux, avec une balustrade en pierre, quatre pinacles et une haute flèche d'ardoises. La nef et les collatéraux comptent six travées.\nSelon Wikipédia, cet architecte a aussi dessiné l'ancien hôtel de ville de Ransart, dont il a remis les plans en 1884.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Inventaire du patrimoine de Wallonie, « Le patrimoine monumental de la Belgique », vol. 20, p. 173 | https://inventairepatrimoine.wallonie.be/storage/commun/thema/documents/IPM/Tomes_Ipm/20/173.pdf\nWikipédia, « Ransart (Belgique) » | https://fr.wikipedia.org/wiki/Ransart_(Belgique)",
@@ -1922,7 +1922,12 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Ransart"
+        "Zone": "Ransart",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BP9RKAEFXTR209REP4JS_1798572414005.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BP9RKAEFXTR209REP4JS_1798572416003.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BP9RKAEFXTR209REP4JS_1798572418067.jpg"
+        ]
       }
     },
     {
