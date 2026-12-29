@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.591" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Sidi Zayed à Église Saint-Joseph de Djerba</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,31 +8,50 @@
     </metadata>
     <wpt lat="33.87825" lon="10.88">
       <name>Mosquée Sidi Zayed</name>
-      <desc></desc>
+      <desc>Mosquée de Houmt Souk, dans le quartier de Fatou.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 40 sous le nom de Sidi Zaied : poste de garde, mausolée et mosquée, récemment rénovés et aménagés.
+Sur place, une plaque porte le nom « جامع سيدي زايد ».</desc>
     </wpt>
     <wpt lat="33.876345" lon="10.86906">
       <name>Mosquée Sidi Ahmed El Jebliani</name>
-      <desc></desc>
+      <desc>Mosquée de Taourit, qui intègre un mausolée.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 22 sous le nom de Sidi Essougui : mosquée et mausolée malékite, de datation « récente ».
+Sur place, une inscription au mur porte « جامع سيدي احمد الجبلياني شُهر سيدي السوقي بتاوريت » : mosquée Sidi Ahmed El Jebliani, connue sous le nom de Sidi Essougui, à Taourit.</desc>
     </wpt>
     <wpt lat="33.876574" lon="10.860875">
       <name>Mosquée El Ghorba</name>
-      <desc>Mosquée ibadite devenue malékite construite en 967 de l&apos;hégire, soit en 1560 de notre ère</desc>
+      <desc>Mosquée du centre de Houmt Souk.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 17 sous le nom de Mosquée des étrangers : mosquée ibadite devenue malékite, de 967 de l&apos;hégire, soit 1560. La liste Wikipédia des mosquées de Djerba la nomme « El Ghorba », ibadite puis malikite, du 16ᵉ siècle.
+Selon l&apos;article Wikipédia qui lui est consacré, la mosquée, aussi appelée Barrazim ou Jemaâ Ghorba, est la principale mosquée malikite de l&apos;île et un monument historique classé ; l&apos;édifice, construit au 15ᵉ siècle, a d&apos;abord été une médersa. Elle est dominée par un minaret carré à deux niveaux dont la tour supérieure porte des inscriptions en arabe sous les parapets crénelés.
+Selon Habib Ouja, qui évoque le Houmt Souk d&apos;autrefois, la mosquée s&apos;animait surtout pendant le Mouled : on y célébrait alors la circoncision collective des enfants.
+Sur place, deux plaques à l&apos;entrée portent les inscriptions « جامع الغرباء » et « Mosquée El Ghorba » ; un panneau d&apos;information avec un plan y est fixé.</desc>
     </wpt>
     <wpt lat="33.877293" lon="10.859958">
       <name>Mosquée Sidi Brahim Eljomni</name>
-      <desc></desc>
+      <desc>Mosquée du centre de Houmt Souk.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 18 sous le nom de Sidi Brahim : mosquée, mausolée et médersa coranique, du 11ᵉ siècle de l&apos;hégire, soit le 17ᵉ siècle.
+Selon Wikipédia, qui s&apos;appuie sur Kamel Tmarzizet, elle est fondée comme médersa en 1674 sur ordre du bey de Tunis, pour l&apos;enseignement du cheikh malékite Brahim El Jemni, puis agrandie en 1714 par Hussein Ier Bey ; une zaouïa abrite la tombe du saint.
+Appelée Mosquée Brahim Jomni sur OSM.</desc>
     </wpt>
     <wpt lat="33.878139" lon="10.859194">
       <name>Mosquée des Turcs</name>
-      <desc>Mosquée hanafite puis malékite construite en 1560 de notre ère</desc>
+      <desc>Mosquée du centre de Houmt Souk, non loin de l&apos;église Saint-Joseph.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 16 sous le nom de mosquée turque : mosquée hanafite puis malékite, de 1560.
+Selon l&apos;article Wikipédia qui lui est consacré, elle est construite au 16ᵉ siècle sous l&apos;impulsion du caïd Ghazi Mustapha Bey, installé au Borj El Kebir par Dragut. Seule mosquée de l&apos;île vouée à l&apos;origine au rite hanéfite, celui de la famille régnante et de la petite communauté kouloughlie, elle est depuis longtemps affectée au rite malékite. Son minaret en forme de chandelle, terminé par un cône effilé, est unique sur l&apos;île.
+Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Sur place, deux plaques portent le nom « جامع الترك », l&apos;une avec « Mosquée Turk », l&apos;autre avec « Mosquée Ettrouk » ; une affiche annonce les horaires du kouttab (école coranique) de la mosquée.</desc>
     </wpt>
     <wpt lat="33.877617948263875" lon="10.858215755912408">
       <name>Salon de thé Ba9lawa</name>
-      <desc></desc>
+      <desc>Salon de thé dans une ruelle de Houmt Souk.
+OpenStreetMap y indique un café nommé « Thé Baklawa » (شاي بقلاوة).
+On y sert un thé aux fruits secs, recommandé par Heripia.</desc>
     </wpt>
     <wpt lat="33.878194" lon="10.858333">
       <name>Église Saint-Joseph de Djerba</name>
-      <desc>Église catholique de Houmt Souk, construite en 1848</desc>
+      <desc>Église catholique de Houmt Souk, près du souk, dans le quartier appelé « quartier maltais ».
+Selon l&apos;article Wikipédia qui lui est consacré, elle est construite en 1848 par des pêcheurs italiens et maltais, sous la direction du père capucin Gaétan de Ferrera, puis agrandie en 1855. En 1906, sous le père François Xerri, l&apos;intérieur est renouvelé et deux tours à cloches encadrent désormais la façade ; l&apos;église est alors dédiée à saint Joseph. Cédée au gouvernement tunisien en 1964, elle devient un bâtiment municipal, avant de retrouver sa fonction d&apos;origine en 2005.
+Messes annoncées par la paroisse, en français : le dimanche à 10 h 30, le mardi et le vendredi à 17 h 30, le mercredi et le jeudi à 9 h.</desc>
     </wpt><trk><name>Circuit de Mosquée Sidi Zayed à Église Saint-Joseph de Djerba</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="33.877514" lon="10.880033"/>
       <trkpt lat="33.877533" lon="10.880601"/>
       <trkpt lat="33.87743" lon="10.880644"/>
