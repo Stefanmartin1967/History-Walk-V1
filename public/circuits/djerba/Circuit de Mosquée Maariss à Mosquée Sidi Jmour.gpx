@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.537" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Maariss à Mosquée Sidi Jmour</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,27 +8,39 @@
     </metadata>
     <wpt lat="33.818889734342896" lon="10.789266228675842">
       <name>Mosquée Maariss</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 112 sous le nom de Maariss, dite Ben Arouss : mosquée ibadite wahbite presque en ruine, de datation « ancienne ».
+Sur OpenStreetMap, un mausolée la jouxte à l&apos;est.</desc>
     </wpt>
     <wpt lat="33.82433430901992" lon="10.77527060715605">
       <name>Mosquée Alamat</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El Groa, dans le hameau d&apos;Al Asaida.
+OpenStreetMap y indique une mosquée nommée الأمة (El Omma) ; elle y portait auparavant le nom d&apos;Alamat, transcription du même mot, repris par cette fiche. La liste Wikipédia des mosquées de Djerba y situe une mosquée malikite nommée El Omma, de 2017.
+Le répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 116 une mosquée El Omma au quartier Chabbar : mosquée malékite, de 2017. Le rapprochement avec ce lieu n&apos;est pas établi.
+Son nom reste à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.827427336611805" lon="10.772427306807923">
       <name>Mosquée El Omma</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El Groa, dans le quartier de Chabbar.
+Google Maps y indique une mosquée, sous le nom « مسجد (المساعيد، الشبار 2) » (mosquée d&apos;El Asaida, Chabbar 2).
+Le répertoire des mosquées de Djerba de Jalel Fathallah inscrit au n° 116 une mosquée El Omma au quartier Chabbar : mosquée malékite, de 2017. Le rapprochement avec ce lieu n&apos;est pas établi.
+Son nom et son identité restent à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.83390258834589" lon="10.768149111717975">
       <name>Jardin Magid</name>
-      <desc></desc>
+      <desc>Jardin indiqué sous le nom de Magid sur Google Maps, à El Groa.
+Sa nature, son statut et son accès restent à confirmer sur place.</desc>
     </wpt>
     <wpt lat="33.83784614865581" lon="10.76461304938539">
       <name>Mosquée El Baraka</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;El Groa, entre Mellita et Sidi Jmour.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 70 sous le nom de Baraka (« Bénédiction ») : mosquée malékite, de datation « récente ».</desc>
     </wpt>
     <wpt lat="33.831417" lon="10.748056">
       <name>Mosquée Sidi Jmour</name>
-      <desc></desc>
+      <desc>Mosquée de Sidi Jmour, à El Groa.
+Elle est l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 4 mars 2025 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 71 sous le nom de Sidi Djemour : poste de garde et mausolée-mosquée malékite, de datation « ancienne ».</desc>
     </wpt><trk><name>Circuit de Mosquée Maariss à Mosquée Sidi Jmour</name><desc><![CDATA[Circuit allant de la mosquée Maariss en ruines à la mosquée Sidi Jmour.
 N'hésitez pas à manger dans un des restaurants en bord de mer tout proche
 
