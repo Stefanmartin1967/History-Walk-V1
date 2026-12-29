@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.634" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Circuit de Mosquée Ouelhi à Mosquée Bardaoui</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,31 +8,57 @@
     </metadata>
     <wpt lat="33.789972" lon="10.805833">
       <name>Mosquée Ouelhi</name>
-      <desc></desc>
+      <desc>Mosquée d&apos;Oued Ezzebib.
+Elle est, sous le nom de « Welhi », l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 99 sous le nom de Ouelhi, à Jaabira : mosquée et médersa coranique à l&apos;état d&apos;abandon, restaurée récemment, du 8ᵉ siècle de l&apos;hégire, soit le 14ᵉ siècle.
+Selon l&apos;article Wikipédia qui lui est consacré, elle est aussi appelée mosquée d&apos;Oued Zbib, et son nom de Ouelhi, ou Wilhī, vient d&apos;une famille liée à la mosquée. La tradition attribue sa création, sans doute entre la fin du 13ᵉ et le début du 14ᵉ siècle, à un maître ibadite, Yaʿīsh ibn Mūsā ; la salle de prière est transformée en 1661 (inscription de rajab 1071) et le portique aménagé en 1758. Après l&apos;effondrement du portique en 1996-1997, une première restauration est conduite en 1998 par l&apos;Institut national du patrimoine et l&apos;Association pour la sauvegarde de l&apos;île de Djerba (Assidje).
+D&apos;après Kapitalis (19 août 2020), une nouvelle restauration avait été menée en 2018 avec l&apos;Association des architectes de Jerba ; le site est vandalisé par des chercheurs de trésors en août 2020. L&apos;article Wikipédia signale ensuite des nettoyages et des réparations par l&apos;Assidje, en 2020 et 2022.
+Sur place, l&apos;édifice est en bon état et une partie souterraine est accessible ; Wikipédia la rattache au groupe des mosquées souterraines de Djerba, avec une salle de prière excavée.
+Selon Virginie Prevost, la mosquée compte parmi celles de Djerba dotées de deux mihrabs côte à côte dans la salle de prière, signe d&apos;un agrandissement : l&apos;ancien mihrab a été conservé et un nouveau percé au centre de la salle agrandie.</desc>
     </wpt>
     <wpt lat="33.789417" lon="10.798123">
       <name>Mosquée Sidi Aïch</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Jaabira, à El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 102 sous le nom de Sidi Yaaich : mosquée ibadite wahbite, du 8ᵉ siècle de l&apos;hégire, soit le 14ᵉ siècle, abandonnée malgré sa récente restauration. La liste Wikipédia des mosquées de Djerba la donne pour dégradée.
+L&apos;article Wikipédia consacré à la mosquée Ouelhi la situe à environ 710 m à l&apos;ouest de celle-ci, dans un ensemble de sanctuaires ruraux rapprochés.
+Appelée Sidi Aïch mosquée sur OSM.</desc>
     </wpt>
     <wpt lat="33.794472" lon="10.792611">
       <name>Mosquée Boulimen (Jaabira)</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Jaabira, à El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 98 sous le nom de Boulimane : mosquée ibadite wahbite, dont une nouvelle salle de prière et un nouveau minaret ont été construits récemment, l&apos;ancienne étant abandonnée. La liste Wikipédia des mosquées de Djerba la donne en activité.
+Selon l&apos;article Wikipédia qui lui est consacré, la tradition en attribue la fondation, au début du 10ᵉ siècle, à la famille Būlīmāniyyūn ; elle abrite ensuite une médersa du 12ᵉ au 17ᵉ siècle. La cour compte deux citernes, la salle de prière est couverte de trois voûtes et le minaret ancien est un minaret-escalier.
+En 2009, des travaux d&apos;extension menés malgré l&apos;opposition de l&apos;Institut national du patrimoine détruisent l&apos;ancien pinacle et élèvent un haut minaret ; une campagne de l&apos;Assidje arrête les travaux et le pinacle est reconstruit.
+Sur place, un bâtiment voûté de l&apos;enclos porte, peintes sur le mur, les inscriptions « كتّاب جامع بوليمان » (école coranique de la mosquée Bouliman) et « علّموا الأطفال وهم يلعبون » (« Apprenez aux enfants pendant qu&apos;ils jouent »).</desc>
     </wpt>
     <wpt lat="33.79281" lon="10.78581">
       <name>Mosquée Mourou</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Jaabira, à El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 101 sous le nom de Hamouda, dite Mourou : mosquée ibadite wahbite en bon état mais quasi abandonnée, de datation « ancienne ». La liste Wikipédia des mosquées de Djerba la donne en activité.
+Appelée Mourou mosquée sur OSM.
+Sur place, la mosquée est en bon état, isolée en pleine campagne ; sa petite porte bleue était fermée.</desc>
     </wpt>
     <wpt lat="33.787702" lon="10.774333">
       <name>Mosquée Errahma (El Groa)</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Bardaoui (Abarda), à El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 118 sous le nom de Rahma : mosquée malékite, de datation « récente ». La liste Wikipédia des mosquées de Djerba la nomme Errahma et la donne en activité.
+Appelée El Rahma mosquée sur OSM.</desc>
     </wpt>
     <wpt lat="33.788833" lon="10.775694">
       <name>Mosquée Takwa (Bardaoui)</name>
-      <desc></desc>
+      <desc>Mosquée du quartier de Bardaoui (Abarda), à El Groa.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 117 sous le nom de Takwa : mosquée ibadite wahbite, de 2018. La liste Wikipédia des mosquées de Djerba la donne en activité et la date également de 2018.
+Appelée Mosque Taqwa sur OSM.</desc>
     </wpt>
     <wpt lat="33.78797" lon="10.77056">
       <name>Mosquée Bardaoui</name>
-      <desc></desc>
+      <desc>Mosquée souterraine ibadite du quartier de Bardaoui, à Mezrane.
+Elle est, sous le nom de « Berdaoui », l&apos;une des composantes du bien « Djerba : témoignage d&apos;un mode d&apos;occupation d&apos;un territoire insulaire », inscrit en 2023 sur la Liste du patrimoine mondial de l&apos;UNESCO. Un arrêté du 15 mars 2022 de la ministre des Affaires culturelles la range parmi les monuments historiques protégés.
+Le répertoire des mosquées de Djerba de Jalel Fathallah l&apos;inscrit au n° 119 sous le nom de Mosquée Abarda : mosquée ibadite souterraine récemment rénovée, du 11ᵉ siècle de l&apos;hégire, soit le 17ᵉ siècle.
+Selon le panneau d&apos;information installé lors de la restauration (reproduit par tunisie.co), la mosquée tire son nom de la famille responsable de son entretien ; sa construction daterait du 4ᵉ siècle de l&apos;hégire (10ᵉ siècle de notre ère). Signalée sous le nom d&apos;« Abardâ » par Al-Hilâti à la fin du 17ᵉ siècle, elle constituait une halte importante pour les savants qui faisaient régulièrement le tour de l&apos;île afin de vérifier que le système défensif était opérationnel.
+Elle fait partie des trois mosquées ibadites (avec Louta à Sedouikech et Ammi Yathi à Guellala) restaurées par l&apos;Association pour la sauvegarde de l&apos;île de Djerba (ASSIDJE), avec la fondation Swiss Contact et sous la supervision de l&apos;Institut national du patrimoine. Selon l&apos;ASSIDJE, le projet a été lancé en 2018 ; une visite des monuments restaurés a eu lieu le 14 décembre 2019.
+Sur place, la mosquée est désaffectée et son intérieur est accessible.
+Appelée aussi Jamaa Louta Berdaoui sur OSM.</desc>
     </wpt><trk><name>Circuit de Mosquée Ouelhi à Mosquée Bardaoui</name><desc><![CDATA[Très belle balade rurale qui relie sept mosquées, de la mosquée Ouelhi à la mosquée souterraine Bardaoui.
 Nous avons pris un taxi qui nous a déposés à la mosquée Ouelhi et est venu nous rechercher à la mosquée Bardaoui.
 
