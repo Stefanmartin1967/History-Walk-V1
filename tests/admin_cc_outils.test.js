@@ -12,7 +12,9 @@ vi.mock('../src/a-traiter.js', () => ({
 // tableau de bord sans outils + « N lieux à vérifier » ; onglet Outils en groupes ;
 // les deux outils GeoJSON retirés.
 
-const h = vi.hoisted(() => ({ onlyCandidates: vi.fn() }));
+const h = vi.hoisted(() => ({ onlyCandidates: vi.fn(), draft: null, continueDraft: vi.fn() }));
+vi.mock('../src/circuit-draft.js', () => ({ getPendingDraft: () => h.draft }));
+vi.mock('../src/circuit.js', () => ({ draftName: () => "Boucle autour d'Église <Pharos>", continueDraft: h.continueDraft }));
 
 vi.mock('../src/state.js', () => {
     const mod = { state: { loadedFeatures: [], hiddenPoiIds: [], destinations: { maps: {} }, currentMapId: 'djerba' } };
@@ -75,6 +77,22 @@ describe('tableau de bord', () => {
         content().querySelector('#btn-cc-to-verify').click();
         await vi.waitFor(() => expect(h.onlyCandidates).toHaveBeenCalled());
         expect(h.onlyCandidates).toHaveBeenCalled();
+    });
+    it('un circuit à enregistrer : dit, même sans rien à publier, et un clic l’ouvre', async () => {
+        h.draft = { circuitId: 'c1', poiIds: ['a'] };
+        renderTab('dashboard', diff(), {});
+        await vi.waitFor(() => expect(content().querySelector('#btn-cc-draft')).not.toBeNull());
+        h.draft = null;
+        const line = content().querySelector('#btn-cc-draft');
+        expect(line.textContent).toContain("Boucle autour d'Église <Pharos>");
+        expect(line.textContent).toContain('circuit à enregistrer');
+        line.click();
+        expect(h.continueDraft).toHaveBeenCalledOnce();
+    });
+    it('pas de brouillon → pas de ligne', async () => {
+        renderTab('dashboard', diff(), {});
+        await tick(20);
+        expect(content().querySelector('#btn-cc-draft')).toBeNull();
     });
     it('aucune capture → pas de ligne', async () => {
         state.loadedFeatures = [feat('a')];

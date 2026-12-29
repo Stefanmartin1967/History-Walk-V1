@@ -309,20 +309,21 @@ export const GUIDE_CIRCUIT = {
     intro: `Un circuit, c'est une suite de <strong>lieux</strong> reliés par un
         <strong>itinéraire</strong>. Vous choisissez les lieux sur la carte, vous les mettez
         dans l'ordre, puis Heripia <strong>trace l'itinéraire</strong> qui suit les chemins.
-        Votre travail est enregistré au fur et à mesure — rien à valider pour ne pas le perdre.`,
+        Votre <strong>brouillon</strong> est sauvegardé au fur et à mesure ; le <strong>circuit</strong>,
+        lui, s'enregistre dans « Itinéraire ».`,
     schema: [
         'Choisir les lieux',
         'Les ordonner <span class="help-muted">(étapes)</span>',
         'Tracer l\'itinéraire',
-        'Brouillon <span class="help-muted">auto-sauvegardé</span>',
+        'Enregistrer <span class="help-muted">(« Itinéraire »)</span>',
     ],
     sections: [
         {
             heading: `0 · Ce qu'est un circuit`,
             html: `<p>Une suite de <strong>lieux</strong> (numérotés 1, 2, 3…) et un
                 <strong>itinéraire</strong> qui les relie.</p>
-                <p>Tant que vous construisez le circuit, il reste un <strong>brouillon ·
-                auto-sauvegardé</strong> : vous pouvez fermer Heripia et le retrouver intact.</p>`,
+                <p>Tant que vous construisez le circuit, il reste un <strong>brouillon
+                sauvegardé</strong> : vous pouvez fermer Heripia et le retrouver intact.</p>`,
         },
         {
             heading: `1 · Démarrer`,
@@ -499,7 +500,10 @@ export const GUIDE_CIRCUIT = {
         {
             heading: `7 · Enregistrer et retrouver le circuit`,
             html: `<ul class="help-list">
-                    <li><strong>Brouillon auto-sauvegardé</strong> en continu → le circuit vit dans
+                    <li>En haut du circuit, <strong>« Brouillon sauvegardé · circuit à enregistrer »</strong> :
+                        vous retrouverez vos changements, mais ils n'entrent dans le circuit qu'avec
+                        <strong>« Enregistrer avec… »</strong>, dans « Itinéraire ». L'étiquette devient
+                        alors <strong>« Circuit enregistré »</strong>, et il est dans
                         <strong>Mes Circuits</strong>.</li>
                     <li>Sous les étapes, <strong>« Supprimer ce brouillon »</strong> efface la liste.
                         Sur un circuit enregistré : <strong>« Abandonner les changements »</strong>, ou
