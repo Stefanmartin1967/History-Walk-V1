@@ -2759,6 +2759,9 @@
 .btn-loop svg { width: 18px; height: 18px; }
 .trace-status-actions .btn-loop { height: 40px; font-size: 13px; }
 .trace-status-actions .btn-loop svg { width: 15px; height: 15px; }
+/* « Enregistrer » le tracé provisoire, à côté de « Boucler » */
+.trace-status-actions .btn-trace { height: 40px; font-size: 13px; gap: 7px; box-shadow: none; }
+.trace-status-actions .btn-trace svg { width: 15px; height: 15px; }
 .btn-trace .spin {
     width: 18px; height: 18px; border-radius: 50%;
     border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff;

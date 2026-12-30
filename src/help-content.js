@@ -280,12 +280,13 @@ export const HELP_CALQUE = {
 
 /* === ANCRE — « ? » sur la pastille « séquence modifiée » (tracé périmé) === */
 export const HELP_STALE = {
-    title: 'Tracé à mettre à jour',
+    title: 'Nouveau tracé, à enregistrer',
     html: `
         <p>Vous avez <strong>changé les lieux</strong> <span class="help-muted">(ajout,
         retrait ou ordre)</span> depuis le dernier tracé.</p>
-        <p>Le tracé affiché ne correspond donc <strong>plus</strong> à la liste actuelle.
-        Cliquez <strong>« Retracer »</strong> pour le recalculer.</p>
+        <p>Le tracé suit <strong>tout seul</strong>, mais rien n'est enregistré : cliquez
+        <strong>« Enregistrer »</strong> pour le garder. <strong>« Abandonner les
+        changements »</strong>, sous les étapes, rend le circuit d'avant.</p>
         <p>Seuls les <strong>passages modifiés</strong> sont recalculés : les autres gardent
         leurs ajustements <span class="help-muted">(points de passage)</span>. Vos <strong>points de passage</strong> suivent : un lieu retiré, et
         les points de ses deux passages passent au nouveau passage ; un lieu ajouté, et
@@ -477,10 +478,9 @@ export const GUIDE_CIRCUIT = {
                         est un passage que BRouter n'a pas su tracer — il reste en ligne droite.
                         Ajoutez-y un <strong>point de passage</strong> dans « Itinéraire » pour le
                         guider.</li>
-                    <li><strong>« Retracer »</strong> : si vous changez les lieux après
-                        coup, le tracé est signalé <strong>« séquence modifiée »</strong>
-                        <span class="help-muted">(« Tracé à mettre à jour »)</span>. Retracez pour
-                        le remettre à jour : seuls les passages modifiés sont recalculés, avec la
+                    <li><strong>Changer les lieux après coup</strong> : le tracé
+                        <strong>suit tout seul</strong>, puis <strong>« Enregistrer »</strong> le
+                        garde. Seuls les passages modifiés sont recalculés, avec la
                         même variante <span class="help-muted">(sans « éviter de
                         repasser »)</span>, les autres gardent leurs ajustements. Les points
                         de passage suivent : ceux d'un lieu retiré passent au nouveau passage,

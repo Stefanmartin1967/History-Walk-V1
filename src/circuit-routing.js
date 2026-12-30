@@ -713,7 +713,8 @@ function segmentsMatchTrack(segments, realTrack, nAnchors) {
  * @param {{ids:string[], features:Object[], realTrack:number[][], segments?:Object[]}} prev
  *   Tracé précédent : séquence routée, son realTrack enregistré et, si la session
  *   les connaît, ses segments.
- * @param {RouteOptions} [opts]
+ * @param {RouteOptions} [opts]  + `routed` : passages déjà calculés (cf. planChangedSegments),
+ *   complété au fur et à mesure.
  * @returns {Promise<Object>} Même forme que routeCircuit, plus `keptCount` et
  *   `reroutedCount`. `ascend` est null si un passage conservé n'a pas d'altitude.
  */
@@ -723,6 +724,47 @@ export async function routeChangedSegments(features, ids, prev, opts = {}) {
         const full = await routeFor(features, opts.waypointsBySeg || {}, opts);
         return { ...full, keptCount: 0, reroutedCount: full.segments.length };
     }
+
+    const { waypointsBySeg = {}, routed = new Map(), ...routeOpts } = opts;
+    const plan = planChangedSegments(features, ids, prev, { waypointsBySeg, routed });
+    // Réseau coupé ou moteur muet : une erreur, pas une ligne droite.
+    const route = async (i) => {
+        const vias = segmentVias(anchors, waypointsBySeg, i);
+        const seg = await routeSegmentOrStop(vias, routeOpts);
+        if (seg.ok) routed.set(JSON.stringify(vias), seg);
+        return seg;
+    };
+    // brouter.de refuse les rafales : un passage après l'autre. BRouter de ce PC :
+    // tous ensemble.
+    const tasks = [];
+    for (let i = 0; i < plan.length; i++) {
+        tasks.push(plan[i] || (opts.base === LOCAL_BROUTER_URL ? route(i) : await route(i)));
+    }
+    const segments = await Promise.all(tasks);
+    const keptCount = plan.filter(Boolean).length;
+    return {
+        ...assembleRoute(segments),
+        ways: undefined, // inconnues pour les passages conservés
+        // Un passage re-découpé n'a pas d'altitude : une somme partielle serait
+        // fausse → null, D+ inconnu.
+        ascend: segments.every(s => Number.isFinite(s.ascend)) ? segmentsAscend(segments) : null,
+        keptCount,
+        reroutedCount: segments.length - keptCount,
+    };
+}
+
+/**
+ * Ce qu'on a déjà pour ces étapes : pour chaque passage, son tracé, ou null s'il
+ * est à calculer. Rien n'est demandé à BRouter.
+ * @param {Object[]} features
+ * @param {string[]} ids
+ * @param {Object|null} prev  Le tracé précédent (cf. routeChangedSegments).
+ * @param {{waypointsBySeg?: Object, routed?: Map<string, Object>}} [opts]
+ *   routed : passages calculés depuis, par points traversés.
+ * @returns {(Object|null)[]}
+ */
+export function planChangedSegments(features, ids, prev, { waypointsBySeg = {}, routed = new Map() } = {}) {
+    const anchors = (features || []).map(anchorOf);
 
     // Passages du tracé précédent, rangés par paire de lieux « idA|idB ».
     const pool = new Map();
@@ -745,33 +787,10 @@ export async function routeChangedSegments(features, ids, prev, opts = {}) {
         && metersTo(seg.coords[0], anchors[i]) <= KEEP_MAX_M
         && metersTo(seg.coords[seg.coords.length - 1], anchors[i + 1]) <= KEEP_MAX_M;
 
-    // brouter.de refuse les rafales : un passage après l'autre. BRouter de ce PC :
-    // tous ensemble.
-    const local = opts.base === LOCAL_BROUTER_URL;
-    const tasks = [];
-    let keptCount = 0;
-    for (let i = 0; i < anchors.length - 1; i++) {
+    return anchors.slice(1).map((_, i) => {
         const seg = (pool.get(`${ids[i]}|${ids[i + 1]}`) || []).shift();
-        if (reusable(seg, i)) {
-            keptCount++;
-            tasks.push({ ...seg });
-        } else {
-            const vias = segmentVias(anchors, opts.waypointsBySeg || {}, i);
-            tasks.push(local ? routeSegment(vias, opts) : await routeSegmentOrStop(vias, opts));
-        }
-    }
-    const segments = await Promise.all(tasks);
-    const failedSegments = segments.map((s, i) => (s.ok ? -1 : i)).filter(i => i >= 0);
-    return {
-        realTrack: buildRealTrack(segments),
-        distanceKm: segmentsDistanceKm(segments),
-        durationMin: segments.reduce((sum, s) => sum + (s.durationMin || 0), 0),
-        // Un passage re-découpé n'a pas d'altitude : une somme partielle serait
-        // fausse → null, l'appelant garde le D+ existant (même règle que finish()).
-        ascend: segments.every(s => Number.isFinite(s.ascend)) ? segmentsAscend(segments) : null,
-        segments,
-        failedSegments,
-        keptCount,
-        reroutedCount: segments.length - keptCount,
-    };
+        if (reusable(seg, i)) return { ...seg };
+        const known = routed.get(JSON.stringify(segmentVias(anchors, waypointsBySeg, i)));
+        return known ? { ...known } : null;
+    });
 }

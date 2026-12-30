@@ -35,6 +35,7 @@ import { setHeroPhoto } from './hero-photo.js';
 import { getPhotoFocus } from './photo-focus.js';
 import { bestPlace } from './step-place.js';
 import { formatKm } from './way-types.js';
+import { routePreview } from './route-preview.js';
 
 export function isCircuitTested(circuitId) {
     return state.testedCircuits[String(circuitId)] === true;
@@ -671,10 +672,30 @@ export function getCircuitTitle(activeCircuitData = getActiveCircuit()) {
     return state.customDraftName || generateCircuitName();
 }
 
+// Distance et D+ de l'en-tête. Étapes changées depuis le tracé : sa longueur et son
+// D+ ne valent plus rien, ceux du tracé provisoire les remplacent.
+function routeFigures(circuit) {
+    const stale = !!state.editingMode && state.routeBasisKey != null && currentPoiKey() !== state.routeBasisKey;
+    if (circuit?.realTrack && !stale) {
+        const { ascend } = circuit;
+        return { distanceText: formatKm(getRealDistance(circuit)), ascend: Number.isFinite(ascend) && ascend > 0 ? ascend : null };
+    }
+    const preview = stale && state.routePreview ? routePreview() : null;
+    if (preview?.status === 'busy') return { distanceText: 'calcul du tracé…', ascend: null };
+    if (preview?.status === 'ready') return { distanceText: formatKm(preview.result.distanceKm * 1000), ascend: preview.result.ascend };
+    // Les mêmes mots que sur le téléphone (Stefan, 25/12/2026).
+    return {
+        distanceText: state.currentCircuit.length > 1 ? `${formatKm(getOrthodromicDistance(state.currentCircuit))} à vol d'oiseau` : '',
+        ascend: null,
+    };
+}
+
+/** Le tracé provisoire a changé : ses chiffres seuls (un texte en cours de saisie reste ouvert). */
+export function updateCircuitFigures() {
+    View.updateCircuitFigures(routeFigures(getActiveCircuit()));
+}
+
 export function updateCircuitMetadata(updateTitle = true) {
-    // 1. LOGIQUE DE CALCUL (On récupère ce qui était dans ton ancienne fonction)
-    let totalDistance = 0;
-    let isRealTrack = false;
 
     // Résolution centralisée (circuit-lookup) : cherche dans myCircuits ET
     // officialCircuits. Avant, la recherche ne portait que sur myCircuits — or un
@@ -685,16 +706,6 @@ export function updateCircuitMetadata(updateTitle = true) {
     // auto), description enregistrée jamais affichée, et D+ qui avait dû être
     // rustiné plus bas en `activeCircuitData || getActiveCircuit()`.
     const activeCircuitData = getActiveCircuit();
-
-    // Étapes changées depuis le tracé : sa longueur et son D+ ne valent plus rien,
-    // la carte montre déjà le vol d'oiseau.
-    const stale = !!state.editingMode && state.routeBasisKey != null && currentPoiKey() !== state.routeBasisKey;
-    if (activeCircuitData && activeCircuitData.realTrack && !stale) {
-        totalDistance = getRealDistance(activeCircuitData);
-        isRealTrack = true;
-    } else {
-        totalDistance = getOrthodromicDistance(state.currentCircuit);
-    }
 
     const title = getCircuitTitle(activeCircuitData);
 
@@ -725,18 +736,10 @@ export function updateCircuitMetadata(updateTitle = true) {
         description = stripCircuitSignature(DOM.circuitDescription.value);
     }
 
-    // D+ (dénivelé positif) BRouter du circuit actif, si stocké (tracé in-app).
-    // null ou 0 → non affiché. Le contournement `|| getActiveCircuit()` a disparu :
-    // `activeCircuitData` cherche désormais lui-même dans les deux listes.
-    const ascend = (!stale && activeCircuitData && Number.isFinite(activeCircuitData.ascend) && activeCircuitData.ascend > 0)
-        ? activeCircuitData.ascend : null;
-
     // 2. ENVOI À LA VUE (On ne touche plus au DOM ici)
     View.updateCircuitHeader({
         countText: `${state.currentCircuit.length}/${MAX_CIRCUIT_POINTS}`,
-        // Les mêmes mots que sur le téléphone (Stefan, 25/12/2026).
-        distanceText: isRealTrack ? formatKm(totalDistance)
-            : state.currentCircuit.length > 1 ? `${formatKm(totalDistance)} à vol d'oiseau` : '',
+        ...routeFigures(activeCircuitData),
         title: title,
         isOfficial: isOfficialActive,
         isTested: isTestedActive,
@@ -747,7 +750,6 @@ export function updateCircuitMetadata(updateTitle = true) {
         canEditDescription: canEditCircuitInPlace(state.activeCircuitId),
         hasChanges: hasUnsavedSteps(),
         looped: isLooped(),
-        ascend,
     });
 }
 

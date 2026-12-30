@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.703'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.704'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -87,6 +87,9 @@ export const state = {
     // garde le tracé mais on affiche le badge « à re-tracer » (modèle validé :
     // éditer ne jette plus le tracé). Session uniquement, reset au chargement.
     routeBasisKey: null,
+    // Tracé provisoire des étapes changées, pas encore enregistré (route-follow.js ;
+    // à lire par routePreview(), route-preview.js). Session uniquement.
+    routePreview: null,
     // Calques de référence (PR3, plusieurs depuis le 17/11/2026) : traces GPX
     // importées (Wikiloc…) affichées en fond comme guides visuels.
     // [{ id, name, latlngs:[[lat,lon],…], visible, color }].
@@ -353,6 +356,7 @@ export function setActiveCircuitId(id) {
     // …et invalide la base de péremption du tracé (recalculée à l'édition/au tracé
     // du circuit fraîchement chargé).
     state.routeBasisKey = null;
+    state.routePreview = null;
 }
 
 export function setEditingMode(value) {

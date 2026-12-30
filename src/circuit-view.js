@@ -255,6 +255,26 @@ export function updateModeTag() {
     el.textContent = isConsult ? '' : draftStatusText();
 }
 
+/** Distance et dénivelé, dans la ligne sous le titre. */
+export function updateCircuitFigures(data) {
+    if (DOM.circuitDistance) {
+        DOM.circuitDistance.textContent = data.distanceText || '';
+        const sep = document.getElementById('cp-distance-sep');
+        if (sep) sep.hidden = !data.distanceText;
+    }
+    // Dénivelé positif (D+) — affiché seulement si BRouter l'a renvoyé pour ce
+    // circuit (tracé in-app). Sinon masqué (séparateur compris).
+    const denivEl = document.getElementById('circuit-denivele');
+    const denivSep = document.getElementById('cp-denivele-sep');
+    if (denivEl) {
+        const a = data.ascend;
+        const show = Number.isFinite(a) && a > 0;
+        denivEl.textContent = show ? `D+ ${a} m` : '';
+        denivEl.hidden = !show;
+        if (denivSep) denivSep.hidden = !show;
+    }
+}
+
 /**
  * Met à jour l'identité du circuit dans l'UI V2 :
  * cp-mode-tag, cp-breadcrumb (zone, n POI, distance, fait), cp-title, cp-flag.
@@ -284,22 +304,7 @@ export function updateCircuitHeader(data) {
         const n = state.currentCircuit.length - (!isConsult && data.looped ? 1 : 0);
         DOM.circuitPoiCount.textContent = `${n} lieu${n > 1 ? 'x' : ''}`;
     }
-    if (DOM.circuitDistance) {
-        DOM.circuitDistance.textContent = data.distanceText || '';
-        const sep = document.getElementById('cp-distance-sep');
-        if (sep) sep.hidden = !data.distanceText;
-    }
-    // Dénivelé positif (D+) — affiché seulement si BRouter l'a renvoyé pour ce
-    // circuit (tracé in-app). Sinon masqué (séparateur compris).
-    const denivEl = document.getElementById('circuit-denivele');
-    const denivSep = document.getElementById('cp-denivele-sep');
-    if (denivEl) {
-        const a = data.ascend;
-        const show = Number.isFinite(a) && a > 0;
-        denivEl.textContent = show ? `D+ ${a} m` : '';
-        denivEl.hidden = !show;
-        if (denivSep) denivSep.hidden = !show;
-    }
+    updateCircuitFigures(data);
 
     // 4. Titre — placeholder "Sans titre" en italique si pas de vrai titre
     if (DOM.circuitTitleText) {

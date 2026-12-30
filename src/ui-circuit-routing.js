@@ -6,9 +6,9 @@
 //   • 1 lieu              → « Boucler » et « Tracer », éteints
 //   • ≥ 2 lieux, pas tracé → « Boucler » et « Tracer » (auto-route BRouter)
 //   • tracé réel présent  → carte d'état + « Itinéraire »
-//   • tracé PÉRIMÉ        → la séquence de POIs a changé → « Retracer » (le tracé
-//                           est conservé mais signalé « à mettre à jour ») ; ce
-//                           re-tracé est PARTIEL (routeChangedSegments)
+//   • étapes changées     → le tracé suit tout seul (route-follow.js) : seuls les
+//                           passages changés se calculent ; provisoire jusqu'à
+//                           « Enregistrer » (30/12/2026, avant : « Retracer »)
 // « Boucler » est à côté du bouton d'itinéraire dans tous ces états. Le menu ⋮
 // ne vient que s'il a quelque chose à dire : étapes changées, ou juste après un
 // re-tracé (Stefan, 25/12/2026).
@@ -22,13 +22,15 @@
 // Handoff Claude Design 04/06/2026 + modèle cycle de vie du tracé 05/06/2026 ;
 // panneau unique 13/11/2026 (la barre « Édition du tracé » est retirée).
 import { state, MAX_CIRCUIT_POINTS } from './state.js';
-import { routeFor, routeChangedSegments, normalizeRouting, resolveEngine, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
+import { anchorOf, normalizeRouting, engineLabel, ROUTING_VARIANTS } from './circuit-routing.js';
+import { followSteps, pauseFollowing, stopFollowing, retryFollowing } from './route-follow.js';
+import { routePreview } from './route-preview.js';
 import { refreshFailOverlay, clearFailOverlay } from './route-fail-overlay.js';
 import { revertDraggedFlags, resyncFlags } from './circuit-flags.js';
 import { openRouteCompare, updateCompareSteps, isComparing, cancelRouteCompare } from './circuit-compare.js';
 import { referenceLayers, removeReferenceLayer, toggleReferenceLayerVisible } from './circuit-reference-layer.js';
 import { saveAndExportCircuit } from './circuit-actions.js';
-import { renderCircuitPanel, currentPoiKey, isLooped, toggleLoop } from './circuit.js';
+import { renderCircuitPanel, currentPoiKey, isLooped, toggleLoop, updateCircuitFigures } from './circuit.js';
 import { updatePolylines } from './map.js';
 import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
@@ -43,6 +45,9 @@ import { wayTypesView, retryWayTypes } from './circuit-way-types.js';
 import { WAY_CATEGORIES, formatKm, wayTypesStatus } from './way-types.js';
 import { openSaveModal } from './save-modal-ui.js';
 import { getLinkedAccount } from './google-account.js';
+import { isMobileView } from './mobile-state.js';
+import { onNetworkBack } from './network-status.js';
+import { eventBus } from './events.js';
 
 // Aide « ? » inline du bloc tracé : le patron rend l'icône via createIcons
 // (idempotent — déjà configuré par ui-circuit-list / ui-photo-batch).
@@ -80,11 +85,13 @@ function failedCount() {
 }
 // « Revenir au tracé précédent » n'a de sens que tant que le circuit affiché
 // porte encore le tracé issu du dernier re-tracé (pas d'édition du tracé, pas
-// d'autre circuit chargé entre-temps).
+// d'autre circuit chargé entre-temps), et que ses étapes sont les mêmes : le
+// tracé d'avant une étape ajoutée ne correspond plus à la liste.
 function canUndoRetrace() {
     const c = activeCircuit();
     return !!(lastRetrace && c && !isComparing()
         && String(state.activeCircuitId) === lastRetrace.circuitId
+        && (lastRetrace.prevBasisKey == null || lastRetrace.prevBasisKey === currentPoiKey())
         && trackFingerprint(c.realTrack) === lastRetrace.newFp);
 }
 // Tracé PÉRIMÉ : il existe mais la séquence de POIs a changé depuis qu'il a été
@@ -162,8 +169,7 @@ function attachTraceHelp(el) {
     const hint = el.querySelector('.trace-hint');
     if (hint && stepCount() >= 2) hint.appendChild(helpInline(HELP_TRACER, { size: 'sm' }));
 
-    const stalePill = [...el.querySelectorAll('.trace-pill')]
-        .find(p => /séquence modifiée/i.test(p.textContent || ''));
+    const stalePill = el.querySelector('[data-stale-pill]');
     if (stalePill) stalePill.insertAdjacentElement('afterend', helpInline(HELP_STALE, { size: 'sm' }));
 
     const failH5 = el.querySelector('.fail-note h5');
@@ -185,8 +191,8 @@ function morePopHtml(items) {
         </div>`;
 }
 
-// Tracé périmé : le panneau, en plus du re-tracé partiel. Il recalcule tous les
-// passages (plus de « Tout re-tracer » à part : c'était le même geste).
+// Étapes changées : le panneau, en plus du tracé qui suit. Il recalcule tous les
+// passages.
 const MP_OPEN = { act: 'open', icon: 'route', t: 'Itinéraire', d: 'Recalcule tous les passages : variantes, points de passage' };
 const MP_UNDO = { act: 'undo', icon: 'rotate-ccw', t: 'Revenir au tracé précédent', d: 'Annule le dernier re-tracé' };
 // Seulement juste après un re-tracé.
@@ -221,31 +227,13 @@ function referenceChipHtml() {
 function traceStatusHtml() {
     const distTxt = (document.getElementById('circuit-distance')?.textContent || '').trim();
 
-    // ① Tracé PÉRIMÉ : la séquence de POIs a changé → re-tracer (le tracé est conservé).
-    if (isStale()) {
-        return `
-        <div class="trace-status is-warn">
-            <div class="trace-status-head">
-                <div class="trace-status-ico"><i data-lucide="alert-triangle"></i></div>
-                <div class="trace-status-txt">
-                    <h4>Tracé à mettre à jour <span class="trace-pill">séquence modifiée</span></h4>
-                    <p>La liste des lieux a changé — retracez : seuls les passages modifiés seront recalculés.</p>
-                </div>
-            </div>
-            <div class="trace-status-actions">
-                ${loopHtml()}
-                <button class="btn-adjust" id="btn-retrace-stale" type="button">
-                    <i data-lucide="route"></i> Retracer
-                </button>
-                ${morePopHtml([MP_OPEN, ...undoItems()])}
-            </div>
-        </div>`;
-    }
+    // ① Étapes changées : le tracé provisoire, à enregistrer.
+    if (isStale()) return previewHtml(distTxt);
 
     // ② Échec partiel (un/des segment(s) en ligne droite) · ③ Tracé OK.
     const nFail = failedCount();
     const warn = nFail > 0;
-    const failTxt = nFail > 1 ? `${nFail} segments droits` : '1 segment droit';
+    const failTxt = segmentsText(nFail);
     return `
         <div class="trace-status${warn ? ' is-warn' : ''}">
             <div class="trace-status-head">
@@ -268,6 +256,41 @@ function traceStatusHtml() {
         </div>
         ${warn ? failNote() : ''}${phoneHintHtml()}`;
 }
+
+// Le tracé provisoire, dans ses états : en calcul, prêt, en échec. Le bouton
+// « Enregistrer » reste à sa place, éteint tant qu'il n'y a rien à enregistrer.
+function previewHtml(distTxt) {
+    const p = routePreview();
+    const ready = p?.status === 'ready';
+    const error = p?.status === 'error';
+    const nFail = ready ? p.result.failedSegments.length : 0;
+    let icon = 'route', title = 'Nouveau tracé', text = distTxt;
+    if (stepCount() < 2) text = 'Ajoutez un deuxième lieu pour pouvoir tracer.';
+    else if (error) [icon, title, text] = ['alert-triangle', 'Tracé incomplet', p.message || "Le tracé n'a pas pu être calculé."];
+    else if (!ready) text = 'Calcul des passages modifiés…';
+    const main = error
+        ? '<button class="btn-adjust" id="btn-retry-trace" type="button"><i data-lucide="rotate-cw"></i> Réessayer</button>'
+        : `<button class="btn-trace" id="btn-save-trace" type="button"${ready ? '' : ' disabled'}><i data-lucide="save"></i><span>Enregistrer</span></button>`;
+    return `
+        <div class="trace-status${error || nFail ? ' is-warn' : ''}">
+            <div class="trace-status-head">
+                <div class="trace-status-ico"><i data-lucide="${icon}"></i></div>
+                <div class="trace-status-txt" aria-live="polite">
+                    <h4>${title} <span class="trace-pill" data-stale-pill>${nFail ? segmentsText(nFail) : error ? 'non enregistré' : 'à enregistrer'}</span></h4>
+                    <p>${escHtml(text)}</p>
+                    ${ready ? wayTypesHtml() : ''}
+                </div>
+            </div>
+            <div class="trace-status-actions">
+                ${loopHtml()}
+                ${main}
+                ${morePopHtml(stepCount() < 2 ? [] : [MP_OPEN])}
+            </div>
+        </div>
+        ${nFail ? failNote() : ''}`;
+}
+
+const segmentsText = (n) => (n > 1 ? `${n} segments droits` : '1 segment droit');
 
 // Ligne « variante · réglages · moteur » sous les types de voie (handoff Claude
 // Design « Choisir l'itinéraire », 12/11/2026) : une ligne sobre, rien pour un
@@ -394,32 +417,56 @@ function traceContext() {
     return { prevCircuit, prevTrack, undo, waypoints };
 }
 
-// keepUnchanged : re-tracé PARTIEL (tracé périmé) — seuls les passages dont la
-// paire de lieux a changé sont recalculés, avec la variante du circuit, les
-// autres gardent leurs ajustements. Sans lui (« Tracer », « Itinéraire ») : le
-// panneau « Itinéraire » s'ouvre.
-async function runTrace({ keepUnchanged = false } = {}) {
+// « Tracer », « Itinéraire » : le panneau s'ouvre.
+function runTrace() {
     if (tracing || isComparing()) return;
     if (!state.currentCircuit || state.currentCircuit.length < 2) {
         showToast('Ajoutez au moins 2 lieux pour tracer un itinéraire.', 'warning');
         return;
     }
-    const ctx = traceContext();
-    if (!keepUnchanged) { startCompare(ctx); return; }
-    tracing = true;
-    updateTraceBlock(); // spinner
+    startCompare(traceContext());
+}
 
+// Les étapes ne sont plus celles du tracé enregistré : il suit tout seul, avec la
+// variante du circuit (« éviter de repasser » demande tout le circuit : panneau
+// « Itinéraire »). Étapes d'origine, circuit fermé ou enregistré : plus rien à suivre.
+function followRoute() {
+    if (tracing || isComparing() || isMobileView()) return;
+    if (!inCreation() || !isStale() || stepCount() < 2) {
+        const had = !!state.routePreview;
+        stopFollowing();
+        if (had && inCreation()) redrawRoute();
+        return;
+    }
+    const ctx = traceContext();
+    const features = state.currentCircuit.slice();
+    followSteps({
+        circuitId: String(state.activeCircuitId), key: currentPoiKey(),
+        features, ids: features.map(getPoiId), anchors: features.map(anchorOf),
+        prev: previousRoute(ctx.prevTrack),
+        routing: normalizeRouting(ctx.prevCircuit?.routing),
+        waypointsBySeg: ctx.waypoints.bySeg,
+        local: state.isAdmin,
+        onChange: redrawRoute,
+    });
+}
+
+// Carte, chiffres de l'en-tête et bloc tracé, d'après le tracé provisoire.
+function redrawRoute() {
+    updatePolylines();
+    refreshFailOverlay();
+    updateCircuitFigures();
+    updateTraceBlock();
+}
+
+// « Enregistrer » : le tracé provisoire devient celui du circuit.
+async function savePreview() {
+    const p = routePreview();
+    if (tracing || isComparing() || p?.status !== 'ready') return;
+    const ctx = traceContext();
+    tracing = true;
     try {
-        // Variante du circuit (Direct si aucune n'est mémorisée) et moteur :
-        // BRouter de ce PC s'il répond, sinon brouter.de.
-        const routing = normalizeRouting(ctx.prevCircuit?.routing);
-        const engine = await resolveEngine({ local: state.isAdmin });
-        const opts = { routing, base: engine.base, waypointsBySeg: ctx.waypoints.bySeg };
-        const prev = previousRoute(ctx.prevTrack);
-        const result = prev
-            ? await routeChangedSegments(state.currentCircuit, state.currentCircuit.map(getPoiId), prev, opts)
-            : await routeFor(state.currentCircuit, ctx.waypoints.bySeg, opts);
-        await applyTraceResult(ctx, { result, routing, engine, prev });
+        await applyTraceResult(ctx, { result: p.result, routing: p.routing, engine: p.engine, prev: true });
     } catch (e) {
         traceFailed(e);
     }
@@ -438,6 +485,7 @@ function traceFailed(e) {
 // s'efface le temps de la comparaison, les variantes le remplacent. Les
 // drapeaux d'accès se déverrouillent tant qu'il est ouvert (circuit-flags).
 function startCompare(ctx) {
+    pauseFollowing(); // le panneau calcule ses variantes ; repris à sa fermeture
     compareKey = currentPoiKey();
     compareCircuitId = state.activeCircuitId;
     state.realTrackPolyline?.remove();
@@ -470,9 +518,8 @@ function startCompare(ctx) {
             // tel quel (ou rien au 1er tracé).
             revertDraggedFlags();
             resyncFlags();
-            updatePolylines();
-            refreshFailOverlay();
-            updateTraceBlock();
+            redrawRoute();
+            followRoute();
         },
     });
     resyncFlags(); // déverrouille les drapeaux (state.routePanelOpen posé par le panneau)
@@ -488,38 +535,42 @@ function savedRoute(ctx) {
     return { routing: c.routing, distanceKm: getRealDistance(c) / 1000, realTrack: ctx.prevTrack };
 }
 
-// Enregistre un tracé calculé (variante retenue au comparateur, ou re-tracé
-// partiel) et remet la carte et le panneau à jour.
-async function applyTraceResult({ prevCircuit, undo, waypoints: ctxWaypoints }, { result, routing, engine, prev, waypoints }) {
+// Enregistre un tracé calculé (variante retenue au comparateur, ou tracé
+// provisoire) et remet la carte et le panneau à jour.
+async function applyTraceResult({ undo, waypoints: ctxWaypoints }, { result, routing, engine, prev, waypoints }) {
     const { realTrack, segments } = result;
-    // D+ : un passage conservé n'a pas toujours d'altitude (re-découpé du
-    // tracé enregistré) → on garde le D+ existant plutôt qu'une somme
-    // partielle.
-    const ascend = (prev && !Number.isFinite(result.ascend) && Number.isFinite(prevCircuit?.ascend))
-        ? prevCircuit.ascend : result.ascend;
-    state.routeSegments = segments; // mémorise le découpage (re-tracé partiel + échec partiel)
+    // D+ inconnu (null) si un passage conservé n'a pas d'altitude (re-découpé du tracé
+    // enregistré) : celui de l'ancien tracé ne vaut plus rien, les étapes ont changé.
+    // « Itinéraire », qui recalcule tout, le rend.
+    const { ascend } = result;
     // Sauvegarde le circuit AVEC son tracé réel + son D+ BRouter, en création.
-    await saveAndExportCircuit(realTrack, {
+    const saved = await saveAndExportCircuit(realTrack, {
         stayInCreation: true, ascend, routing: { ...routing, engine: engine.key },
-        // Panneau Itinéraire : ses points ; re-tracé partiel : ceux du circuit, reportés.
+        // Panneau Itinéraire : ses points ; tracé provisoire : ceux du circuit, reportés.
         waypoints: waypoints !== undefined ? waypoints : ctxWaypoints.stored,
     });
+    tracing = false;
+    if (!saved) { // renoncé (circuit en double) ou échec, déjà dit : rien n'a changé
+        revertDraggedFlags();
+        redrawRoute();
+        followRoute();
+        return;
+    }
+    state.routeSegments = segments; // mémorise le découpage (passages gardés + échec partiel)
     // Base de péremption posée APRÈS la sauvegarde : sur un 1er tracé,
     // saveAndExportCircuit crée le circuit et appelle setActiveCircuitId(), qui
     // remet routeBasisKey à null (state.js:212). La poser AVANT la rendait
-    // inopérante → le badge « à re-tracer » / « séquence modifiée » ne sortait
-    // jamais quand on changeait les lieux après coup.
+    // inopérante → des étapes changées après coup ne se voyaient
+    // jamais.
     state.routeBasisKey = currentPoiKey(); // le tracé correspond à cette séquence
     lastRetrace = undo ? { ...undo, newFp: trackFingerprint(realTrack) } : null;
-    tracing = false;
+    stopFollowing();
     updatePolylines();    // dessine le tracé bleu (real-track-polyline)
     refreshFailOverlay(); // segments en échec en pointillé (le cas échéant)
     renderCircuitPanel(); // breadcrumb (distance réelle) + déclenche updateTraceBlock via 'circuit:updated'
     const nFail = failedCount();
-    const kept = result.keptCount || 0;
     if (nFail > 0) showToast(`Tracé calculé — ${nFail > 1 ? nFail + ' passages' : '1 passage'} en ligne droite`, 'info');
-    else if (kept > 0) showToast(`Tracé mis à jour ✓ — ${plural(result.reroutedCount, 'passage recalculé', 'passages recalculés')}, ${plural(kept, 'conservé', 'conservés')}`, 'success');
-    else showToast('Itinéraire tracé ✓', 'success');
+    else if (!prev) showToast('Itinéraire tracé ✓', 'success');
 }
 
 // Rétablit le tracé d'avant le dernier re-tracé, tel quel (points de passage et
@@ -545,10 +596,6 @@ async function undoRetrace() {
     showToast('Tracé précédent rétabli', 'success');
 }
 
-function plural(n, one, many) {
-    return `${n} ${n > 1 ? many : one}`;
-}
-
 // Calques ajoutés, masqués ou retirés : leurs lignes se redessinent (écouteur
 // posé dans initCircuitRoutingUI), et le panneau Itinéraire remesure le suivi.
 const refreshAfterLayers = () => window.dispatchEvent(new CustomEvent('reference-layers:changed'));
@@ -565,9 +612,8 @@ export function initCircuitRoutingUI() {
             if (e.target.closest('#btn-loop-circuit')) { toggleLoop(); return; }
             if (e.target.closest('#btn-trace')) { runTrace(); return; }
             if (e.target.closest('#btn-adjust')) { runTrace(); return; }
-            // Tracé périmé : re-tracé PARTIEL direct (mise à jour attendue, rien
-            // de ce qui n'a pas changé n'est perdu → pas de confirmation).
-            if (e.target.closest('#btn-retrace-stale')) { runTrace({ keepUnchanged: true }); return; }
+            if (e.target.closest('#btn-save-trace')) { void savePreview(); return; }
+            if (e.target.closest('#btn-retry-trace')) { retryFollowing(); return; }
             if (e.target.closest('#btn-ways-retry')) { retryWayTypes(); return; }
             if (e.target.closest('#btn-phone-save')) { openSaveModal(); return; }
             if (e.target.closest('#btn-more')) {
@@ -611,6 +657,10 @@ export function initCircuitRoutingUI() {
         compareKey = key;
         updateCompareSteps(state.currentCircuit);
     });
+    // Étapes changées, panneau fermé : le tracé suit.
+    window.addEventListener('circuit:updated', followRoute);
+    eventBus.on('circuit:editing-ended', () => { if (!inCreation()) stopFollowing(); });
+    onNetworkBack(retryFollowing);
     window.addEventListener('circuit:way-types', updateTraceBlock); // types de voie arrivés / échec
     window.addEventListener('reference-layers:changed', updateTraceBlock); // calque ajouté, masqué ou retiré
     updateTraceBlock();
