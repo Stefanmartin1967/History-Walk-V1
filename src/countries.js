@@ -10,9 +10,9 @@
 import { state } from './state.js';
 
 const COUNTRIES = {
-    tn: { name: 'Tunisie',  currency: 'TND', dialCode: '216' },
-    ma: { name: 'Maroc',    currency: 'MAD', dialCode: '212' },
-    dz: { name: 'Algérie',  currency: 'DZD', dialCode: '213' },
+    tn: { name: 'Tunisie',  currency: 'TND', dialCode: '216', arabicNames: true },
+    ma: { name: 'Maroc',    currency: 'MAD', dialCode: '212', arabicNames: true },
+    dz: { name: 'Algérie',  currency: 'DZD', dialCode: '213', arabicNames: true },
     be: { name: 'Belgique', currency: 'EUR', dialCode: '32' },
     fr: { name: 'France',   currency: 'EUR', dialCode: '33' },
 };
@@ -40,6 +40,15 @@ export function countryFlag(code) {
 /** Indicatif téléphonique international, sans le « + » ('216' pour 'tn') ; '' si pays inconnu. */
 export function countryDialCode(code) {
     return COUNTRIES[normalize(code)]?.dialCode || '';
+}
+
+/**
+ * Les lieux de ce pays portent-ils un nom en arabe ? Pays inconnu : oui, pour
+ * ne jamais cacher un champ par erreur.
+ */
+export function usesArabicNames(code) {
+    const country = COUNTRIES[normalize(code)];
+    return !country || country.arabicNames === true;
 }
 
 /** Devise d'une destination : la sienne, sinon celle de son pays, sinon ''. */
