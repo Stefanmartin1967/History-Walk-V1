@@ -943,15 +943,16 @@
         "HW_ID": "HW-01M616BNAR8FA2THSPYGTF9HF6",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
-        "mapsChecked": false,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "Zone": "Loverval",
-        "description": "Grotte"
+        "description": "Grotte naturelle de Loverval, sur le versant est de la vallée du ruisseau du Fond des Haies.\nSelon le site Loverval Passionnément, elle fait partie d'un ensemble de quatre cavités, situées une quinzaine de mètres au-dessus du ruisseau. Le panneau sur place explique qu'elle a été formée par l'eau, qui a érodé la roche calcaire.\nSelon la légende, de petits êtres craintifs, les Sarrazins, habitaient la grotte. Le site de Loverval raconte qu'on déposait le soir son linge sale ou ses vieilles chaussures près de leur demeure, et qu'on les retrouvait le lendemain lavés ou réparés.\nSelon la même source, des fouilles menées par des spéléologues amateurs à partir du début des années 1960 ont livré des silex taillés, une dent de rhinocéros et des restes d'ours des cavernes et de mammouth. La grotte aurait servi d'abri à des chasseurs de rennes au Paléolithique supérieur. Un nouveau réseau de salles y a été découvert en 1978.\nLa grotte abrite des chauves-souris. Elle est classée cavité souterraine d'intérêt scientifique depuis 2000 et, selon le panneau, fait partie d'un site Natura 2000.\nAppelée Grotte des Sarrasins sur OpenStreetMap.",
+        "Source": "Panneau du site, relevé sur place le 13 novembre 2026\nLoverval Passionnément, « Grottes des Sarrazins » | https://loverval.be/site/5-grottes-des-sarrazins/\nService public de Wallonie, arrêté ministériel du 7 mars 2000 | https://environnement.wallonie.be/files/eDocs%20Environnement/legis/cavites%20souterraines/cavite073.htm"
       }
     },
     {
