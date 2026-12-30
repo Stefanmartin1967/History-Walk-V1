@@ -488,5 +488,54 @@
         ]
       }
     }
+  },
+  {
+    "id": "HW-01MB3X6WEXZ8MRE9N6KNRS7HDA",
+    "name": "Boucle autour d'Église Saint-André",
+    "file": "charleroi/Boucle autour d'Église Saint-André.gpx",
+    "description": "",
+    "distance": "5.6 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Jamioulx",
+    "poiIds": [
+      "HW-01M616BP1ZSN7SZ3QKKAGZGGFP",
+      "HW-01M616BQ7SN7PSEVB6DQSGGRM5",
+      "HW-01M616BMXJEJSWK3CQWH025CNM",
+      "HW-01M616BMXWA4TJ47D9RKCECD2F",
+      "HW-01M616BQ8GYH3R61C5PY1TS04Y",
+      "HW-01M616BQ99X7BX48AX709KPQMP",
+      "HW-01M616BP1ZSN7SZ3QKKAGZGGFP"
+    ],
+    "trackHash": "184-2c9d9131",
+    "stepsHash": "7-310e9ecb",
+    "ascend": 93,
+    "routing": {
+      "variant": "chemins",
+      "force": 1
+    },
+    "waypoints": {
+      "ids": [
+        "HW-01M616BP1ZSN7SZ3QKKAGZGGFP",
+        "HW-01M616BQ7SN7PSEVB6DQSGGRM5",
+        "HW-01M616BMXJEJSWK3CQWH025CNM",
+        "HW-01M616BMXWA4TJ47D9RKCECD2F",
+        "HW-01M616BQ8GYH3R61C5PY1TS04Y",
+        "HW-01M616BQ99X7BX48AX709KPQMP",
+        "HW-01M616BP1ZSN7SZ3QKKAGZGGFP"
+      ],
+      "passages": {
+        "HW-01M616BP1ZSN7SZ3QKKAGZGGFP>HW-01M616BQ7SN7PSEVB6DQSGGRM5#0": [
+          [
+            50.352685,
+            4.430603
+          ],
+          [
+            50.360777,
+            4.432392
+          ]
+        ]
+      }
+    }
   }
 ]
