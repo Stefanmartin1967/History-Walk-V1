@@ -6,6 +6,8 @@
 
 ---
 
+- UNE PHOTO RETIRÉE EST VRAIMENT SUPPRIMÉE (v3.7.702). Demandé par Stefan le 30/12/2026 : une photo publiée puis retirée d'une fiche restait dans le dépôt, sans servir. Son fichier est maintenant supprimé à la publication suivante, une fois la carte en ligne. Seules les photos retirées avec la corbeille sont concernées, jamais une photo encore citée par une fiche. Au passage, deux défauts corrigés : dans la grille de photos d'un lieu, la confirmation fermait la grille et la corbeille ne retirait rien ; et une photo retirée réapparaissait quand on rouvrait la grille avant de publier. L'historique de GitHub garde l'ancienne version : un visage ou une plaque se floute toujours avant de publier.
+
 - LE NOM DU LIEU TOUJOURS VISIBLE, ET LA PONCTUATION À SA PLACE (v3.7.701). Constaté par Stefan le 30/12/2026. Sur PC, le nom du lieu et les flèches « 3 / 21 » restent affichés pendant qu'on fait défiler la fiche, alignés sur le texte. Un « ; », un « : », un guillemet ou un « € » ne passe plus seul au début d'une ligne : descriptions, sources, horaires et note privée, dans l'app et sur les pages publiques. Les textes saisis ne changent pas.
 
 - « NOM (AR) » SEULEMENT LÀ OÙ IL SERT (v3.7.700). Demandé par Stefan le 30/12/2026 : en Wallonie, l'éditeur de fiche ne montre plus le champ « Nom (AR) » que pour les mosquées ; ailleurs, le nom français prend toute la largeur. Rien ne change en Tunisie, au Maroc et en Algérie.

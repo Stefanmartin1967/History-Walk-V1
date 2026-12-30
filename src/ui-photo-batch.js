@@ -6,6 +6,8 @@
 import Sortable from 'sortablejs';
 import { resizeImage, calculateDistance, openPoiOnMap, openCoordsOnMap, getPoiProp, isPoiMalCategorized, sha256OfFile, getDerivedZone } from './utils.js';
 import { getPoiName, getPoiId, updatePoiData, getPatrimonialName } from './data.js';
+import { publishedPhotoUrls } from './place-photo.js';
+import { noteRemovedPhotos } from './removed-photos.js';
 import { openWebSearch } from './web-search.js';
 import { getSearchResults } from './search.js';
 import { createIcons, appIcons } from './lucide-icons.js';
@@ -66,26 +68,6 @@ function closeModal(result = null) {
 function hasUnsavedSession() {
     return !!(modalState && modalState.clusters
         && modalState.clusters.some(c => c.photos.some(p => !p.alreadySaved) || c.publishedPhotosDirty));
-}
-
-// Photos déjà publiées d'un POI rattaché (properties.photos + brouillon
-// userData.photos), dédupliquées — même logique que ui-photo-grid.js. Permet
-// de les afficher à côté des photos fraîchement importées (comparaison
-// ancien/nouveau ciel, décision de remplacement) sans toucher au pipeline
-// d'import (cluster.photos reste réservé aux File/base64 en cours de tri).
-function getPublishedPhotoUrls(feature) {
-    const pool = [
-        ...(feature?.properties?.photos || []),
-        ...(feature?.properties?.userData?.photos || []),
-    ];
-    const seen = new Set();
-    return pool.filter(p => {
-        if (typeof p !== 'string') return false;
-        if (p.startsWith('data:')) return false;
-        if (seen.has(p)) return false;
-        seen.add(p);
-        return true;
-    });
 }
 
 // Pool unifié pour le mode Comparer (emplacements + pellicule) : photos déjà
@@ -1057,7 +1039,7 @@ function buildCompareCell(cluster, i) {
                 try {
                     ok = await hwConfirm({
                         title: 'Supprimer la photo',
-                        body: "Cette photo est déjà publiée et visible par tous les utilisateurs. La retirer ne prendra effet qu'à la prochaine publication (CC).",
+                        body: "Cette photo est déjà publiée et visible par tous les utilisateurs. Son fichier sera supprimé à la prochaine publication (CC). Jusque-là, rien ne change en ligne.",
                         confirmLabel: 'Supprimer',
                         cancelLabel: 'Annuler',
                         danger: true,
@@ -1640,7 +1622,10 @@ async function saveCluster(cluster, mapId) {
     // ui-photo-grid.js — la publication CC republie le tableau réduit.
     let removedCount = 0;
     if (state.isAdmin && cluster.publishedPhotosDirty && cluster.publishedPhotos) {
-        await updatePoiData(poiId, 'photos', cluster.publishedPhotos);
+        const kept = cluster.publishedPhotos;
+        const removed = publishedPhotoUrls(cluster.nearbyPois[0].feature).filter(u => !kept.includes(u));
+        await updatePoiData(poiId, 'photos', kept);
+        await noteRemovedPhotos(mapId, removed, kept);
         removedCount = (cluster.publishedPhotosOriginalCount || 0) - cluster.publishedPhotos.length;
         cluster.publishedPhotosOriginalCount = cluster.publishedPhotos.length;
         cluster.publishedPhotosDirty = false;
@@ -2435,7 +2420,7 @@ function buildClusterSection(cluster, index) {
     // + suppression admin) : affichées avant les nouvelles pour comparaison
     // directe (ex. relevé refait par beau temps, à comparer à l'existant). ---
     if (hasNearbyPoi && cluster.type !== 'OUT_POI' && cluster.publishedPhotos === undefined) {
-        cluster.publishedPhotos = getPublishedPhotoUrls(cluster.nearbyPois[0].feature);
+        cluster.publishedPhotos = publishedPhotoUrls(cluster.nearbyPois[0].feature);
         cluster.publishedPhotosOriginalCount = cluster.publishedPhotos.length;
     }
     if (cluster.publishedPhotos && cluster.publishedPhotos.length > 0) {
@@ -2530,7 +2515,7 @@ function buildExistingPhotoCard(url, cluster, index) {
             try {
                 ok = await hwConfirm({
                     title: 'Supprimer la photo',
-                    body: "Cette photo est déjà publiée et visible par tous les utilisateurs. La retirer ne prendra effet qu'à la prochaine publication (CC).",
+                    body: "Cette photo est déjà publiée et visible par tous les utilisateurs. Son fichier sera supprimé à la prochaine publication (CC). Jusque-là, rien ne change en ligne.",
                     confirmLabel: 'Supprimer',
                     cancelLabel: 'Annuler',
                     danger: true,
