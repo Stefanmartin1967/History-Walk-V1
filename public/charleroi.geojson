@@ -4083,7 +4083,10 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Farciennes"
+        "Zone": "Farciennes",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BS32X8NB7DQR9JGHP5EH_1798611885045.jpg"
+        ]
       }
     },
     {
