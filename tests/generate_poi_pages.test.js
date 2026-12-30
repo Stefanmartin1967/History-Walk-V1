@@ -119,7 +119,7 @@ describe('sourcesHtml', () => {
     it('RÉGRESSION #908 : « Libellé | URL » n\'est plus perdu', () => {
         const html = sourcesHtml('Jalel Fathallah, répertoire n° 331 | https://palaisbenayed.com/doc.pdf');
         expect(html).toContain('href="https://palaisbenayed.com/doc.pdf"');
-        expect(html).toContain('Jalel Fathallah, répertoire n° 331');
+        expect(html).toContain('Jalel Fathallah, répertoire n°\u00A0331');
     });
 
     it('RÉGRESSION : le texte seul s\'affiche, sans lien', () => {

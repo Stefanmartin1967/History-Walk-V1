@@ -6,6 +6,8 @@
 
 ---
 
+- LE NOM DU LIEU TOUJOURS VISIBLE, ET LA PONCTUATION À SA PLACE (v3.7.701). Constaté par Stefan le 30/12/2026. Sur PC, le nom du lieu et les flèches « 3 / 21 » restent affichés pendant qu'on fait défiler la fiche. Un « ; », un « : », un guillemet ou un « € » ne passe plus seul au début d'une ligne : descriptions, sources, horaires et note privée, dans l'app et sur les pages publiques. Les textes saisis ne changent pas.
+
 - « NOM (AR) » SEULEMENT LÀ OÙ IL SERT (v3.7.700). Demandé par Stefan le 30/12/2026 : en Wallonie, l'éditeur de fiche ne montre plus le champ « Nom (AR) » que pour les mosquées ; ailleurs, le nom français prend toute la largeur. Rien ne change en Tunisie, au Maroc et en Algérie.
 
 - « FAIT » SUIT LE TRACÉ PUBLIÉ (v3.7.699). Constaté par Stefan le 30/12/2026 : après l'ajout du monument de Pironchamps à la boucle du Wainage, « Vérifié » était tombé mais « Fait » restait. À la publication d'un circuit fait dont les étapes ont changé, Heripia compare maintenant le nouveau tracé à l'ancien. Même chemin (à 25 m près) : « Fait » et « Vérifié » restent, et le lieu ajouté est marqué comme vu. Autre chemin : les deux tombent, le circuit est à remarcher, et les lieux déjà vus restent vus. Pour tout le monde, décocher un circuit propose de garder les lieux vus ; avant, tout était décoché.

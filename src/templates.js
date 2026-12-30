@@ -8,6 +8,7 @@ import { isMobileView } from './mobile-state.js';
 import { getAccessPointStatus } from './access-point.js';
 import { parseSources } from './source-format.mjs';
 import { renderDescriptionHtml } from './description-format.mjs';
+import { nbspFr } from './typo-fr.mjs';
 import { isDescriptionVisible } from './description-visibility.js';
 import { officialBannerHtml } from './official-updates.js';
 import { twinBannerHtml } from './place-twins.js';
@@ -61,8 +62,8 @@ export function renderSource(allProps) {
     if (!sources.length) return '';
 
     const rendu = ({ text, url }) => url
-        ? `<a href="${escapeXml(url)}" target="_blank" rel="noopener noreferrer">${escapeXml(text)}</a>`
-        : `<span>${escapeXml(text)}</span>`;
+        ? `<a href="${escapeXml(url)}" target="_blank" rel="noopener noreferrer">${escapeXml(nbspFr(text))}</a>`
+        : `<span>${escapeXml(nbspFr(text))}</span>`;
 
     if (sources.length === 1) {
         return `<div class="poi-source-link">Source : ${rendu(sources[0])}</div>`;
@@ -365,7 +366,7 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
     if (hasHours) facts.push(`
         <div class="poi-fact">
             <div class="ico"><i data-lucide="calendar-clock"></i></div>
-            <div><span class="lab">Horaires</span><span class="val">${escapeXml(hours)}</span></div>
+            <div><span class="lab">Horaires</span><span class="val">${escapeXml(nbspFr(hours))}</span></div>
         </div>`);
     if (hasPhone) {
         const tel = telHref(phone);
@@ -493,8 +494,8 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
                     <div class="cartel-head">
                         ${utilityHtml}
                         <h2 class="cartel-title" id="panel-title-fr"${titleIsAr ? ' dir="rtl"' : ''}>${escapeXml(poiName)}</h2>
-                        ${statusHtml}
                     </div>
+                    ${statusHtml ? `<div class="cartel-head-status">${statusHtml}</div>` : ''}
                     ${twinSection}${descSection}
                     ${practicalSection}
                     ${suiviSection}

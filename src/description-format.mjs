@@ -23,6 +23,8 @@
 // SEO vers un site tiers cité dans une description.
 // ============================================================================
 
+import { nbspFr } from './typo-fr.mjs';
+
 const URL_REGEX = /(https?:\/\/[^\s<>"]+)/gi;
 const BOLD_REGEX = /\*\*(.+?)\*\*/g;
 
@@ -84,7 +86,7 @@ export function parseDescription(raw) {
 export function renderDescriptionHtml(raw, escapeFn, linkRel) {
     return parseDescription(raw).map(segments => {
         const inner = segments.map(({ type, value }) => {
-            const esc = escapeFn(value);
+            const esc = escapeFn(type === 'link' ? value : nbspFr(value));
             if (type === 'bold') return `<strong>${esc}</strong>`;
             if (type === 'link') return `<a href="${esc}" target="_blank" rel="${linkRel}">${esc}</a>`;
             return esc;

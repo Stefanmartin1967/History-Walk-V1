@@ -3,6 +3,7 @@ import { zonesData, zoneBox, zoneCacheGet, zoneCacheSet } from './zones.js';
 import { getSubtypes } from './taxonomy.js';
 import { normalizeOsmRef, osmObjectUrl } from './osm-ref.mjs';
 import { countryDialCode } from './countries.js';
+import { nbspFr } from './typo-fr.mjs';
 
 /**
  * Génère un identifiant unique au format HW-ULID
@@ -699,7 +700,7 @@ export function linkifyText(text) {
                 const href = escapeXml(part);
                 return `<a href="${href}" target="_blank" rel="noopener noreferrer">${href}</a>`;
             }
-            return escapeXml(part).replace(/\n/g, '<br>');
+            return escapeXml(nbspFr(part)).replace(/\n/g, '<br>');
         })
         .join('');
 }
