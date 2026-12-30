@@ -884,7 +884,8 @@ export const GUIDE_MES_CIRCUITS = {
                 depuis l'écran du circuit, icône de voiture)</span>. Déjà sur le tracé, mais loin
                 du départ ? <strong>« Commencer ici »</strong> fait partir la marche de là : une
                 boucle se fait alors en entier et se termine où vous avez commencé. Ensuite, le
-                tableau dit où vous en êtes : les kilomètres <strong>faits</strong> et ceux qui <strong>restent</strong>, et le
+                tableau dit où vous en êtes : les kilomètres <strong>faits</strong> <span class="help-muted">(tout ce que vous avez marché,
+                détours compris)</span>, ceux qui <strong>restent</strong> sur le circuit, et le
                 <strong>prochain lieu</strong> <span class="help-muted">(la distance pour y arriver, le
                 long du tracé, et son numéro d'étape)</span>. Après quelques dizaines de mètres, le nom du
                 circuit <strong>se replie</strong> pour laisser voir la carte ; touchez le tableau pour le

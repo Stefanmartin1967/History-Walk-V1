@@ -248,6 +248,8 @@ export function mountFollowScreen(host, opts) {
         el: top,
         /**
          * Le tableau de marche (walk-progress.js), ou rien encore.
+         * « faits » : les mètres marchés (s.walked, walk-odometer.js), pas la
+         * place sur le circuit (s.done) ; la barre et « reste » suivent le circuit.
          * Sur un détour (s.detour), le prochain lieu est dit par la ligne du
          * détour ; « Hors du détour » remplace « Hors du tracé ».
          * @param {object|null} s l'état du tableau
@@ -260,7 +262,7 @@ export function mountFollowScreen(host, opts) {
             if (!foldChosen && !guiding && !s.off && s.done >= FOLD_FROM_M) fold(true);
             else syncFold();
             board.classList.toggle('is-off', s.off && !guiding);
-            $('[data-done]').textContent = formatDistance(s.done);
+            $('[data-done]').textContent = formatDistance(s.walked ?? s.done);
             $('[data-left]').textContent = formatDistance(s.left);
             // Largeur posée par le CSSOM (la CSP de prod refuse les attributs style).
             $('[data-bar]').style.width = `${Math.round(Math.min(1, s.share) * 100)}%`;
@@ -336,7 +338,7 @@ export function mountFollowScreen(host, opts) {
         /**
          * « Arrêter le suivi ? », avec « Continuer le suivi » et « Arrêter ».
          * @param {object} q
-         * @param {number} q.done les mètres faits (0 : rien n'est dit)
+         * @param {number} q.done les mètres marchés (0 : rien n'est dit)
          * @param {() => void} q.onContinue
          * @param {() => void} q.onStop
          */

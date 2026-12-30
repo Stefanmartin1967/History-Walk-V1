@@ -6,6 +6,8 @@
 
 ---
 
+- LES KILOMÈTRES VRAIMENT MARCHÉS (v3.7.698). Note de balade de Stefan (29/12/2026) : pendant un détour, les kilomètres « faits » du suivi ne montaient plus, puis sautaient par-dessus la partie pas marchée. Ils comptent maintenant ce qu'on a marché, sur le tracé comme en dehors. À l'arrêt, un GPS qui flotte n'en ajoute presque pas. « Reste » et la barre suivent toujours le circuit.
+
 - LES NOTES LISIBLES ET LES PHOTOS DÉGAGÉES SUR TÉLÉPHONE (v3.7.697). Deux notes de balade de Stefan (29/12/2026). Dans « À traiter », les boutons « Voir sur la carte » et « Traitée » passent sous le texte de la note, qui n'avait plus qu'un mot par ligne ; pareil pour les lieux créés sur le terrain. Dans les photos en grand, les deux flèches disparaissent sur téléphone : on glisse le doigt, ou on touche une vignette. Rien ne change sur PC.
 
 - LE DRAPEAU PAR SES COORDONNÉES, ET UN « ANNULER » QUI ANNULE (v3.7.696). Constaté par Stefan le 29/12/2026 en plaçant les lieux de Ransart : le drapeau d'accès se glissait ou se pré-posait, mais ses coordonnées ne se saisissaient pas. La barre du drapeau a maintenant un champ où les coller (coordonnées, ou code de Google Maps). « Pré-poser via OSM » ne fait plus que proposer : rien n'est écrit avant « Enregistrer », et « Annuler » laisse le drapeau où il était. La proposition tombe au point de la rue le plus proche du lieu ; avant, elle allait au coin de rue ou au virage suivant.

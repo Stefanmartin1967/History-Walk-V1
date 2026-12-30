@@ -181,6 +181,12 @@ describe('mountFollowScreen', () => {
         expect(q('[data-end]').hidden).toBe(true);
     });
 
+    it('« faits » : les mètres marchés, détours compris ; « reste » suit le circuit', () => {
+        fw.setBoard({ ...base, done: 1200, walked: 1900, left: 5700, share: 0.17 }, names);
+        expect(document.querySelector('[data-done]').textContent).toBe('1,9 km');
+        expect(document.querySelector('[data-left]').textContent).toBe('5,7 km');
+    });
+
     it('sur le tracé : le prochain lieu, numéroté', () => {
         fw.setBoard({ ...base, done: 1200, left: 5700, share: 0.17, next: { index: 1, inM: 350 } }, names);
         expect(q('[data-start]').hidden).toBe(true);
