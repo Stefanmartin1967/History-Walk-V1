@@ -51037,6 +51037,40 @@
         ],
         "Zone": "Farciennes"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.46637,
+          50.340532
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Stèle au général Jean Bouffet",
+        "Catégorie": "Monument",
+        "Sous-type": "Mémorial",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Stèle du hameau du Bultia, à Nalinnes, rue d'Acoz.\nSon inscription est dédiée au général Jean Bouffet et aux officiers, sous-officiers et soldats du 2e corps de la IXe armée française, morts le 16 mai 1940 sur le territoire de Ham-sur-Heure-Nalinnes.\nSelon L'Avenir, le général Bouffet, à la tête de ce corps d'armée, avait installé son poste de commandement au Bultia. L'aviation allemande a commencé à bombarder vers 15 heures, pendant trois heures et demie, et il a été retrouvé au pied d'un arbre, tué par le souffle d'une bombe.\nLe même article compte 56 victimes, dont 47 soldats français et deux officiers, et plus de 60 maisons brûlées ou démolies.\nLa stèle a été inaugurée en mai 2010, à l'endroit où se trouvait déjà une croix du souvenir.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Inscription de la stèle, relevée sur place le 13 novembre 2026\nL'Avenir, « Une stèle pour les victimes de mai 40 » | https://www.lavenir.net/regions/sambre-meuse/ham-sur-heure-nalinnes/2010/05/26/une-stele-pour-les-victimes-de-mai-40-LBGU53QLXZF7RL5PRSJW7T3YGQ/",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-30",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB39JHSJE3T4QF5WHC3BHK9W",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB39JHSJE3T4QF5WHC3BHK9W_1798628335606.jpg"
+        ],
+        "Zone": "Nalinnes"
+      }
     }
   ]
 }
