@@ -50962,21 +50962,30 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mémorial",
+        "Nom du site FR": "Monument aux morts (Pironchamps)",
         "Catégorie": "Monument",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "terrainCircuitId": "HW-01MARJB92QW3Y5AHVVH4N50YPV",
         "terrainCircuit": "Boucle autour d'Église Saint-François-Xavier (Wainage)",
         "HW_ID": "HW-01MASA3AVMQRG87M342QF179EE",
-        "Zone": "Farciennes"
+        "Zone": "Farciennes",
+        "Sous-type": "Aux morts",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument aux morts de Pironchamps, sur la place de Pironchamps, à Farciennes.\nLa plaque de gauche porte les noms de treize soldats victimes de la guerre 1914-1918 et de deux soldats victimes de la guerre 1940-1945.\nCelle de droite est consacrée aux victimes civiles : quatre noms pour la première guerre, dont trois Vermeulen, et six pour la seconde. Quatre autres noms suivent, sous le titre « Déportés décédés en Allemagne ».",
+        "Source": "Plaques du monument, relevées sur place le 26 décembre 2026",
+        "osmCheckedDate": "2026-12-30",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MASA3AVMQRG87M342QF179EE_1798612629890.jpg"
+        ]
       }
     }
   ]
