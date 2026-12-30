@@ -3,17 +3,16 @@
 // Rend le « bloc tracé » (#circuit-trace-block) selon l'état du circuit en
 // création/édition. UN seul bouton d'itinéraire contextuel (fusion validée
 // 05/06/2026) :
-//   • 1 lieu              → « Boucler » et « Tracer », éteints
-//   • ≥ 2 lieux, pas tracé → « Boucler » et « Tracer » (auto-route BRouter)
+//   • 1 lieu              → « Boucler » et « Enregistrer », éteints
 //   • tracé réel présent  → carte d'état + « Itinéraire »
-//   • étapes changées     → le tracé suit tout seul (route-follow.js) : seuls les
-//                           passages changés se calculent ; provisoire jusqu'à
-//                           « Enregistrer » (30/12/2026, avant : « Retracer »)
+//   • circuit neuf, étapes changées → le tracé suit tout seul (route-follow.js) :
+//                           seuls les passages changés se calculent ; provisoire
+//                           jusqu'à « Enregistrer » (30/12/2026)
 // « Boucler » est à côté du bouton d'itinéraire dans tous ces états. Le menu ⋮
 // ne vient que s'il a quelque chose à dire : étapes changées, ou juste après un
 // re-tracé (Stefan, 25/12/2026).
 //
-// « Tracer » et « Itinéraire » ouvrent le même panneau (circuit-compare.js) :
+// « Itinéraire » ouvre le panneau (circuit-compare.js) :
 // variantes calculées SEGMENT PAR SEGMENT, points de passage et drapeaux
 // d'accès réglés au même endroit, puis « Enregistrer avec … » pose le realTrack
 // et sauvegarde (en restant en création). Rouvrir recalcule les variantes
@@ -36,7 +35,7 @@ import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { configureHelp, helpInline } from './help-popover.js';
 import { HELP_TRACER, HELP_CALQUE, HELP_STALE, HELP_WAYPOINT } from './help-content.js';
-import { getActiveCircuit } from './circuit-lookup.js';
+import { getActiveCircuit, findCircuitById } from './circuit-lookup.js';
 import { getPoiId } from './data.js';
 import { getRealDistance } from './utils.js';
 import { trackFingerprint } from './track-fingerprint.js';
@@ -131,19 +130,7 @@ export function updateTraceBlock() {
     } else if (hasRealTrack()) {
         el.innerHTML = traceStatusHtml() + chip;
     } else if (stepCount() >= 1) {
-        const ready = stepCount() >= 2;
-        el.innerHTML = `
-            <div class="trace-actions">
-                ${loopHtml()}
-                <button class="btn-trace" id="btn-trace" type="button"${ready ? '' : ' disabled'}>
-                    <i data-lucide="route"></i><span>Tracer</span>
-                </button>
-            </div>
-            <p class="trace-hint">
-                <i data-lucide="info"></i>
-                <span>${ready ? "BRouter suit les chemins piétons pour transformer le vol d'oiseau en trace marchable."
-        : 'Ajoutez un deuxième lieu pour pouvoir tracer.'}</span>
-            </p>` + chip;
+        el.innerHTML = previewHtml() + chip;
     } else {
         el.innerHTML = chip; // pas de lieu : juste le calque s'il est chargé
     }
@@ -166,11 +153,8 @@ function loopHtml() {
 // n'apparaît que si son élément est présent. Ré-appelé à chaque updateTraceBlock
 // (le bloc est re-rendu par innerHTML → les boutons sont recréés à chaque fois).
 function attachTraceHelp(el) {
-    const hint = el.querySelector('.trace-hint');
-    if (hint && stepCount() >= 2) hint.appendChild(helpInline(HELP_TRACER, { size: 'sm' }));
-
-    const stalePill = el.querySelector('[data-stale-pill]');
-    if (stalePill) stalePill.insertAdjacentElement('afterend', helpInline(HELP_STALE, { size: 'sm' }));
+    const newPill = el.querySelector('[data-new-pill]');
+    if (newPill) newPill.insertAdjacentElement('afterend', helpInline(hasRealTrack() ? HELP_STALE : HELP_TRACER, { size: 'sm' }));
 
     const failH5 = el.querySelector('.fail-note h5');
     if (failH5) failH5.appendChild(helpInline(HELP_WAYPOINT, { size: 'sm' }));
@@ -228,7 +212,7 @@ function traceStatusHtml() {
     const distTxt = (document.getElementById('circuit-distance')?.textContent || '').trim();
 
     // ① Étapes changées : le tracé provisoire, à enregistrer.
-    if (isStale()) return previewHtml(distTxt);
+    if (isStale()) return previewHtml();
 
     // ② Échec partiel (un/des segment(s) en ligne droite) · ③ Tracé OK.
     const nFail = failedCount();
@@ -259,15 +243,16 @@ function traceStatusHtml() {
 
 // Le tracé provisoire, dans ses états : en calcul, prêt, en échec. Le bouton
 // « Enregistrer » reste à sa place, éteint tant qu'il n'y a rien à enregistrer.
-function previewHtml(distTxt) {
+function previewHtml() {
     const p = routePreview();
     const ready = p?.status === 'ready';
     const error = p?.status === 'error';
     const nFail = ready ? p.result.failedSegments.length : 0;
-    let icon = 'route', title = 'Nouveau tracé', text = distTxt;
-    if (stepCount() < 2) text = 'Ajoutez un deuxième lieu pour pouvoir tracer.';
+    let icon = 'route', title = 'Nouveau tracé', text = ready ? formatKm(p.result.distanceKm * 1000) : '';
+    if (stepCount() < 2) text = "Ajoutez un deuxième lieu : l'itinéraire se trace tout seul.";
     else if (error) [icon, title, text] = ['alert-triangle', 'Tracé incomplet', p.message || "Le tracé n'a pas pu être calculé."];
-    else if (!ready) text = 'Calcul des passages modifiés…';
+    else if (!ready) text = 'Calcul du tracé…';
+    const pill = nFail ? segmentsText(nFail) : error ? 'non enregistré' : 'à enregistrer';
     const main = error
         ? '<button class="btn-adjust" id="btn-retry-trace" type="button"><i data-lucide="rotate-cw"></i> Réessayer</button>'
         : `<button class="btn-trace" id="btn-save-trace" type="button"${ready ? '' : ' disabled'}><i data-lucide="save"></i><span>Enregistrer</span></button>`;
@@ -276,7 +261,7 @@ function previewHtml(distTxt) {
             <div class="trace-status-head">
                 <div class="trace-status-ico"><i data-lucide="${icon}"></i></div>
                 <div class="trace-status-txt" aria-live="polite">
-                    <h4>${title} <span class="trace-pill" data-stale-pill>${nFail ? segmentsText(nFail) : error ? 'non enregistré' : 'à enregistrer'}</span></h4>
+                    <h4>${title}${stepCount() < 2 ? '' : ` <span class="trace-pill" data-new-pill>${pill}</span>`}</h4>
                     <p>${escHtml(text)}</p>
                     ${ready ? wayTypesHtml() : ''}
                 </div>
@@ -393,13 +378,15 @@ function previousRoute(prevTrack) {
 // Tracé en place avant un calcul : de quoi revenir en arrière (« Revenir au tracé
 // précédent »).
 function traceContext() {
+    // Copie d'un officiel, pas encore enregistrée : c'est de lui qu'on part.
+    const active = activeCircuit();
+    const prevCircuit = active || (state.copiedCircuitId ? findCircuitById(state.copiedCircuitId) : null);
     // Copie de l'ANCIEN tracé, prise AVANT qu'il soit écrasé.
-    const prevCircuit = activeCircuit();
     const prevTrack = (prevCircuit && Array.isArray(prevCircuit.realTrack) && prevCircuit.realTrack.length >= 2)
         ? prevCircuit.realTrack.slice() : null;
     // De quoi revenir en arrière (« Revenir au tracé précédent ») si ce re-tracé
     // ne convient pas : il s'enregistre dès qu'il est calculé.
-    const undo = prevTrack ? {
+    const undo = active && prevTrack ? {
         circuitId: String(state.activeCircuitId),
         prevTrack,
         prevAscend: Number.isFinite(prevCircuit.ascend) ? prevCircuit.ascend : null,
@@ -417,7 +404,7 @@ function traceContext() {
     return { prevCircuit, prevTrack, undo, waypoints };
 }
 
-// « Tracer », « Itinéraire » : le panneau s'ouvre.
+// « Itinéraire » : le panneau s'ouvre.
 function runTrace() {
     if (tracing || isComparing()) return;
     if (!state.currentCircuit || state.currentCircuit.length < 2) {
@@ -427,12 +414,13 @@ function runTrace() {
     startCompare(traceContext());
 }
 
-// Les étapes ne sont plus celles du tracé enregistré : il suit tout seul, avec la
-// variante du circuit (« éviter de repasser » demande tout le circuit : panneau
-// « Itinéraire »). Étapes d'origine, circuit fermé ou enregistré : plus rien à suivre.
+// Un circuit neuf se trace dès son deuxième lieu, en Chemins (décision de Stefan,
+// 12/11/2026). Étapes changées : le tracé suit, avec la variante du circuit
+// (« éviter de repasser » demande tout le circuit : panneau « Itinéraire »).
+// Étapes d'origine, circuit fermé ou enregistré : plus rien à suivre.
 function followRoute() {
     if (tracing || isComparing() || isMobileView()) return;
-    if (!inCreation() || !isStale() || stepCount() < 2) {
+    if (!inCreation() || (hasRealTrack() && !isStale()) || stepCount() < 2) {
         const had = !!state.routePreview;
         stopFollowing();
         if (had && inCreation()) redrawRoute();
@@ -444,7 +432,7 @@ function followRoute() {
         circuitId: String(state.activeCircuitId), key: currentPoiKey(),
         features, ids: features.map(getPoiId), anchors: features.map(anchorOf),
         prev: previousRoute(ctx.prevTrack),
-        routing: normalizeRouting(ctx.prevCircuit?.routing),
+        routing: normalizeRouting(ctx.prevCircuit?.routing || (ctx.prevTrack ? null : { variant: 'chemins' })),
         waypointsBySeg: ctx.waypoints.bySeg,
         local: state.isAdmin,
         onChange: redrawRoute,
@@ -531,6 +519,7 @@ function startCompare(ctx) {
 // variante est connue (circuits tracés depuis le 12/11/2026).
 function savedRoute(ctx) {
     const c = ctx.prevCircuit;
+    if (!hasRealTrack()) return null; // copie d'un officiel : rien d'enregistré encore
     if (!ctx.prevTrack || !c?.routing || !ROUTING_VARIANTS[c.routing.variant] || isStale()) return null;
     return { routing: c.routing, distanceKm: getRealDistance(c) / 1000, realTrack: ctx.prevTrack };
 }
@@ -610,7 +599,6 @@ export function initCircuitRoutingUI() {
         // Délégation : le conteneur est stable, seul son innerHTML est re-rendu.
         el.addEventListener('click', (e) => {
             if (e.target.closest('#btn-loop-circuit')) { toggleLoop(); return; }
-            if (e.target.closest('#btn-trace')) { runTrace(); return; }
             if (e.target.closest('#btn-adjust')) { runTrace(); return; }
             if (e.target.closest('#btn-save-trace')) { void savePreview(); return; }
             if (e.target.closest('#btn-retry-trace')) { retryFollowing(); return; }

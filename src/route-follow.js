@@ -1,4 +1,4 @@
-// route-follow.js — Le tracé suit les étapes d'un circuit qu'on modifie (PC).
+// route-follow.js — Le tracé suit les étapes d'un circuit qu'on crée ou modifie (PC).
 //
 // Demande de Stefan (30/12/2026) : ajouter ou retirer une étape remettait tout le
 // circuit à vol d'oiseau, jusqu'à « Retracer ». Les passages inchangés restent
@@ -8,8 +8,9 @@
 //
 // On repart toujours du tracé enregistré, plus les passages déjà calculés depuis :
 // retirer un lieu qu'on vient d'ajouter rend le passage d'origine, sans demande.
+// Circuit neuf : pas de tracé enregistré, tout vient des passages calculés.
 import { state } from './state.js';
-import { routeFor, routeChangedSegments, planChangedSegments, resolveEngine, forgetEngine, LOCAL_BROUTER_URL } from './circuit-routing.js';
+import { routeFor, routeChangedSegments, planChangedSegments, rememberSegments, resolveEngine, forgetEngine, LOCAL_BROUTER_URL } from './circuit-routing.js';
 
 // brouter.de refuse les rafales : on attend que les clics s'arrêtent.
 export const FOLLOW_DELAY_MS = 1000;
@@ -50,7 +51,7 @@ export function stopFollowing() {
  * @param {{circuitId: string, key: string, anchors: number[][], features: Object[], ids: string[],
  *   prev: Object|null, routing: Object, waypointsBySeg: Object, local: boolean,
  *   onChange: () => void}} ask
- *   prev : le tracé enregistré (cf. routeChangedSegments) ; null, tout est à calculer.
+ *   prev : le tracé enregistré (cf. routeChangedSegments) ; null pour un circuit neuf.
  */
 export function followSteps(ask) {
     if (job && job.id === idOf(ask)) return;
@@ -88,10 +89,14 @@ async function compute(me, segments) {
             routing: ask.routing, base: engine.base, waypointsBySeg: ask.waypointsBySeg,
             signal: me.abort.signal, routed,
         };
-        const result = ask.prev
-            ? await routeChangedSegments(ask.features, ask.ids, ask.prev, opts)
-            : await routeFor(ask.features, ask.waypointsBySeg, opts);
+        // Tout à calculer par brouter.de (brouillon rouvert) : une seule demande, il
+        // refuse les rafales. Sinon, les passages qui manquent.
+        const whole = segments.length > 1 && segments.every(s => !s.ok) && engine.base !== LOCAL_BROUTER_URL;
+        const result = whole
+            ? await routeFor(ask.features, ask.waypointsBySeg, opts)
+            : await routeChangedSegments(ask.features, ask.ids, ask.prev, opts);
         if (job !== me) return;
+        if (whole) rememberSegments(routed, ask.features, ask.waypointsBySeg, result.segments);
         show(ask, { status: 'ready', segments: result.segments, result, engine });
     } catch (e) {
         if (job !== me) return; // d'autres étapes entre-temps, ou circuit fermé

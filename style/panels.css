@@ -2729,8 +2729,6 @@
    tokens sémantiques (handoff Claude Design 04/06/2026). */
 .trace-block { padding: 14px 20px 4px; }
 
-/* « Boucler » et « Tracer », côte à côte, même largeur (comme sur le téléphone) */
-.trace-actions { display: flex; align-items: center; gap: 10px; }
 .btn-trace {
     flex: 1; min-width: 0; border: 0; cursor: pointer;
     height: 50px; border-radius: var(--radius-md);
@@ -2745,7 +2743,7 @@
 .btn-trace svg { width: 19px; height: 19px; }
 .btn-trace:disabled { opacity: 0.7; cursor: progress; }
 .trace-block > .btn-trace { width: 100%; }
-.trace-actions .btn-trace:disabled,
+.trace-status-actions .btn-trace:disabled,
 .btn-loop:disabled { background: var(--surface-muted); border-color: transparent; color: var(--ink-soft); box-shadow: none; opacity: 1; cursor: default; }
 .btn-loop {
     flex: 1; min-width: 0; height: 50px; cursor: pointer;
@@ -2768,13 +2766,7 @@
     animation: brouterSpin 0.7s linear infinite;
 }
 @keyframes brouterSpin { to { transform: rotate(360deg); } }
-.trace-hint {
-    margin: 8px 2px 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft);
-    display: flex; gap: 7px; align-items: flex-start;
-}
-.trace-hint svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
-/* Rappel « circuit enregistré sur cet appareil » (sous la carte d'état) : même
-   ton que .trace-hint, classe à part (le « ? » de l'aide s'accroche à .trace-hint). */
+/* Rappel « circuit enregistré sur cet appareil » (sous la carte d'état) */
 .trace-phone {
     margin: 8px 2px 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft);
     display: flex; gap: 7px; align-items: flex-start;

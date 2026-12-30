@@ -223,6 +223,7 @@ export async function saveCircuitDraft() {
 
         const circuitData = {
             circuitId: state.activeCircuitId ? String(state.activeCircuitId) : null,
+            copiedFrom: state.copiedCircuitId,
             poiIds: state.currentCircuit.map(getPoiId).filter(Boolean),
             customDraftName: state.customDraftName,
             // On vérifie aussi DOM.circuitDescription au cas où
@@ -299,6 +300,11 @@ export async function loadCircuitDraft() {
             return;
         }
         if (savedData && Array.isArray(savedData.poiIds) && savedData.poiIds.length > 0) {
+            const copied = savedData.copiedFrom ? findCircuitById(savedData.copiedFrom) : null;
+            if (copied) {
+                await ensureCircuitTrace(copied);
+                followCopied(copied);
+            }
             setCurrentCircuit(savedData.poiIds.map(id => state.loadedFeatures.find(feature => getPoiId(feature) === id)).filter(Boolean));
             setCustomDraftName(savedData.customDraftName || null);
 
@@ -680,7 +686,7 @@ function routeFigures(circuit) {
         const { ascend } = circuit;
         return { distanceText: formatKm(getRealDistance(circuit)), ascend: Number.isFinite(ascend) && ascend > 0 ? ascend : null };
     }
-    const preview = stale && state.routePreview ? routePreview() : null;
+    const preview = state.routePreview ? routePreview() : null;
     if (preview?.status === 'busy') return { distanceText: 'calcul du tracé…', ascend: null };
     if (preview?.status === 'ready') return { distanceText: formatKm(preview.result.distanceKm * 1000), ascend: preview.result.ascend };
     // Les mêmes mots que sur le téléphone (Stefan, 25/12/2026).
@@ -768,7 +774,7 @@ function sayRemoved(feature, index) {
 
 /**
  * On modifie un circuit enregistré : ses étapes ou son nom diffèrent-ils de ce
- * qui est enregistré ? (« Tracer » enregistre aussitôt.)
+ * qui est enregistré ?
  */
 function hasUnsavedSteps() {
     const saved = state.editingMode ? getActiveCircuit() : null;
@@ -1021,11 +1027,13 @@ export function convertToDraft() {
         // textContent était immédiatement écrasé (= le "(modifié)" disparaissait).
         // Bug 2 chantier aide fiche lieu, fixé le 07/06/2026.
         const originalName = getCircuitTitle();
+        const original = findCircuitById(id);
         setActiveCircuitId(null);
+        followCopied(original);
         setCustomDraftName(originalName + " (modifié)");
         // Mode création, comme la branche en place : sans lui, le bloc tracé
-        // (ui-circuit-routing, inCreation) restait vide — pas de « Tracer
-        // l'itinéraire » — et un clic sur un lieu n'ajoutait rien (map.js).
+        // (ui-circuit-routing, inCreation) restait vide — pas de tracé — et un clic
+        // sur un lieu n'ajoutait rien (map.js).
         // Constaté par Stefan le 13/09/2026 ; seul un F5 (restauration du
         // brouillon) débloquait. Pas de markEditingStart : la copie est un
         // circuit NEUF, aucun drapeau n'est verrouillé (cadenas = editingMode).
@@ -1039,6 +1047,12 @@ export function convertToDraft() {
     // Brouillon écrit dès l'entrée en édition (avec l'id en mode admin) : un F5
     // juste après « Modifier » rouvre l'édition au lieu de la perdre.
     saveCircuitDraft();
+}
+
+// La copie part du tracé de l'officiel : seuls les passages changés se calculent.
+function followCopied(circuit) {
+    state.copiedCircuitId = String(circuit.id);
+    state.routeBasisKey = (circuit.poiIds || []).join('|');
 }
 
 // Garde anti-course (bug 03/06/2026) : loadCircuitById fait un fetch GPX lent

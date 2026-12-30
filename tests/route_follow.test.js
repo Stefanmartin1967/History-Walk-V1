@@ -14,12 +14,12 @@ const segments = [saved(10.00, 10.01), saved(10.01, 10.02)];
 const prev = { ids: ['a', 'b', 'c'], features: [P.a, P.b, P.c], segments, realTrack: buildRealTrack(segments) };
 
 let calls, offline, onChange;
-function ask(ids) {
+function ask(ids, from = prev) {
     const features = [...ids].map(k => P[k]);
     state.currentCircuit = features;
     followSteps({
         circuitId: 'C1', key: [...ids].join('|'), features, ids: [...ids], anchors: features.map(f => f.geometry.coordinates),
-        prev, routing: { variant: 'direct' }, waypointsBySeg: {}, local: false, onChange,
+        prev: from, routing: { variant: 'direct' }, waypointsBySeg: {}, local: false, onChange,
     });
 }
 const settle = (ms = FOLLOW_DELAY_MS) => vi.advanceTimersByTimeAsync(ms);
@@ -111,6 +111,26 @@ describe('route-follow', () => {
         ask('abxc'); await settle(0);
         expect(routePreview().status).toBe('ready');
         expect(calls).toHaveLength(2);
+    });
+
+    it('circuit neuf : chaque lieu ajouté ne demande que son passage', async () => {
+        ask('ab', null); await settle();
+        expect(routePreview().status).toBe('ready');
+        expect(calls).toHaveLength(1);
+        ask('abc', null);
+        expect(routePreview().segments.map(s => s.ok)).toEqual([true, false]);
+        await settle();
+        expect(routePreview().status).toBe('ready');
+        expect(calls).toHaveLength(2);
+    });
+
+    it('brouillon rouvert : une seule demande à brouter.de, et ses passages resservent', async () => {
+        ask('abxc', null); await settle();
+        expect(routePreview().status).toBe('ready');
+        expect(calls).toHaveLength(1);
+        ask('abx', null); await settle(0);
+        expect(routePreview().status).toBe('ready');
+        expect(calls).toHaveLength(1);
     });
 
     it("le tracé provisoire ne vaut que pour sa liste d'étapes", async () => {

@@ -526,6 +526,8 @@ describe('convertToDraft', () => {
 
         expect(state.activeCircuitId).toBeNull();
         expect(state.customDraftName).toBe('Mon Circuit (modifié)');
+        // La copie part du tracé de l'officiel (30/12/2026).
+        expect(state.copiedCircuitId).toBe('o1');
         expect(showToast).toHaveBeenCalledWith(
             expect.stringContaining('Mode édition'),
             'info'
