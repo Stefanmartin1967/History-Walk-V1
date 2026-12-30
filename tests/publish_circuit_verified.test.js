@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // « À traiter » (PR C1) : son compte lirait le dépôt privé ; ici, rien à traiter.
 vi.mock('../src/a-traiter.js', () => ({
@@ -113,6 +113,7 @@ vi.mock('../src/admin-diff-engine.js', () => ({
 
 import { publishChanges } from '../src/admin-control-center.js';
 import { diffData } from '../src/admin-diff-engine.js';
+import { eventBus } from '../src/events.js';
 
 const INDEX_PATH = 'public/circuits/djerba.json';
 const TESTED_PATH = 'public/circuits/tested_djerba.json';
@@ -280,5 +281,28 @@ describe('publishChanges — « Fait » suit le tracé publié', () => {
         await publishChanges();
 
         expect(h.setDone).not.toHaveBeenCalled();
+    });
+});
+
+describe('publishChanges — calques GPX de comparaison du circuit ouvert', () => {
+    const ended = () => eventBus.emit.mock.calls.some(c => c[0] === 'circuit:editing-ended');
+    afterEach(() => { h.mockState.activeCircuitId = null; });
+
+    it('circuit ouvert publié : ils partent', async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'B', 'C'] });
+        h.mockState.activeCircuitId = 'C1';
+        await publishChanges();
+        expect(ended()).toBe(true);
+    });
+
+    it("un autre circuit est ouvert, ou l'index n'est pas écrit : ils restent", async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'B', 'C'] });
+        h.mockState.activeCircuitId = 'AUTRE';
+        await publishChanges();
+        h.mockState.activeCircuitId = 'C1';
+        h.uploadFileToGitHub.mockImplementation((file, tok, o, r, path) =>
+            path === INDEX_PATH ? Promise.reject(new Error('409')) : Promise.resolve());
+        await publishChanges();
+        expect(ended()).toBe(false);
     });
 });

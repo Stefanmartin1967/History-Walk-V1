@@ -13,6 +13,7 @@ vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 
 import { state } from '../src/state.js';
 import { drawReferenceLayers } from '../src/map.js';
+import { eventBus } from '../src/events.js';
 import { referenceLayers, removeReferenceLayer, toggleReferenceLayerVisible } from '../src/circuit-reference-layer.js';
 
 const imported = (name, color) => ({ id: `imp-${name}`, name, latlngs: [[0, 0], [1, 1]], visible: true, color });
@@ -32,5 +33,12 @@ describe('circuit-reference-layer — plusieurs calques', () => {
         removeReferenceLayer('imp-a');
         expect(referenceLayers().map(l => l.id)).toEqual(['imp-b']);
         expect(referenceLayers()[0].color).toBe(2);
+    });
+
+    it("fin d'édition du circuit : tous les calques partent, masqués compris", () => {
+        toggleReferenceLayerVisible('imp-a');
+        eventBus.emit('circuit:editing-ended');
+        expect(referenceLayers()).toEqual([]);
+        expect(drawReferenceLayers).toHaveBeenLastCalledWith([]);
     });
 });

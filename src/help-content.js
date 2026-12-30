@@ -274,7 +274,8 @@ export const HELP_CALQUE = {
         <p>Elles <strong>n'entrent pas</strong> dans le tracé de votre circuit — elles vous
         servent juste de <strong>repères</strong> pendant que vous le construisez.</p>
         <p><strong>« Calque »</strong>, dans <strong>« Itinéraire »</strong>, en ajoute une ; sur chaque ligne, l'œil l'affiche
-        ou la masque, la croix la retire.</p>`,
+        ou la masque, la croix la retire. Elles s'effacent toutes quand vous fermez
+        ou publiez le circuit.</p>`,
 };
 
 /* === ANCRE — « ? » sur la pastille « séquence modifiée » (tracé périmé) === */
@@ -500,7 +501,8 @@ export const GUIDE_CIRCUIT = {
                         <strong>en fond, comme guide visuel</strong> <span class="help-muted">(jusqu'à 4, une
                         couleur chacune ; l'œil les affiche ou les masque, la croix les
                         retire)</span>. Elles <strong>n'entrent pas</strong> dans le tracé — elles
-                        vous servent juste de repères.</li>
+                        vous servent juste de repères, et s'effacent quand vous fermez ou
+                        publiez le circuit.</li>
                 </ul>`,
         },
         {

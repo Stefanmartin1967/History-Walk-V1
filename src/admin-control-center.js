@@ -1109,6 +1109,7 @@ async function publishChanges() {
                 const toWalkAgain = [];
                 // Circuits non publiés : leur nom (= leur fichier GPX) est déjà pris.
                 const blockedByName = [];
+                let openCircuitPublished = false;
 
                 for (const c of circuitChanges) {
                     circuitProgress++;
@@ -1218,6 +1219,7 @@ async function publishChanges() {
                     const i = index.findIndex(e => String(e.id) === String(local.id));
                     if (i > -1) index[i] = newEntry; else index.push(newEntry);
                     indexDirty = true;
+                    if (String(local.id) === String(state.activeCircuitId)) openCircuitPublished = true;
 
                     // Nouveau nom publié : le circuit le porte aussi sur ce poste (sinon
                     // sa copie locale, qui prime, ressortirait avec l'ancien nom).
@@ -1288,6 +1290,8 @@ async function publishChanges() {
                 //    jusqu'au 17/11/2026 : le circuit Kharroubi gardait son ancien
                 //    nom dans la liste alors que la mémoire portait déjà le nouveau.
                 if (indexDirty) eventBus.emit('circuit:list-updated');
+                // Le circuit ouvert est en ligne : ses calques GPX de comparaison partent.
+                if (openCircuitPublished) eventBus.emit('circuit:editing-ended');
             } catch (err) {
                 console.warn('[CC] Publication circuits échouée (POI/photos OK):', err);
                 showToast("Circuits non publiés (le reste OK) — réessayez", "warning", 5000);

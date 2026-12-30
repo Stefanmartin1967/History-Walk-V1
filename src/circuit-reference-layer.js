@@ -17,6 +17,7 @@
 import { state } from './state.js';
 import { drawReferenceLayers, fitReferenceLayer } from './map.js';
 import { showToast } from './toast.js';
+import { eventBus } from './events.js';
 
 /** Nombre de calques à la fois (une couleur chacun, cf. --ref-layer-N). */
 export const MAX_REFERENCE_LAYERS = 4;
@@ -107,6 +108,18 @@ export function removeReferenceLayer(id, onDone) {
     setLayers(referenceLayers().filter(l => l.id !== id));
     if (onDone) onDone();
 }
+
+/**
+ * Retire tous les calques : le circuit est publié ou fermé, ou un autre est ouvert.
+ * Avant le 30/12/2026, ils restaient sur la carte, sans plus aucune croix pour les
+ * retirer une fois le circuit fermé : leurs lignes ne se montrent qu'en édition.
+ */
+function clearReferenceLayers() {
+    if (!referenceLayers().length) return;
+    setLayers([]);
+    window.dispatchEvent(new CustomEvent('reference-layers:changed')); // leurs lignes aussi
+}
+eventBus.on('circuit:editing-ended', clearReferenceLayers);
 
 /** Affiche / masque un calque sans le décharger. */
 export function toggleReferenceLayerVisible(id, onDone) {

@@ -1328,6 +1328,7 @@ describe('brouillon lié à son circuit', () => {
         await saveCircuitDraft();
         expect(getPendingDraft()).not.toBeNull();
         await clearCircuit(false);
+        expect(eventBus.emit).toHaveBeenCalledWith('circuit:editing-ended'); // calques GPX effacés
         expect(draftWrites().at(-1)[1]).toBeNull();
         expect(getPendingDraft()).toBeNull();
     });

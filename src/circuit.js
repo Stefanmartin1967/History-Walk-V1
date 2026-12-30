@@ -889,6 +889,7 @@ export async function clearCircuit(withConfirmation = true, { keepDraft = false 
     }
 
     // NETTOYAGE COMMUN (IMPORTANT pour éviter les fantômes)
+    eventBus.emit('circuit:editing-ended'); // calques GPX de comparaison (circuit-reference-layer.js)
     // Transport compris : le brouillon suivant le reprenait du circuit d'avant.
     View.updateCircuitForm({ name: 'Nouveau Circuit' });
     
