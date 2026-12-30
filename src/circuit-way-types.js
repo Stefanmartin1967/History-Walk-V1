@@ -24,6 +24,7 @@ import { fetchOverpassJson } from './osm-overpass.js';
 import { getActiveCircuit } from './circuit-lookup.js';
 import { buildRealTrack } from './circuit-routing.js';
 import { trackFingerprint } from './track-fingerprint.js';
+import { routePreview } from './route-preview.js';
 import {
     WAY_CATEGORIES, ZONE_MARGIN_M, createSegmentIndex, addOverpassWays,
     classifyParts, pendingZone, zoneQuery, boundsOf, boxesIntersect,
@@ -107,6 +108,8 @@ function requestCoverage(runs, onRefresh) {
 // Passages du tracé enregistré : ceux de la session s'ils lui correspondent
 // exactement (on connaît alors les passages en échec), sinon le tracé entier.
 function currentParts() {
+    const preview = routePreview();
+    if (preview) return preview.segments; // étapes changées, pas encore enregistrées
     const track = getActiveCircuit()?.realTrack;
     if (!Array.isArray(track) || track.length < 2) return [];
     const segs = state.routeSegments;

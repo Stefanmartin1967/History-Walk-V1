@@ -353,8 +353,9 @@ export async function saveTracedCircuit(features, { name, realTrack, ascend = nu
     return circuit.id;
 }
 
+/** @returns {Promise<boolean>} false si rien n'a été enregistré */
 export async function saveAndExportCircuit(realTrack = null, { stayInCreation = false, ascend = null, routing, waypoints } = {}) {
-    if (state.currentCircuit.length === 0) return;
+    if (state.currentCircuit.length === 0) return false;
 
     // 1. Nom : même source que l'en-tête (getCircuitTitle), jamais le texte du
     // DOM — l'édition inline remplace l'élément et la référence gardée devenait
@@ -434,7 +435,7 @@ export async function saveAndExportCircuit(realTrack = null, { stayInCreation = 
     // B1 — Vérification anti-doublon à la source (admin uniquement, skip silencieux
     // si pas de token / offline). Mieux qu'une détection post-hoc dans Nettoyage :
     // l'admin est alerté AVANT de polluer le repo.
-    if (!await confirmIfDuplicate(poiIds, circuitToSave.id)) return;
+    if (!await confirmIfDuplicate(poiIds, circuitToSave.id)) return false;
 
     try {
         // Écrit (mapId garanti) PUIS pose en mémoire à sa place unique — cf.
@@ -499,9 +500,11 @@ export async function saveAndExportCircuit(realTrack = null, { stayInCreation = 
         showToast(`Circuit "${circuitToSave.name}" sauvegardé !`, 'success');
         // [USER] Compte la création/modif du circuit pour l'auto-backup local.
         void recordModification({ kind: 'circuit', name: circuitToSave.name });
+        return true;
     } catch (error) {
         console.error("Erreur lors de la sauvegarde du circuit :", error);
         showToast("Erreur lors de la sauvegarde du circuit.", 'error');
+        return false;
     }
 }
 

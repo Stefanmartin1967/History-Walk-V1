@@ -19,6 +19,7 @@ import { showInfoPopover } from './info-popover.js';
 import { getActiveCircuit, findCircuitById } from './circuit-lookup.js';
 import { onNetworkBack } from './network-status.js';
 import { isMobileView } from './mobile-state.js';
+import { routePreview } from './route-preview.js';
 import { bindFullscreenButton, isFullscreenSupported } from './fullscreen-toggle.js';
 
 export { iconMap, getIconHtml, getIconForFeature };
@@ -423,6 +424,8 @@ export function initMapListeners() {
         // pour signaler qu'il faut re-tracer). Avant : `!state.editingMode`.
         if (activeCircuit?.realTrack && !isRouteStale(points)) {
             drawLineOnMap(activeCircuit.realTrack, true, isCompleted);
+        } else if (state.routePreview && routePreview(points)) {
+            drawRoutePreview(routePreview(points));
         } else {
             const coords = points.map(f => [
                 f.geometry.coordinates[1],
@@ -555,8 +558,8 @@ export function clearMarkerHighlights() {
 
 // Tracé PÉRIMÉ : un realTrack existe mais la séquence de POIs (ordonnée) a changé
 // depuis qu'il a été posé (state.routeBasisKey, posé au Tracer / à l'entrée en
-// édition). Dans ce cas on préfère afficher le vol d'oiseau (le tracé bleu ne
-// correspond plus aux lieux). routeBasisKey null ⇒ jamais périmé.
+// édition). Le tracé provisoire (route-follow.js) le remplace, ou à défaut le vol
+// d'oiseau. routeBasisKey null ⇒ jamais périmé.
 function isRouteStale(features) {
     if (state.routeBasisKey == null) return false;
     const key = (features || []).map(getPoiId).join('|');
@@ -617,6 +620,16 @@ export function drawLineOnMap(coordinates, isRealTrack = false, isCompleted = fa
     }
 }
 
+// Tracé provisoire : une seule ligne en plusieurs morceaux. Les passages en ligne
+// droite (en cours de calcul, sans chemin) sont à route-fail-overlay.js.
+function drawRoutePreview(preview) {
+    if (state.routePanelOpen) return;
+    const parts = preview.segments.filter(s => s.ok).map(s => s.coords);
+    if (parts.length === 0) return;
+    setRealTrackPolyline(L.polyline(parts, { className: 'real-track-polyline', interactive: false, renderer: svgRenderer }).addTo(map));
+    eventBus.emit('circuit:realtrack-drawn', state.realTrackPolyline); // types de voie
+}
+
 export function updatePolylines() {
     if (state.orthodromicPolyline) state.orthodromicPolyline.remove();
     if (state.realTrackPolyline) state.realTrackPolyline.remove();
@@ -636,6 +649,9 @@ export function updatePolylines() {
             renderer: svgRenderer
         }).addTo(map));
         eventBus.emit('circuit:realtrack-drawn', state.realTrackPolyline); // types de voie (création)
+    }
+    else if (state.routePreview && routePreview()) {
+        drawRoutePreview(routePreview());
     }
     else {
         const latLngs = state.currentCircuit.map(feature => {

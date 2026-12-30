@@ -2,12 +2,13 @@
 //
 // Après un tracé, un passage que BRouter n'a pas su router reste en ligne
 // droite (échec partiel) : on le dessine en pointillé gris par-dessus le tracé,
-// en création seulement. Piloté par state.routeSegments (découpage de la
-// session) ; masqué pendant que le panneau « Itinéraire » est ouvert, qui
+// en création seulement. Piloté par le tracé provisoire s'il y en a un (ses passages
+// en cours de calcul compris), sinon par state.routeSegments (découpage de la session) ; masqué pendant que le panneau « Itinéraire » est ouvert, qui
 // dessine ses propres variantes.
 import L from 'leaflet';
 import { state } from './state.js';
 import { map, trackRenderer } from './map.js';
+import { routePreview } from './route-preview.js';
 
 let _failLayer = null;
 
@@ -22,7 +23,7 @@ export function clearFailOverlay() {
 export function refreshFailOverlay() {
     clearFailOverlay();
     if (state.routePanelOpen || !inCreation() || !map) return;
-    const segs = state.routeSegments;
+    const segs = routePreview()?.segments || state.routeSegments;
     if (!Array.isArray(segs) || !segs.some(s => s && !s.ok)) return;
     _failLayer = L.layerGroup().addTo(map);
     segs.forEach(s => {
