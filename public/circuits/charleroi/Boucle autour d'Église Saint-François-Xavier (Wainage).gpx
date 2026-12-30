@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.698" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.699" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Saint-François-Xavier (Wainage)</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -38,6 +38,12 @@ Sur place, la porte est murée.</desc>
       <desc>Monument aux morts de Pironchamps, sur la place de Pironchamps, à Farciennes.
 La plaque de gauche porte les noms de treize soldats victimes de la guerre 1914-1918 et de deux soldats victimes de la guerre 1940-1945.
 Celle de droite est consacrée aux victimes civiles : quatre noms pour la première guerre, dont trois Vermeulen, et six pour la seconde. Quatre autres noms suivent, sous le titre « Déportés décédés en Allemagne ».</desc>
+    </wpt>
+    <wpt lat="50.427806" lon="4.526795">
+      <name>Murs en relief (Pironchamps)</name>
+      <desc>Passage sous la route de la Basse-Sambre, à Pironchamps, près de la place de Pironchamps.
+Les murs en béton portent des dessins en relief : des arbres, des fleurs, des champignons, des personnages.
+Aucune source trouvée ne dit qui les a réalisés, ni quand.</desc>
     </wpt>
     <wpt lat="50.4303484" lon="4.5240162">
       <name>Chapelle Notre-Dame de Fátima (Pironchamps)</name>
@@ -188,6 +194,7 @@ Contre l&apos;église, un monument aux morts porte les noms des héros et des vi
       <trkpt lat="50.427589" lon="4.527075"/>
       <trkpt lat="50.427738" lon="4.526993"/>
       <trkpt lat="50.427841" lon="4.526868"/>
+      <trkpt lat="50.427851" lon="4.526842"/>
       <trkpt lat="50.427888" lon="4.526756"/>
       <trkpt lat="50.427908" lon="4.526601"/>
       <trkpt lat="50.427916" lon="4.526464"/>
