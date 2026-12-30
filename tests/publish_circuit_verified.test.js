@@ -15,6 +15,8 @@ vi.mock('../src/a-traiter.js', () => ({
 // marché. Il tombe à la publication si des étapes ont été AJOUTÉES ou
 // RÉORDONNÉES par rapport au circuit marché ; un retrait le laisse. Le retrait
 // est poussé en ligne aussitôt, APRÈS l'écriture de l'index.
+// 30/12/2026 : si le nouveau tracé reste sur le chemin marché, rien ne tombe ;
+// sinon « Fait » tombe avec le badge, et les lieux vus restent vus.
 // Avant : retiré en mémoire seule à l'ouverture de « Modifier », il revenait au
 // rechargement — ou partait via « Tout publier » selon l'ordre des gestes.
 // ============================================================================
@@ -36,6 +38,9 @@ const h = vi.hoisted(() => ({
     forgetDeletedCircuit: vi.fn(() => Promise.resolve()),
     setOfficialCircuitDeleted: vi.fn(() => Promise.resolve()),
     store: {},
+    publishedTrack: vi.fn(),
+    setDone: vi.fn(() => Promise.resolve()),
+    markSeen: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock('../src/state.js', () => {
@@ -95,7 +100,9 @@ vi.mock('../src/photo-service.js', () => ({ uploadPhotoForPoi: vi.fn() }));
 vi.mock('../src/admin-geojson.js', () => ({ generateMasterGeoJSONData: vi.fn(() => ({ features: [] })) }));
 vi.mock('../src/admin-control-ui.js', () => ({ openControlCenterModal: vi.fn(), renderTab: vi.fn(), closeCCModal: vi.fn() }));
 vi.mock('../src/gpx.js', () => ({ generateGPXString: vi.fn(() => '<gpx/>') }));
+vi.mock('../src/circuit.js', () => ({ setCircuitVisitedState: h.setDone, markCircuitPlacesSeen: h.markSeen }));
 vi.mock('../src/admin-diff-engine.js', () => ({
+    publishedTrackFor: h.publishedTrack,
     reconcileLocalChanges: vi.fn(),
     prepareDiffData: vi.fn(() => Promise.resolve()),
     purgeOrphanPendingPois: vi.fn(() => []),
@@ -116,8 +123,14 @@ const feat = (id, lng) => ({
     geometry: { type: 'Point', coordinates: [lng, 33.8] },
 });
 
+// Le tracé publié est toujours [[33.8, 10.8], [33.81, 10.81]].
+const SAME_PATH = [[33.8, 10.8], [33.805, 10.805], [33.81, 10.81]];
+const ELSEWHERE = [[33.8, 10.8], [33.8, 10.81], [33.81, 10.81]];
+
 /** Circuit « C1 » publié avec les étapes `published`, modifié localement en `edited`. */
-function setup({ published, edited, walked, tested = true }) {
+function setup({ published, edited, walked, tested = true, done = false, oldTrack = ELSEWHERE }) {
+    h.publishedTrack.mockResolvedValue(oldTrack);
+    h.mockState.officialCircuitsStatus = done ? { C1: true } : {};
     h.mockState.loadedFeatures = ['A', 'B', 'C', 'X'].map((id, i) => feat(id, 10.8 + i / 100));
     h.mockState.officialCircuits = [{
         id: 'C1', name: 'Circuit test', poiIds: edited,
@@ -203,5 +216,69 @@ describe("publishChanges — badge « Vérifié » d'un circuit modifié", () =>
 
         expect(h.mockState.testedCircuits.C1).toBe(true);
         expect(testedUpload()).toBeUndefined();
+    });
+});
+
+describe('publishChanges — « Fait » suit le tracé publié', () => {
+    it('lieu ajouté, MÊME CHEMIN : « Fait » et badge restent, seul le lieu ajouté devient vu', async () => {
+        setup({ published: ['A', 'B', 'C'], edited: ['A', 'B', 'X', 'C'], done: true, oldTrack: SAME_PATH });
+
+        await publishChanges();
+
+        expect(h.mockState.testedCircuits.C1).toBe(true);
+        expect(testedUpload()).toBeUndefined();
+        expect(h.setDone).not.toHaveBeenCalled();
+        expect(h.markSeen).toHaveBeenCalledWith('C1', ['X']);
+        // Les étapes marchées sont désormais les nouvelles.
+        expect(h.store.tested_steps_djerba.C1).toEqual(['A', 'B', 'X', 'C']);
+    });
+
+    it('lieu ajouté, AUTRE CHEMIN : « Fait » tombe avec le badge, les lieux vus sont gardés', async () => {
+        setup({ published: ['A', 'B', 'C'], edited: ['A', 'B', 'X', 'C'], done: true });
+
+        await publishChanges();
+
+        expect(h.mockState.testedCircuits.C1).toBeUndefined();
+        expect(h.setDone).toHaveBeenCalledWith('C1', false, { keepPlaces: true, publishTested: false });
+        expect(h.markSeen).not.toHaveBeenCalled();
+        const envois = h.uploadFileToGitHub.mock.calls.filter(c => c[4] === TESTED_PATH);
+        expect(envois).toHaveLength(1);
+    });
+
+    it('fait mais déjà plus vérifié, autre chemin : « Fait » tombe, rien à publier pour le badge', async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'], tested: false, done: true });
+
+        await publishChanges();
+
+        expect(h.setDone).toHaveBeenCalledTimes(1);
+        expect(testedUpload()).toBeUndefined();
+    });
+
+    it("tracé d'avant illisible : on ne peut pas affirmer que c'est le même chemin", async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'], done: true, oldTrack: null });
+
+        await publishChanges();
+
+        expect(h.mockState.testedCircuits.C1).toBeUndefined();
+        expect(h.setDone).toHaveBeenCalledTimes(1);
+    });
+
+    it("étape retirée seulement : « Fait » ne bouge pas", async () => {
+        setup({ published: ['A', 'B', 'C'], edited: ['A', 'C'], done: true });
+
+        await publishChanges();
+
+        expect(h.setDone).not.toHaveBeenCalled();
+        expect(h.markSeen).not.toHaveBeenCalled();
+    });
+
+    it("l'écriture de l'index échoue : « Fait » reste", async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'], done: true });
+        h.uploadFileToGitHub.mockImplementation((file, tok, o, r, path) =>
+            path === INDEX_PATH ? Promise.reject(new Error('409')) : Promise.resolve());
+
+        await publishChanges();
+
+        expect(h.setDone).not.toHaveBeenCalled();
     });
 });

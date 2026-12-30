@@ -21,6 +21,9 @@ export const FORCED_RATIO = 1.8;
 export const FORCED_EXTRA_M = 800;
 /** Distance (m) sous laquelle un passage « suit » un calque. */
 export const FOLLOW_TOLERANCE_M = 30;
+/** Écart (m) sous lequel un tracé republié passe « par le même chemin » que celui
+ *  qui a été marché (30/12/2026). */
+const SAME_PATH_TOLERANCE_M = 25;
 // En dessous, le vol d'oiseau ne veut rien dire (boucle sur un même lieu).
 const MIN_STRAIGHT_M = 150;
 
@@ -143,4 +146,19 @@ export function followShare(coords, index, { stepM = 10, minOffM = 60 } = {}) {
     }
     if (run && run.m >= minOffM) off.push(run.pts);
     return { share: totalM > 0 ? onM / totalM : 0, off };
+}
+
+/**
+ * Le tracé `published` reste-t-il partout sur le chemin de `walked` (à 25 m près) ?
+ * Décide si un circuit modifié est encore « Fait » : un lieu ajouté devant lequel
+ * on est passé ne change rien, un détour jamais marché si. Le sens et les
+ * passages retirés ne comptent pas. Tracé inconnu = on ne peut pas l'affirmer → non.
+ * @param {number[][]|null} walked [[lat, lon], …]
+ * @param {number[][]|null} published [[lat, lon], …]
+ * @returns {boolean}
+ */
+export function staysOnPath(walked, published) {
+    if (!Array.isArray(walked) || walked.length < 2) return false;
+    const share = followShare(published, buildLineIndex([walked], SAME_PATH_TOLERANCE_M), { minOffM: 0 });
+    return !!share && share.off.length === 0;
 }

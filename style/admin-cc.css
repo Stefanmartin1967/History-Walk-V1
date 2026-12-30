@@ -1430,6 +1430,9 @@ html[data-theme="nuit"] .cc-hero {
 @media (max-width: 480px) {
     .hw-modal-footer.note-footer { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
     .hw-modal-footer.note-footer .btn { width: 100%; min-height: 46px; }
+    /* « Circuit non fait » : trois boutons, « Annuler » sortait de la fenêtre. */
+    .hw-modal-footer:has([data-uncheck]) { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .hw-modal-footer:has([data-uncheck]) .btn { width: 100%; min-height: 46px; justify-content: center; }
 }
 
 /* ================================================

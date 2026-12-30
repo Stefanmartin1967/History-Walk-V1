@@ -180,7 +180,12 @@ async function readPublishedGpx(remote) {
  * (pas de tracé en mémoire) dont seules les étapes ont vieilli.
  */
 export async function publishedTrackFor(remote) {
-    const gpx = await readPublishedGpx(remote);
+    let gpx = await readPublishedGpx(remote);
+    // Republié pendant cette session : la copie retenue est l'ancien tracé.
+    if (gpx && remote.trackHash && trackFingerprint(gpx.coords) !== remote.trackHash) {
+        publishedGpx.delete(`${remote.id}|${remote.file}`);
+        gpx = await readPublishedGpx(remote);
+    }
     return gpx && gpx.coords.length > 0 ? gpx.coords : null;
 }
 

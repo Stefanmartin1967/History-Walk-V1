@@ -152,6 +152,7 @@ import {
     isLooped,
     convertToDraft,
     setCircuitVisitedState,
+    markCircuitPlacesSeen,
     loadCircuitFromIds,
     loadCircuitById,
     reloadMissingTraceOnReconnect,
@@ -739,6 +740,33 @@ describe('setCircuitVisitedState', () => {
 
         expect(feature.properties.userData.visitedByCircuits).toEqual(['c2']);
         expect(recomputeVu).toHaveBeenCalled();
+    });
+
+    // 30/12/2026 : circuit retracé, plus « fait », mais ces lieux ont été vus.
+    it('décoché avec keepPlaces : la visite devient manuelle, un lieu jamais vu ne le devient pas', async () => {
+        const vu = poi('p1', 'A');
+        vu.properties.userData = { visitedByCircuits: ['c1'] };
+        const jamaisVu = poi('p2', 'B');
+        state.loadedFeatures = [vu, jamaisVu];
+        state.myCircuits = [{ id: 'c1', name: 'C', poiIds: ['p1', 'p2'], isCompleted: true }];
+
+        await setCircuitVisitedState('c1', false, { keepPlaces: true });
+
+        expect(vu.properties.userData).toMatchObject({ vuManual: true, visitedByCircuits: [] });
+        expect(jamaisVu.properties.userData.vuManual).toBeUndefined();
+        expect(state.myCircuits[0].isCompleted).toBe(false);
+    });
+
+    it('markCircuitPlacesSeen : seuls les lieux donnés sont marqués, sans perdre leur overlay', async () => {
+        const ajoute = poi('p1', 'A');
+        const autre = poi('p2', 'B');
+        state.loadedFeatures = [ajoute, autre];
+        state.userData = { p1: { notes: 'à garder' } };
+
+        await markCircuitPlacesSeen('c1', ['p1']);
+
+        expect(state.userData.p1).toMatchObject({ notes: 'à garder', visitedByCircuits: ['c1'] });
+        expect(autre.properties.userData).toBeUndefined();
     });
 
     it('batchSavePoiData + pushToGist appelés si updates', async () => {

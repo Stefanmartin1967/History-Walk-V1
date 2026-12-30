@@ -768,6 +768,9 @@ export const GUIDE_MES_CIRCUITS = {
                         dans une petite fenêtre — confirmez et <strong>tous les lieux du circuit
                         sont d'un coup marqués comme visités</strong>. Si vous <strong>Annulez</strong>,
                         le circuit n'est pas considéré comme fait.</li>
+                    <li><strong>Décocher un circuit</strong> : le même bouton vous laisse choisir.
+                        <strong>« Garder les lieux vus »</strong> ne retire que le circuit ;
+                        <strong>« Tout décocher »</strong> remet aussi ses lieux en non visités.</li>
                     <li><strong>Filtre « Mon parcours »</strong> : laissez <strong>Tout</strong>,
                         ou affichez seulement ce qui vous reste <strong>À faire</strong>, ou ce
                         que vous avez déjà <strong>Fait</strong>.</li>
