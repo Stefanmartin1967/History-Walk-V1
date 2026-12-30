@@ -937,7 +937,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Grotte des Sarrasins",
+        "Nom du site FR": "Grotte des Sarrazins",
         "Catégorie": "Curiosité",
         "osm_ref": "node/8119180917",
         "HW_ID": "HW-01M616BNAR8FA2THSPYGTF9HF6",
@@ -32130,8 +32130,24 @@
         "Nom du site FR": "Église Saint-Nicolas",
         "Catégorie": "Église",
         "osm_ref": "way/495011527",
-        "candidate": true,
         "HW_ID": "HW-01M6EV6TWYARPA1DW5W6HWW9PN",
+        "Sous-type": "Catholique",
+        "Accès": "Extérieur seulement",
+        "description": "Église de Nalinnes-Haies, sur la place des Haies.\nSelon Wikipédia, une première église a été bâtie en 1853 et consacrée en mai 1859 par Mgr Labis, évêque de Tournai. Elle a été entièrement détruite en 1940. Un article de L'Avenir la dit en ruine après le bombardement allemand du 16 mai.\nL'église actuelle est l'œuvre de l'architecte Simon Brigode, dans un style néo-roman. L'association Orgues en Campagnes situe le chantier entre 1949 et 1952 ; Wikipédia le fait débuter en 1950.\nToujours selon Orgues en Campagnes, elle est construite en moellons, avec une tour massive épaulée d'une tourelle, une nef unique et une tour lanterne qui sert de chœur. L'orgue, construit par Maurice Delmotte en 1952, est le plus imposant de la commune.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Église Saint-Nicolas de Nalinnes » | https://fr.wikipedia.org/wiki/%C3%89glise_Saint-Nicolas_de_Nalinnes\nOrgues en Campagnes, « Nalinnes-Haies - Eglise Saint-Nicolas » | https://orguesencampagnes.e-monsite.com/pages/les-orgues-et-les-lieux/nalinnes-haies-eglise-saint-nicolas.html\nL'Avenir, « Une stèle pour les victimes de mai 40 » | https://www.lavenir.net/regions/sambre-meuse/ham-sur-heure-nalinnes/2010/05/26/une-stele-pour-les-victimes-de-mai-40-LBGU53QLXZF7RL5PRSJW7T3YGQ/",
+        "maps_ref": "https://maps.app.goo.gl/2VxM1n3Z74PB1g1m7",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EV6TWYARPA1DW5W6HWW9PN_1798628657062.jpg"
+        ],
         "Zone": "Nalinnes"
       }
     },
