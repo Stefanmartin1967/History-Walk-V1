@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.695" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.696" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Pharos</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -26,6 +26,13 @@ L&apos;inventaire du patrimoine de Wallonie décrit dix-huit maisons accolées, 
 Selon Wikipédia, le charbonnage a fermé en octobre 1959 et les maisons ont été vendues à des particuliers. Le coron, seul vestige significatif de cette activité, est classé comme ensemble architectural depuis le 22 mars 1994.
 Les datations varient selon les sources : fin du 19ᵉ ou début du 20ᵉ siècle pour l&apos;inventaire, années 1920 pour Wikipédia, qui l&apos;attribue à la Société des Houillères unies du Bassin de Charleroi.</desc>
     </wpt>
+    <wpt lat="50.4515954" lon="4.4899916">
+      <name>Machine Detombay</name>
+      <desc>Ancienne machine exposée sur une pelouse du parc d&apos;Appaumée, à Ransart, près du coron de l&apos;ancien charbonnage.
+Sur place, le bâti porte en relief le nom « Detombay », et une autre pièce les numéros 16482 et 109.
+Selon le site industrie.lu, les Ateliers Detombay, fondés en 1845, étaient établis route de Philippeville, à Marcinelle. Vers 1910, ils construisaient des locomotives à vapeur et du matériel pour les hauts fourneaux et les laminoirs.
+OpenStreetMap y indique une sculpture, sans nom. L&apos;usage de la machine et la date de son installation dans le parc restent inconnus.</desc>
+    </wpt>
     <wpt lat="50.4518683" lon="4.4887354">
       <name>Foyer Emmanuel</name>
       <desc>Église évangélique de la rue Appaumée, à Ransart. L&apos;enseigne « Église évangélique Foyer Emmanuel » se trouve sur un bâtiment en brique, à gauche d&apos;une grande maison qui porte le n° 58. Sur la porte vitrée entre les deux, un culte est annoncé le dimanche à 10 h.
@@ -38,6 +45,12 @@ L&apos;inventaire du patrimoine de Wallonie décrit à ce numéro une imposante 
 Selon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, il réunit deux stèles de la guerre 1914-1918 et un monument élevé après la guerre 1940-1945. Tous se trouvaient à l&apos;ancien hôtel de ville, sur l&apos;actuelle place Louis Delhaize ; ils ont été déplacés ici en 1985, avec les services communaux.
 Selon la même brochure, les stèles en pierre blanche, inaugurées en 1921, sont l&apos;œuvre du sculpteur Désiré Weygers. À gauche, une mère entretient auprès de ses enfants le souvenir du héros disparu ; à droite, une femme assise sur une mappemonde tient un livre et un flambeau, symbole d&apos;une humanité de paix.
 Toujours selon la brochure, le monument en pierre bleue, conçu par Georges Boulmant et Zéphyr Busine, a été inauguré le 11 novembre 1948. Son relief en creux montre l&apos;archange Michel terrassant le dragon, au-dessous d&apos;un personnage abandonné dans la mort.</desc>
+    </wpt>
+    <wpt lat="50.4573826" lon="4.4915203">
+      <name>Chapelle (Rue Jean Volders)</name>
+      <desc>Petite chapelle en brique de la rue Jean Volders, à Ransart, dans le quartier des Raspes.
+Elle est voisine de la Chapelle des Raspes, au n° 21, qu&apos;occupe la paroisse Saint-Martin.
+Sur place, la porte en bois était cadenassée et la façade ne porte aucune inscription visible. Sa dédicace et sa date restent à confirmer.</desc>
     </wpt>
     <wpt lat="50.4575847" lon="4.4911816">
       <name>Chapelle des Raspes</name>
@@ -53,6 +66,12 @@ Elle porte les initiales F.N.A.P.G., un écusson avec des chaînes et un glaive,
 Une brochure de la Ville de Charleroi, à propos d&apos;un monument de Mont-sur-Marchienne, explique ces initiales : Fédération Nationale des Anciens Prisonniers de Guerre.
 Sur place, un arbre se dresse juste derrière la stèle. Rien ne confirme que ce soit celui de 1975.</desc>
     </wpt>
+    <wpt lat="50.4511986" lon="4.4762502">
+      <name>Chapelle Sainte-Thérèse (Ransart)</name>
+      <desc>Chapelle de la rue Paul Pastur, à Ransart, à côté de l&apos;école Sainte-Marie.
+L&apos;inventaire du patrimoine de Wallonie la décrit comme un petit édifice cubique construit vers 1930 en brique, moellons de grès et pierre calcaire. La façade, sous pignon, est influencée par l&apos;Art déco, surtout dans le dessin des baies ; un lourd bulbe de calcaire planté d&apos;une croix la surmonte. À l&apos;arrière, un court chevet à cinq pans ferme l&apos;édifice.
+Sur place, la porte du n° 53A porte l&apos;enseigne de la Société de Saint-Vincent de Paul.</desc>
+    </wpt>
     <wpt lat="50.4502341" lon="4.4776926">
       <name>Monument à Louis Jasmes</name>
       <desc>Monument à Louis Jasmes, à l&apos;école communale du Tailleny, rue Paul Pastur 62, à Ransart.
@@ -60,6 +79,13 @@ Selon la brochure de la Ville de Charleroi sur ses monuments commémoratifs, Lou
 La même brochure date le monument de novembre 1945 : l&apos;ensemble de pierre est l&apos;œuvre de l&apos;entreprise Th. Clamot, le médaillon de bronze celle du sculpteur Alphonse Darville.
 Selon le site Bel-Memorial, il porte l&apos;inscription « Louis Jasmes, 1893-1944, conseiller communal, martyr de la barbarie ennemie ».
 Son emplacement exact dans l&apos;école reste à confirmer sur place.</desc>
+    </wpt>
+    <wpt lat="50.45144" lon="4.489463">
+      <name>Coron d&apos;Appaumée</name>
+      <desc>Coron de l&apos;ancien charbonnage d&apos;Appaumée, rue Appaumée, à Ransart.
+L&apos;inventaire du patrimoine de Wallonie décrit dix-huit maisons accolées, alignées perpendiculairement à la rue, chacune avec un jardin à l&apos;avant et une cour à l&apos;arrière. Les façades, sous pignon, sont en brique cimentée, colorée à l&apos;origine. Il signale aussi des rives de bois festonnées, peintes de couleurs vives, sur la plupart des maisons ; sur place, beaucoup de toits ont aujourd&apos;hui des rives droites et sombres.
+Selon Wikipédia, le charbonnage a fermé en octobre 1959 et les maisons ont été vendues à des particuliers. Le coron, seul vestige significatif de cette activité, est classé comme ensemble architectural depuis le 22 mars 1994.
+Les datations varient selon les sources : fin du 19ᵉ ou début du 20ᵉ siècle pour l&apos;inventaire, années 1920 pour Wikipédia, qui l&apos;attribue à la Société des Houillères unies du Bassin de Charleroi.</desc>
     </wpt>
     <wpt lat="50.4499934" lon="4.4816616">
       <name>Église Pharos</name>
@@ -95,11 +121,23 @@ Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
       <trkpt lat="50.451456" lon="4.489948"/>
       <trkpt lat="50.451471" lon="4.489915"/>
       <trkpt lat="50.451583" lon="4.489796"/>
+      <trkpt lat="50.451471" lon="4.489915"/>
+      <trkpt lat="50.451456" lon="4.489948"/>
+      <trkpt lat="50.451442" lon="4.490027"/>
+      <trkpt lat="50.451453" lon="4.490064"/>
+      <trkpt lat="50.45148" lon="4.490093"/>
+      <trkpt lat="50.451646" lon="4.490168"/>
+      <trkpt lat="50.45148" lon="4.490093"/>
+      <trkpt lat="50.451453" lon="4.490064"/>
+      <trkpt lat="50.451442" lon="4.490027"/>
+      <trkpt lat="50.451456" lon="4.489948"/>
+      <trkpt lat="50.451471" lon="4.489915"/>
       <trkpt lat="50.451841" lon="4.489525"/>
       <trkpt lat="50.451824" lon="4.489487"/>
       <trkpt lat="50.451767" lon="4.48924"/>
       <trkpt lat="50.451775" lon="4.489093"/>
       <trkpt lat="50.451795" lon="4.488962"/>
+      <trkpt lat="50.451781" lon="4.488948"/>
       <trkpt lat="50.451873" lon="4.489039"/>
       <trkpt lat="50.451795" lon="4.488962"/>
       <trkpt lat="50.451775" lon="4.489093"/>
@@ -136,6 +174,7 @@ Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
       <trkpt lat="50.456543" lon="4.491274"/>
       <trkpt lat="50.456618" lon="4.491273"/>
       <trkpt lat="50.456703" lon="4.491286"/>
+      <trkpt lat="50.457367" lon="4.491598"/>
       <trkpt lat="50.457492" lon="4.491657"/>
       <trkpt lat="50.459567" lon="4.492631"/>
       <trkpt lat="50.459647" lon="4.49265"/>
@@ -188,14 +227,42 @@ Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
       <trkpt lat="50.459824" lon="4.480917"/>
       <trkpt lat="50.459679" lon="4.481153"/>
       <trkpt lat="50.459608" lon="4.481272"/>
-      <trkpt lat="50.4593" lon="4.481796"/>
-      <trkpt lat="50.458855" lon="4.482213"/>
-      <trkpt lat="50.458185" lon="4.483103"/>
-      <trkpt lat="50.457255" lon="4.480624"/>
-      <trkpt lat="50.457048" lon="4.480188"/>
-      <trkpt lat="50.456988" lon="4.480061"/>
-      <trkpt lat="50.456177" lon="4.478449"/>
-      <trkpt lat="50.455942" lon="4.477597"/>
+      <trkpt lat="50.459679" lon="4.481153"/>
+      <trkpt lat="50.459824" lon="4.480917"/>
+      <trkpt lat="50.459931" lon="4.48074"/>
+      <trkpt lat="50.460037" lon="4.480568"/>
+      <trkpt lat="50.460189" lon="4.480311"/>
+      <trkpt lat="50.460242" lon="4.48022"/>
+      <trkpt lat="50.460322" lon="4.480081"/>
+      <trkpt lat="50.460378" lon="4.47999"/>
+      <trkpt lat="50.460524" lon="4.479747"/>
+      <trkpt lat="50.460673" lon="4.479523"/>
+      <trkpt lat="50.460719" lon="4.479427"/>
+      <trkpt lat="50.46033" lon="4.478658"/>
+      <trkpt lat="50.460172" lon="4.47835"/>
+      <trkpt lat="50.460096" lon="4.478219"/>
+      <trkpt lat="50.460005" lon="4.47807"/>
+      <trkpt lat="50.45994" lon="4.47797"/>
+      <trkpt lat="50.459875" lon="4.47787"/>
+      <trkpt lat="50.459782" lon="4.477725"/>
+      <trkpt lat="50.459753" lon="4.477681"/>
+      <trkpt lat="50.459566" lon="4.477391"/>
+      <trkpt lat="50.459538" lon="4.477348"/>
+      <trkpt lat="50.459491" lon="4.477276"/>
+      <trkpt lat="50.459421" lon="4.477171"/>
+      <trkpt lat="50.459316" lon="4.477014"/>
+      <trkpt lat="50.459273" lon="4.476947"/>
+      <trkpt lat="50.459233" lon="4.476885"/>
+      <trkpt lat="50.459178" lon="4.4768"/>
+      <trkpt lat="50.459134" lon="4.476731"/>
+      <trkpt lat="50.459091" lon="4.476665"/>
+      <trkpt lat="50.459069" lon="4.476629"/>
+      <trkpt lat="50.458883" lon="4.476349"/>
+      <trkpt lat="50.458722" lon="4.476106"/>
+      <trkpt lat="50.458246" lon="4.476675"/>
+      <trkpt lat="50.457448" lon="4.476637"/>
+      <trkpt lat="50.457124" lon="4.476787"/>
+      <trkpt lat="50.456625" lon="4.476938"/>
       <trkpt lat="50.455871" lon="4.477277"/>
       <trkpt lat="50.455723" lon="4.476617"/>
       <trkpt lat="50.455483" lon="4.476732"/>
@@ -214,26 +281,67 @@ Appelée « Centre Evangélique Vie Nouvelle » sur OpenStreetMap.</desc>
       <trkpt lat="50.451044" lon="4.477282"/>
       <trkpt lat="50.451062" lon="4.476726"/>
       <trkpt lat="50.451069" lon="4.476587"/>
-      <trkpt lat="50.450951" lon="4.476589"/>
-      <trkpt lat="50.450877" lon="4.476587"/>
-      <trkpt lat="50.450951" lon="4.476589"/>
+      <trkpt lat="50.451088" lon="4.476234"/>
       <trkpt lat="50.451069" lon="4.476587"/>
       <trkpt lat="50.451062" lon="4.476726"/>
       <trkpt lat="50.451044" lon="4.477282"/>
       <trkpt lat="50.451001" lon="4.47808"/>
+      <trkpt lat="50.450753" lon="4.47793"/>
+      <trkpt lat="50.450607" lon="4.477704"/>
+      <trkpt lat="50.450753" lon="4.47793"/>
+      <trkpt lat="50.451001" lon="4.47808"/>
       <trkpt lat="50.450997" lon="4.478142"/>
       <trkpt lat="50.450967" lon="4.478695"/>
-      <trkpt lat="50.450804" lon="4.478648"/>
-      <trkpt lat="50.450743" lon="4.478672"/>
-      <trkpt lat="50.450731" lon="4.478999"/>
-      <trkpt lat="50.450738" lon="4.47904"/>
-      <trkpt lat="50.450703" lon="4.479172"/>
-      <trkpt lat="50.450654" lon="4.479256"/>
-      <trkpt lat="50.450566" lon="4.479543"/>
-      <trkpt lat="50.450517" lon="4.480016"/>
-      <trkpt lat="50.450664" lon="4.480127"/>
-      <trkpt lat="50.450587" lon="4.480357"/>
-      <trkpt lat="50.450496" lon="4.480631"/>
+      <trkpt lat="50.451404" lon="4.478543"/>
+      <trkpt lat="50.45222" lon="4.478181"/>
+      <trkpt lat="50.452566" lon="4.479616"/>
+      <trkpt lat="50.452849" lon="4.480934"/>
+      <trkpt lat="50.453137" lon="4.48218"/>
+      <trkpt lat="50.453192" lon="4.482603"/>
+      <trkpt lat="50.453213" lon="4.482766"/>
+      <trkpt lat="50.453284" lon="4.483902"/>
+      <trkpt lat="50.453348" lon="4.483897"/>
+      <trkpt lat="50.453382" lon="4.485075"/>
+      <trkpt lat="50.453396" lon="4.485319"/>
+      <trkpt lat="50.453506" lon="4.485455"/>
+      <trkpt lat="50.453525" lon="4.485512"/>
+      <trkpt lat="50.453615" lon="4.485697"/>
+      <trkpt lat="50.453623" lon="4.485754"/>
+      <trkpt lat="50.453626" lon="4.485928"/>
+      <trkpt lat="50.453406" lon="4.485941"/>
+      <trkpt lat="50.453543" lon="4.487271"/>
+      <trkpt lat="50.453732" lon="4.488257"/>
+      <trkpt lat="50.453067" lon="4.488136"/>
+      <trkpt lat="50.45284" lon="4.488726"/>
+      <trkpt lat="50.452755" lon="4.488933"/>
+      <trkpt lat="50.452625" lon="4.48925"/>
+      <trkpt lat="50.452519" lon="4.489511"/>
+      <trkpt lat="50.45246" lon="4.489653"/>
+      <trkpt lat="50.452342" lon="4.489527"/>
+      <trkpt lat="50.45231" lon="4.489493"/>
+      <trkpt lat="50.452254" lon="4.489563"/>
+      <trkpt lat="50.452083" lon="4.489667"/>
+      <trkpt lat="50.452036" lon="4.489671"/>
+      <trkpt lat="50.451984" lon="4.489661"/>
+      <trkpt lat="50.451943" lon="4.489632"/>
+      <trkpt lat="50.451881" lon="4.489578"/>
+      <trkpt lat="50.451841" lon="4.489525"/>
+      <trkpt lat="50.451583" lon="4.489796"/>
+      <trkpt lat="50.451841" lon="4.489525"/>
+      <trkpt lat="50.451824" lon="4.489487"/>
+      <trkpt lat="50.451767" lon="4.48924"/>
+      <trkpt lat="50.451775" lon="4.489093"/>
+      <trkpt lat="50.451795" lon="4.488962"/>
+      <trkpt lat="50.451509" lon="4.488676"/>
+      <trkpt lat="50.450832" lon="4.487999"/>
+      <trkpt lat="50.450771" lon="4.487939"/>
+      <trkpt lat="50.450765" lon="4.487681"/>
+      <trkpt lat="50.450721" lon="4.485982"/>
+      <trkpt lat="50.450682" lon="4.483969"/>
+      <trkpt lat="50.450676" lon="4.482953"/>
+      <trkpt lat="50.450664" lon="4.482614"/>
+      <trkpt lat="50.450654" lon="4.482476"/>
+      <trkpt lat="50.450626" lon="4.482306"/>
       <trkpt lat="50.450343" lon="4.480988"/>
       <trkpt lat="50.45028" lon="4.481026"/>
       <trkpt lat="50.450123" lon="4.481163"/>
