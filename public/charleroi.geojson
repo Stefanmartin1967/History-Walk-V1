@@ -50987,6 +50987,37 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MASA3AVMQRG87M342QF179EE_1798612629890.jpg"
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.526795,
+          50.427806
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Murs en relief (Pironchamps)",
+        "Catégorie": "Curiosité",
+        "description": "Passage sous la route de la Basse-Sambre, à Pironchamps, près de la place de Pironchamps.\nLes murs en béton portent des dessins en relief : des arbres, des fleurs, des champignons, des personnages.\nAucune source trouvée ne dit qui les a réalisés, ni quand.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Observation sur place, le 26 décembre 2026",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-30",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB30P8VEJQNGSBSHSK1ZA3G8",
+        "photos": [
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB30P8VEJQNGSBSHSK1ZA3G8_1798618990097.jpg"
+        ],
+        "Zone": "Farciennes"
+      }
     }
   ]
 }
