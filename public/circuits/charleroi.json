@@ -98,7 +98,7 @@
     "name": "Boucle autour d'Église Saint-Benoît",
     "file": "charleroi/Boucle autour d'Église Saint-Benoît.gpx",
     "description": "",
-    "distance": "10.3 km",
+    "distance": "8.5 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Nalinnes",
@@ -107,45 +107,16 @@
       "HW-01M616BNAR8FA2THSPYGTF9HF6",
       "HW-01M616BMWMN6G8EK4FWJHFASM2",
       "HW-01M6EV6TWYARPA1DW5W6HWW9PN",
-      "HW-01M6PM2VQKTT4FBPSRNTT93A6V",
       "HW-01M6EV6W5QVEX5YRFVH681CNNG"
     ],
-    "trackHash": "269-d64507b0",
-    "stepsHash": "6-3bfe9f3f",
-    "ascend": 78,
+    "trackHash": "202-a503846d",
+    "stepsHash": "5-e372e9f7",
+    "ascend": 74,
     "routing": {
       "variant": "chemins",
       "force": 1,
       "avoid": true,
       "weight": 100
-    },
-    "waypoints": {
-      "ids": [
-        "HW-01M6EV6W5QVEX5YRFVH681CNNG",
-        "HW-01M616BNAR8FA2THSPYGTF9HF6",
-        "HW-01M616BMWMN6G8EK4FWJHFASM2",
-        "HW-01M6EV6TWYARPA1DW5W6HWW9PN",
-        "HW-01M6PM2VQKTT4FBPSRNTT93A6V",
-        "HW-01M6EV6W5QVEX5YRFVH681CNNG"
-      ],
-      "passages": {
-        "HW-01M6EV6W5QVEX5YRFVH681CNNG>HW-01M616BNAR8FA2THSPYGTF9HF6#0": [
-          [
-            50.346014,
-            4.462399
-          ],
-          [
-            50.348257,
-            4.452158
-          ]
-        ],
-        "HW-01M6PM2VQKTT4FBPSRNTT93A6V>HW-01M6EV6W5QVEX5YRFVH681CNNG#0": [
-          [
-            50.340532,
-            4.46637
-          ]
-        ]
-      }
     }
   },
   {
