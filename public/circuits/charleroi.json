@@ -394,7 +394,7 @@
     "name": "Boucle autour d'Église Pharos",
     "file": "charleroi/Boucle autour d'Église Pharos.gpx",
     "description": "",
-    "distance": "7.8 km",
+    "distance": "6.9 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Ransart",
@@ -410,17 +410,54 @@
       "HW-01M616BNQMWHEM3G118NVCCA24",
       "HW-01MB1E0KDNDRQFHGSYYZWG8H9S",
       "HW-01MB08YXH5STRNPJGD655CCV0H",
-      "HW-01MB0ARYXHFXZ52F1Z2ZGH5QAW",
       "HW-01M616BSHP533V2TNGE35C8T9C"
     ],
-    "trackHash": "253-c58085d6",
-    "stepsHash": "13-6782dde9",
-    "ascend": 44,
+    "trackHash": "219-1c40884a",
+    "stepsHash": "12-fc254402",
+    "ascend": 60,
     "routing": {
       "variant": "chemins",
-      "force": 2,
-      "avoid": true,
-      "weight": 1000
+      "force": 1
+    },
+    "waypoints": {
+      "ids": [
+        "HW-01M616BSHP533V2TNGE35C8T9C",
+        "HW-01M616BP9RKAEFXTR209REP4JS",
+        "HW-01MB0ARYXHFXZ52F1Z2ZGH5QAW",
+        "HW-01MB1EAH9A10W4KXR790QHQAYW",
+        "HW-01M616BPAC6X4C7H27F2B6JK7D",
+        "HW-01M616BNEE2DAJYSX8RJ30K3DA",
+        "HW-01MB1F5FPSE490EN0ZN9AHA966",
+        "HW-01M616BRF487CWEH96AB9C8GBK",
+        "HW-01M616BNQMWHEM3G118NVCCA24",
+        "HW-01MB1E0KDNDRQFHGSYYZWG8H9S",
+        "HW-01MB08YXH5STRNPJGD655CCV0H",
+        "HW-01M616BSHP533V2TNGE35C8T9C"
+      ],
+      "passages": {
+        "HW-01M616BNEE2DAJYSX8RJ30K3DA>HW-01MB1F5FPSE490EN0ZN9AHA966#0": [
+          [
+            50.453946,
+            4.493625
+          ],
+          [
+            50.45565,
+            4.487371
+          ]
+        ],
+        "HW-01M616BRF487CWEH96AB9C8GBK>HW-01M616BNQMWHEM3G118NVCCA24#0": [
+          [
+            50.460638,
+            4.481482
+          ]
+        ],
+        "HW-01M616BNQMWHEM3G118NVCCA24>HW-01MB1E0KDNDRQFHGSYYZWG8H9S#0": [
+          [
+            50.456889,
+            4.48001
+          ]
+        ]
+      }
     }
   }
 ]
