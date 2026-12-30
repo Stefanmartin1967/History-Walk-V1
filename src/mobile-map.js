@@ -184,6 +184,7 @@ import { END as TERRAIN_END } from './terrain-mark.js';
 import { openDirections } from './directions.js';
 import { createApproach, buzzApproach } from './place-approach.js';
 import { createWalkCourse } from './walk-course.js';
+import { createOdometer } from './walk-odometer.js';
 import { openHelpPanel } from './help-popover.js';
 import { GUIDE_SUIVI } from './help-content.js';
 import { createMapTurn } from './map-turn.js';
@@ -1471,6 +1472,7 @@ function followCircuit() {
         prevPos: _posState,
         last: null,     // le dernier état du tableau, rendu au retour d'une fiche
         motion: createMotion(),
+        odometer: createOdometer(), // les mètres marchés, détours compris
         course: createWalkCourse(), // le sens de la marche, pour la carte qui tourne
         hadFix: false,  // une position est arrivée depuis le début du suivi
         // Le lieu dont on approche : son aperçu s'ouvre (place-approach.js).
@@ -1608,7 +1610,7 @@ function keepFollowWay() {
 function askStopFollow() {
     setFollowClear(false);
     _fw.askStop({
-        done: _fwRun?.last?.done || 0,
+        done: _fwRun?.last?.walked || 0,
         onContinue: () => _fw.closeAsk(),
         onStop: stopFollow,
     });
@@ -1735,6 +1737,11 @@ function followPosition(ll) {
     const onTrack = s && !s.off && !s.toStart && !s.backwards && !run.detour?.following && run.tracker.along != null;
     run.course.update(ll, onTrack ? { prep: run.tracker.course().prep, along: run.tracker.along } : null);
     run.motion.update(ll, Date.now());
+    // Compté dès que la marche a commencé, sur le tracé ou non.
+    if (s && run.tracker.along != null) {
+        run.odometer.update(ll, Date.now(), { accuracy: _lastAcc, along: onTrack ? run.tracker.along : null });
+    }
+    if (s) s.walked = run.odometer.total;
     drawWay();
     _fw.setBoard(s, stepName);
     if (s?.askReverse && !wasAsked) buzzApproach();
