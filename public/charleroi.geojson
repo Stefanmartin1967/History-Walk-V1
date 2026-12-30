@@ -3948,13 +3948,14 @@
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "Zone": "Charleroi",
-        "description": "Beffroi de l'hôtel de ville de Charleroi, dans la Ville-Haute, près de la place du Manège.\nSelon Wikipédia, il a été inauguré en 1936 dans le style Art déco ; haut de 70 mètres, c'est le plus récent des beffrois de Wallonie. Bâti en béton armé, il repose sur des piliers munis de vérins hydrauliques qui permettent d'en régler l'aplomb, à cause des mouvements miniers du sous-sol.\nToujours selon Wikipédia, son carillon de 47 cloches joue à chaque quart d'heure un air de Jacques Bertrand, chansonnier carolorégien du 19ᵉ siècle.\nIl fait partie des beffrois de Belgique et de France inscrits au patrimoine mondial de l'UNESCO, dans le groupe des beffrois belges inscrits en 1999.",
-        "Source": "Wikipédia, « Beffroi de l'hôtel de ville de Charleroi » | https://fr.wikipedia.org/wiki/Beffroi_de_l%27h%C3%B4tel_de_ville_de_Charleroi\nWikipédia, « Beffrois de Belgique et de France » | https://fr.wikipedia.org/wiki/Beffrois_de_Belgique_et_de_France",
+        "description": "Beffroi de l'hôtel de ville de Charleroi, dans la Ville-Haute, près de la place du Manège.\nSelon Wikipédia, il a été inauguré en 1936 dans le style Art déco ; haut de 70 mètres, c'est le plus récent des beffrois de Wallonie. Bâti en béton armé, il repose sur des piliers munis de vérins hydrauliques qui permettent d'en régler l'aplomb, à cause des mouvements miniers du sous-sol.\nToujours selon Wikipédia, son carillon de 47 cloches joue à chaque quart d'heure un air de Jacques Bertrand, chansonnier carolorégien du 19ᵉ siècle.\nL'UNESCO le compte parmi les beffrois de Belgique et de France inscrits au patrimoine mondial ; selon Wikipédia, il appartient au groupe des beffrois belges inscrits en 1999.",
+        "Source": "Wikipédia, « Beffroi de l'hôtel de ville de Charleroi » | https://fr.wikipedia.org/wiki/Beffroi_de_l%27h%C3%B4tel_de_ville_de_Charleroi\nUNESCO, « Belfries of Belgium and France - Maps », consulté le 30 décembre 2026 | https://whc.unesco.org/en/list/943/maps/\nWikipédia, « Beffrois de Belgique et de France » | https://fr.wikipedia.org/wiki/Beffrois_de_Belgique_et_de_France",
         "Sous-type": "Beffroi accolé",
         "État": "Conservé",
         "Accès": "Extérieur seulement",
         "photos": [
-          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BRWS5WR93VM1BQWVN5GX_1794306481503.jpg"
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BRWS5WR93VM1BQWVN5GX_1794306481503.jpg",
+          "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M616BRWS5WR93VM1BQWVN5GX_1798630573608.jpg"
         ]
       }
     },
