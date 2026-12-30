@@ -181,11 +181,11 @@ describe('le panneau ouvert', () => {
     });
 
     // Rouvert sans rien toucher (Farciennes, 28/12/2026).
-    const reopen = async (realTrack) => {
+    const reopen = async (realTrack, ascend = 4) => {
         const features = steps('ABC');
         await openRouteCompare({
             features, initial: { variant: 'chemins', force: 1 }, waypointsBySeg: {},
-            saved: { routing: { variant: 'chemins', force: 1 }, distanceKm: 1, realTrack },
+            saved: { routing: { variant: 'chemins', force: 1 }, distanceKm: 1, ascend, realTrack },
             onApply: applied, onCancel: cancelled,
         });
         await tick();
@@ -196,6 +196,12 @@ describe('le panneau ouvert', () => {
         expect($('[data-act="apply"]').disabled).toBe(true);
         expect($('[data-act="apply"]').textContent).toContain('Rien à enregistrer');
         expect($('.cv-retraced').hidden).toBe(true);
+    });
+
+    it('rouvert, dénivelé absent ou faux : c\'est dit, et on peut enregistrer', async () => {
+        await reopen(route(steps('ABC')).realTrack, null);
+        expect($('.cv-ascend-off').hidden).toBe(false);
+        expect($('[data-act="apply"]').disabled).toBe(false);
     });
 
     it('rouvert, les voies ont changé : c\'est dit, et on peut enregistrer', async () => {

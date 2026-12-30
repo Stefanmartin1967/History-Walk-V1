@@ -119,7 +119,7 @@ const newPointId = () => `cvp_${++_pid}`;
  * @param {{variant: string, force?: number}} o.initial  Variante présélectionnée et force.
  * @param {Object} [o.waypointsBySeg]  Points de passage enregistrés ({ [passage]: [{lat, lng}] }) :
  *   le panneau part d'eux, les variantes passent par eux (circuit-waypoints.js).
- * @param {{routing: Object, distanceKm: number, realTrack: number[][]}|null} [o.saved]  Tracé enregistré qui
+ * @param {{routing: Object, distanceKm: number, ascend: number|null, realTrack: number[][]}|null} [o.saved]  Tracé enregistré qui
  *   correspond aux lieux actuels (variante connue), ou null : premier tracé, tracé
  *   périmé, variante pas mémorisée → toujours quelque chose à enregistrer.
  * @param {(choice: {routing: Object, engine: Object, result: Object,
@@ -220,9 +220,17 @@ async function requestClose() {
 // Quelque chose à enregistrer ? Toujours au premier tracé (ou sans variante
 // mémorisée) ; sinon dès que la variante, ses réglages, les points ou un drapeau
 // diffèrent de ce qui est enregistré, ou que le tracé recalculé suit d'autres voies
-// (OpenStreetMap a changé : sentier fermé à Farciennes, 28/12/2026).
+// (OpenStreetMap a changé : sentier fermé à Farciennes, 28/12/2026), ou que le
+// dénivelé enregistré est absent ou faux (gardé d'un tracé d'avant, 30/12/2026).
 function hasChanges() {
-    return hasEdits() || retraced();
+    return hasEdits() || retraced() || ascendOff();
+}
+
+function ascendOff() {
+    const now = cv.saved && cv.runs[cv.saved.routing.variant].stats?.ascend;
+    if (!Number.isFinite(now)) return false;
+    const { ascend } = cv.saved;
+    return !Number.isFinite(ascend) || Math.abs(now - ascend) > Math.max(10, now * 0.15);
 }
 
 function retraced() {
@@ -835,6 +843,7 @@ function buildPanel() {
         <div class="cv-body">
             <p class="cv-saved" hidden></p>
             <p class="cv-slow cv-retraced" hidden><i data-lucide="route"></i><span>Les voies ont changé depuis l'enregistrement : le nouveau calcul ne passe plus tout à fait au même endroit. Enregistrez pour le garder.</span></p>
+            <p class="cv-slow cv-ascend-off" hidden><i data-lucide="route"></i><span>Le dénivelé enregistré manque ou ne correspond pas à ce tracé. Enregistrez pour le corriger.</span></p>
             <div class="cv-cards" role="radiogroup" aria-label="Variantes d'itinéraire"></div>
             <p class="cv-legend" hidden>Écarts avec Direct : <span class="cv-delta cv-delta--mieux">mieux</span><span class="cv-delta cv-delta--moins">moins bien</span></p>
             <p class="cv-slow cv-slow--other" hidden><i data-lucide="clock"></i><span>BRouter de ce PC ne répond pas : chaque point ne recalcule que la variante choisie. Les écarts reviennent quand vous recalculez Direct.</span></p>
@@ -1098,6 +1107,7 @@ function render() {
 
     const changed = hasChanges();
     p.querySelector('.cv-retraced').hidden = hasEdits() || !retraced();
+    p.querySelector('.cv-ascend-off').hidden = hasEdits() || retraced() || !ascendOff();
     p.querySelector('.cv-foot [data-act="cancel"]').textContent = changed ? 'Annuler' : 'Fermer';
     const btn = p.querySelector('[data-act="apply"]');
     const sel = cv.runs[cv.selected];

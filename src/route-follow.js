@@ -10,7 +10,7 @@
 // retirer un lieu qu'on vient d'ajouter rend le passage d'origine, sans demande.
 // Circuit neuf : pas de tracé enregistré, tout vient des passages calculés.
 import { state } from './state.js';
-import { routeFor, routeChangedSegments, planChangedSegments, rememberSegments, resolveEngine, forgetEngine, LOCAL_BROUTER_URL } from './circuit-routing.js';
+import { routeFor, routeChangedSegments, planChangedSegments, rememberSegments, ascendAlong, resolveEngine, forgetEngine, LOCAL_BROUTER_URL } from './circuit-routing.js';
 
 // brouter.de refuse les rafales : on attend que les clics s'arrêtent.
 export const FOLLOW_DELAY_MS = 1000;
@@ -97,6 +97,11 @@ async function compute(me, segments) {
             : await routeChangedSegments(ask.features, ask.ids, ask.prev, opts);
         if (job !== me) return;
         if (whole) rememberSegments(routed, ask.features, ask.waypointsBySeg, result.segments);
+        // Un passage gardé n'a pas d'altitude : le D+ se relit le long du tracé.
+        if (result.ascend == null && !result.failedSegments.length) {
+            result.ascend = await ascendAlong(result, { base: engine.base, signal: me.abort.signal });
+            if (job !== me) return;
+        }
         show(ask, { status: 'ready', segments: result.segments, result, engine });
     } catch (e) {
         if (job !== me) return; // d'autres étapes entre-temps, ou circuit fermé
