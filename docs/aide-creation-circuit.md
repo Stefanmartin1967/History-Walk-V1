@@ -64,7 +64,7 @@ clic, et suit chaque changement d'étape. Un pointillé montre un passage en cou
 Rien n'est enregistré avant **« Enregistrer »**.
 - Heripia route le circuit avec **BRouter**, qui **suit les chemins piétons**, en
   variante **Chemins**.
-- Pour comparer ou ajuster, **« Itinéraire »** *(menu ⋮)* ouvre un panneau à gauche de la
+- Pour comparer ou ajuster, **« Itinéraire »** ouvre un panneau à gauche de la
   carte avec trois variantes : **Direct** *(le plus court raisonnable)*, **Chemins** *(préfère pistes et
   sentiers, un peu plus long)* et **Rues** *(moins de chemins, plus de rues et de petites
   routes ; calculée seulement si vous la choisissez)*. Pour chacune : distance, D+, kilomètres **repassés** et
@@ -124,8 +124,8 @@ Rien n'est enregistré avant **« Enregistrer »**.
   le garde. Seuls les passages modifiés sont recalculés, avec la même variante
   *(sans « éviter de repasser »)*. Les points de passage suivent : ceux d'un lieu retiré
   passent au nouveau passage, ceux du passage où un lieu s'insère se répartissent avant
-  et après lui. Pour tout recalculer, ouvrez **« Itinéraire »** *(menu ⋮)*.
-- **« Revenir au tracé précédent »** *(menu ⋮, juste après un re-tracé)* : rétablit le
+  et après lui. Pour tout recalculer, ouvrez **« Itinéraire »**.
+- **« Revenir »** *(au tracé précédent, juste après un re-tracé)* : rétablit le
   tracé d'avant, points de passage et variante compris.
 
 ### 6 · Afficher une trace existante
@@ -160,7 +160,7 @@ changement → ré-attachés à chaque rendu).
 > lieux) par une **trace réellement marchable**, et donne la **vraie distance**. Il se
 > met à jour **tout seul** à chaque étape, avec la variante **Chemins**. Rien n'est enregistré avant
 > **« Enregistrer »**. Pour comparer avec **Direct** et **Rues**, ou poser des points de passage :
-> **« Itinéraire »** *(menu ⋮)*.
+> **« Itinéraire »**.
 
 **« ? » Calques** — sur l'en-tête « Calque(s) de référence »
 > **Calques de référence** — Des traces GPX (Wikiloc, GPS…) affichées **en fond**, comme
@@ -208,7 +208,7 @@ textarea « Décrivez ce circuit… » (`initDescriptionEdit` ; aussi en consult
 
 **Bloc tracé** (`src/ui-circuit-routing.js`) : « Boucler » · « Enregistrer » ·
 « Nouveau tracé » / pastille « à enregistrer » · « Calcul du tracé… » · « Tracé incomplet » / « Réessayer » · « Itinéraire tracé » / pastille « Tracé réel » ·
-« Itinéraire » · menu « Plus » : « Revenir au tracé précédent » (juste après un re-tracé) ·
+« Itinéraire » · « Revenir » (au tracé précédent) (juste après un re-tracé) ·
 échec partiel : « Tracé presque complet » / « N segments droits » + note furet « Un passage
 est resté en ligne droite » / « Ajouter un point de passage ».
 

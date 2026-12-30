@@ -263,7 +263,7 @@ export const HELP_TRACER = {
         <p>Il se met à jour <strong>tout seul</strong> à chaque étape, avec la variante
         <strong>Chemins</strong>. Rien n'est enregistré avant <strong>« Enregistrer »</strong>.</p>
         <p>Pour comparer avec <strong>Direct</strong> et <strong>Rues</strong>, ou poser des
-        points de passage : <strong>« Itinéraire »</strong> <span class="help-muted">(menu ⋮)</span>.</p>`,
+        points de passage : <strong>« Itinéraire »</strong>.</p>`,
 };
 
 /* === ANCRE — « ? » sur les calques de référence === */
@@ -387,7 +387,7 @@ export const GUIDE_CIRCUIT = {
                 chemins piétons</strong>, en variante <strong>Chemins</strong>. Il vous
                 convient ? <strong>« Enregistrer »</strong>. Rien n'est enregistré avant.</p>
                 <p>Pour comparer ou ajuster, <strong>« Itinéraire »</strong>
-                <span class="help-muted">(menu ⋮)</span> ouvre un panneau à gauche de la carte
+                ouvre un panneau à gauche de la carte
                 avec trois variantes : <strong>Direct</strong> <span class="help-muted">(le plus
                 court raisonnable)</span>, <strong>Chemins</strong> <span class="help-muted">(préfère
                 pistes et sentiers, un peu plus long)</span> et <strong>Rues</strong>
@@ -490,9 +490,8 @@ export const GUIDE_CIRCUIT = {
                         repasser »)</span>, les autres gardent leurs ajustements. Les points
                         de passage suivent : ceux d'un lieu retiré passent au nouveau passage,
                         ceux du passage où un lieu s'insère se répartissent avant et après lui.
-                        Pour tout recalculer, ouvrez <strong>« Itinéraire »</strong>
-                        <span class="help-muted">(menu ⋮)</span>.</li>
-                    <li><strong>« Revenir au tracé précédent »</strong> <span class="help-muted">(menu ⋮,
+                        Pour tout recalculer, ouvrez <strong>« Itinéraire »</strong>.</li>
+                    <li><strong>« Revenir »</strong> <span class="help-muted">(au tracé précédent,
                         juste après un re-tracé)</span> : un re-tracé est enregistré dès que vous
                         retenez une variante ; ce bouton rétablit le tracé d'avant, ajustements,
                         points de passage et variante compris.</li>

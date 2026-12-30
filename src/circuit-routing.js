@@ -753,6 +753,53 @@ export async function routeChangedSegments(features, ids, prev, opts = {}) {
     };
 }
 
+// Écart de longueur admis entre un tracé et BRouter qui le suit (ascendAlong).
+const ASCEND_TOLERANCE = 0.04;
+
+// Points rapprochés le long d'un tracé, pour que BRouter le suive : [[lon, lat], …].
+function viasAlong(coords, stepKm) {
+    const vias = [[coords[0][1], coords[0][0]]];
+    let walked = 0;
+    for (let i = 1; i < coords.length; i++) {
+        walked += polylineKm([coords[i - 1], coords[i]]);
+        if (walked >= stepKm || i === coords.length - 1) {
+            vias.push([coords[i][1], coords[i][0]]);
+            walked = 0;
+        }
+    }
+    return vias;
+}
+
+/**
+ * D+ d'un tracé dont des passages gardés n'ont pas d'altitude : on demande à
+ * BRouter de les suivre, seulement pour lire ses altitudes. null s'il s'en écarte
+ * ou ne répond pas : un D+ absent vaut mieux qu'un faux (Stefan, 30/12/2026).
+ * BRouter de ce PC : passage par passage, comme le calcul. En un bloc, il lisse
+ * davantage (45 m au lieu de 65 à Montignies) ; brouter.de, qui refuse les
+ * rafales, n'a droit qu'à une demande.
+ * @param {{realTrack: number[][], segments: Object[]}} result
+ * @param {RouteOptions} opts
+ * @returns {Promise<number|null>}
+ */
+export async function ascendAlong({ realTrack, segments }, opts = {}) {
+    const local = opts.base === LOCAL_BROUTER_URL;
+    const known = local ? segments.filter(s => Number.isFinite(s.ascend)) : [];
+    const lines = local ? segments.filter(s => !Number.isFinite(s.ascend)).map(s => s.coords) : [realTrack];
+    const ask = (line) => routePoints(
+        viasAlong(line, local ? 0.05 : Math.max(0.1, polylineKm(line) / 60)),
+        { ...opts, routing: { variant: 'direct' } });
+    try {
+        if (!local) await wait(PUBLIC_SPACING_MS, opts.signal);
+        const runs = await Promise.all(lines.map(ask));
+        const km = lines.reduce((sum, line) => sum + polylineKm(line), 0);
+        const followed = runs.reduce((sum, r) => sum + r.distanceKm, 0);
+        if (Math.abs(followed - km) > km * ASCEND_TOLERANCE || runs.some(r => r.ascend == null)) return null;
+        return segmentsAscend([...known, ...runs]);
+    } catch {
+        return null;
+    }
+}
+
 /**
  * Retient les passages d'un tracé calculé en une fois, pour planChangedSegments.
  * @param {Map<string, Object>} routed

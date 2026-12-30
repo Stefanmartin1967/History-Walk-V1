@@ -8,9 +8,8 @@
 //   • circuit neuf, étapes changées → le tracé suit tout seul (route-follow.js) :
 //                           seuls les passages changés se calculent ; provisoire
 //                           jusqu'à « Enregistrer » (30/12/2026)
-// « Boucler » est à côté du bouton d'itinéraire dans tous ces états. Le menu ⋮
-// ne vient que s'il a quelque chose à dire : étapes changées, ou juste après un
-// re-tracé (Stefan, 25/12/2026).
+// « Boucler » est à côté du bouton d'itinéraire dans tous ces états ; « Revenir »
+// (au tracé précédent) ne vient que juste après un re-tracé.
 //
 // « Itinéraire » ouvre le panneau (circuit-compare.js) :
 // variantes calculées SEGMENT PAR SEGMENT, points de passage et drapeaux
@@ -163,25 +162,14 @@ function attachTraceHelp(el) {
     if (lcTxt) lcTxt.appendChild(helpInline(HELP_CALQUE, { size: 'sm' }));
 }
 
-// Menu « Plus » (⋮) — items = [{act,icon,t,d}] ; aucun, pas de menu.
-function morePopHtml(items) {
-    if (!items.length) return '';
-    const rows = items.map(it => `<button class="mp-item" type="button" data-act="${it.act}"><i data-lucide="${it.icon}"></i>` +
-          `<span><span class="mp-t">${it.t}</span><span class="mp-d">${it.d}</span></span></button>`).join('');
-    return `
-        <div class="trace-more">
-            <button class="btn-more" id="btn-more" type="button" title="Plus d'actions"><i data-lucide="more-vertical"></i></button>
-            <div class="more-pop" id="more-pop">${rows}</div>
-        </div>`;
-}
-
-// Étapes changées : le panneau, en plus du tracé qui suit. Il recalcule tous les
-// passages.
-const MP_OPEN = { act: 'open', icon: 'route', t: 'Itinéraire', d: 'Recalcule tous les passages : variantes, points de passage' };
-const MP_UNDO = { act: 'undo', icon: 'rotate-ccw', t: 'Revenir au tracé précédent', d: 'Annule le dernier re-tracé' };
+// « Itinéraire » : le panneau (variantes, points de passage). Toujours visible
+// (Stefan, 30/12/2026 : « un hamburger pour un choix »).
+const ROUTE_BTN = '<button class="btn-adjust" id="btn-adjust" type="button"><i data-lucide="route"></i> Itinéraire</button>';
 // Seulement juste après un re-tracé.
-function undoItems() {
-    return canUndoRetrace() ? [MP_UNDO] : [];
+function undoHtml() {
+    return canUndoRetrace()
+        ? '<button class="btn-loop" id="btn-undo-trace" type="button" title="Revenir au tracé précédent"><i data-lucide="rotate-ccw"></i> Revenir</button>'
+        : '';
 }
 
 const escHtml = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -232,10 +220,8 @@ function traceStatusHtml() {
             </div>
             <div class="trace-status-actions">
                 ${loopHtml()}
-                <button class="btn-adjust" id="btn-adjust" type="button">
-                    <i data-lucide="route"></i> Itinéraire
-                </button>
-                ${morePopHtml(undoItems())}
+                ${ROUTE_BTN}
+                ${undoHtml()}
             </div>
         </div>
         ${warn ? failNote() : ''}${phoneHintHtml()}`;
@@ -268,8 +254,8 @@ function previewHtml() {
             </div>
             <div class="trace-status-actions">
                 ${loopHtml()}
+                ${stepCount() < 2 ? '' : ROUTE_BTN}
                 ${main}
-                ${morePopHtml(stepCount() < 2 ? [] : [MP_OPEN])}
             </div>
         </div>
         ${nFail ? failNote() : ''}`;
@@ -521,7 +507,7 @@ function savedRoute(ctx) {
     const c = ctx.prevCircuit;
     if (!hasRealTrack()) return null; // copie d'un officiel : rien d'enregistré encore
     if (!ctx.prevTrack || !c?.routing || !ROUTING_VARIANTS[c.routing.variant] || isStale()) return null;
-    return { routing: c.routing, distanceKm: getRealDistance(c) / 1000, realTrack: ctx.prevTrack };
+    return { routing: c.routing, distanceKm: getRealDistance(c) / 1000, ascend: c.ascend ?? null, realTrack: ctx.prevTrack };
 }
 
 // Enregistre un tracé calculé (variante retenue au comparateur, ou tracé
@@ -589,10 +575,6 @@ async function undoRetrace() {
 // posé dans initCircuitRoutingUI), et le panneau Itinéraire remesure le suivi.
 const refreshAfterLayers = () => window.dispatchEvent(new CustomEvent('reference-layers:changed'));
 
-function closeMorePop() {
-    document.getElementById('more-pop')?.classList.remove('open');
-}
-
 export function initCircuitRoutingUI() {
     const el = document.getElementById(BLOCK_ID);
     if (el) {
@@ -604,31 +586,15 @@ export function initCircuitRoutingUI() {
             if (e.target.closest('#btn-retry-trace')) { retryFollowing(); return; }
             if (e.target.closest('#btn-ways-retry')) { retryWayTypes(); return; }
             if (e.target.closest('#btn-phone-save')) { openSaveModal(); return; }
-            if (e.target.closest('#btn-more')) {
-                e.stopPropagation();
-                document.getElementById('more-pop')?.classList.toggle('open');
-                return;
-            }
+            if (e.target.closest('#btn-undo-trace')) { undoRetrace(); return; }
             const refToggle = e.target.closest('[data-ref-toggle]');
             if (refToggle) { toggleReferenceLayerVisible(refToggle.dataset.refToggle, refreshAfterLayers); return; }
             const refRemove = e.target.closest('[data-ref-remove]');
             if (refRemove) { removeReferenceLayer(refRemove.dataset.refRemove, refreshAfterLayers); return; }
-            const mp = e.target.closest('.mp-item');
-            if (mp) {
-                closeMorePop();
-                const act = mp.dataset.act;
-                if (act === 'open') runTrace();
-                else if (act === 'undo') undoRetrace();
-                return;
-            }
             const fn = e.target.closest('.fn-link');
             if (fn) runTrace();
         });
     }
-    // Ferme le menu « Plus » au clic extérieur.
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.trace-more')) closeMorePop();
-    });
     // Re-render à chaque changement du circuit (ajout/retrait POI, chargement,
     // tracé). notifyCircuitChanged() émet 'circuit:updated' sur window.
     window.addEventListener('circuit:updated', updateTraceBlock);
