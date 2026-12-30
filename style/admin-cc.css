@@ -1484,6 +1484,15 @@ html[data-theme="nuit"] .cc-hero {
 .cc-at-btn i[data-lucide], .cc-at-btn svg { width: 15px; height: 15px; }
 .cc-at-btn:disabled { opacity: .5; cursor: default; }
 .cc-conflict-banner .cc-at-btn { margin-left: auto; }
+/* Téléphone : les boutons passent sous le texte ; à côté, ils ne lui laissaient
+   qu'un mot par ligne (note de balade de Stefan, 29/12/2026). */
+@media (max-width: 767px) {
+    .cc-at-note,
+    .cc-at-place { flex-wrap: wrap; }
+    .cc-at-text { overflow-wrap: anywhere; }
+    .cc-at-place-txt { flex-basis: 100%; }
+    .cc-at-acts { flex: 1 0 100%; flex-wrap: wrap; }
+}
 /* La bulle de « Voir sur la carte ». */
 .cc-at-pop strong { display: block; font-size: 13px; }
 .cc-at-pop small { display: block; color: var(--ink-soft); font-size: 12px; }

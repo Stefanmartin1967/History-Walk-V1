@@ -615,6 +615,11 @@ html[data-theme="nuit"] .hw-modal-overlay.is-photo-viewer {
 .hw-pv-nav.is-prev { left: 24px; }
 .hw-pv-nav.is-next { right: 24px; }
 .hw-photo-viewer.is-single .hw-pv-nav { display: none; }
+/* Téléphone (debout ou couché) : on glisse le doigt ; les flèches couvraient la
+   photo pour rien (note de balade de Stefan, 29/12/2026). */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+    .hw-pv-nav { display: none; }
+}
 
 /* ── Zoom : 3 pastilles rondes empilées, AUCUN boîtier ── */
 .hw-pv-zoom {
@@ -686,7 +691,7 @@ html[data-theme="nuit"] .hw-modal-overlay.is-photo-viewer {
 }
 @keyframes hw-pv-spin { to { transform: rotate(360deg); } }
 
-/* ── Mode plein écran : chrome minimal (tout masqué sauf les flèches) ── */
+/* ── Mode plein écran : chrome minimal (tout masqué sauf les flèches, sur PC) ── */
 .hw-photo-viewer.is-fullscreen .hw-pv-topright,
 .hw-photo-viewer.is-fullscreen .hw-pv-zoom {
     opacity: 0;
@@ -703,8 +708,6 @@ html[data-theme="nuit"] .hw-modal-overlay.is-photo-viewer {
     .hw-pv-btn.is-lg { width: 44px; height: 44px; }
     .hw-pv-btn.is-lg .lucide { width: 20px; height: 20px; }
     .hw-pv-topright { top: 14px; right: 14px; gap: 8px; }
-    .hw-pv-nav.is-prev { left: 12px; }
-    .hw-pv-nav.is-next { right: 12px; }
     .hw-pv-zoom { right: 12px; bottom: 16px; gap: 8px; }
     .hw-pv-strip { height: 84px; padding: 10px 14px 12px; gap: 8px; }
     .hw-pv-strip-thumb { width: 58px; height: 58px; }
