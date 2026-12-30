@@ -36,6 +36,14 @@ Appelée Clairière des résistants sur OpenStreetMap.</desc>
       <name>Église Saint-Nicolas</name>
       <desc></desc>
     </wpt>
+    <wpt lat="50.340532" lon="4.46637">
+      <name>Stèle au général Jean Bouffet</name>
+      <desc>Stèle du hameau du Bultia, à Nalinnes, rue d&apos;Acoz.
+Son inscription est dédiée au général Jean Bouffet et aux officiers, sous-officiers et soldats du 2e corps de la IXe armée française, morts le 16 mai 1940 sur le territoire de Ham-sur-Heure-Nalinnes.
+Selon L&apos;Avenir, le général Bouffet, à la tête de ce corps d&apos;armée, avait installé son poste de commandement au Bultia. L&apos;aviation allemande a commencé à bombarder vers 15 heures, pendant trois heures et demie, et il a été retrouvé au pied d&apos;un arbre, tué par le souffle d&apos;une bombe.
+Le même article compte 56 victimes, dont 47 soldats français et deux officiers, et plus de 60 maisons brûlées ou démolies.
+La stèle a été inaugurée en mai 2010, à l&apos;endroit où se trouvait déjà une croix du souvenir.</desc>
+    </wpt>
     <wpt lat="50.3427513" lon="4.46986">
       <name>Église Saint-Benoît</name>
       <desc>Église du Bultia, un hameau de Nalinnes.
@@ -234,6 +242,7 @@ Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 
       <trkpt lat="50.340271" lon="4.465011"/>
       <trkpt lat="50.340238" lon="4.465213"/>
       <trkpt lat="50.340412" lon="4.46612"/>
+      <trkpt lat="50.340486" lon="4.466398"/>
       <trkpt lat="50.340521" lon="4.466529"/>
       <trkpt lat="50.340603" lon="4.466785"/>
       <trkpt lat="50.341271" lon="4.468137"/>
