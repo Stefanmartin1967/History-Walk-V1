@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { straightRatio, buildLineIndex, followShare, lineLength, FORCED_RATIO } from '../src/passage-measure.js';
+import { straightRatio, buildLineIndex, followShare, staysOnPath, lineLength, FORCED_RATIO } from '../src/passage-measure.js';
 
 // Mesures d'un passage (17/11/2026, après Saint-Benoît : 4,8 km pour 2,25 km à
 // vol d'oiseau, et une trace Wikiloc qui évitait le sentier interdit).
@@ -79,5 +79,34 @@ describe('followShare', () => {
     it('sans calque : pas de mesure', () => {
         expect(followShare(east(11), buildLineIndex([]))).toBeNull();
         expect(followShare(east(11), null)).toBeNull();
+    });
+});
+
+describe('staysOnPath', () => {
+    const walked = east(11);
+
+    it('même chemin, découpé autrement ou en sens inverse : oui', () => {
+        expect(staysOnPath(walked, [walked[0], walked[10]])).toBe(true);
+        expect(staysOnPath(walked, [...walked].reverse())).toBe(true);
+    });
+
+    it('partie du chemin seulement : oui (tout ce qui est publié a été marché)', () => {
+        expect(staysOnPath(walked, walked.slice(2, 6))).toBe(true);
+    });
+
+    it('trottoir en face (~10 m) : oui ; rue parallèle (~55 m) : non', () => {
+        expect(staysOnPath(walked, east(11, 0.001, LAT + 0.00009))).toBe(true);
+        expect(staysOnPath(walked, east(11, 0.001, LAT + 0.0005))).toBe(false);
+    });
+
+    it('aller-retour de 119 m vers un lieu ajouté : non (mausolée Abdallah Ben Hassine)', () => {
+        const spur = [...walked.slice(0, 6), [LAT + 0.00107, walked[5][1]], ...walked.slice(5)];
+        expect(staysOnPath(walked, spur)).toBe(false);
+    });
+
+    it('tracé absent : non', () => {
+        expect(staysOnPath(null, walked)).toBe(false);
+        expect(staysOnPath(walked, null)).toBe(false);
+        expect(staysOnPath(walked, [])).toBe(false);
     });
 });

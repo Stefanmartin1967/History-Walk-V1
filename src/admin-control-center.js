@@ -17,6 +17,7 @@ import { uploadFileToGitHub, deleteFileFromGitHub, getStoredToken } from './gith
 import { GITHUB_OWNER, GITHUB_REPO, GITHUB_PATHS, PERSONAL_KEYS } from './config.js';
 import { showToast } from './toast.js';
 import { getTestedSteps, rememberTestedSteps, stepsInvalidateVerified, pushTestedToGitHub } from './tested-sync.js';
+import { staysOnPath } from './passage-measure.js';
 import { showConfirm, showAlert } from './modal.js';
 import { assertGeojsonBaseCurrent, uploadGeojsonGuarded, StaleBaseError } from './publish-base.js';
 import { fetchRepoFile } from './repo-read.js';
@@ -1092,6 +1093,10 @@ async function publishChanges() {
                 // (étapes ajoutées ou réordonnées — règle dans tested-sync.js).
                 const testedSteps = await getTestedSteps(mapId);
                 const unverified = [];
+                // Circuits « Fait » modifiés (30/12/2026) : même chemin → les lieux
+                // ajoutés sont vus ; autre chemin → le circuit redevient à marcher.
+                const stillWalked = [];
+                const toWalkAgain = [];
                 // Circuits non publiés : leur nom (= leur fichier GPX) est déjà pris.
                 const blockedByName = [];
 
@@ -1156,9 +1161,23 @@ async function publishChanges() {
                         continue;
                     }
                     const cid = String(local.id);
-                    if (!isNew && state.testedCircuits?.[cid] === true) {
-                        const walked = testedSteps[cid] || oldEntry.poiIds;
-                        if (stepsInvalidateVerified(walked, local.poiIds)) unverified.push(cid);
+                    const isTested = state.testedCircuits?.[cid] === true;
+                    const isDone = state.officialCircuitsStatus?.[cid] === true;
+                    if (!isNew && (isTested || isDone)) {
+                        const walked = testedSteps[cid] || oldEntry.poiIds || [];
+                        if (stepsInvalidateVerified(walked, local.poiIds)) {
+                            // Lu AVANT l'envoi du nouveau GPX, qui le remplace.
+                            if (staysOnPath(await publishedTrackFor(oldEntry), track)) {
+                                const before = new Set(walked.map(String));
+                                stillWalked.push({
+                                    id: cid, isTested, isDone, poiIds: local.poiIds,
+                                    added: local.poiIds.filter(p => !before.has(String(p))),
+                                });
+                            } else {
+                                if (isTested) unverified.push(cid);
+                                if (isDone) toWalkAgain.push({ id: cid, name });
+                            }
+                        }
                     }
 
                     // 1. Commit du GPX (nom de fichier = nom du circuit).
@@ -1209,8 +1228,8 @@ async function publishChanges() {
                     await uploadFileToGitHub(idxFile, token, GITHUB_OWNER, GITHUB_REPO, GITHUB_PATHS.circuits(mapId), `feat(circuit): MAJ index ${mapId}`);
                 }
 
-                // 4 bis. Circuit publié ≠ circuit marché : le badge « Vérifié » tombe,
-                //    et le retrait part en ligne tout de suite, comme un ajout.
+                // 4 bis. Circuit publié ≠ circuit marché : « Vérifié » et « Fait »
+                //    tombent ensemble (les lieux déjà vus restent vus), et le retrait part en ligne tout de suite, comme un ajout.
                 //    APRÈS le commit de l'index : si la publication échoue, le
                 //    badge reste (le circuit en ligne est toujours celui marché).
                 if (unverified.length > 0) {
@@ -1220,6 +1239,21 @@ async function publishChanges() {
                     }
                     await saveAppState(`tested_circuits_${mapId}`, state.testedCircuits);
                     await pushTestedToGitHub();
+                }
+                if (toWalkAgain.length > 0 || stillWalked.length > 0) {
+                    // Import à la demande : circuit.js tire toute l'interface.
+                    const { setCircuitVisitedState, markCircuitPlacesSeen } = await import('./circuit.js');
+                    for (const { id } of toWalkAgain) {
+                        await setCircuitVisitedState(id, false, { keepPlaces: true, publishTested: false });
+                    }
+                    for (const w of stillWalked) {
+                        if (w.isTested) await rememberTestedSteps(mapId, w.id, w.poiIds);
+                        if (w.isDone) await markCircuitPlacesSeen(w.id, w.added);
+                    }
+                    if (toWalkAgain.length > 0) {
+                        const noms = toWalkAgain.map(w => `« ${w.name} »`).join(', ');
+                        showToast(`Le tracé passe ailleurs, à remarcher : ${noms}. Les lieux déjà vus restent vus.`, 'info', 10000);
+                    }
                 }
 
                 // 5. L'index publié ne liste plus ces circuits : l'intention de

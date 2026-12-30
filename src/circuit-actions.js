@@ -13,7 +13,7 @@ import { writeCircuitDraft } from './circuit-draft.js';
 import { clearCircuit, setCircuitVisitedState, getCircuitTitle, saveCircuitDraft } from './circuit.js';
 import { applyFilters, getPoiId, passesUserFilters, passesStructuralFilters, buildPlannedPoiSet } from './data.js';
 import { isMobileView } from './mobile-state.js';
-import { showConfirm } from './modal.js';
+import { showConfirm, openHwModal, closeHwModal } from './modal.js';
 import { showToast } from './toast.js';
 import { generateHWID, getDerivedZone } from './utils.js';
 import { getStoredToken } from './github-sync.js';
@@ -186,6 +186,27 @@ export async function performCircuitDeletion(id) {
 }
 
 /**
+ * « Circuit non fait » : que deviennent ses lieux ? Un circuit retracé n'est plus
+ * fait, mais les lieux déjà vus l'ont bien été (Stefan, 30/12/2026).
+ * @returns {Promise<'keep'|'uncheck'|null>} null = annulé
+ */
+async function askUncheckCircuit() {
+    const done = openHwModal({
+        size: 'md',
+        title: 'Circuit non fait',
+        body: '<p>Garder comme visités les lieux que vous avez vus sur ce circuit ?</p>',
+        footer: `
+            <button class="btn btn-ghost" type="button" data-uncheck="">Annuler</button>
+            <button class="btn btn-secondary" type="button" data-uncheck="uncheck">Tout décocher</button>
+            <button class="btn btn-primary" type="button" data-uncheck="keep">Garder les lieux vus</button>`,
+    });
+    document.querySelectorAll('[data-uncheck]').forEach(b =>
+        b.addEventListener('click', () => closeHwModal(b.dataset.uncheck || null)));
+    const answer = await done;
+    return answer === 'keep' || answer === 'uncheck' ? answer : null;
+}
+
+/**
  * Gère l'action utilisateur de bascule du statut "Fait" d'un circuit avec dialogues de confirmation.
  * @param {string} circuitId
  * @param {boolean} currentStatus - Le statut actuel (avant le clic) : true = Déjà fait (on veut décocher), false = Pas fait (on veut cocher)
@@ -195,8 +216,9 @@ export async function handleCircuitVisitedToggle(circuitId, currentStatus) {
     try {
         if (currentStatus) {
              // Il est coché, on veut le décocher
-             if (await showConfirm("Circuit non fait", "Voulez-vous vraiment décocher tous les lieux (remettre à 'Non visité') ?", "Tout décocher", "Annuler", true)) {
-                 await setCircuitVisitedState(circuitId, false);
+             const answer = await askUncheckCircuit();
+             if (answer) {
+                 await setCircuitVisitedState(circuitId, false, { keepPlaces: answer === 'keep' });
                  return { success: true, newState: false };
              }
         } else {

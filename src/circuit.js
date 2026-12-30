@@ -67,7 +67,14 @@ export function notifyCircuitChanged() {
 }
 
 // --- FONCTION CORRIGÉE ---
-export async function setCircuitVisitedState(circuitId, isVisited) {
+/**
+ * @param {string} circuitId
+ * @param {boolean} isVisited
+ * @param {{keepPlaces?: boolean, publishTested?: boolean}} [opts]
+ *   keepPlaces : en décochant, les lieux déjà vus grâce à ce circuit restent vus.
+ *   publishTested : false si l'appelant publie lui-même le badge « Vérifié ».
+ */
+export async function setCircuitVisitedState(circuitId, isVisited, { keepPlaces = false, publishTested = true } = {}) {
     // Sanitization: Ensure ID is a string to match state structure
     circuitId = String(circuitId);
 
@@ -103,7 +110,7 @@ export async function setCircuitVisitedState(circuitId, isVisited) {
                 // modification, si le badge tient encore (cf. tested-sync.js).
                 const walkedIds = (localCircuit || officialCircuit).poiIds;
                 await rememberTestedSteps(state.currentMapId, circuitId, isVisited ? (walkedIds || []) : null);
-                schedulePushTestedToGitHub();
+                if (publishTested) schedulePushTestedToGitHub();
             }
         }
 
@@ -128,13 +135,37 @@ export async function setCircuitVisitedState(circuitId, isVisited) {
     // `vu` est dérivé = vuManual || un circuit de visitedByCircuits existe encore (visited-state.js).
     // Cocher "Fait"   → ajoute circuitId à visitedByCircuits
     // Décocher "Fait" → retire circuitId ; si plus aucun circuit et pas de vuManual, le POI redevient non-visité.
+    //   … sauf `keepPlaces` : la visite devient manuelle, le lieu reste vu.
     const circuit = officialCircuit || localCircuit;
-    if (circuit && circuit.poiIds && circuit.poiIds.length > 0) {
+    await updateCircuitPlaces(circuitId, circuit?.poiIds, isVisited, keepPlaces);
+
+    // 4. Mise à jour de l'interface
+    // Si c'est le circuit actif affiché sur la carte, on doit redessiner la ligne (couleur change)
+    if (state.activeCircuitId === circuitId) {
+        notifyCircuitChanged();
+    }
+
+    // On notifie tout le monde que la liste a changé (pour mettre à jour la coche dans l'explorer)
+    eventBus.emit('circuit:list-updated');
+}
+
+/**
+ * Marque comme vus, grâce à ce circuit déjà fait, des lieux qu'on vient d'y
+ * ajouter et devant lesquels on était passé (publication, 30/12/2026).
+ * Les autres lieux du circuit ne bougent pas : l'un a pu être décoché à la main.
+ */
+export async function markCircuitPlacesSeen(circuitId, poiIds) {
+    await updateCircuitPlaces(String(circuitId), poiIds, true, false);
+}
+
+/** Ajoute ou retire la contribution d'un circuit au statut « vu » de ses lieux. */
+async function updateCircuitPlaces(circuitId, poiIds, isVisited, keepPlaces) {
+    if (poiIds && poiIds.length > 0) {
         const updates = [];
-        circuit.poiIds.forEach(id => {
+        poiIds.forEach(id => {
             const feature = state.loadedFeatures.find(f => getPoiId(f) === id);
             if (feature) {
-                if (!feature.properties.userData) feature.properties.userData = {};
+                if (!feature.properties.userData) feature.properties.userData = state.userData[id] || {};
                 const ud = feature.properties.userData;
                 if (!Array.isArray(ud.visitedByCircuits)) ud.visitedByCircuits = [];
 
@@ -143,6 +174,7 @@ export async function setCircuitVisitedState(circuitId, isVisited) {
                         ud.visitedByCircuits.push(circuitId);
                     }
                 } else {
+                    if (keepPlaces && ud.visitedByCircuits.includes(circuitId)) ud.vuManual = true;
                     ud.visitedByCircuits = ud.visitedByCircuits.filter(cid => cid !== circuitId);
                 }
                 stampVisited(ud);
@@ -168,15 +200,6 @@ export async function setCircuitVisitedState(circuitId, isVisited) {
             }
         }
     }
-
-    // 4. Mise à jour de l'interface
-    // Si c'est le circuit actif affiché sur la carte, on doit redessiner la ligne (couleur change)
-    if (state.activeCircuitId === circuitId) {
-        notifyCircuitChanged();
-    }
-
-    // On notifie tout le monde que la liste a changé (pour mettre à jour la coche dans l'explorer)
-    eventBus.emit('circuit:list-updated');
 }
 
 

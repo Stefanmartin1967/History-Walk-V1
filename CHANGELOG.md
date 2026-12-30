@@ -6,6 +6,8 @@
 
 ---
 
+- « FAIT » SUIT LE TRACÉ PUBLIÉ (v3.7.699). Constaté par Stefan le 30/12/2026 : après l'ajout du monument de Pironchamps à la boucle du Wainage, « Vérifié » était tombé mais « Fait » restait. À la publication d'un circuit fait dont les étapes ont changé, Heripia compare maintenant le nouveau tracé à l'ancien. Même chemin (à 25 m près) : « Fait » et « Vérifié » restent, et le lieu ajouté est marqué comme vu. Autre chemin : les deux tombent, le circuit est à remarcher, et les lieux déjà vus restent vus. Pour tout le monde, décocher un circuit propose de garder les lieux vus ; avant, tout était décoché.
+
 - LES KILOMÈTRES VRAIMENT MARCHÉS (v3.7.698). Note de balade de Stefan (29/12/2026) : pendant un détour, les kilomètres « faits » du suivi ne montaient plus, puis sautaient par-dessus la partie pas marchée. Ils comptent maintenant ce qu'on a marché, sur le tracé comme en dehors. À l'arrêt, un GPS qui flotte n'en ajoute presque pas. « Reste » et la barre suivent toujours le circuit.
 
 - LES NOTES LISIBLES ET LES PHOTOS DÉGAGÉES SUR TÉLÉPHONE (v3.7.697). Deux notes de balade de Stefan (29/12/2026). Dans « À traiter », les boutons « Voir sur la carte » et « Traitée » passent sous le texte de la note, qui n'avait plus qu'un mot par ligne ; pareil pour les lieux créés sur le terrain. Dans les photos en grand, les deux flèches disparaissent sur téléphone : on glisse le doigt, ou on touche une vignette. Rien ne change sur PC.
