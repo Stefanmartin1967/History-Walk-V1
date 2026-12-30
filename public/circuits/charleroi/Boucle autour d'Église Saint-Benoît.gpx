@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.695" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.699" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour d&apos;Église Saint-Benoît</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -25,10 +25,6 @@ Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 
       <name>Église Saint-Nicolas</name>
       <desc></desc>
     </wpt>
-    <wpt lat="50.3401659" lon="4.4431476">
-      <name>Calvaire Monom</name>
-      <desc></desc>
-    </wpt>
     <wpt lat="50.3427513" lon="4.46986">
       <name>Église Saint-Benoît</name>
       <desc>Église du Bultia, un hameau de Nalinnes.
@@ -49,79 +45,40 @@ Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 
       <trkpt lat="50.345517" lon="4.465782"/>
       <trkpt lat="50.345662" lon="4.465559"/>
       <trkpt lat="50.345715" lon="4.465449"/>
-      <trkpt lat="50.345777" lon="4.465287"/>
-      <trkpt lat="50.345815" lon="4.465142"/>
-      <trkpt lat="50.346269" lon="4.463226"/>
-      <trkpt lat="50.346289" lon="4.463092"/>
-      <trkpt lat="50.346292" lon="4.46296"/>
-      <trkpt lat="50.346276" lon="4.462818"/>
-      <trkpt lat="50.346236" lon="4.462681"/>
-      <trkpt lat="50.346185" lon="4.462585"/>
-      <trkpt lat="50.346113" lon="4.462491"/>
-      <trkpt lat="50.346014" lon="4.462399"/>
-      <trkpt lat="50.345304" lon="4.461841"/>
-      <trkpt lat="50.344996" lon="4.461573"/>
-      <trkpt lat="50.344811" lon="4.461375"/>
-      <trkpt lat="50.343454" lon="4.459766"/>
-      <trkpt lat="50.343343" lon="4.459621"/>
-      <trkpt lat="50.343617" lon="4.459112"/>
-      <trkpt lat="50.343705" lon="4.458906"/>
-      <trkpt lat="50.343758" lon="4.458719"/>
-      <trkpt lat="50.343789" lon="4.458543"/>
-      <trkpt lat="50.343826" lon="4.458195"/>
-      <trkpt lat="50.343855" lon="4.457999"/>
-      <trkpt lat="50.343912" lon="4.4578"/>
-      <trkpt lat="50.343977" lon="4.457646"/>
-      <trkpt lat="50.344075" lon="4.457483"/>
-      <trkpt lat="50.344172" lon="4.457353"/>
-      <trkpt lat="50.344422" lon="4.457081"/>
-      <trkpt lat="50.344669" lon="4.456796"/>
-      <trkpt lat="50.344742" lon="4.456689"/>
-      <trkpt lat="50.344793" lon="4.456602"/>
-      <trkpt lat="50.344838" lon="4.456503"/>
-      <trkpt lat="50.34489" lon="4.456355"/>
-      <trkpt lat="50.344949" lon="4.456144"/>
-      <trkpt lat="50.345036" lon="4.455761"/>
-      <trkpt lat="50.345056" lon="4.455671"/>
-      <trkpt lat="50.345126" lon="4.455721"/>
-      <trkpt lat="50.345416" lon="4.455944"/>
-      <trkpt lat="50.345469" lon="4.45581"/>
-      <trkpt lat="50.34575" lon="4.455374"/>
-      <trkpt lat="50.346407" lon="4.454448"/>
-      <trkpt lat="50.34694" lon="4.453656"/>
-      <trkpt lat="50.347079" lon="4.453419"/>
-      <trkpt lat="50.347224" lon="4.453224"/>
-      <trkpt lat="50.347323" lon="4.453122"/>
-      <trkpt lat="50.347474" lon="4.453017"/>
-      <trkpt lat="50.347495" lon="4.453007"/>
-      <trkpt lat="50.347812" lon="4.452885"/>
-      <trkpt lat="50.347934" lon="4.452796"/>
-      <trkpt lat="50.348249" lon="4.452117"/>
-      <trkpt lat="50.348265" lon="4.452143"/>
-      <trkpt lat="50.348371" lon="4.452304"/>
-      <trkpt lat="50.348398" lon="4.452454"/>
-      <trkpt lat="50.348593" lon="4.452874"/>
-      <trkpt lat="50.349153" lon="4.45326"/>
-      <trkpt lat="50.349327" lon="4.453209"/>
-      <trkpt lat="50.349383" lon="4.453268"/>
-      <trkpt lat="50.349556" lon="4.453448"/>
-      <trkpt lat="50.34972" lon="4.453922"/>
-      <trkpt lat="50.350485" lon="4.454732"/>
-      <trkpt lat="50.351072" lon="4.455152"/>
-      <trkpt lat="50.351355" lon="4.45564"/>
-      <trkpt lat="50.351467" lon="4.455762"/>
-      <trkpt lat="50.352062" lon="4.456415"/>
-      <trkpt lat="50.352335" lon="4.456579"/>
-      <trkpt lat="50.353151" lon="4.457572"/>
-      <trkpt lat="50.353493" lon="4.458245"/>
-      <trkpt lat="50.353701" lon="4.458484"/>
-      <trkpt lat="50.354076" lon="4.458644"/>
-      <trkpt lat="50.354691" lon="4.459331"/>
-      <trkpt lat="50.355323" lon="4.459867"/>
-      <trkpt lat="50.355941" lon="4.460178"/>
-      <trkpt lat="50.356118" lon="4.460683"/>
-      <trkpt lat="50.356122" lon="4.461017"/>
-      <trkpt lat="50.35663" lon="4.462561"/>
+      <trkpt lat="50.345772" lon="4.465584"/>
+      <trkpt lat="50.345863" lon="4.465685"/>
+      <trkpt lat="50.346392" lon="4.465908"/>
+      <trkpt lat="50.346698" lon="4.466146"/>
+      <trkpt lat="50.347007" lon="4.466109"/>
+      <trkpt lat="50.34798" lon="4.466917"/>
+      <trkpt lat="50.347754" lon="4.467482"/>
+      <trkpt lat="50.348333" lon="4.467731"/>
+      <trkpt lat="50.348636" lon="4.46786"/>
+      <trkpt lat="50.34879" lon="4.467444"/>
+      <trkpt lat="50.348861" lon="4.467307"/>
+      <trkpt lat="50.348982" lon="4.46693"/>
+      <trkpt lat="50.349079" lon="4.466251"/>
+      <trkpt lat="50.349395" lon="4.465702"/>
+      <trkpt lat="50.349877" lon="4.46527"/>
+      <trkpt lat="50.350462" lon="4.464843"/>
+      <trkpt lat="50.351327" lon="4.464678"/>
+      <trkpt lat="50.352289" lon="4.464457"/>
+      <trkpt lat="50.352752" lon="4.464524"/>
+      <trkpt lat="50.353284" lon="4.464634"/>
+      <trkpt lat="50.353645" lon="4.464683"/>
+      <trkpt lat="50.354986" lon="4.464955"/>
+      <trkpt lat="50.355379" lon="4.464924"/>
+      <trkpt lat="50.355614" lon="4.464894"/>
+      <trkpt lat="50.356096" lon="4.46488"/>
+      <trkpt lat="50.35618" lon="4.464855"/>
+      <trkpt lat="50.356286" lon="4.464794"/>
+      <trkpt lat="50.356398" lon="4.464651"/>
+      <trkpt lat="50.356433" lon="4.464555"/>
+      <trkpt lat="50.356476" lon="4.464168"/>
+      <trkpt lat="50.356489" lon="4.463925"/>
+      <trkpt lat="50.356518" lon="4.463597"/>
+      <trkpt lat="50.356585" lon="4.463206"/>
+      <trkpt lat="50.356675" lon="4.462988"/>
       <trkpt lat="50.356714" lon="4.462939"/>
       <trkpt lat="50.357107" lon="4.462532"/>
       <trkpt lat="50.357198" lon="4.462462"/>
@@ -206,45 +163,18 @@ Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 
       <trkpt lat="50.343112" lon="4.442273"/>
       <trkpt lat="50.342851" lon="4.442439"/>
       <trkpt lat="50.343112" lon="4.442273"/>
-      <trkpt lat="50.343051" lon="4.442065"/>
-      <trkpt lat="50.343006" lon="4.441888"/>
-      <trkpt lat="50.342998" lon="4.441808"/>
-      <trkpt lat="50.343006" lon="4.441704"/>
-      <trkpt lat="50.342877" lon="4.44171"/>
-      <trkpt lat="50.342024" lon="4.441819"/>
-      <trkpt lat="50.341913" lon="4.441811"/>
-      <trkpt lat="50.341356" lon="4.441722"/>
-      <trkpt lat="50.341069" lon="4.441696"/>
-      <trkpt lat="50.341023" lon="4.441693"/>
-      <trkpt lat="50.34093" lon="4.441688"/>
-      <trkpt lat="50.340901" lon="4.441834"/>
-      <trkpt lat="50.340878" lon="4.441896"/>
-      <trkpt lat="50.340836" lon="4.441964"/>
-      <trkpt lat="50.340134" lon="4.442926"/>
-      <trkpt lat="50.340064" lon="4.44306"/>
-      <trkpt lat="50.340038" lon="4.44311"/>
-      <trkpt lat="50.340119" lon="4.443226"/>
-      <trkpt lat="50.340135" lon="4.44325"/>
-      <trkpt lat="50.340371" lon="4.443573"/>
-      <trkpt lat="50.340863" lon="4.444475"/>
-      <trkpt lat="50.341062" lon="4.444843"/>
-      <trkpt lat="50.341278" lon="4.445161"/>
-      <trkpt lat="50.341633" lon="4.445658"/>
-      <trkpt lat="50.341934" lon="4.445992"/>
-      <trkpt lat="50.34206" lon="4.446092"/>
-      <trkpt lat="50.342723" lon="4.446446"/>
-      <trkpt lat="50.342812" lon="4.446507"/>
-      <trkpt lat="50.344007" lon="4.447473"/>
-      <trkpt lat="50.344118" lon="4.447567"/>
-      <trkpt lat="50.344884" lon="4.448254"/>
-      <trkpt lat="50.344969" lon="4.448311"/>
-      <trkpt lat="50.345096" lon="4.448365"/>
-      <trkpt lat="50.345206" lon="4.448396"/>
-      <trkpt lat="50.345315" lon="4.448396"/>
-      <trkpt lat="50.345713" lon="4.448349"/>
-      <trkpt lat="50.345771" lon="4.448342"/>
-      <trkpt lat="50.345805" lon="4.448326"/>
-      <trkpt lat="50.345833" lon="4.448298"/>
+      <trkpt lat="50.343165" lon="4.442451"/>
+      <trkpt lat="50.343333" lon="4.443064"/>
+      <trkpt lat="50.343375" lon="4.443255"/>
+      <trkpt lat="50.343385" lon="4.443307"/>
+      <trkpt lat="50.34348" lon="4.443754"/>
+      <trkpt lat="50.343531" lon="4.443938"/>
+      <trkpt lat="50.343581" lon="4.44407"/>
+      <trkpt lat="50.343663" lon="4.444237"/>
+      <trkpt lat="50.344431" lon="4.445605"/>
+      <trkpt lat="50.344766" lon="4.446216"/>
+      <trkpt lat="50.345108" lon="4.44684"/>
+      <trkpt lat="50.345782" lon="4.448041"/>
       <trkpt lat="50.345883" lon="4.448222"/>
       <trkpt lat="50.346215" lon="4.448748"/>
       <trkpt lat="50.346381" lon="4.448981"/>
@@ -293,7 +223,6 @@ Toujours selon Wikipédia, le père Clemens a pris sa retraite en juin 2015, à 
       <trkpt lat="50.340271" lon="4.465011"/>
       <trkpt lat="50.340238" lon="4.465213"/>
       <trkpt lat="50.340412" lon="4.46612"/>
-      <trkpt lat="50.340486" lon="4.466398"/>
       <trkpt lat="50.340521" lon="4.466529"/>
       <trkpt lat="50.340603" lon="4.466785"/>
       <trkpt lat="50.341271" lon="4.468137"/>
