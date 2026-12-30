@@ -71,6 +71,9 @@
     z-index: 2;
     background: var(--surface);
 }
+/* Le liseré compte dans la marge : titre et texte partent de la même ligne. */
+.poi-panel .cartel-head,
+.cartel-head-status { padding-left: calc(var(--space-lg) - var(--liseret-width)); }
 .poi-panel .cartel-head:has(+ .cartel-head-status) { border-bottom: none; padding-bottom: 2px; }
 .poi-panel .cartel-head::after {
     content: "";
@@ -83,7 +86,8 @@
     pointer-events: none;
 }
 .cartel-head-status {
-    padding: 10px var(--space-lg) var(--space-md);
+    padding-block: 10px var(--space-md);
+    padding-right: var(--space-lg);
     border-left: var(--liseret-width) solid var(--brand);
     border-bottom: 1px solid var(--surface-muted);
 }
