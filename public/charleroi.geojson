@@ -50951,6 +50951,33 @@
         ],
         "Zone": "Ransart"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5275736,
+          50.4272045
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Mémorial",
+        "Catégorie": "Monument",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "verified": false,
+        "introuvableCarte": false,
+        "descriptionPublic": false,
+        "osmChecked": false,
+        "mapsChecked": false,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "terrainCircuitId": "HW-01MARJB92QW3Y5AHVVH4N50YPV",
+        "terrainCircuit": "Boucle autour d'Église Saint-François-Xavier (Wainage)",
+        "HW_ID": "HW-01MASA3AVMQRG87M342QF179EE",
+        "Zone": "Farciennes"
+      }
     }
   ]
 }
