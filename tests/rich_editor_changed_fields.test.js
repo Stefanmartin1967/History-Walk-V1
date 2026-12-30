@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // 18/10/2026 — l'éditeur n'enregistre que les champs MODIFIÉS sur une fiche
 // publiée. Avant, il recopiait tout le formulaire (~25 champs) dans l'overlay
@@ -20,7 +20,7 @@ vi.mock('../src/state.js', () => {
         POI_CATEGORIES: ['Café', 'Mosquée'],
         APP_VERSION: 'test',
         DEFAULT_MAP_ID: 'djerba',
-        getActiveDestinationCountry: () => 'tn',
+        getActiveDestinationCountry: vi.fn(() => 'tn'),
         getActiveDestinationName: () => 'Djerba',
     };
     mod.getActiveMapId = () => mod.state.currentMapId;
@@ -80,7 +80,7 @@ vi.mock('../src/github-sync.js', () => ({
 }));
 vi.mock('../src/note-sync.js', () => ({ noteEdited: vi.fn(() => Promise.resolve('push')) }));
 
-import { state } from '../src/state.js';
+import { state, getActiveDestinationCountry } from '../src/state.js';
 import { updatePoiCoordinates } from '../src/data.js';
 import { savePoiData } from '../src/database.js';
 import { closeHwModal } from '../src/modal.js';
@@ -446,5 +446,50 @@ describe('coordonnées collées', () => {
         expect(says()).toContain('inversées');
         field('btn-save-rich-poi').click();
         expect(closeHwModal).not.toHaveBeenCalled();
+    });
+});
+
+describe('champ « Nom (AR) » selon le pays', () => {
+    const AR = 'Nom du site arabe';
+    const hidden = () => field('rich-poi-name-ar-group').hidden;
+    afterEach(() => vi.mocked(getActiveDestinationCountry).mockReturnValue('tn'));
+
+    it.each([
+        ['tn', {}, false],
+        ['be', {}, true],
+        ['be', { [AR]: 'مسجد الهداية' }, false],
+    ])('%s, fiche %j → masqué : %s', async (country, extra, expected) => {
+        vi.mocked(getActiveDestinationCountry).mockReturnValue(country);
+        state.loadedFeatures = [publishedCafe(extra)];
+        await RichEditor.openForEdit(ID);
+        expect(hidden()).toBe(expected);
+    });
+
+    it('Belgique : visible pour une mosquée, et suit le changement de catégorie', async () => {
+        vi.mocked(getActiveDestinationCountry).mockReturnValue('be');
+        state.loadedFeatures = [publishedCafe({ 'Catégorie': 'Mosquée' })];
+        await RichEditor.openForEdit(ID);
+        expect(hidden()).toBe(false);
+
+        const choose = (value) => {
+            field('rich-poi-category').value = value;
+            field('rich-poi-category').dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        choose('Café');
+        expect(hidden()).toBe(true);
+        choose('Mosquée');
+        expect(hidden()).toBe(false);
+    });
+
+    it('Belgique : masqué à la création, et enregistrer une fiche ne touche pas au nom arabe', async () => {
+        vi.mocked(getActiveDestinationCountry).mockReturnValue('be');
+        RichEditor.openForCreate(50.41, 4.44);
+        expect(hidden()).toBe(true);
+
+        state.loadedFeatures = [publishedCafe()];
+        await RichEditor.openForEdit(ID);
+        type('rich-poi-hours', '8h-12h');
+        await save();
+        expect(state.userData[ID]).toEqual({ Horaires: '8h-12h' });
     });
 });

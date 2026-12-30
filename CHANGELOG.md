@@ -6,6 +6,8 @@
 
 ---
 
+- « NOM (AR) » SEULEMENT LÀ OÙ IL SERT (v3.7.700). Demandé par Stefan le 30/12/2026 : en Wallonie, l'éditeur de fiche ne montre plus le champ « Nom (AR) » que pour les mosquées ; ailleurs, le nom français prend toute la largeur. Rien ne change en Tunisie, au Maroc et en Algérie.
+
 - « FAIT » SUIT LE TRACÉ PUBLIÉ (v3.7.699). Constaté par Stefan le 30/12/2026 : après l'ajout du monument de Pironchamps à la boucle du Wainage, « Vérifié » était tombé mais « Fait » restait. À la publication d'un circuit fait dont les étapes ont changé, Heripia compare maintenant le nouveau tracé à l'ancien. Même chemin (à 25 m près) : « Fait » et « Vérifié » restent, et le lieu ajouté est marqué comme vu. Autre chemin : les deux tombent, le circuit est à remarcher, et les lieux déjà vus restent vus. Pour tout le monde, décocher un circuit propose de garder les lieux vus ; avant, tout était décoché.
 
 - LES KILOMÈTRES VRAIMENT MARCHÉS (v3.7.698). Note de balade de Stefan (29/12/2026) : pendant un détour, les kilomètres « faits » du suivi ne montaient plus, puis sautaient par-dessus la partie pas marchée. Ils comptent maintenant ce qu'on a marché, sur le tracé comme en dehors. À l'arrêt, un GPS qui flotte n'en ajoute presque pas. « Reste » et la barre suivent toujours le circuit.

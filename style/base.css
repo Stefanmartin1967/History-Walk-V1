@@ -118,6 +118,9 @@ body {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
 }
+.rich-poi-form #rich-poi-name-ar-group[hidden] { display: none; }
+/* Sans « Nom (AR) », le nom français prend toute la largeur. */
+.rich-poi-row-2col > .input-group:has(+ #rich-poi-name-ar-group[hidden]) { grid-column: 1 / -1; }
 .rich-poi-section-muted {
     display: grid;
     grid-template-columns: 1fr 1fr;

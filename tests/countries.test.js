@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { state } from '../src/state.js';
-import { countryName, countryFlag, countryDialCode, destinationCurrency, getActiveDestinationCurrency } from '../src/countries.js';
+import { countryName, countryFlag, countryDialCode, destinationCurrency, getActiveDestinationCurrency, usesArabicNames } from '../src/countries.js';
 
 describe('countries — pays, drapeau, devise d\'une destination', () => {
     it('nomme le pays en français, sinon affiche le code', () => {
@@ -23,6 +23,11 @@ describe('countries — pays, drapeau, devise d\'une destination', () => {
         expect(countryDialCode('TN')).toBe('216');
         expect(countryDialCode('bg')).toBe('');
         expect(countryDialCode('')).toBe('');
+    });
+
+    it('noms arabes : Maghreb oui, Belgique et France non, pays inconnu oui par prudence', () => {
+        expect(['tn', 'MA', 'dz', 'be', 'FR', 'bg', ''].map(usesArabicNames))
+            .toEqual([true, true, true, false, false, true, true]);
     });
 
     it('prend la devise de la destination, sinon celle du pays', () => {

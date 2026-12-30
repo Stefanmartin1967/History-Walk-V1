@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { map, startMarkerDrag } from './map.js';
 import { state, POI_CATEGORIES, APP_VERSION, getActiveDestinationCountry, getActiveDestinationName } from './state.js';
 import { buildNewPlaceSuggestion } from './suggestion-email.js';
-import { getActiveDestinationCurrency, countryDialCode } from './countries.js';
+import { getActiveDestinationCurrency, countryDialCode, usesArabicNames } from './countries.js';
 import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { copyCoordsForMap } from './copy-coords.js';
@@ -214,7 +214,7 @@ const RICH_POI_BODY_HTML = `
             <label for="rich-poi-name-fr">Nom (FR)*</label>
             <input type="text" id="rich-poi-name-fr" class="editable-input">
         </div>
-        <div class="input-group">
+        <div class="input-group" id="rich-poi-name-ar-group">
             <label for="rich-poi-name-ar">Nom (AR)</label>
             <input type="text" id="rich-poi-name-ar" class="editable-input" placeholder="الاسم بالعربية">
         </div>
@@ -1107,6 +1107,19 @@ function populateCategorySelect() {
 function syncCategoryDependentUi(category) {
     populateTaxonomySelects(category);
     syncJalelRow(category);
+    syncArabicNameField(category);
+}
+
+/**
+ * Champ « Nom (AR) » : dans les pays où les lieux ont un nom arabe, et pour les
+ * mosquées partout. Une fiche qui en a déjà un le garde visible.
+ */
+function syncArabicNameField(category) {
+    const group = document.getElementById('rich-poi-name-ar-group');
+    if (!group) return;
+    group.hidden = category !== 'Mosquée'
+        && !getValue(DOM_IDS.INPUTS.NAME_AR)
+        && !usesArabicNames(getActiveDestinationCountry());
 }
 
 /**
