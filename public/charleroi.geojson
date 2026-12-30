@@ -2646,6 +2646,10 @@
         "osm_ref": "way/250509476",
         "candidate": true,
         "HW_ID": "HW-01M616BQ32V84Z3Y62PF2770J4",
+        "accessPoint": [
+          4.4264924,
+          50.4281031
+        ],
         "Zone": "Lodelinsart"
       }
     },
