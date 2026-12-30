@@ -23,7 +23,7 @@ choisissez les lieux sur la carte, vous les mettez dans l'ordre, puis Heripia **
 l'itinéraire** qui suit les chemins. Votre travail est enregistré au fur et à mesure
 — rien à valider pour ne pas le perdre.
 
-**Schéma :** `Choisir les lieux → Les ordonner (étapes) → Tracer l'itinéraire → Brouillon auto-sauvegardé`
+**Schéma :** `Choisir les lieux → Les ordonner (étapes) → Vérifier l'itinéraire → Enregistrer`
 
 ### 0 · Ce qu'est un circuit
 Une suite de **lieux** (les **étapes**, numérotées 1, 2, 3…) et un **itinéraire** qui
@@ -42,8 +42,8 @@ marche. Rangé entre deux étapes, un message le dit, et **« Mettre à la fin �
 - **Réordonner** : glissez-déposez une étape *(ou les flèches « Monter » / « Descendre »)*.
 - **Retirer** une étape : **« Retirer du circuit »** (la corbeille) ; **« Annuler »** la remet à sa place.
 - **« Boucler »** ajoute le **retour au départ** ; un second clic le retire.
-- Au passage, Heripia **nomme le circuit tout seul** et met à jour le **nombre de lieux**
-  et la **distance**, **à vol d'oiseau** tant que l'itinéraire n'est pas tracé.
+- Au passage, Heripia **nomme le circuit tout seul** et met à jour le **nombre de lieux**,
+  l'**itinéraire** et la **distance**.
 
 ### 3 · Personnaliser le nom, décrire
 - **Nom automatique** : Heripia nomme le circuit d'après vos lieux et le **met à jour à
@@ -59,11 +59,13 @@ marche. Rangé entre deux étapes, un message le dit, et **« Mettre à la fin �
 Tout est enregistré à la saisie.
 
 ### 4 · Tracer l'itinéraire
-Dès **2 lieux**, le bouton **« Tracer »** s'allume.
-- Heripia route le circuit avec **BRouter**, qui **suit les chemins piétons** : il
-  transforme le trait « à vol d'oiseau » en **trace réellement marchable**.
-- Le panneau **« Itinéraire »** s'ouvre à gauche de la carte avec trois
-  variantes : **Direct** *(le plus court raisonnable)*, **Chemins** *(préfère pistes et
+Dès **2 lieux**, l'itinéraire se trace **tout seul**, environ une seconde après le dernier
+clic, et suit chaque changement d'étape. Un pointillé montre un passage en cours de calcul.
+Rien n'est enregistré avant **« Enregistrer »**.
+- Heripia route le circuit avec **BRouter**, qui **suit les chemins piétons**, en
+  variante **Chemins**.
+- Pour comparer ou ajuster, **« Itinéraire »** *(menu ⋮)* ouvre un panneau à gauche de la
+  carte avec trois variantes : **Direct** *(le plus court raisonnable)*, **Chemins** *(préfère pistes et
   sentiers, un peu plus long)* et **Rues** *(moins de chemins, plus de rues et de petites
   routes ; calculée seulement si vous la choisissez)*. Pour chacune : distance, D+, kilomètres **repassés** et
   kilomètres par type de voie ; les écarts de Chemins avec Direct sont marqués **mieux**
@@ -95,7 +97,7 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
   la variante et le moteur : **BRouter de ce PC** s'il tourne sur votre ordinateur, sinon
   **brouter.de**.
 
-*C'est « Enregistrer avec … » qui enregistre le circuit avec son tracé et ses points de passage.*
+*« Enregistrer » (ou « Enregistrer avec … » dans le panneau) enregistre le circuit avec son tracé et ses points de passage.*
 
 ### 5 · Ajuster le tracé
 - **« Itinéraire »** : rouvre le panneau. Les variantes sont **recalculées**, en
@@ -118,9 +120,8 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
 - **« Tracé presque complet »** : un **segment droit** est un passage que BRouter n'a
   pas su tracer — il reste en **ligne droite**. Ajoutez-y un **point de passage** dans
   « Itinéraire » pour le guider.
-- **« Retracer »** : si vous changez les lieux après coup, le tracé est
-  signalé **« séquence modifiée »** *(« Tracé à mettre à jour »)*. Retracez pour le
-  remettre à jour : seuls les passages modifiés sont recalculés, avec la même variante
+- **Changer les lieux après coup** : le tracé **suit tout seul**, puis **« Enregistrer »**
+  le garde. Seuls les passages modifiés sont recalculés, avec la même variante
   *(sans « éviter de repasser »)*. Les points de passage suivent : ceux d'un lieu retiré
   passent au nouveau passage, ceux du passage où un lieu s'insère se répartissent avant
   et après lui. Pour tout recalculer, ouvrez **« Itinéraire »** *(menu ⋮)*.
@@ -142,8 +143,8 @@ Dès **2 lieux**, le bouton **« Tracer »** s'allume.
 *Vos circuits restent **sur cet appareil**. Pour les emporter sur un autre appareil ou ne
 pas les perdre, **sauvegardez vos données** depuis **Mon Espace**.*
 
-**Astuce :** posez d'abord tous les lieux dans l'ordre, puis **tracez à la fin**. Vous
-pourrez toujours réordonner et **retracer**.
+**Astuce :** choisissez d'abord tous vos lieux, puis réglez les **points de passage**. Vous
+pourrez toujours réordonner : le tracé suit.
 
 ---
 
@@ -153,11 +154,13 @@ Petits « ? » inline posés par `attachTraceHelp` (`ui-circuit-routing.js`), ch
 n'apparaissant **que dans l'état où il a du sens** (le bloc tracé est re-rendu à chaque
 changement → ré-attachés à chaque rendu).
 
-**« ? » Tracer** — sur le hint « BRouter suit les chemins piétons… »
+**« ? » Tracer** — sur la pastille « à enregistrer », circuit neuf
 > **Tracer l'itinéraire** — BRouter calcule un chemin qui **suit les voies piétonnes**
 > (rues, sentiers). Il remplace le trait **« à vol d'oiseau »** (la ligne droite entre vos
-> lieux) par une **trace réellement marchable**, et donne la **vraie distance**. Trois
-> variantes vous sont proposées, **Direct**, **Chemins** et **Rues** : vous retenez celle qui convient.
+> lieux) par une **trace réellement marchable**, et donne la **vraie distance**. Il se
+> met à jour **tout seul** à chaque étape, avec la variante **Chemins**. Rien n'est enregistré avant
+> **« Enregistrer »**. Pour comparer avec **Direct** et **Rues**, ou poser des points de passage :
+> **« Itinéraire »** *(menu ⋮)*.
 
 **« ? » Calques** — sur l'en-tête « Calque(s) de référence »
 > **Calques de référence** — Des traces GPX (Wikiloc, GPS…) affichées **en fond**, comme
@@ -165,10 +168,10 @@ changement → ré-attachés à chaque rendu).
 > de votre circuit — juste des **repères**. « Calque » en ajoute une ; l'œil l'affiche ou la
 > masque, la croix la retire. Après un re-tracé, le « Tracé précédent » s'ajoute tout seul.
 
-**« ? » À mettre à jour** — sur la pastille « séquence modifiée »
-> **Tracé à mettre à jour** — Vous avez **changé les lieux** (ajout, retrait ou ordre)
-> depuis le dernier tracé. Le tracé affiché ne correspond **plus** à la liste actuelle →
-> cliquez **« Retracer »**.
+**« ? » Nouveau tracé** — sur la pastille « à enregistrer », circuit déjà tracé
+> **Nouveau tracé, à enregistrer** — Vous avez **changé les lieux** (ajout, retrait ou ordre)
+> depuis le dernier tracé. Le tracé suit **tout seul**, mais rien n'est enregistré : cliquez
+> **« Enregistrer »** pour le garder.
 
 **« ? » Segment droit** — sur la note « Un passage est resté en ligne droite »
 > **Segment en ligne droite** — BRouter n'a pas trouvé de chemin pour **un passage** : il
@@ -203,11 +206,9 @@ textarea « Décrivez ce circuit… » (`initDescriptionEdit` ; aussi en consult
 « Cliquez sur un lieu de la carte pour l'ajouter au circuit. Vous pourrez réordonner les
 étapes par glisser-déposer. » · en-tête « Étapes » + « N POIs ».
 
-**Bloc tracé** (`src/ui-circuit-routing.js`) : « Boucler » · « Tracer » · hint « BRouter suit
-les chemins piétons pour transformer le vol d'oiseau en trace marchable. » · spinner
-« BRouter calcule l'itinéraire… » · « Itinéraire tracé » / pastille « Tracé réel » ·
-« Itinéraire » · menu « Plus » : « Revenir au tracé précédent » (juste après un re-tracé) · périmé : « Tracé à mettre à jour » / « séquence modifiée »,
-« Retracer », menu « Itinéraire » ·
+**Bloc tracé** (`src/ui-circuit-routing.js`) : « Boucler » · « Enregistrer » ·
+« Nouveau tracé » / pastille « à enregistrer » · « Calcul du tracé… » · « Tracé incomplet » / « Réessayer » · « Itinéraire tracé » / pastille « Tracé réel » ·
+« Itinéraire » · menu « Plus » : « Revenir au tracé précédent » (juste après un re-tracé) ·
 échec partiel : « Tracé presque complet » / « N segments droits » + note furet « Un passage
 est resté en ligne droite » / « Ajouter un point de passage ».
 

@@ -251,7 +251,7 @@ export const GUIDE_IMPORT = {
 // et en preview). Mêmes conventions de rédaction que ci-dessus.
 // ============================================================================
 
-/* === ANCRE — « ? » sur le hint de « Tracer » (bloc tracé) === */
+/* === ANCRE — « ? » sur le tracé provisoire d'un circuit neuf (bloc tracé) === */
 export const HELP_TRACER = {
     title: 'Tracer l\'itinéraire',
     html: `
@@ -260,8 +260,10 @@ export const HELP_TRACER = {
         <p>Il remplace le trait <strong>« à vol d'oiseau »</strong> (la ligne droite entre
         vos lieux) par une <strong>trace réellement marchable</strong>, et donne la
         <strong>vraie distance</strong>.</p>
-        <p>Trois variantes vous sont proposées, <strong>Direct</strong>,
-        <strong>Chemins</strong> et <strong>Rues</strong> : vous retenez celle qui convient.</p>`,
+        <p>Il se met à jour <strong>tout seul</strong> à chaque étape, avec la variante
+        <strong>Chemins</strong>. Rien n'est enregistré avant <strong>« Enregistrer »</strong>.</p>
+        <p>Pour comparer avec <strong>Direct</strong> et <strong>Rues</strong>, ou poser des
+        points de passage : <strong>« Itinéraire »</strong> <span class="help-muted">(menu ⋮)</span>.</p>`,
 };
 
 /* === ANCRE — « ? » sur les calques de référence === */
@@ -312,12 +314,12 @@ export const GUIDE_CIRCUIT = {
         <strong>itinéraire</strong>. Vous choisissez les lieux sur la carte, vous les mettez
         dans l'ordre, puis Heripia <strong>trace l'itinéraire</strong> qui suit les chemins.
         Votre <strong>brouillon</strong> est sauvegardé au fur et à mesure ; le <strong>circuit</strong>,
-        lui, s'enregistre dans « Itinéraire ».`,
+        lui, s'enregistre avec <strong>« Enregistrer »</strong>.`,
     schema: [
         'Choisir les lieux',
         'Les ordonner <span class="help-muted">(étapes)</span>',
-        'Tracer l\'itinéraire',
-        'Enregistrer <span class="help-muted">(« Itinéraire »)</span>',
+        'Vérifier l\'itinéraire',
+        'Enregistrer',
     ],
     sections: [
         {
@@ -354,8 +356,8 @@ export const GUIDE_CIRCUIT = {
                     <li><strong>« Boucler »</strong> ajoute le <strong>retour au départ</strong> ;
                         un second clic le retire.</li>
                     <li>Au passage, Heripia <strong>nomme le circuit tout seul</strong> et met à
-                        jour le <strong>nombre de lieux</strong> et la <strong>distance</strong>,
-                        <strong>à vol d'oiseau</strong> tant que l'itinéraire n'est pas tracé.</li>
+                        jour le <strong>nombre de lieux</strong>, l'<strong>itinéraire</strong> et la
+                        <strong>distance</strong>.</li>
                 </ul>`,
         },
         {
@@ -378,12 +380,14 @@ export const GUIDE_CIRCUIT = {
         },
         {
             heading: `4 · Tracer l'itinéraire`,
-            html: `<p>Dès <strong>2 lieux</strong>, le bouton <strong>« Tracer »</strong>
-                s'allume.</p>
+            html: `<p>Dès <strong>2 lieux</strong>, l'itinéraire se trace <strong>tout
+                seul</strong>, environ une seconde après votre dernier clic, et suit chaque
+                changement d'étape. Un pointillé montre un passage en cours de calcul.</p>
                 <p>Heripia route le circuit avec <strong>BRouter</strong>, qui <strong>suit les
-                chemins piétons</strong> : il transforme le trait « à vol d'oiseau » en
-                <strong>trace réellement marchable</strong>.</p>
-                <p>Le panneau <strong>« Itinéraire »</strong> s'ouvre à gauche de la carte
+                chemins piétons</strong>, en variante <strong>Chemins</strong>. Il vous
+                convient ? <strong>« Enregistrer »</strong>. Rien n'est enregistré avant.</p>
+                <p>Pour comparer ou ajuster, <strong>« Itinéraire »</strong>
+                <span class="help-muted">(menu ⋮)</span> ouvre un panneau à gauche de la carte
                 avec trois variantes : <strong>Direct</strong> <span class="help-muted">(le plus
                 court raisonnable)</span>, <strong>Chemins</strong> <span class="help-muted">(préfère
                 pistes et sentiers, un peu plus long)</span> et <strong>Rues</strong>
@@ -442,8 +446,9 @@ export const GUIDE_CIRCUIT = {
                 sentier ou non classé <span class="help-muted">(voies d'OpenStreetMap)</span>. La
                 carte du tracé donne les kilomètres de chacun. Ces couleurs ne servent qu'à la
                 création : en consultation, le tracé reste bleu.</p>
-                <p class="help-muted">C'est « Enregistrer avec … » qui enregistre le circuit
-                avec son tracé et ses points de passage.</p>`,
+                <p class="help-muted">« Enregistrer » <span class="help-muted">(ou « Enregistrer
+                avec … » dans le panneau)</span> enregistre le circuit avec son tracé et ses points
+                de passage.</p>`,
         },
         {
             heading: `5 · Ajuster le tracé`,
@@ -510,7 +515,7 @@ export const GUIDE_CIRCUIT = {
             html: `<ul class="help-list">
                     <li>En haut du circuit, <strong>« Brouillon sauvegardé · circuit à enregistrer »</strong> :
                         vous retrouverez vos changements, mais ils n'entrent dans le circuit qu'avec
-                        <strong>« Enregistrer avec… »</strong>, dans « Itinéraire ». L'étiquette devient
+                        <strong>« Enregistrer »</strong>. L'étiquette devient
                         alors <strong>« Circuit enregistré »</strong>, et il est dans
                         <strong>Mes Circuits</strong>.</li>
                     <li>Sous les étapes, <strong>« Supprimer ce brouillon »</strong> efface la liste.
@@ -525,8 +530,8 @@ export const GUIDE_CIRCUIT = {
                 <strong>Outils&nbsp;&gt; Sauvegarder</strong>.</p>`,
         },
     ],
-    footnote: `Astuce : posez d'abord tous les lieux dans l'ordre, puis <strong>tracez à la
-        fin</strong>. Vous pourrez toujours réordonner et <strong>retracer</strong>.`,
+    footnote: `Astuce : choisissez d'abord tous vos lieux, puis réglez les <strong>points de
+        passage</strong>. Vous pourrez toujours réordonner : le tracé suit.`,
 };
 
 // ============================================================================

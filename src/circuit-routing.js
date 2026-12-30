@@ -754,6 +754,17 @@ export async function routeChangedSegments(features, ids, prev, opts = {}) {
 }
 
 /**
+ * Retient les passages d'un tracé calculé en une fois, pour planChangedSegments.
+ * @param {Map<string, Object>} routed
+ */
+export function rememberSegments(routed, features, waypointsBySeg, segments) {
+    const anchors = features.map(anchorOf);
+    segments.forEach((seg, i) => {
+        if (seg.ok) routed.set(JSON.stringify(segmentVias(anchors, waypointsBySeg, i)), seg);
+    });
+}
+
+/**
  * Ce qu'on a déjà pour ces étapes : pour chaque passage, son tracé, ou null s'il
  * est à calculer. Rien n'est demandé à BRouter.
  * @param {Object[]} features
