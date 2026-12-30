@@ -1,10 +1,10 @@
 [
   {
     "id": "HW-01M6NH9JRSZBK3GXGR4YXGKTHZ",
-    "name": "Boucle autour de Église Saint-Pierre (Montignies-sur-Sambre)",
-    "file": "charleroi/Boucle autour de Église Saint-Pierre (Montignies-sur-Sambre).gpx",
+    "name": "Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre)",
+    "file": "charleroi/Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre).gpx",
     "description": "",
-    "distance": "6.9 km",
+    "distance": "6.8 km",
     "isOfficial": true,
     "hasRealTrack": true,
     "zone": "Montignies-sur-Sambre",
@@ -18,6 +18,7 @@
       "HW-01M616BR71ED150ZM8QFWJ0VQR",
       "HW-01M616BRA2D99WFW44GHD3XZ3G",
       "HW-01M616BQ72DMZK225MWPD7JAKJ",
+      "HW-01M72DQVS8M5KF59B3NM9QZVVH",
       "HW-01M6PBE3V86K0DHVC3GVYHKG3Z",
       "HW-01M616BR7X43SN571RV51DKBV3",
       "HW-01M616BMX945K93TF5ZQQDASBJ",
@@ -30,8 +31,8 @@
       "HW-01M616BR98326G65D6Z2R942JM",
       "HW-01M616BPTAFCEQFANX8N44P62T"
     ],
-    "trackHash": "306-8f1c1f92",
-    "stepsHash": "20-ccf2a0f8",
+    "trackHash": "306-0b02dfcd",
+    "stepsHash": "21-4c070c15",
     "ascend": 65,
     "routing": {
       "variant": "direct",
