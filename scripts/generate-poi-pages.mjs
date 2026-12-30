@@ -29,6 +29,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'no
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseSources } from '../src/source-format.mjs';
+import { nbspFr } from '../src/typo-fr.mjs';
 import { renderDescriptionHtml } from '../src/description-format.mjs';
 import { osmObjectUrl } from '../src/osm-ref.mjs';
 import { ogImageSizeTags } from './jpeg-size.mjs';
@@ -83,8 +84,8 @@ export function sourcesHtml(source) {
     const sources = parseSources(source == null ? '' : String(source));
     if (!sources.length) return '';
     const rendu = ({ text, url }) => url
-        ? `<a href="${escapeHtml(url)}" rel="nofollow noopener" target="_blank">${escapeHtml(text)}</a>`
-        : escapeHtml(text);
+        ? `<a href="${escapeHtml(url)}" rel="nofollow noopener" target="_blank">${escapeHtml(nbspFr(text))}</a>`
+        : escapeHtml(nbspFr(text));
     if (sources.length === 1) {
         return `    <p class="source">Source : ${rendu(sources[0])}</p>\n`;
     }
@@ -204,7 +205,7 @@ ${imageSizeTags(photo)}  <meta property="og:url" content="${escapeHtml(pageUrl)}
 ${nameAr ? `    <p class="name-ar" dir="rtl" lang="ar">${escapeHtml(nameAr)}</p>\n` : ''}${photo ? `    <img class="photo" src="${escapeHtml(photoSrc)}" alt="${escapeHtml(name)}" loading="lazy">\n` : ''}    <div class="desc">
       ${descHtml}
     </div>
-${infos.length ? `    <dl>\n${infos.map(([k, v]) => `      <dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('\n')}\n    </dl>\n` : ''}    <a class="cta" href="/?map=${encodeURIComponent(mapId)}&amp;poi=${encodeURIComponent(p.HW_ID)}">Voir sur la carte Heripia</a>
+${infos.length ? `    <dl>\n${infos.map(([k, v]) => `      <dt>${escapeHtml(k)}</dt><dd>${escapeHtml(nbspFr(v))}</dd>`).join('\n')}\n    </dl>\n` : ''}    <a class="cta" href="/?map=${encodeURIComponent(mapId)}&amp;poi=${encodeURIComponent(p.HW_ID)}">Voir sur la carte Heripia</a>
 ${osmUrl ? `    <a class="osm-link" href="${escapeHtml(osmUrl)}" rel="nofollow noopener" target="_blank">Voir sur OpenStreetMap</a>\n` : ''}${sourceBlock}  </main>
   <footer>© Stefan Martin, Heripia. Textes et photos : <a href="/conditions.html">tous droits réservés</a>, sauf mention contraire. Données des lieux : en partie © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL).</footer>
 </body>
