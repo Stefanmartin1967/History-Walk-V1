@@ -78,6 +78,22 @@ export function photoStorage(filename, photosRepo) {
     return { repo: photosRepo, path, url: `https://${GITHUB_OWNER.toLowerCase()}.github.io/${photosRepo}/${path}` };
 }
 
+/**
+ * L'inverse de photoStorage : où se trouve le fichier d'une photo publiée.
+ * null si l'adresse n'est pas celle d'une photo de l'app (jamais deviner un
+ * fichier à supprimer).
+ * @param {string} url adresse enregistrée dans le data
+ * @returns {{repo: string, path: string, filename: string}|null}
+ */
+export function photoFileFromUrl(url) {
+    const m = String(url || '').match(/^(?:https:\/\/([a-z0-9-]+)\.github\.io\/([a-z0-9-]+)\/)?photos\/(poi_[\w-]+\.jpg)$/);
+    if (!m) return null;
+    const [, owner, repo, filename] = m;
+    if (!repo) return { repo: GITHUB_REPO, path: GITHUB_PATHS.photo(filename), filename };
+    if (owner !== GITHUB_OWNER.toLowerCase() || !PHOTOS_REPO_NAME.test(repo)) return null;
+    return { repo, path: `photos/${filename}`, filename };
+}
+
 /** Chemins dans le dépôt privé des photos de travail (cf. GITHUB_WORK_REPO). */
 export const WORK_PATHS = {
     photo: (mapId, filename) => `${mapId}/${filename}`,

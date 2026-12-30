@@ -24,6 +24,7 @@ import { fetchRepoFile } from './repo-read.js';
 import { BASE_KEY } from './overlay-base.js';
 import { saveAppState, getAppState, getPendingAdminPhotos, setPendingAdminPhotos, clearPendingAdminPhotos, deletePoiData, savePoiData, removePoiDataKeys } from './database.js';
 import { uploadPhotoForPoi } from './photo-service.js';
+import { deleteRemovedPhotoFiles } from './removed-photos.js';
 import { pendingRejectedCount } from './rejected.js';
 import { pushRejected } from './rejected-store.js';
 
@@ -1018,6 +1019,15 @@ async function publishChanges() {
         const commitMessage = msgParts.join(' — ');
 
         await uploadGeojsonGuarded(file, token, mapId, commitMessage, onlineGeojsonSha);
+
+        // La carte ne cite plus ces photos : leurs fichiers peuvent partir. Un
+        // échec ne bloque rien, ils seront retentés à la prochaine publication.
+        try {
+            const { failed } = await deleteRemovedPhotoFiles(mapId, token, geojson);
+            if (failed > 0) showToast(`${failed} fichier(s) de photo retirée non supprimé(s), nouvel essai à la prochaine publication`, "warning", 5000);
+        } catch (err) {
+            console.warn('[Admin] Suppression des photos retirées :', err);
+        }
 
         // Publication du statut "vérifié" (testedCircuits) si changements détectés.
         // Fichier public lu par tous les users au boot pour afficher le bouclier vert.

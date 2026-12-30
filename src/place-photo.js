@@ -32,6 +32,18 @@ export function publishedPhotos(feature) {
 }
 
 /**
+ * Adresses des photos publiées d'un lieu, sans doublon ni ancienne photo base64 :
+ * ce que montrent la grille et la fenêtre d'import. Une photo retirée, pas encore
+ * publiée, n'y revient pas (avant le 30/12/2026, l'union avec la carte en ligne la
+ * faisait réapparaître, et un nouvel enregistrement la remettait).
+ * @param {object} feature
+ * @returns {string[]}
+ */
+export function publishedPhotoUrls(feature) {
+    return [...new Set(publishedPhotos(feature).filter(p => typeof p === 'string' && !p.startsWith('data:')))];
+}
+
+/**
  * À défaut de photo publiée : la photo pas encore publiée, puis, pour l'admin
  * seul, la première photo de travail. `count` : nombre de photos de cet étage.
  * null s'il n'y a rien, ou si la seule photo est une photo de travail jamais

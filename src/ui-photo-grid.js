@@ -1,12 +1,14 @@
 import { state } from './state.js';
 import { getPoiId, getPatrimonialName, updatePoiData } from './data.js';
 import { showToast } from './toast.js';
-import { showConfirm, openHwModal, closeHwModal } from './modal.js';
+import { showConfirm, openHwModal, closeHwModal, suspendHwModal, resumeHwModal } from './modal.js';
 import { compressImage, generatePhotoId, ADMIN_COMPRESSION, USER_COMPRESSION } from './photo-service.js';
 import { getPoiPhotos, savePoiPhotos, getPendingAdminPhotos, setPendingAdminPhotos } from './database.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { createZipBlob } from './zip-store.js';
 import { downloadFile } from './utils.js';
+import { publishedPhotoUrls } from './place-photo.js';
+import { noteRemovedPhotos } from './removed-photos.js';
 
 // --- STATE ---
 let currentGridPoiId = null;
@@ -15,6 +17,8 @@ let currentGridPoiName = '';
 //                 { id: null, src, isNew: false }  pour photos serveur (URL string admin)
 let currentGridPhotos = [];
 let isDirty = false;
+// Photos publiées retirées depuis l'ouverture (adresses) — cf. removed-photos.js
+let removedUrls = [];
 
 // Object URLs actives — révoquées à la fermeture de la grille
 let activeObjectUrls = [];
@@ -35,6 +39,7 @@ export function openPhotoGrid(poiId, preloadedPhotos = null) {
     return new Promise((resolve) => {
         currentGridPoiId = poiId;
         isDirty = false;
+        removedUrls = [];
         adminCompressionKey = 'OPTIMIZED';
 
         const feature = state.loadedFeatures.find(f => getPoiId(f) === poiId);
@@ -192,22 +197,7 @@ async function _loadPhotos(poiId, feature, preloadedPhotos) {
         return;
     }
 
-    // Fusionne les photos "publiques" du geojson (properties.photos, visibles
-    // par tout le monde après publication) et les photos "draft" admin
-    // (userData.photos, pas encore publiées). On déduplique, et on ignore
-    // les anciens base64 éventuels qui traîneraient.
-    const pool = [
-        ...(feature?.properties?.photos || []),
-        ...(feature?.properties?.userData?.photos || []),
-    ];
-    const seen = new Set();
-    const adminUrls = pool.filter(p => {
-        if (typeof p !== 'string') return false;
-        if (p.startsWith('data:')) return false;
-        if (seen.has(p)) return false;
-        seen.add(p);
-        return true;
-    });
+    const adminUrls = publishedPhotoUrls(feature);
 
     if (state.isAdmin) {
         // URLs déjà publiées (relues du geojson + draft userData)
@@ -257,18 +247,7 @@ export async function downloadAllPhotos(poiId) {
     if (!feature) { showToast('Lieu introuvable.', 'error'); return; }
     const poiName = getPatrimonialName(feature);
 
-    const pool = [
-        ...(feature.properties?.photos || []),
-        ...(feature.properties?.userData?.photos || []),
-    ];
-    const seen = new Set();
-    const urls = pool.filter(p => {
-        if (typeof p !== 'string') return false;
-        if (p.startsWith('data:')) return false;
-        if (seen.has(p)) return false;
-        seen.add(p);
-        return true;
-    });
+    const urls = publishedPhotoUrls(feature);
 
     const mapId = state.currentMapId;
     const blobItems = state.isAdmin
@@ -412,10 +391,19 @@ function renderGrid() {
             btnDel.onclick = async (e) => {
                 e.stopPropagation();
                 const message = isServerPhoto
-                    ? "Cette photo est déjà publiée et visible par tous les utilisateurs. La retirer ne prendra effet qu'à la prochaine publication (CC)."
+                    ? "Cette photo est déjà publiée et visible par tous les utilisateurs. Son fichier sera supprimé à la prochaine publication (CC). Jusque-là, rien ne change en ligne."
                     : "Supprimer définitivement cette photo ?";
-                const ok = await showConfirm("Supprimer la photo", message, "Supprimer", "Annuler", true);
+                // suspend/resume : sinon la confirmation FERME la grille (une seule
+                // modale à la fois) et la corbeille ne retire rien (30/12/2026).
+                suspendHwModal();
+                let ok = false;
+                try {
+                    ok = await showConfirm("Supprimer la photo", message, "Supprimer", "Annuler", true);
+                } finally {
+                    resumeHwModal();
+                }
                 if (ok) {
+                    if (isServerPhoto && photo.src) removedUrls.push(photo.src);
                     currentGridPhotos.splice(index, 1);
                     isDirty = true;
                     renderGrid();
@@ -525,6 +513,7 @@ async function handleSave() {
             }
 
             await updatePoiData(currentGridPoiId, 'photos', keptUrls);
+            await noteRemovedPhotos(state.currentMapId, removedUrls, keptUrls);
             await setPendingAdminPhotos(state.currentMapId, currentGridPoiId, pendingItems);
 
             const pendingCount = pendingItems.length;
