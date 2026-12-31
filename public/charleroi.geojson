@@ -276,11 +276,23 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Sainte Barbe",
-        "Catégorie": "Potale",
+        "Nom du site FR": "Chapelle Sainte-Barbe (Jamioulx)",
+        "Catégorie": "Chapelle",
         "osm_ref": "node/2656939251",
-        "candidate": true,
         "HW_ID": "HW-01M616BMXWA4TJ47D9RKCECD2F",
+        "Sous-type": "À porte",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle de la rue Désiré Thomas, à Jamioulx (Ham-sur-Heure-Nalinnes).\nSelon Wikipédia, qui cite l'ouvrage Le patrimoine monumental de la Belgique, elle date du début du 18ᵉ siècle.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Jamioulx » | https://fr.wikipedia.org/wiki/Jamioulx",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Jamioulx"
       }
     },
@@ -2561,11 +2573,23 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Pierre",
+        "Nom du site FR": "Église Saint-Pierre (Marchienne-au-Pont)",
         "Catégorie": "Église",
         "osm_ref": "way/238965573",
-        "candidate": true,
         "HW_ID": "HW-01M616BPYE7HFP2X856RFJAN1J",
+        "Sous-type": "Catholique",
+        "Accès": "Extérieur seulement",
+        "description": "Église du quartier de La Docherie, à Marchienne-au-Pont (Charleroi), place Reine Astrid.\nSelon Wikipédia, cette église néo-romane a été construite de 1868 à 1871 à l'initiative de Pierre-Joseph Parent, et dédiée à saint Pierre en son honneur. Des fissures, attribuées aux galeries de mine creusées sous l'édifice, ont fait arrêter la tour au premier étage. Un procès contre les charbonnages d'Amercœur et de Bayemont a établi leur responsabilité, et la tour a été achevée en 1893, aux frais des enfants de Pierre-Joseph Parent.\nToujours selon Wikipédia, la cuve baptismale, du 16ᵉ siècle, vient de l'ancienne église de Marchienne, démolie en 1905. Au-dessus du portail, une pierre porte la dédicace « Dédié à Saint Pierre par Pierre Parent Legrand et sa famille ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Église Saint-Pierre de Marchienne-au-Pont » | https://fr.wikipedia.org/wiki/Église_Saint-Pierre_de_Marchienne-au-Pont",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Marchienne-au-Pont"
       }
     },
@@ -2669,16 +2693,22 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Roch",
+        "Nom du site FR": "Église Saint-Roch (Lodelinsart)",
         "Catégorie": "Église",
         "osm_ref": "way/250509476",
-        "candidate": true,
         "HW_ID": "HW-01M616BQ32V84Z3Y62PF2770J4",
         "accessPoint": [
           4.4264924,
           50.4281031
         ],
-        "Zone": "Lodelinsart"
+        "Zone": "Lodelinsart",
+        "description": "Église de Lodelinsart-Ouest (Charleroi), rue de Pennsylvanie.\nSelon le diocèse de Tournai, la première pierre a été posée le 8 mars 1913 et l'église a été inaugurée le 21 décembre de la même année. Dans la nuit du 19 juillet 1936, une partie de la voûte s'est effondrée à cause des mouvements du sol miniers ; une voûte en bois l'a remplacée. Plus tard, la chute d'un V1 à environ 500 mètres a endommagé les vitraux.\nWikipédia indique que l'église a été construite selon les plans de l'architecte Oscar Lefèvre, de Jumet, sur un terrain offert par Augustin Vandendorpel. Sa cloche, don de Valentine Morel, a été réquisitionnée par l'occupant allemand en 1943.",
+        "Source": "Diocèse de Tournai, « Lodelinsart-Ouest : 110 ans de l'église Saint-Roch » | https://diocese-tournai.be/events/lodelinsart-ouest-110-ans-de-leglise-saint-roch/\nWikipédia, « Lodelinsart » | https://fr.wikipedia.org/wiki/Lodelinsart",
+        "maps_ref": "https://maps.app.goo.gl/kRPcfkEBNN86qPdK7",
+        "verified": true,
+        "descriptionPublic": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true
       }
     },
     {
@@ -2804,11 +2834,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre Dame de Grâce",
-        "Catégorie": "Potale",
+        "Nom du site FR": "Chapelle Notre-Dame de Grâce (Jamioulx)",
+        "Catégorie": "Chapelle",
         "osm_ref": "way/260209394",
-        "candidate": true,
         "HW_ID": "HW-01M616BQ7SN7PSEVB6DQSGGRM5",
+        "Sous-type": "À porte",
+        "Accès": "Extérieur seulement",
+        "description": "Chapelle située près du croisement de la rue François Vandamme et de la rue du Vert Logis, à Jamioulx (Ham-sur-Heure-Nalinnes).\nSelon Wikipédia, qui cite l'ouvrage Le patrimoine monumental de la Belgique, elle est de style néo-gothique et a été construite au troisième quart du 19ᵉ siècle. L'article l'appelle « Notre-Dame de Grâces ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Jamioulx » | https://fr.wikipedia.org/wiki/Jamioulx",
+        "maps_ref": "https://maps.app.goo.gl/yjfjwJRcUoFi4pgi9",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Jamioulx"
       }
     },
@@ -3251,8 +3294,21 @@
         "Nom du site FR": "Paroisse des Saints Jean le Valaque et Piat le Romain",
         "Catégorie": "Église",
         "osm_ref": "way/408246107",
-        "candidate": true,
         "HW_ID": "HW-01M616BQT3APXG44FQ4XSZ1JRE",
+        "Sous-type": "Orthodoxe",
+        "Accès": "Extérieur seulement",
+        "description": "Église orthodoxe roumaine, rue Émile Gantois 46, dans le quartier de La Docherie, à Marchienne-au-Pont (Charleroi).\nSelon la Métropole orthodoxe roumaine d'Europe occidentale et méridionale, la paroisse occupe l'église Notre-Dame de Sept Douleurs ; ses saints patrons sont fêtés le 12 mai et le 1ᵉʳ octobre.\nWikipédia, qui l'appelle aussi la « petite église », indique que cette ancienne chapelle catholique, Notre-Dame-des-Sept-Douleurs, a été élevée à l'initiative du vicaire Marc Leclercq sur un terrain vendu par le charbonnage de Sacré Madame. La première pierre a été posée en décembre 1935 et l'édifice a été béni le 9 novembre 1936. À partir de 1955, on y célébrait aussi la messe dominicale en italien.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Métropole orthodoxe roumaine d'Europe occidentale et méridionale, « Paroisses de Belgique » | https://www.mitropolia.eu/fr/site/185/\nArchevêché orthodoxe de Belgique, « Paroisse des Saints Jean le Valaque et Piat le Romain – Charleroi (6030) » | https://orthodoxia.be/fr/enoria/paroisse-des-saints-jean-le-valaque-et-piat-le-romain-charleroi-6030/\nWikipédia, « La Docherie » | https://fr.wikipedia.org/wiki/La_Docherie",
+        "maps_ref": "https://maps.app.goo.gl/KYmPLNGGnyN7TFUYA",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Marchienne-au-Pont"
       }
     },
