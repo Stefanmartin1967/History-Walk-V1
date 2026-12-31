@@ -1118,7 +1118,7 @@
         "jalelChecked": false,
         "Sous-type": "À porte",
         "Zone": "Wayaux",
-        "État": "En activité"
+        "État": ""
       }
     },
     {
@@ -14198,7 +14198,8 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Villers-Perwin"
+        "Zone": "Villers-Perwin",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -46976,7 +46977,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle (Chaussée de Bruxelles)",
+        "Nom du site FR": "Chapelle Notre-Dame Auxiliatrice (Mellet)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1230654804",
         "HW_ID": "HW-01M6PM2GR04393KYF807G6RH5Z",
