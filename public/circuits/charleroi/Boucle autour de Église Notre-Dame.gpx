@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.706" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Église Notre-Dame</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -8,13 +8,15 @@
     </metadata>
     <wpt lat="50.5483945" lon="4.5547835">
       <name>Église Notre-Dame (Marbisoux)</name>
-      <desc>Église du village de Marbisoux, à Villers-la-Ville.
-Le site du village, marbisoux.be, indique qu&apos;elle a été construite de 1868 à 1870, dans un style néoclassique en briques ; jusqu&apos;en 1869, le culte se célébrait dans une chapelle placée sous l&apos;invocation de Notre-Dame. Selon la même source, Marbisoux est devenue une paroisse à part entière le 10 septembre 1872, après avoir dépendu de Marbais.
-OpenStreetMap la nomme « Église Notre-Dame » ; sa dédicace reste à confirmer sur place.</desc>
+      <desc>Église de Marbisoux, village de la commune de Villers-la-Ville.
+Selon le site du village, elle a été construite de 1868 à 1870, en briques, dans un style néoclassique. Jusqu&apos;en 1869, le culte se célébrait dans une chapelle placée sous l&apos;invocation de Notre-Dame. Marbisoux, qui dépendait de Marbais, est devenue une paroisse à part entière le 10 septembre 1872.
+Selon le site Patrimoine vivant Wallonie-Bruxelles, une procession en l&apos;honneur de la Vierge parcourt le village le jour de l&apos;Assomption, le 15 août, après la messe. Des femmes y portent la statue de Notre-Dame, et le cortège s&apos;arrête devant les chapelles dédiées à Marie.</desc>
     </wpt>
     <wpt lat="50.5487999" lon="4.5430017">
       <name>Château de Cognée</name>
-      <desc></desc>
+      <desc>Château-ferme de Marbais, à Villers-la-Ville, rue de Priesmont.
+Selon Wikipédia, il était à l&apos;origine une dépendance de l&apos;abbaye de Villers-la-Ville. Le site ON6GMT - Moulins et châteaux fait remonter le château au 18ᵉ siècle et indique que le corps de logis a été transformé en 1912.
+Selon le Syndicat d&apos;initiative de Villers-la-Ville, on y accède par une allée bordée de 44 tilleuls de plus de 150 ans. C&apos;est une propriété privée.</desc>
     </wpt>
     <wpt lat="50.5595835" lon="4.5430066">
       <name>Chapelle (Rue de Dreumont)</name>
@@ -38,9 +40,9 @@ OpenStreetMap la nomme « Église Notre-Dame » ; sa dédicace reste à confirme
     </wpt>
     <wpt lat="50.5483945" lon="4.5547835">
       <name>Église Notre-Dame (Marbisoux)</name>
-      <desc>Église du village de Marbisoux, à Villers-la-Ville.
-Le site du village, marbisoux.be, indique qu&apos;elle a été construite de 1868 à 1870, dans un style néoclassique en briques ; jusqu&apos;en 1869, le culte se célébrait dans une chapelle placée sous l&apos;invocation de Notre-Dame. Selon la même source, Marbisoux est devenue une paroisse à part entière le 10 septembre 1872, après avoir dépendu de Marbais.
-OpenStreetMap la nomme « Église Notre-Dame » ; sa dédicace reste à confirmer sur place.</desc>
+      <desc>Église de Marbisoux, village de la commune de Villers-la-Ville.
+Selon le site du village, elle a été construite de 1868 à 1870, en briques, dans un style néoclassique. Jusqu&apos;en 1869, le culte se célébrait dans une chapelle placée sous l&apos;invocation de Notre-Dame. Marbisoux, qui dépendait de Marbais, est devenue une paroisse à part entière le 10 septembre 1872.
+Selon le site Patrimoine vivant Wallonie-Bruxelles, une procession en l&apos;honneur de la Vierge parcourt le village le jour de l&apos;Assomption, le 15 août, après la messe. Des femmes y portent la statue de Notre-Dame, et le cortège s&apos;arrête devant les chapelles dédiées à Marie.</desc>
     </wpt><trk><name>Boucle autour de Église Notre-Dame</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.548518" lon="4.554804"/>
       <trkpt lat="50.548527" lon="4.554682"/>
       <trkpt lat="50.548531" lon="4.554529"/>
