@@ -6,6 +6,8 @@
 
 ---
 
+- LES CIRCUITS SUIVENT LES NOMS SANS ZONE (v3.7.709). Demandé par Stefan le 31/12/2026 : six circuits gardaient la zone entre parenthèses dans leur nom (« Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre) »), alors que leurs lieux l'ont perdue. Le Centre de contrôle reconnaît ces anciens noms automatiques et propose le nouveau ; « Tout publier » renomme le circuit et son GPX. Un nom tapé à la main ne change jamais.
+
 - UN POINT DE DÉPART PAR DESTINATION (v3.7.708). Constaté par Stefan le 31/12/2026 : le tri « Proximité » gardait un seul point de départ pour toute l'app, et les circuits de Wallonie se classaient depuis le Rym Beach. Chaque destination a maintenant le sien. Le point déjà choisi reste à la destination la plus proche de lui (Rym Beach à Djerba). Sans point de départ, la liste est triée par « Court », et « Proximité » demande d'où on part.
 
 - LA ZONE SOUS CHAQUE LIEU D'UN CIRCUIT (v3.7.707). Demandé par Stefan le 31/12/2026 : le nom d'un lieu ne répète plus sa zone entre parenthèses, et la liste des lieux d'un circuit ne la disait donc plus. Elle s'affiche maintenant sous le nom, comme dans la recherche : « Charleroi · Curiosité ». La catégorie n'y est toujours que si le nom ne la dit pas. Sur PC et sur téléphone, circuit ouvert ou en création.
