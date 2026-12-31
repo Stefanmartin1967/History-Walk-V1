@@ -2618,6 +2618,7 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
+        "État": "En activité",
         "Zone": "Marchienne-au-Pont"
       }
     },
@@ -2738,7 +2739,8 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "Sous-type": "Catholique",
-        "Accès": "Extérieur seulement"
+        "Accès": "Extérieur seulement",
+        "État": "En activité"
       }
     },
     {
@@ -4979,7 +4981,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame au Bois",
+        "Nom du site FR": "Chapelle Notre-Dame au Bois (Jumet)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1419011199",
         "HW_ID": "HW-01M616BT2RHF77SP30963CSKP6",
@@ -4997,7 +4999,8 @@
         "jalelChecked": false,
         "Zone": "Jumet",
         "description": "Chapelle de Gohyssart, à Jumet (Charleroi), rue de la Chapelle du Bois.\nSelon Charleroi-Découverte, une image de Notre-Dame de Grâce était accrochée ici à un arbre quand, vers 1730, un homme tomba dans un puits de mine abandonné. Il pria la Vierge, en sortit sans blessure grave et promit une chapelle, bâtie vers 1740. Minée par les eaux, elle a été abattue, puis reconstruite en 1843, un peu en retrait du chemin, avec une partie de ses matériaux. Wikipédia donne d'autres dates dans son article sur Jumet : 1757 pour la première chapelle, 1855 pour la reconstruction.\nLes deux sources relèvent sur la façade deux chronogrammes, des phrases dont certaines lettres forment une date en chiffres romains : l'un donne 1733, l'autre 1741.\nSelon Charleroi-Découverte, l'image de la Vierge est conservée depuis 1872 dans l'église de Jumet-Gohyssart et revient chaque année dans la chapelle à l'Ascension, jour d'une ducasse instaurée en 1757.",
-        "Source": "Charleroi-Découverte, « Chapelle Notre-Dame au Bois » | https://www.charleroi-decouverte.be/pages/index.php?id=480\nWikipédia, « Jumet » | https://fr.wikipedia.org/wiki/Jumet"
+        "Source": "Charleroi-Découverte, « Chapelle Notre-Dame au Bois » | https://www.charleroi-decouverte.be/pages/index.php?id=480\nWikipédia, « Jumet » | https://fr.wikipedia.org/wiki/Jumet",
+        "État": "En activité"
       }
     },
     {
