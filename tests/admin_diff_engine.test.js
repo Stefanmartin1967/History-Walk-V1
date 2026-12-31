@@ -1062,6 +1062,24 @@ describe('Admin Diff Engine', () => {
                 expect(c.fromSteps).toBe(true);
             });
 
+            // 31/12/2026 : les lieux ont perdu la zone entre parenthèses, dans le
+            // GPX publié aussi ; le nom du circuit l'avait gardée.
+            it('zone entre parenthèses restée dans le nom du circuit : nom sans zone proposé', async () => {
+                const zoned = (id, nom, zone, lon) => { const f = feat(id, nom, lon); f.properties.Zone = zone; return f; };
+                state.loadedFeatures = [zoned('z1', 'Église Saint-Pierre', 'Montignies-sur-Sambre'), zoned('z2', 'Mosquée Al Hidaya', 'Midoun', 10.1), zoned('z3', 'Église Saint-François-Xavier (Wainage)', 'Farciennes', 10.2)];
+                const names = async (name, poiIds, id) => {
+                    const entry = { id, name, file: `djerba/${id}.gpx`, poiIds };
+                    state.officialCircuits = [{ ...entry, isOfficial: true }];
+                    withRemote(entry, gpxWith(poiIds.map((p) => { const f = state.loadedFeatures.find((x) => x.properties.HW_ID === p); return [f.properties['Nom du site FR'], f.geometry.coordinates[0]]; })));
+                    return (await prepareDiffData({ pendingPois: {}, pendingCircuits: {} })).circuits[0]?.renameTo;
+                };
+                expect(await names("Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre)", ['z1', 'z2', 'z1'], 'zo1')).toBe("Boucle autour d'Église Saint-Pierre");
+                expect(await names("Circuit d'Église Saint-Pierre à Mosquée Al Hidaya (Midoun)", ['z1', 'z2'], 'zo2')).toBe("Circuit d'Église Saint-Pierre à Mosquée Al Hidaya");
+                // Une parenthèse qui dit autre chose que la zone reste ; un nom à la main aussi.
+                expect(await names("Boucle autour d'Église Saint-François-Xavier (Wainage)", ['z3', 'z1', 'z3'], 'zo3')).toBeUndefined();
+                expect(await names('Balade de Montignies (Montignies-sur-Sambre)', ['z1', 'z2', 'z1'], 'zo4')).toBeUndefined();
+            });
+
             it('nom automatique rendu unique (« (2) ») et à jour : rien à publier', async () => {
                 state.loadedFeatures = [feat('u1', 'A'), feat('u2', 'B', 10.1)];
                 const entry = { id: 'u', name: 'Circuit de A à B (2)', file: 'djerba/u.gpx', poiIds: ['u1', 'u2'] };

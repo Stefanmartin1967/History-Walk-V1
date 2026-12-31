@@ -1,7 +1,7 @@
 import { state, getActiveMapId} from './state.js';
 import { fetchRepoFile, listRepoDir, repoFileSha, fetchRepoBlobJson } from './repo-read.js';
 import { BASE_KEY, findConflicts, pruneStamps } from './overlay-base.js';
-import { getPoiId, getPoiName, isCandidate, isDestinationPublished } from './utils.js';
+import { getDerivedZone, getPoiId, getPoiName, isCandidate, isDestinationPublished } from './utils.js';
 import { candidateChanges, ORIG_KEY } from './candidate-edits.js';
 import { GITHUB_PATHS, PERSONAL_KEYS } from './config.js';
 import { getAllPendingAdminPhotos, removePoiDataKeys } from './database.js';
@@ -290,6 +290,22 @@ function publishedEnds(local, originalFeatures) {
         return f ? getPoiName(f) : null;
     };
     return [name(ids[0]), name(ids[ids.length - 1])];
+}
+
+/**
+ * Extrémités telles qu'on les nommait avant le 31/12/2026, zone entre
+ * parenthèses : « Église Saint-Pierre (Montignies-sur-Sambre) ». Les fiches ont
+ * perdu cette parenthèse, les circuits qui l'avaient reprise la gardaient.
+ */
+function endsWithZone(features) {
+    if (features.length < 2) return [];
+    const [first, last] = [features[0], features[features.length - 1]];
+    const zoned = (f) => `${getPoiName(f)} (${getDerivedZone(f)})`;
+    return [
+        [zoned(first), getPoiName(last)],
+        [getPoiName(first), zoned(last)],
+        [zoned(first), zoned(last)],
+    ];
 }
 
 /**
@@ -644,7 +660,7 @@ export async function prepareDiffData(adminDraft) {
     const renameIfStale = (local, formerEnds, changes, publishedName = local.name) => {
         const features = (local.poiIds || []).map(pid => state.loadedFeatures.find(f => getPoiId(f) === pid));
         if (features.some(f => !f)) return null;
-        const ends = [...formerEnds, publishedEnds(local, originalFeatures)];
+        const ends = [...formerEnds, publishedEnds(local, originalFeatures), ...endsWithZone(features)];
         const proposed = freshAutoName(local, gpxStepsOf(features), ends, namedCircuits);
         if (!proposed) return null;
         const line = changes.find(ch => ch.key === 'Nom');
