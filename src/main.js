@@ -17,7 +17,7 @@ L.Icon.Default.mergeOptions({
 });
 
 import { initDB, getAppState, saveAppState } from './database.js';
-import { APP_VERSION, state, setHomeLocation } from './state.js';
+import { APP_VERSION, state } from './state.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { initializeDomReferences, DOM } from './ui.js';
 import { populateAddPoiModalCategories } from './ui-filters.js';
@@ -194,13 +194,6 @@ async function initializeApp() {
         if (savedLang === 'ar' || savedLang === 'fr') {
             const { setPatrimonialLang } = await import('./patrimonial-names.js');
             setPatrimonialLang(savedLang);
-        }
-
-        // Lieu de résidence pour le tri par proximité (défini via start-point.js
-        // lors du choix du tri « Proximité » dans Mes circuits)
-        const savedHome = await getAppState('homeLocation');
-        if (savedHome && typeof savedHome.lat === 'number' && typeof savedHome.lng === 'number') {
-            setHomeLocation(savedHome);
         }
 
         // Lancement unique et propre de la carte

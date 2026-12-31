@@ -1,5 +1,6 @@
 // app-startup.js
 import { state, setCurrentMap, setLoadedFeatures, setMyCircuits, setOfficialCircuits, setDestinations, setUserData, setOfficialCircuitsStatus, setOfficialCircuitsStatusUpdatedAt, setTestedCircuits, setCustomFeatures, setHiddenCircuitIds, setHiddenCircuitIdsUpdatedAt, setDeletedOfficialCircuitIds, setPoiCategories, getActiveMapId, getDestinationLabel, DEFAULT_MAP_ID} from './state.js';
+import { loadStartPoint } from './start-point-store.js';
 import { setTaxonomy, getCategoryLabels } from './taxonomy.js';
 import { setZonesData } from './zones.js';
 import { setRejectedData } from './rejected.js';
@@ -515,6 +516,9 @@ export async function loadAndInitializeMap() {
     // pendant la curation (sinon un boot hors-ligne ouvrirait une carte vide).
     const hasFeatures = Array.isArray(geojsonData?.features) && geojsonData.features.length > 0;
     if (!isMobileView() && !geojsonFromCache && hasFeatures) await saveGeoJSONBackup(activeMapId, geojsonData, geojsonEtag);
+
+    // Point de départ du tri « Proximité » de CETTE destination, avant la liste.
+    await loadStartPoint(activeMapId).catch((e) => console.warn('[Startup] point de départ illisible :', e));
 
     // 4. Chargement User Data & Circuits (Smart Merge)
     try {

@@ -6,6 +6,8 @@
 
 ---
 
+- UN POINT DE DÉPART PAR DESTINATION (v3.7.708). Constaté par Stefan le 31/12/2026 : le tri « Proximité » gardait un seul point de départ pour toute l'app, et les circuits de Wallonie se classaient depuis le Rym Beach. Chaque destination a maintenant le sien. Le point déjà choisi reste à la destination la plus proche de lui (Rym Beach à Djerba). Sans point de départ, la liste est triée par « Court », et « Proximité » demande d'où on part.
+
 - LA ZONE SOUS CHAQUE LIEU D'UN CIRCUIT (v3.7.707). Demandé par Stefan le 31/12/2026 : le nom d'un lieu ne répète plus sa zone entre parenthèses, et la liste des lieux d'un circuit ne la disait donc plus. Elle s'affiche maintenant sous le nom, comme dans la recherche : « Charleroi · Curiosité ». La catégorie n'y est toujours que si le nom ne la dit pas. Sur PC et sur téléphone, circuit ouvert ou en création.
 
 - LE DÉNIVELÉ SUIT AUSSI, ET « ITINÉRAIRE » TOUJOURS VISIBLE (v3.7.706). Demandé par Stefan le 30/12/2026. Quand un circuit déjà tracé change d'étapes, le dénivelé se relit sur le nouveau tracé ; il ne reste vide que si BRouter ne suit pas ce tracé d'assez près. Du 30/10 au 30/12, « Retracer » gardait le dénivelé d'avant. Si un circuit est enregistré sans dénivelé, ou avec un faux, « Itinéraire » propose de le corriger. Et le menu ⋮ du bloc tracé disparaît : « Boucler », « Itinéraire » et « Enregistrer » côte à côte ; juste après un re-tracé, « Revenir » rend le tracé précédent.

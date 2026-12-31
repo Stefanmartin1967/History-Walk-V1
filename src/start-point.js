@@ -7,10 +7,10 @@
 // dans l'app (officiel ou perso — un point absent s'ajoute via clic droit sur
 // la carte, puis se sélectionne ici). Pas de géocodage externe.
 //
-// Persisté en IndexedDB sous la clé 'homeLocation' (rechargé au boot, main.js).
+// Un point par destination, gardé par start-point-store.js.
 
-import { state, setHomeLocation } from './state.js';
-import { saveAppState } from './database.js';
+import { state } from './state.js';
+import { saveStartPoint } from './start-point-store.js';
 import { openHwModal, closeHwModal } from './modal.js';
 import { getPoiName, getPoiId, getPatrimonialName } from './data.js';
 import { getSearchResults } from './search.js';
@@ -18,17 +18,7 @@ import { showToast } from './toast.js';
 import { isGeoBlocked, geoErrorSentence } from './geo-permission.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 
-const HOME_KEY = 'homeLocation';
 const MAX_RESULTS = 30;
-
-async function persistHome(home) {
-    setHomeLocation(home);
-    try {
-        await saveAppState(HOME_KEY, home);
-    } catch (e) {
-        console.warn('[StartPoint] Persistance échouée:', e.message);
-    }
-}
 
 // Libellé du point de départ courant (pour l'affichage sous le tri), ou null.
 // Si le départ est un POI (poiId stocké), son nom suit la langue affichée — résolu
@@ -172,9 +162,9 @@ export async function openStartPointModal() {
     });
 
     if (result && result.home) {
-        await persistHome(result.home);
+        await saveStartPoint(result.home);
     } else if (result && result.clear) {
-        await persistHome(null);
+        await saveStartPoint(null);
     }
     return state.homeLocation;
 }
