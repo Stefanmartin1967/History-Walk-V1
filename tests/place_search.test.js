@@ -52,6 +52,15 @@ describe('searchPlaces', () => {
         expect(ids('barbe trazegnies')).toEqual([]);
     });
 
+    it('à nom égal, les zones dans l\'ordre alphabétique', () => {
+        state.loadedFeatures = [
+            place('t', 'Église Saint-Joseph', 'Église', 4.5),
+            place('s', 'Église Saint-Joseph', 'Église', 5.5),
+            place('g', 'Église Saint-Joseph', 'Église', 6.5),
+        ];
+        expect(ids('saint-joseph')).toEqual(['g', 's', 't']); // Gouy, Souvret, Trazegnies
+    });
+
     it('la commune trouve ses localités ; le nom passe avant la zone', () => {
         expect(ids('courcelles eglise')).toEqual(['martin', 'barbe', 'lourdes']);
         expect(ids('trazegnies')).toEqual(['chateau', 'martin', 'lourdes']);

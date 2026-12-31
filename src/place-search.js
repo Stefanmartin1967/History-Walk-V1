@@ -42,7 +42,8 @@ export function queryWords(query) {
 /**
  * Les lieux trouvés, les meilleurs d'abord : le nom qui commence par le texte
  * tapé, puis celui qui le contient, puis tous les mots dans le nom, puis ceux
- * que la zone ou la catégorie complète. À égalité, l'ordre alphabétique.
+ * que la zone ou la catégorie complète. À égalité, l'ordre alphabétique
+ * des noms, puis des zones (écrites sous le nom).
  * @param {string} query
  * @param {object[]} [features]
  * @returns {object[]}
@@ -74,7 +75,8 @@ export function searchPlaces(query, features = state.loadedFeatures) {
         .filter(isShownToUser)
         .map((feature) => ({ feature, rank: rank(feature), name: getPatrimonialName(feature) }))
         .filter((r) => r.rank >= 0)
-        .sort((a, b) => a.rank - b.rank || compare(a.name, b.name))
+        .sort((a, b) => a.rank - b.rank || compare(a.name, b.name)
+            || compare(getDerivedZone(a.feature) || '', getDerivedZone(b.feature) || ''))
         .map((r) => r.feature);
 }
 
