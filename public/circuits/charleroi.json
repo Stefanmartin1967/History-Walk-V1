@@ -1,8 +1,8 @@
 [
   {
     "id": "HW-01M6NH9JRSZBK3GXGR4YXGKTHZ",
-    "name": "Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre)",
-    "file": "charleroi/Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre).gpx",
+    "name": "Boucle autour d'Église Saint-Pierre",
+    "file": "charleroi/Boucle autour d'Église Saint-Pierre.gpx",
     "description": "",
     "distance": "6.8 km",
     "isOfficial": true,
@@ -343,8 +343,8 @@
   },
   {
     "id": "HW-01MAV50FSA9CA584SQV3V6NYBQ",
-    "name": "Boucle autour d'Église Saint-Martin (Trazegnies)",
-    "file": "charleroi/Boucle autour d'Église Saint-Martin (Trazegnies).gpx",
+    "name": "Boucle autour d'Église Saint-Martin",
+    "file": "charleroi/Boucle autour d'Église Saint-Martin.gpx",
     "description": "",
     "distance": "3.4 km",
     "isOfficial": true,
@@ -491,8 +491,8 @@
   },
   {
     "id": "HW-01MB3X6WEXZ8MRE9N6KNRS7HDA",
-    "name": "Boucle autour d'Église Saint-André (Jamioulx)",
-    "file": "charleroi/Boucle autour d'Église Saint-André (Jamioulx).gpx",
+    "name": "Boucle autour d'Église Saint-André",
+    "file": "charleroi/Boucle autour d'Église Saint-André.gpx",
     "description": "",
     "distance": "5.6 km",
     "isOfficial": true,
