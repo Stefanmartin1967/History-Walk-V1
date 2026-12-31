@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.693" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.706" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
     <metadata>
         <name>Boucle autour de Château de Monceau</name>
         <desc>Circuit généré par Heripia — heripia.com</desc>
@@ -22,7 +22,10 @@ Toujours selon Wikipédia, une marche en l&apos;honneur de saint Louis de Gonzag
     </wpt>
     <wpt lat="50.411681" lon="4.3816992">
       <name>Monument aux morts (Monceau-sur-Sambre)</name>
-      <desc></desc>
+      <desc>Monument aux morts de Monceau-sur-Sambre (Charleroi), à une centaine de mètres de l&apos;église Saint-Louis-de-Gonzague.
+Selon une brochure de la Ville de Charleroi, il a été inauguré le 11 novembre 1925 par le baron Houtart, président du comité qui l&apos;a fait élever. Œuvre du sculpteur Jules Lagae et de l&apos;architecte Jérôme Vermeersch, il porte un buste de Minerve et, au pied, un lion qui brise les ailes de l&apos;aigle prussien. Les noms des 115 victimes de Monceau y sont gravés, dont des civils tués par les troupes allemandes en août 1914.
+La même brochure indique que le sculpteur Ernest Patris a ajouté en 1949 les deux stèles latérales, consacrées à la guerre de 1940-1945 : un soldat aux aguets et un personnage entravé.
+On y lit : « Monceau-sur-Sambre à ceux qui moururent pour la patrie, 1914-1918 ».</desc>
     </wpt>
     <wpt lat="50.412162" lon="4.3827564">
       <name>Monument à Yvonne Vieslet</name>
