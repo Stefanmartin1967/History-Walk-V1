@@ -15781,16 +15781,17 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/gWWdWUEaQZVB59RWA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "description": "Église du village de Marbisoux, à Villers-la-Ville.\nLe site du village, marbisoux.be, indique qu'elle a été construite de 1868 à 1870, dans un style néoclassique en briques ; jusqu'en 1869, le culte se célébrait dans une chapelle placée sous l'invocation de Notre-Dame. Selon la même source, Marbisoux est devenue une paroisse à part entière le 10 septembre 1872, après avoir dépendu de Marbais.\nOpenStreetMap la nomme « Église Notre-Dame » ; sa dédicace reste à confirmer sur place.",
-        "Source": "marbisoux.be, « Historique » | https://www.marbisoux.be/www/index.php?option=com_content&view=article&id=4&Itemid=11",
-        "Zone": "Marbais"
+        "description": "Église de Marbisoux, village de la commune de Villers-la-Ville.\nSelon le site du village, elle a été construite de 1868 à 1870, en briques, dans un style néoclassique. Jusqu'en 1869, le culte se célébrait dans une chapelle placée sous l'invocation de Notre-Dame. Marbisoux, qui dépendait de Marbais, est devenue une paroisse à part entière le 10 septembre 1872.\nSelon le site Patrimoine vivant Wallonie-Bruxelles, une procession en l'honneur de la Vierge parcourt le village le jour de l'Assomption, le 15 août, après la messe. Des femmes y portent la statue de Notre-Dame, et le cortège s'arrête devant les chapelles dédiées à Marie.",
+        "Source": "marbisoux.be, « Historique » | https://www.marbisoux.be/www/index.php?option=com_content&view=article&id=4&Itemid=11\nPatrimoine vivant Wallonie-Bruxelles, « La procession de Marbisoux » | http://www.patrimoinevivantwalloniebruxelles.be/patrimoines/pratiques/fiche_pratiques/?n=52",
+        "Zone": "Marbais",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -16363,21 +16364,22 @@
         "Catégorie": "Château",
         "osm_ref": "way/1270720433",
         "HW_ID": "HW-01M6EV51FF6DC7QDXZH3FGY7EZ",
-        "Sous-type": "Château résidentiel",
+        "Sous-type": "Château-ferme",
         "Accès": "Extérieur seulement",
-        "description": "Château du village de Marbais, à Villers-la-Ville.\nSelon Wikipédia, il était à l'origine une dépendance de l'abbaye de Villers-la-Ville ; c'est aujourd'hui une propriété privée.",
+        "description": "Château-ferme de Marbais, à Villers-la-Ville, rue de Priesmont.\nSelon Wikipédia, il était à l'origine une dépendance de l'abbaye de Villers-la-Ville. Le site ON6GMT - Moulins et châteaux fait remonter le château au 18ᵉ siècle et indique que le corps de logis a été transformé en 1912.\nSelon le Syndicat d'initiative de Villers-la-Ville, on y accède par une allée bordée de 44 tilleuls de plus de 150 ans. C'est une propriété privée.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Marbais » | https://fr.wikipedia.org/wiki/Marbais",
+        "Source": "Wikipédia, « Marbais » | https://fr.wikipedia.org/wiki/Marbais\nON6GMT - Moulins et châteaux, « Château de Cognée » | https://on6gmt.wordpress.com/2014/04/29/chateau-de-cognee/\nSyndicat d'initiative de Villers-la-Ville, « Château ferme de Cognée » | https://villers-la-ville.net/chateau-ferme-de-cognee/",
         "maps_ref": "https://maps.app.goo.gl/rZVP2VAgxYUFcpQL8",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Marbais"
+        "Zone": "Marbais",
+        "État": "Conservé"
       }
     },
     {
