@@ -577,7 +577,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Omar Ibn El Khattab (Midoun)",
+        "Nom du site FR": "Mosquée Omar Ibn El Khattab",
         "Nom du site arabe": "",
         "Catégorie": "Mosquée",
         "Zone": "Midoun",
@@ -700,7 +700,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Errahmen (Midoun)",
+        "Nom du site FR": "Mosquée Errahmen",
         "Nom du site arabe": "جامع الرحمان",
         "Catégorie": "Mosquée",
         "Zone": "Midoun",
@@ -1554,7 +1554,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Jadid (Boumellal)",
+        "Nom du site FR": "Mosquée El Jadid",
         "Nom du site arabe": "جامع الجديد",
         "Catégorie": "Mosquée",
         "Zone": "Bou Melel",
@@ -1596,7 +1596,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ghofrane (El Mahboubine)",
+        "Nom du site FR": "Mosquée Ghofrane",
         "Nom du site arabe": "",
         "Catégorie": "Mosquée",
         "Zone": "El Mahboubine",
@@ -2091,7 +2091,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Boulimen (Sedghaiane)",
+        "Nom du site FR": "Mosquée Boulimen",
         "Nom du site arabe": "جامع بوليمان",
         "Catégorie": "Mosquée",
         "Zone": "Sedghaiane",
@@ -3000,7 +3000,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Jadid (Beni Maaguel)",
+        "Nom du site FR": "Mosquée El Jadid",
         "Nom du site arabe": "جامع الجديد",
         "Catégorie": "Mosquée",
         "Zone": "Beni Maaguel",
@@ -3949,7 +3949,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ben Omrane (Sedouikech)",
+        "Nom du site FR": "Mosquée Ben Omrane",
         "Nom du site arabe": "جامع بن عمران",
         "Catégorie": "Mosquée",
         "Zone": "Sedouikech",
@@ -4362,7 +4362,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Jadid (Oualeg)",
+        "Nom du site FR": "Mosquée El Jadid",
         "Nom du site arabe": "جامع الجديد",
         "Catégorie": "Mosquée",
         "Zone": "Oualeg",
@@ -4612,7 +4612,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Madina (Erriadh)",
+        "Nom du site FR": "Mosquée El Madina",
         "Nom du site arabe": "جامع المدينة",
         "Catégorie": "Mosquée",
         "Zone": "Erriadh",
@@ -4817,7 +4817,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Louta (Sedghaiane)",
+        "Nom du site FR": "Mosquée Louta",
         "Nom du site arabe": "جامع لوتا",
         "Catégorie": "Mosquée",
         "Zone": "Sedghaiane",
@@ -5115,7 +5115,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Daoud (Essouani)",
+        "Nom du site FR": "Mosquée Sidi Daoud",
         "Nom du site arabe": "جامع سيدي داود",
         "Catégorie": "Mosquée",
         "Zone": "Essouani",
@@ -5331,7 +5331,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Ben Aïssa (El Jouamaa)",
+        "Nom du site FR": "Mosquée Sidi Ben Aïssa",
         "Nom du site arabe": "جامع سيدي بن عيسى",
         "Catégorie": "Mosquée",
         "Zone": "El Jouamaa",
@@ -6004,7 +6004,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Bousaïd (Boumellal)",
+        "Nom du site FR": "Mosquée Sidi Bousaïd",
         "Nom du site arabe": "جامع سيدي بوسعيد",
         "Catégorie": "Mosquée",
         "Zone": "Bou Melel",
@@ -6216,7 +6216,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Msahel (Bou Melel)",
+        "Nom du site FR": "Mosquée Sidi Msahel",
         "Nom du site arabe": "جامع سيدي مساهل",
         "Catégorie": "Mosquée",
         "Zone": "Bou Melel",
@@ -6304,7 +6304,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Moslah (Oued Zbib)",
+        "Nom du site FR": "Mosquée Moslah",
         "Nom du site arabe": "جامع مصلح",
         "Catégorie": "Mosquée",
         "Zone": "Oued Ezzebib",
@@ -8376,7 +8376,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Fguira (Ajim)",
+        "Nom du site FR": "Mosquée El Fguira",
         "Nom du site arabe": "مسجد الفقيرة",
         "Catégorie": "Mosquée",
         "Zone": "Ajim",
@@ -8571,7 +8571,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Cheikh (Houmt Souk)",
+        "Nom du site FR": "Mosquée El Cheikh",
         "Nom du site arabe": "جامع الشيخ",
         "Catégorie": "Mosquée",
         "Zone": "Houmt Souk",
@@ -8754,7 +8754,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Al Hidaya (Midoun)",
+        "Nom du site FR": "Mosquée Al Hidaya",
         "Nom du site arabe": "مسجد الهداية",
         "Catégorie": "Mosquée",
         "Zone": "Midoun",
@@ -9374,7 +9374,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Jadid (Ajim)",
+        "Nom du site FR": "Mosquée El Jadid",
         "Nom du site arabe": "جامع الجديد",
         "Catégorie": "Mosquée",
         "Zone": "Ajim",
@@ -9538,7 +9538,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Errahma (Essouani)",
+        "Nom du site FR": "Mosquée Errahma",
         "Nom du site arabe": "جامع الرحمة",
         "Catégorie": "Mosquée",
         "Zone": "Essouani",
@@ -9579,7 +9579,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Errahma (El Groa)",
+        "Nom du site FR": "Mosquée Errahma",
         "Nom du site arabe": "",
         "Catégorie": "Mosquée",
         "Zone": "El Groa",
@@ -9993,7 +9993,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Jadid (Sedghaiane)",
+        "Nom du site FR": "Mosquée El Jadid",
         "Nom du site arabe": "جامع الجديد",
         "Catégorie": "Mosquée",
         "Zone": "Sedghaiane",
@@ -10744,7 +10744,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Fguira (Mezrene)",
+        "Nom du site FR": "Mosquée El Fguira",
         "Nom du site arabe": "جامع الفقيرة",
         "Catégorie": "Mosquée",
         "Zone": "Mezrene",
@@ -11011,7 +11011,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Henchir (Robbana)",
+        "Nom du site FR": "Mosquée Henchir",
         "Catégorie": "Mosquée",
         "Zone": "Robbana",
         "HW_ID": "HW-01KJN81XT3Q98DN3NRHHD38D2Q",
@@ -11257,7 +11257,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Errahma (Mahboubine)",
+        "Nom du site FR": "Mosquée Errahma",
         "Catégorie": "Mosquée",
         "Zone": "El Mahboubine",
         "HW_ID": "HW-01KKEM62BHCM4RDBWTZR0QZR78",
@@ -12077,7 +12077,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Al Hidaya (El Khenensa)",
+        "Nom du site FR": "Mosquée Al Hidaya",
         "Nom du site arabe": "مسجد الهداية",
         "Catégorie": "Mosquée",
         "osm_ref": "way/1446797715",
@@ -12200,7 +12200,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mausolée El Fakira Salima (El Khenensa)",
+        "Nom du site FR": "Mausolée El Fakira Salima",
         "Catégorie": "Mausolée",
         "osm_ref": "node/13437089159",
         "HW_ID": "HW-01KZH0VFAZN27KYN56FFXSRATV",
@@ -12487,7 +12487,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Louta (Sedouikech)",
+        "Nom du site FR": "Mosquée Louta",
         "Catégorie": "Mosquée",
         "osm_ref": "way/334505561",
         "HW_ID": "HW-01KZH0VFVXH6VRPZC0K8VMQB39",
@@ -13547,7 +13547,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mausolée Fakira Salima (El May)",
+        "Nom du site FR": "Mausolée Fakira Salima",
         "Catégorie": "Mausolée",
         "osm_ref": "way/990372682",
         "HW_ID": "HW-01KZH0VH351NQ2E5JHQWV47AFX",
@@ -13698,7 +13698,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mausolée (Oualeg)",
+        "Nom du site FR": "Mausolée",
         "Catégorie": "Mausolée",
         "osm_ref": "way/990419755",
         "HW_ID": "HW-01KZH0VH8BM77V72RKYN96NF6N",
@@ -14679,7 +14679,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ghofrane (Mezrene)",
+        "Nom du site FR": "Mosquée Ghofrane",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
         "État": "",
@@ -15055,7 +15055,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Youssef (Boumellal)",
+        "Nom du site FR": "Mosquée Sidi Youssef",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
         "État": "",
@@ -15281,7 +15281,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mausolée Sidi Abdelkader (Houmt Souk)",
+        "Nom du site FR": "Mausolée Sidi Abdelkader",
         "Catégorie": "Mausolée",
         "État": "",
         "Accès": "",
@@ -15614,7 +15614,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Puits (Arkou)",
+        "Nom du site FR": "Puits",
         "Catégorie": "Puits",
         "osm_ref": "node/10982986304",
         "HW_ID": "HW-01KZH0VGC4HNBW9X1Q86QBM701",
@@ -15807,7 +15807,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Puits (El Mahboubine)",
+        "Nom du site FR": "Puits",
         "Catégorie": "Puits",
         "osm_ref": "way/311017566",
         "HW_ID": "HW-01KZH0VGQPSYNC5BMC32MQ1RTB",
@@ -16069,7 +16069,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Puits (Oued Ezzebib)",
+        "Nom du site FR": "Puits",
         "Catégorie": "Puits",
         "osm_ref": "node/13437079904",
         "HW_ID": "HW-01KZH0VEJP087D87WAX2S3JPBS",
@@ -17417,7 +17417,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ghofrane (Mellita)",
+        "Nom du site FR": "Mosquée Ghofrane",
         "Catégorie": "Mosquée",
         "Sous-type": "À coupoles",
         "État": "En activité",
@@ -17638,7 +17638,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Al Hidaya (El Hachene)",
+        "Nom du site FR": "Mosquée Al Hidaya",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
         "État": "",
@@ -17747,7 +17747,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Ben Omrane (Beni Maaguel)",
+        "Nom du site FR": "Mosquée Ben Omrane",
         "Catégorie": "Mosquée",
         "Sous-type": "À voûtes en berceau",
         "État": "Désaffecté",
@@ -17784,7 +17784,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Al Hidaya (Sedghaiane)",
+        "Nom du site FR": "Mosquée Al Hidaya",
         "Nom du site arabe": "جامع الهداية",
         "Catégorie": "Mosquée",
         "Sous-type": "À minaret",
@@ -18108,7 +18108,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée El Madina (Arkou)",
+        "Nom du site FR": "Mosquée El Madina",
         "Nom du site arabe": "مسجد المدينة",
         "Catégorie": "Mosquée",
         "Sous-type": "",
@@ -18140,7 +18140,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mosquée Sidi Msahel (Fatou)",
+        "Nom du site FR": "Mosquée Sidi Msahel",
         "Nom du site arabe": "جامع سيدي مساهل",
         "Catégorie": "Mosquée",
         "Sous-type": "À coupoles",
@@ -18669,7 +18669,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Synagogue Trabelsiya (Erriadh)",
+        "Nom du site FR": "Synagogue Trabelsiya",
         "Catégorie": "Synagogue",
         "État": "En activité",
         "description": "Synagogue de la Hara Sghira, à Erriadh.\nLa liste Wikipédia des synagogues de Tunisie la nomme Slat Trabelsiya et la donne en activité, d'après l'ouvrage « Synagogues de Tunisie » de Colette Bismuth-Jarrassé et Dominique Jarrassé (2010).\nLe Center for Jewish Art de l'Université hébraïque de Jérusalem, qui l'a documentée en 1997, la date du 19ᵉ siècle. Selon lui, des Juifs venus de Libye l'ont fondée et lui ont donné le nom de leur région d'origine, la Tripolitaine.\nSelon une tradition orale rapportée par la même source, les Juifs de Djerba s'opposaient à une synagogue distincte pour les Libyens et détruisaient chaque construction commencée ; ceux-ci l'auraient finalement bâtie en une seule nuit, et elle n'aurait plus été détruite.\nSelon Diarna, pendant le pèlerinage de la Ghriba, la menara portée en procession depuis la Ghriba fait halte dans cette synagogue, comme dans deux autres du village.\nSon emplacement exact reste à confirmer sur place.",
