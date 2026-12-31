@@ -491,8 +491,8 @@
   },
   {
     "id": "HW-01MB3X6WEXZ8MRE9N6KNRS7HDA",
-    "name": "Boucle autour d'Église Saint-André",
-    "file": "charleroi/Boucle autour d'Église Saint-André.gpx",
+    "name": "Boucle autour d'Église Saint-André (Jamioulx)",
+    "file": "charleroi/Boucle autour d'Église Saint-André (Jamioulx).gpx",
     "description": "",
     "distance": "5.6 km",
     "isOfficial": true,
@@ -508,7 +508,7 @@
       "HW-01M616BP1ZSN7SZ3QKKAGZGGFP"
     ],
     "trackHash": "184-2c9d9131",
-    "stepsHash": "7-387673f3",
+    "stepsHash": "7-1a6c609b",
     "ascend": 93,
     "routing": {
       "variant": "chemins",
