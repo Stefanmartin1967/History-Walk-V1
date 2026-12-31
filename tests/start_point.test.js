@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Dépendances DOM / IndexedDB / icônes mockées : on ne teste ici que la
 // logique pure (extraction des coordonnées + libellé), pas la modale.
-vi.mock('../src/database.js', () => ({ saveAppState: vi.fn() }));
+vi.mock('../src/database.js', () => ({ saveAppState: vi.fn(), getAppState: vi.fn(), deleteAppState: vi.fn() }));
 vi.mock('../src/modal.js', () => ({ openHwModal: vi.fn(), closeHwModal: vi.fn() }));
 vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 vi.mock('../src/data.js', () => ({

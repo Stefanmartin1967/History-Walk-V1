@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.707'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.708'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -149,6 +149,7 @@ export const state = {
     },
     // Point de départ pour le tri par proximité (GPS ou lieu de l'app, défini
     // depuis le contrôle de tri de la liste des circuits — cf. start-point.js).
+    // Celui de la destination ouverte (start-point-store.js).
     // null = non défini → tri par proximité désactivé.
     // { lat, lng, savedAt } = défini.
     homeLocation: null

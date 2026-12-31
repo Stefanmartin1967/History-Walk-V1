@@ -12,7 +12,7 @@ import { state } from './state.js';
  * d'entrée (officiels d'abord, circuits de l'utilisateur tout en bas).
  *
  * Résolu à la lecture, jamais écrit dans le tri choisi : au démarrage, la liste
- * s'affiche avant que main.js relise le point de départ (IndexedDB). L'écrire à
+ * s'affiche parfois avant que le point de départ soit relu (IndexedDB). L'écrire à
  * ce moment figeait « Court » et allumait la pastille des filtres une fois le
  * point de départ relu (constaté le 20/10/2026).
  *
