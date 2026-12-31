@@ -261,7 +261,7 @@
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "Sous-type": "À porte",
-        "État": "En activité",
+        "État": "",
         "Accès": "Extérieur seulement",
         "Zone": "Jamioulx"
       }
@@ -1333,11 +1333,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument Arille Carlier",
         "Catégorie": "Monument",
         "osm_ref": "node/11885073933",
-        "candidate": true,
         "HW_ID": "HW-01M616BNK2AM5CXYE3JEPHWR6X",
+        "Sous-type": "Mémorial",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument de Dampremy (Charleroi), avenue Arille Carlier, en hommage à Arille Carlier (1887-1963), avocat et militant wallon né à Monceau-sur-Sambre.\nSelon le site Connaître la Wallonie, il a été inauguré le 5 octobre 1969, à la suite d'une souscription ouverte en 1968 par le mouvement Wallonie libre. C'est une pierre de six tonnes, dont la forme évoque un menhir, ornée d'un médaillon du sculpteur Alphonse Darville. Des sympathisants wallons s'y retrouvent chaque année lors des Fêtes de Wallonie.\nWikipédia rappelle qu'Arille Carlier a fait son stage d'avocat chez Jules Destrée. Arrêté en août 1941 pour avoir diffusé des tracts, il a été emprisonné en Allemagne jusqu'en août 1943.\nOn y lit : « Arille Carlier / Militant wallon / 1887-1963 ».",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Connaître la Wallonie, « Monument Arille CARLIER » | https://connaitrelawallonie.wallonie.be/culture-et-patrimoine/patrimoine/monument-arille-carlier\nWikipédia, « Arille Carlier » | https://fr.wikipedia.org/wiki/Arille_Carlier\nMonument Arille Carlier, photographie de Jmh2o, 19 avril 2015 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Arille_Carlier_(Dampremy).jpg",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
         "Zone": "Dampremy"
       }
     },
@@ -1522,11 +1535,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "",
+        "Nom du site FR": "Monument aux déportés (La Docherie)",
         "Catégorie": "Monument",
         "osm_ref": "node/14168960381",
-        "candidate": true,
         "HW_ID": "HW-01M616BNSCBB9V05XV6XJFFB16",
+        "Sous-type": "Mémorial",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Monument du quartier de La Docherie, à Marchienne-au-Pont (Charleroi), entre la rue du Jeu de Balle et la place des Déportés.\nSelon Wikipédia, il a été érigé en 1934 en mémoire des déportés de 1916. Le même article signale l'inauguration, le 8 juillet 1934, sur la place des Déportés, d'un monument dédié aux victimes locales de la Première Guerre mondiale.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « La Docherie » | https://fr.wikipedia.org/wiki/La_Docherie",
+        "maps_ref": "https://maps.app.goo.gl/VkmWxtyemyoADM1u5",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Marchienne-au-Pont"
       }
     },
@@ -2708,7 +2735,9 @@
         "verified": true,
         "descriptionPublic": true,
         "mapsChecked": true,
-        "mapsHasPhoto": true
+        "mapsHasPhoto": true,
+        "Sous-type": "Catholique",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -2870,7 +2899,7 @@
         "osm_ref": "way/260209395",
         "HW_ID": "HW-01M616BQ8GYH3R61C5PY1TS04Y",
         "Sous-type": "À porte",
-        "État": "En activité",
+        "État": "",
         "Accès": "Extérieur seulement",
         "description": "Chapelle de la rue des Déportés, à Jamioulx (Ham-sur-Heure-Nalinnes).\nWikipédia la cite parmi les chapelles du village, sans donner de date ni d'autre précision.",
         "Temps_minutes": 0,
@@ -2882,7 +2911,7 @@
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
-        "mapsHasPhoto": false,
+        "mapsHasPhoto": true,
         "jalelChecked": false,
         "Zone": "Jamioulx"
       }
@@ -3581,7 +3610,7 @@
         "HW_ID": "HW-01M616BR71ED150ZM8QFWJ0VQR",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -3592,8 +3621,8 @@
         "Zone": "Charleroi",
         "Sous-type": "À porte",
         "Accès": "Intérieur visitable",
-        "description": "Chapelle de la rue de Montigny, à Charleroi.\nSelon le site egliseinfo.be, elle relève de l'unité pastorale de Charleroi, dans le diocèse de Tournai, et des célébrations y sont annoncées plusieurs fois par semaine.",
-        "Source": "egliseinfo.be, « Chapelle du Sacré-Cœur », fiche mise à jour le 16 août 2025 | https://www.egliseinfo.be/lieu/60/charleroi/sacre-coeur",
+        "description": "Chapelle de l'ancienne communauté des jésuites de Charleroi, rue de Montigny 50, à côté du Collège du Sacré-Cœur.\nSelon Charleroi-Découverte, les jésuites se sont installés rue de Montigny en 1875 pour répandre le culte du Sacré-Cœur. Leur église, bénie le 7 décembre 1877 et aujourd'hui disparue, reproduisait la chapelle de la Visitation de Paray-le-Monial, en France.\nSelon Guides.archi, le bâtiment actuel est l'œuvre de l'architecte Léon Rousseaux (1973-1974) et fait partie d'un ensemble reconstruit après une expropriation destinée à élargir la voirie. La chapelle, de plan carré, est surmontée d'une salle de gymnastique ; ses vitraux sont d'André Bouler, lui-même jésuite.\nLes jésuites ont quitté Charleroi en 2021, selon leur site. Des messes y sont toujours annoncées par EgliseInfo.",
+        "Source": "Charleroi-Découverte, « Rue de Montigny » | https://www.charleroi-decouverte.be/pages/index.php?id=392\nGuides.archi, « Collège des jésuites et chapelle du Sacré-Coeur » | https://www.guides.archi/fr/projets/charleroi/college-des-jesuites-et-chapelle-du-sacre-coeur\nJésuites, « Les jésuites à Charleroi : départ et action de grâce » | https://www.jesuites.com/les-jesuites-a-charleroi-depart-celebration-daction-de-grace/\nEgliseInfo, « Chapelle du Sacré-Cœur » | https://www.egliseinfo.be/lieu/60/charleroi/sacre-coeur",
         "État": "En activité"
       }
     },
@@ -3739,7 +3768,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/RBqCQgZGdreSyUfT9",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -3750,8 +3779,8 @@
         "Sous-type": "À porte",
         "État": "En activité",
         "Accès": "Intérieur visitable",
-        "description": "Chapelle du boulevard de l'Yser, à Charleroi.\nSelon la fiche du site egliseinfo.be, son origine remonte à mai 1682 : des soldats de la forteresse espagnole découvrent une statue de la Vierge dans un arbre du rempart nord-ouest. Une première chapelle est bâtie rue du Beffroi, puis démolie en 1819 lors des travaux de fortification hollandais.\nLa même fiche indique qu'une nouvelle chapelle est élevée à l'emplacement actuel en 1908 ; incendiée par les troupes allemandes le 22 août 1914, alors que la statue est sauvée, elle est rebâtie plus grande en 1916.\nLe même site y annonce des célébrations chaque semaine.",
-        "Source": "egliseinfo.be, « Notre-Dame au Rempart », fiche mise à jour le 4 février 2025 | https://www.egliseinfo.be/lieu/60/charleroi/notre-dame-au-rempart"
+        "description": "Chapelle du boulevard de l'Yser, à Charleroi.\nSelon Charleroi-Découverte, son origine remonte à mai 1682 : des soldats de la forteresse espagnole découvrent une statue de la Vierge dans un arbre du rempart nord-ouest. Ramenée plusieurs fois à l'église de la Ville-Haute, elle est retrouvée chaque matin à sa place dans l'arbre ; les habitants lui bâtissent alors une chapelle, dans l'actuelle rue du Beffroi.\nCette chapelle est démolie en 1819 lors des travaux de fortification hollandais, et la statue passe dans une nouvelle chapelle, l'actuelle église de la Dormition. En 1908, elle est transférée boulevard de l'Yser. Les troupes allemandes incendient l'édifice le 22 août 1914, mais la statue est sauvée ; la chapelle est rebâtie plus grande en 1916.\nUn chronogramme, photographié sur place, donne la date de 1908 : « MarIe ConsoLatrICe & seCoUrs Des affLIgés ».\nDes célébrations y sont annoncées chaque semaine par EgliseInfo.",
+        "Source": "Charleroi-Découverte, « Chapelle Notre-Dame au Rempart » | https://www.charleroi-decouverte.be/pages/index.php?id=478\nEgliseInfo, « Notre-Dame au Rempart » | https://www.egliseinfo.be/lieu/60/charleroi/notre-dame-au-rempart\nChronogramme de la chapelle, photographie de Jmh2o, 14 juillet 2018 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Charleroi_-_chapelle_Notre-Dame_au_rempart_-_chronogramme_-_01.jpg"
       }
     },
     {
@@ -3852,11 +3881,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Remy",
+        "Nom du site FR": "Église Saint-Remy (Dampremy)",
         "Catégorie": "Église",
         "osm_ref": "way/666024304",
-        "candidate": true,
         "HW_ID": "HW-01M616BRJ6YYWDJB9RMF6AJ8BJ",
+        "Sous-type": "Catholique",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
+        "description": "Église de Dampremy (Charleroi), rue Dom-Remy 39.\nSelon Wikipédia, c'est la troisième église paroissiale du village. De style moderniste, elle est l'œuvre des architectes Michel Rons et Jacques Gailly ; sa première pierre, tirée de la grande table en marbre de l'église précédente, a été bénie le 11 juin 1978. Les fabriciens voulaient un lieu de culte ouvert aussi à l'accueil de tous.\nToujours selon Wikipédia, elle remplace une église néo-romane dont la première pierre datait de 1870, fissurée par les mouvements miniers et démolie à partir de juin 1981. L'orgue et le chemin de croix en proviennent. Le chœur de la plus ancienne église, élevée vers 1600, subsiste : c'est aujourd'hui la chapelle Saint-Ghislain.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Église Saint-Rémy de Dampremy » | https://fr.wikipedia.org/wiki/Église_Saint-Rémy_de_Dampremy\nCharleroi-Découverte, « Chapelle Saint-Ghislain » | https://www.charleroi-decouverte.be/pages/index.php?id=474",
+        "maps_ref": "https://maps.app.goo.gl/EA6nx5kmRNNwsAGd8",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
         "Zone": "Dampremy"
       }
     },
@@ -4944,14 +4987,16 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/Xt7DWkpVfpUCwL4k6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Jumet"
+        "Zone": "Jumet",
+        "description": "Chapelle de Gohyssart, à Jumet (Charleroi), rue de la Chapelle du Bois.\nSelon Charleroi-Découverte, une image de Notre-Dame de Grâce était accrochée ici à un arbre quand, vers 1730, un homme tomba dans un puits de mine abandonné. Il pria la Vierge, en sortit sans blessure grave et promit une chapelle, bâtie vers 1740. Minée par les eaux, elle a été abattue, puis reconstruite en 1843, un peu en retrait du chemin, avec une partie de ses matériaux. Wikipédia donne d'autres dates dans son article sur Jumet : 1757 pour la première chapelle, 1855 pour la reconstruction.\nLes deux sources relèvent sur la façade deux chronogrammes, des phrases dont certaines lettres forment une date en chiffres romains : l'un donne 1733, l'autre 1741.\nSelon Charleroi-Découverte, l'image de la Vierge est conservée depuis 1872 dans l'église de Jumet-Gohyssart et revient chaque année dans la chapelle à l'Ascension, jour d'une ducasse instaurée en 1757.",
+        "Source": "Charleroi-Découverte, « Chapelle Notre-Dame au Bois » | https://www.charleroi-decouverte.be/pages/index.php?id=480\nWikipédia, « Jumet » | https://fr.wikipedia.org/wiki/Jumet"
       }
     },
     {
@@ -51128,8 +51173,6 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "terrainCircuitId": "HW-01MARJB92QW3Y5AHVVH4N50YPV",
-        "terrainCircuit": "Boucle autour d'Église Saint-François-Xavier (Wainage)",
         "HW_ID": "HW-01MASA3AVMQRG87M342QF179EE",
         "Zone": "Farciennes",
         "Sous-type": "Aux morts",
