@@ -32,7 +32,7 @@
       "HW-01M616BPTAFCEQFANX8N44P62T"
     ],
     "trackHash": "306-0b02dfcd",
-    "stepsHash": "21-6d96f627",
+    "stepsHash": "21-732bcff6",
     "ascend": 65,
     "routing": {
       "variant": "direct",
@@ -89,7 +89,7 @@
       "HW-01M616BQT3APXG44FQ4XSZ1JRE"
     ],
     "trackHash": "325-7ca2b737",
-    "stepsHash": "8-f8348635",
+    "stepsHash": "8-3cae4e5f",
     "ascend": 116,
     "routing": {
       "variant": "chemins",
