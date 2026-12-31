@@ -46880,15 +46880,15 @@
         "osm_ref": "way/854575844",
         "HW_ID": "HW-01M6PM2GAPF6Q9GNB4AM725NFY",
         "Sous-type": "À porte",
-        "État": "En activité",
+        "État": "",
         "Accès": "Extérieur seulement",
         "description": "Chapelle de la rue des Piges, à Monceau-sur-Sambre (Charleroi), dédiée au Saint-Sang de Notre-Seigneur Jésus-Christ.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": false,
         "mapsHasPhoto": false,
@@ -46959,7 +46959,8 @@
         "jalelChecked": false,
         "Accès": "Extérieur seulement",
         "Zone": "Marbais",
-        "Source": "Sentiers Libres (sur Cirkwi), « Dreumont » | https://www.cirkwi.com/fr/circuit/340281-dreumont"
+        "Source": "Sentiers Libres (sur Cirkwi), « Dreumont » | https://www.cirkwi.com/fr/circuit/340281-dreumont",
+        "État": "En activité"
       }
     },
     {
@@ -50322,7 +50323,8 @@
         ],
         "description": "Église de Tilly, village de la commune de Villers-la-Ville, rue t'Serclaes.\nSelon Wikipédia, elle a été construite en 1862-1863 par l'architecte Émile Coulon.\nSelon une brochure de la commune, elle se compose d'un chœur et de trois nefs. Elle abrite un grand Christ en chêne attribué à Laurent Delvaux, et un bénitier en pierre du 16ᵉ siècle qui sert de fonts baptismaux. Des vitraux modernes lui ont été offerts en 1956.\nLe monument des Bottes de t'Serclaes se trouve à droite de la porte d'entrée.\nÀ ne pas confondre avec la chapelle Notre-Dame des Affligés, près de l'abbaye de Villers.",
         "Source": "Commune de Villers-la-Ville, « Balade à Tilly » (PDF) | https://www.villers-la-ville.be/actualites/ballade-tilly-juillet2022indd.pdf\nWikipédia, « Émile Coulon » | https://fr.wikipedia.org/wiki/Émile_Coulon\nWikipédia, « Chapelle Notre-Dame des Affligés de Villers-la-Ville » | https://fr.wikipedia.org/wiki/Chapelle_Notre-Dame_des_Affligés_de_Villers-la-Ville",
-        "Zone": "Tilly"
+        "Zone": "Tilly",
+        "Accès": "Extérieur seulement"
       }
     },
     {
