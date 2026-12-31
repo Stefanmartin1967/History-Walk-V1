@@ -6,6 +6,8 @@
 
 ---
 
+- LA CARTE EN PLEIN ÉCRAN, SANS SUIVRE UN CIRCUIT (v3.7.710). Note de Stefan du 31/12/2026, sur téléphone : un toucher dans le vide de la carte efface la recherche, le tiroir et la barre du bas ; un autre, ou le bouton retour, ramène tout. Le geste existait pendant le suivi. L'aperçu d'un lieu s'ouvre et se referme sans quitter le plein écran ; un filtre actif garde un rappel en haut à gauche. Un circuit ouvert suit la même règle ; un circuit en préparation, non. Un message l'explique la première fois.
+
 - LES CIRCUITS SUIVENT LES NOMS SANS ZONE (v3.7.709). Demandé par Stefan le 31/12/2026 : six circuits gardaient la zone entre parenthèses dans leur nom (« Boucle autour d'Église Saint-Pierre (Montignies-sur-Sambre) »), alors que leurs lieux l'ont perdue. Le Centre de contrôle reconnaît ces anciens noms automatiques et propose le nouveau ; « Tout publier » renomme le circuit et son GPX. Un nom tapé à la main ne change jamais.
 
 - UN POINT DE DÉPART PAR DESTINATION (v3.7.708). Constaté par Stefan le 31/12/2026 : le tri « Proximité » gardait un seul point de départ pour toute l'app, et les circuits de Wallonie se classaient depuis le Rym Beach. Chaque destination a maintenant le sien. Le point déjà choisi reste à la destination la plus proche de lui (Rym Beach à Djerba). Sans point de départ, la liste est triée par « Court », et « Proximité » demande d'où on part.

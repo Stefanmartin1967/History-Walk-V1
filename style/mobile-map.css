@@ -1307,6 +1307,60 @@ body.mobile-mode #mobile-nav .mobile-nav-btn span {
 .mmap-ui.is-follow .mmap-fw-block[aria-disabled="true"] {
     opacity: 0.4;
 }
+/* Hors du suivi, la carte dégagée d'un toucher (31/12/2026). */
+.mmap-ui.is-bare :is(.mmap-head, .mmap-cs-back, .mmap-dock, .mmap-drawer) {
+    display: none;
+}
+.mmap-ui.is-bare .mmap-bottom {
+    bottom: var(--mmap-safe-bottom);
+}
+.mmap-ui.is-bare .mmap-add {
+    visibility: hidden;
+}
+/* Le rappel d'un filtre actif. Un circuit ouvert montre tous ses lieux. */
+.mmap-bare-filter {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: 12px;
+    width: 44px;
+    height: 44px;
+    display: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--map-ctl-fg);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+.mmap-ui.is-bare:not(.is-circuit) .mmap-bare-filter {
+    display: grid;
+}
+.mmap-bare-filter::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--map-ctl-bg);
+    box-shadow: var(--map-ctl-shadow);
+}
+.mmap-bare-filter svg {
+    position: relative;
+    width: 18px;
+    height: 18px;
+}
+.mmap-bare-filter::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 2px var(--map-ctl-bg);
+}
 /* La croix de « Bloqué » (lucide-icons.js) : on voit d'abord l'obstacle. */
 .ico-block-x {
     stroke: var(--map-start-bg);
