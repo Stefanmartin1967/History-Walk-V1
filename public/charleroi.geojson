@@ -245,7 +245,7 @@
       },
       "properties": {
         "Nom du site FR": "Chapelle Notre-Dame de Hal (Jamioulx)",
-        "Catégorie": "Potale",
+        "Catégorie": "Chapelle",
         "osm_ref": "node/2656939245",
         "HW_ID": "HW-01M616BMXJEJSWK3CQWH025CNM",
         "description": "Chapelle à l'angle de la rue des Bruyères et de la rue du Vert Logis, à Jamioulx (Ham-sur-Heure-Nalinnes).\nSelon Wikipédia, qui cite l'ouvrage Le patrimoine monumental de la Belgique, elle a été construite en 1770.",
@@ -260,6 +260,9 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
+        "Sous-type": "À porte",
+        "État": "En activité",
+        "Accès": "Extérieur seulement",
         "Zone": "Jamioulx"
       }
     },
@@ -1723,7 +1726,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-André",
+        "Nom du site FR": "Église Saint-André (Jamioulx)",
         "Catégorie": "Église",
         "osm_ref": "way/115877775",
         "HW_ID": "HW-01M616BP1ZSN7SZ3QKKAGZGGFP",
@@ -2851,7 +2854,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Mémorial de Jamioulx",
+        "Nom du site FR": "Monument aux morts (Jamioulx)",
         "Catégorie": "Monument",
         "osm_ref": "way/260209397",
         "HW_ID": "HW-01M616BQ99X7BX48AX709KPQMP",
@@ -24519,7 +24522,7 @@
         "Prix_TND": 0,
         "Source": "Wikipédia, « Vezin » | https://fr.wikipedia.org/wiki/Vezin\nWikipédia, « Vezin, Wallonia » | https://en.wikipedia.org/wiki/Vezin,_Wallonia",
         "maps_ref": "https://maps.app.goo.gl/57jygypa7e9Ro8Wx9",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
