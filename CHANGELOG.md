@@ -6,6 +6,8 @@
 
 ---
 
+- LA ZONE SOUS CHAQUE LIEU D'UN CIRCUIT (v3.7.707). Demandé par Stefan le 31/12/2026 : le nom d'un lieu ne répète plus sa zone entre parenthèses, et la liste des lieux d'un circuit ne la disait donc plus. Elle s'affiche maintenant sous le nom, comme dans la recherche : « Charleroi · Curiosité ». La catégorie n'y est toujours que si le nom ne la dit pas. Sur PC et sur téléphone, circuit ouvert ou en création.
+
 - LE DÉNIVELÉ SUIT AUSSI, ET « ITINÉRAIRE » TOUJOURS VISIBLE (v3.7.706). Demandé par Stefan le 30/12/2026. Quand un circuit déjà tracé change d'étapes, le dénivelé se relit sur le nouveau tracé ; il ne reste vide que si BRouter ne suit pas ce tracé d'assez près. Du 30/10 au 30/12, « Retracer » gardait le dénivelé d'avant. Si un circuit est enregistré sans dénivelé, ou avec un faux, « Itinéraire » propose de le corriger. Et le menu ⋮ du bloc tracé disparaît : « Boucler », « Itinéraire » et « Enregistrer » côte à côte ; juste après un re-tracé, « Revenir » rend le tracé précédent.
 
 - UN CIRCUIT NEUF SE TRACE TOUT SEUL (v3.7.705). Suite de la v3.7.704, demandée par Stefan le 30/12/2026 : sur PC, l'itinéraire apparaît dès le deuxième lieu, en Chemins, et suit chaque étape ajoutée, retirée ou déplacée. Il est provisoire jusqu'à « Enregistrer », qui remplace « Tracer ». « Itinéraire » (menu ⋮) ouvre toujours le panneau : variantes, points de passage. Un visiteur qui modifie un circuit officiel garde le tracé, la variante et les points de passage de l'original ; seuls les passages changés se calculent. Rien ne change sur téléphone.

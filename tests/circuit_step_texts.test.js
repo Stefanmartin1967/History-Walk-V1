@@ -33,6 +33,14 @@ describe('les étapes affichées suivent la fiche', () => {
         expect(texts()[1]).toEqual(['Musée Sainte-Catherine']);
     });
 
+    it('la zone est sous le nom, avant la catégorie', () => {
+        const inZone = (name, cat, zone) => { const f = place(name, cat); f.properties.Zone = zone; return f; };
+        refreshStepTexts([inZone('Église Saint-Pierre', 'Église', 'Montignies-sur-Sambre'), inZone('Kiosque Coton', 'Curiosité', 'Charleroi')]);
+        expect(texts()).toEqual([['Église Saint-Pierre', 'Montignies-sur-Sambre'], ['Kiosque Coton', 'Charleroi · Curiosité']]);
+        refreshStepTexts([inZone('Église Saint-Pierre', 'Église', 'Hors zone'), inZone('Kiosque Coton', 'Curiosité', 'A définir')]);
+        expect(texts()).toEqual([['Église Saint-Pierre'], ['Kiosque Coton', 'Curiosité']]);
+    });
+
     it('pas de circuit, pas de panneau : rien ne casse', () => {
         expect(refreshStepTexts([])).toBe(false);
         DOM.circuitStepsList = null;

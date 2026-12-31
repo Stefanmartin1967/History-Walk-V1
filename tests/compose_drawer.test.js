@@ -9,7 +9,7 @@ vi.mock('../src/map.js', () => ({ trackRenderer: vi.fn() }));
 vi.mock('../src/data.js', () => ({ getPatrimonialName: (f) => f.name, isCategoryInName: () => false }));
 vi.mock('../src/poi-icons.js', () => ({ getStepCategoryDisplay: () => ({ label: 'Chapelle' }) }));
 vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} }));
-vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id, getPoiProp: (f, k) => f[k] }));
+vi.mock('../src/utils.js', () => ({ escapeHtml: (s) => String(s), getPoiId: (f) => f.id, getPoiProp: (f, k) => f[k], getDerivedZone: () => 'Wayaux' }));
 
 import { mountComposeDrawer, placesLabel, straightNote } from '../src/compose-drawer.js';
 
