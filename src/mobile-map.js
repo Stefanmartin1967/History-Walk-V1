@@ -131,6 +131,7 @@ import { createIcons, appIcons } from './lucide-icons.js';
 import {
     escapeHtml, getPoiId, calculateDistance, getAccessPoint, getZoneFromCoords, getOrthodromicDistance,
 } from './utils.js';
+import { getAppState, saveAppState } from './database.js';
 import { pushMobileLevel, replaceMobileLevel, setCurrentView, setFollowActive } from './mobile-state.js';
 import { showToast } from './toast.js';
 import { openPlaceSheet, closePlaceSheet, isPlaceSheetOpen, distanceLead } from './place-sheet.js';
@@ -266,6 +267,8 @@ let _bottomObserver = null;    // la mention des sources suit le tiroir ou l'ape
 // L'écran d'un circuit (PR 4).
 let _cs = null;            // son tiroir (circuit-screen.js) ; null hors de l'écran
 let _fwClear = false;      // la carte du suivi dégagée d'un toucher
+let _bare = false;         // hors du suivi, la carte dégagée d'un toucher (entrée #degagee)
+let _bareBase = '#carte';  // l'entrée sur laquelle elle s'est posée
 let _mapTap = null;        // un toucher dans le vide, le temps de voir s'il en vient un second
 let _fwGuide = null;       // l'aide « Pendant la balade », ouverte
 let _csLayer = null;       // son tracé, ses lieux et son départ
@@ -368,6 +371,9 @@ function buildOverlay() {
         <button type="button" class="mmap-cs-back" id="mmap-cs-back">
             <i data-lucide="chevron-left"></i><span>Carte</span>
         </button>
+        <button type="button" class="mmap-bare-filter" id="mmap-bare-filter" hidden>
+            <i data-lucide="list-filter"></i>
+        </button>
         <div class="mmap-top">
             <div class="mmap-head" id="mmap-head">
                 <div class="mmap-band" id="mmap-band" hidden></div>
@@ -455,6 +461,8 @@ function buildOverlay() {
     });
     // Filtre : la fenêtre « Filtres », sur l'onglet Lieux (PR 7).
     overlay.querySelector('#mmap-dock-filter').addEventListener('click', () => openFilters('places'));
+    // Carte dégagée, un filtre actif : son rappel ramène tout.
+    overlay.querySelector('#mmap-bare-filter').addEventListener('click', () => { if (_bare) history.back(); });
     // Note (« Ajout » jusqu'au 19/12/2026 ; « Nouveau lieu » est passé en bas à
     // gauche). Menu : il se pose sur la carte, comme une fiche (PR 8).
     overlay.querySelector('#mmap-dock-note').addEventListener('click', takeNote);
@@ -499,7 +507,10 @@ export function openMobileMap(opts = {}) {
     // l'aperçu aussi, sur le niveau d'en dessous (PR 6, décidé le 07/12/2026).
     const sheetBack = opts.resume && location.hash === '#sheet' ? _sheetBack : null;
     _sheetBack = null;
-    const level = sheetBack ? `#${sheetBack.base}` : location.hash;
+    let level = sheetBack ? `#${sheetBack.base}` : location.hash;
+    // La fiche ouverte depuis la carte dégagée : elle le redevient, sur son niveau.
+    const bareBack = opts.resume && level === BARE_LEVEL;
+    if (bareBack) level = _bareBase;
 
     setBaseLayer(_baseChoice);
     _overlay = buildOverlay();
@@ -547,6 +558,7 @@ export function openMobileMap(opts = {}) {
         if (sheetBack) _searchLevel = true;
         else showSearch();
     }
+    if (bareBack) setBare(true);
     if (sheetBack) restoreSheet(sheetBack);
     readQuietPosition();
 
@@ -620,9 +632,11 @@ function fitDestination() {
  * #mon-circuit-etapes?] : l'aperçu ou la recherche se ferment d'abord, puis le
  * tiroir prend la hauteur de l'entrée où l'on revient. #mon-trace, au-dessus
  * d'elles : le tracé ; le Back rend les étapes, et arrête un premier calcul.
+ * La carte dégagée, [#carte ou #circuit, #degagee, #sheet?] : l'aperçu se ferme
+ * et elle reste dégagée ; un Back de plus ramène tout.
  */
 export function mobileMapBack() {
-    const hash = location.hash || '#carte';
+    let hash = location.hash || '#carte';
     // La feuille « Nouvelle note » : le Back l'annule ; ses boutons passent
     // aussi par ici (history.back), comme la fenêtre « Filtres ».
     if (_noteLevel) {
@@ -661,6 +675,16 @@ export function mobileMapBack() {
         _stopConfirmed = false;
         endFollow();
         if (hash === '#circuit' || hash === '#circuit-fiche') return;
+    }
+    if (_bare) {
+        if (hash === BARE_LEVEL) { closeSheet(); return; }
+        setBare(false);
+        if (hash === _bareBase) return;
+    } else if (hash === BARE_LEVEL) {
+        // Son entrée, restée sous un circuit ouvert depuis l'aperçu : rien à y
+        // montrer, on passe à celle d'en dessous.
+        history.back();
+        hash = _bareBase;
     }
     if (_cs) {
         if (hash === '#circuit' || hash === '#circuit-fiche') {
@@ -707,6 +731,7 @@ function closeMobileMap({ keepSearch = false, keepCircuit = false, keepVoice = f
     if (!_active) return;
     _active = false;
     closeSheet({ keepVoice });
+    _bare = false;
     hideMapToast();
     _openSeq++;
     _startSeq++;
@@ -1061,6 +1086,7 @@ function exitToFiche(poiId) {
 // Le niveau sous l'entrée de l'aperçu.
 function sheetBase() {
     if (_fw) return 'suivi';
+    if (_bare) return BARE_LEVEL.slice(1);
     if (_cs) return _csHigh ? 'circuit-fiche' : 'circuit';
     if (_searchLevel) return 'recherche';
     if (isComposing()) return _mineTrace ? MINE_TRACE : MINE_LEVELS[_mineHeight];
@@ -1223,11 +1249,13 @@ async function openCircuit(id, { fromSearch = false, fromLink = false, fromMine 
         showCircuitContent({ fit: true });
         return;
     }
+    const bare = _bare;
+    setBare(false); // un drapeau touché sur la carte dégagée : l'écran du circuit, entier
     if (isPlaceSheetOpen()) {
         closeSheet();
         replaceMobileLevel('circuit');
-    } else if (fromMine) {
-        replaceMobileLevel('circuit'); // à la place du tracé qu'on vient d'enregistrer
+    } else if (fromMine || bare) {
+        replaceMobileLevel('circuit'); // à la place du tracé qu'on vient d'enregistrer, ou de #degagee
     } else {
         pushMobileLevel('circuit');
     }
@@ -1638,13 +1666,58 @@ function dropMapTap() {
     _mapTap = null;
 }
 
-function onMapTap() {
-    if (!_fw) return;
+function onMapTap(e) {
+    // Un bouton de l'écran qui se redessine quand on le touche (une puce de
+    // filtre) n'est plus dans la page : Leaflet le prend pour la carte. Le
+    // chemin de l'événement, lui, passe toujours par l'écran.
+    if (e?.originalEvent?.composedPath?.().includes(_overlay)) return;
     dropMapTap();
     _mapTap = setTimeout(() => {
         _mapTap = null;
         if (_fw) setFollowClear(!_fwClear);
+        else if (_bare) { if (!isPlaceSheetOpen()) history.back(); }
+        else if (canBare()) bareMap();
     }, DOUBLE_TAP_MS);
+}
+
+// Hors du suivi (note de Stefan, 31/12/2026) : la recherche, le tiroir et le
+// dock s'effacent ; restent les lieux, la position et les fonds. L'aperçu d'un
+// lieu s'ouvre sans les ramener. Pas pendant qu'on prépare un circuit : un
+// toucher involontaire cacherait ses étapes.
+const BARE_LEVEL = '#degagee';
+
+function canBare() {
+    return _active && !!_overlay && !isComposing() && !_toMine && !isPlaceSheetOpen()
+        && !_filtersLevel && !_noteLevel && shownHeight() !== 'high'
+        && (_cs ? location.hash === '#circuit' : !_searchLevel && ['', '#carte'].includes(location.hash));
+}
+
+function bareMap() {
+    _bareBase = location.hash || '#carte';
+    pushMobileLevel(BARE_LEVEL.slice(1));
+    hideMapToast();
+    setBare(true);
+    void explainBare();
+}
+
+function setBare(on) {
+    if (on === _bare) return;
+    _bare = on;
+    _overlay?.classList.toggle('is-bare', on);
+    if (!on) {
+        // L'écran a pu changer de taille, et la carte bouger, pendant ce temps.
+        resetSheetHeight();
+        refreshHere();
+    }
+    placeAttribution();
+}
+
+// Le geste ne se devine pas : dit une fois, la première.
+async function explainBare() {
+    if (await getAppState('bareMapExplained')) return;
+    if (!_bare) return;
+    showMapToast({ icon: 'maximize', title: 'Carte en plein écran', text: 'Touchez la carte pour tout ramener.' });
+    await saveAppState('bareMapExplained', true);
 }
 
 function setFollowClear(on) {
@@ -2362,6 +2435,10 @@ function refreshDockDot() {
     btn.querySelector('.mmap-dock-dot').hidden = n === 0;
     if (n > 0) btn.setAttribute('aria-label', `Filtre, ${n} actif${n > 1 ? 's' : ''}`);
     else btn.removeAttribute('aria-label');
+    // Carte dégagée : sans ce rappel, on croirait que des lieux manquent.
+    const mark = _overlay.querySelector('#mmap-bare-filter');
+    mark.hidden = n === 0;
+    mark.setAttribute('aria-label', `${n} filtre${n > 1 ? 's actifs' : ' actif'}. Tout ramener`);
 }
 
 // La puce entière retire son filtre, d'un toucher.
@@ -2465,7 +2542,7 @@ function refreshCircuits() {
 // Remonté, il garde la partie mesurée avant : la carte, dessous, ne se voit
 // plus. Tant que la carte n'a pas sa taille, tous les circuits.
 function refreshHere() {
-    if (!_active || !_drawer || _cs) return;
+    if (!_active || !_drawer || _cs || _bare) return;
     if (shownHeight() !== 'high') _hereBounds = visibleBounds(drawerCover()) || _hereBounds;
     _here = _hereBounds ? _circuits.filter((c) => circuitPassesIn(c, _hereBounds)) : _circuits;
     _drawer.render({
@@ -2985,6 +3062,7 @@ function currentCover() {
     // Le suivi n'a ni dock ni tiroir : sa barre, ou l'aperçu qui la remplace.
     if (_fw && _fwClear && !sheet) return 0;
     if (_fw) return (sheet || _bottom.querySelector('.mmap-ctl-row')).offsetHeight;
+    if (_bare) return sheet ? sheet.offsetHeight : 0;
     if (!sheet) return drawerCover();
     const dock = _overlay.querySelector('.mmap-dock');
     return (dock?.offsetHeight || 64) + sheet.offsetHeight;

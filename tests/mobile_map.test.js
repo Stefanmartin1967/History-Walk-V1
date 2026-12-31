@@ -2531,10 +2531,86 @@ describe('le suivi sur la même carte (PR 5)', () => {
             expect(clear()).toBe(true);
         });
 
-        it('hors du suivi, un toucher ne change rien', async () => {
-            openMap();
-            await tap();
-            expect(clear()).toBe(false);
+        describe('hors du suivi', () => {
+            const bare = () => $('.mmap-ui').classList.contains('is-bare');
+            const back = (hash) => { setHash(hash); mm.mobileMapBack(); };
+            beforeEach(() => { delete h.appState.bareMapExplained; });
+
+            it('la carte se dégage sur sa propre entrée ; un autre toucher, ou le Back, ramène tout', async () => {
+                openMap();
+                setHash('#carte');
+                h.pushMobileLevel.mockClear();
+                await tap();
+                expect(bare()).toBe(true);
+                expect(h.pushMobileLevel).toHaveBeenCalledWith('degagee');
+                expect($('#mmap-toast').textContent).toContain('Touchez la carte pour tout ramener.');
+                expect(h.appState.bareMapExplained).toBe(true);
+                setHash('#degagee');
+                const spy = vi.spyOn(history, 'back').mockImplementation(() => {});
+                await tap();
+                expect(spy).toHaveBeenCalledTimes(1);
+                spy.mockRestore();
+                back('#carte');
+                expect(bare()).toBe(false);
+                await tap();
+                expect(bare()).toBe(true);
+                expect($('#mmap-toast').hidden).toBe(true); // dit une seule fois
+            });
+
+            it('l\'aperçu d\'un lieu s\'ouvre et se referme sans quitter le plein écran', async () => {
+                openMap();
+                setHash('#carte');
+                await tap();
+                setHash('#degagee');
+                mm.goHomeMap({ place: h.state.loadedFeatures[0] });
+                expect($('.pv-sheet')).not.toBeNull();
+                setHash('#sheet');
+                await tap();
+                expect(bare()).toBe(true);
+                back('#degagee');
+                expect($('.pv-sheet')).toBeNull();
+                expect(bare()).toBe(true);
+            });
+
+            it('un drapeau touché : l\'écran du circuit, entier, à la place de #degagee', async () => {
+                openMap();
+                setHash('#carte');
+                await tap();
+                setHash('#degagee');
+                flagOf('c1').click();
+                await settle();
+                expect(bare()).toBe(false);
+                expect(h.replaceMobileLevel).toHaveBeenLastCalledWith('circuit');
+                expect($('.mmap-ui').classList.contains('is-circuit')).toBe(true);
+            });
+
+            it('un circuit ouvert se dégage aussi ; le Back le rend, sans le quitter', async () => {
+                openMap();
+                await openCircuitScreen();
+                await tap();
+                expect(bare()).toBe(true);
+                setHash('#degagee');
+                back('#circuit');
+                expect(bare()).toBe(false);
+                expect($('.mmap-ui').classList.contains('is-circuit')).toBe(true);
+            });
+
+            it('un bouton de l\'écran, redessiné au toucher, n\'est pas le vide', async () => {
+                openMap();
+                setHash('#carte');
+                h.mapHandlers.click({ originalEvent: { composedPath: () => [document.createElement('button'), $('.mmap-ui')] } });
+                await wait(300);
+                expect(bare()).toBe(false);
+            });
+
+            it('un double toucher zoome, sans dégager', async () => {
+                openMap();
+                setHash('#carte');
+                h.mapHandlers.click();
+                h.mapHandlers['dblclick zoomstart']();
+                await wait(300);
+                expect(bare()).toBe(false);
+            });
         });
     });
 

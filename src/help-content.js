@@ -754,6 +754,9 @@ export const GUIDE_MES_CIRCUITS = {
                     <li><strong>Une zone</strong> : tapez une commune ou une localité dans la
                         recherche en haut de l'écran, et choisissez la ligne
                         <strong>« Zone »</strong>. La carte et vos circuits s'y limitent.</li>
+                    <li><strong>Plein écran</strong> <span class="help-muted">(mobile)</span> :
+                        touchez la carte dans le vide, il ne reste qu'elle. Un autre toucher
+                        ramène tout.</li>
                     <li><strong>Filtres</strong> <span class="help-muted">(icône à curseurs)</span> :
                         ouvre le panneau de filtres — <strong>Type</strong>
                         <span class="help-muted">(Officiels uniquement, Vérifiés sur le terrain,
