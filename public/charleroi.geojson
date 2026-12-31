@@ -331,18 +331,19 @@
         "Sous-type": "Aux morts",
         "État": "Conservé",
         "Accès": "Extérieur seulement",
-        "description": "Monument aux morts de Monceau-sur-Sambre, à une centaine de mètres de l'église Saint-Louis-de-Gonzague.\nLes photos déposées sur Wikimedia Commons le décrivent comme un mémorial aux victimes militaires et civiles de la Première Guerre mondiale, et attribuent au sculpteur Ernest Patris son lion belge, blessé mais vainqueur de l'aigle allemand.",
+        "description": "Monument aux morts de Monceau-sur-Sambre (Charleroi), à une centaine de mètres de l'église Saint-Louis-de-Gonzague.\nSelon une brochure de la Ville de Charleroi, il a été inauguré le 11 novembre 1925 par le baron Houtart, président du comité qui l'a fait élever. Œuvre du sculpteur Jules Lagae et de l'architecte Jérôme Vermeersch, il porte un buste de Minerve et, au pied, un lion qui brise les ailes de l'aigle prussien. Les noms des 115 victimes de Monceau y sont gravés, dont des civils tués par les troupes allemandes en août 1914.\nLa même brochure indique que le sculpteur Ernest Patris a ajouté en 1949 les deux stèles latérales, consacrées à la guerre de 1940-1945 : un soldat aux aguets et un personnage entravé.\nOn y lit : « Monceau-sur-Sambre à ceux qui moururent pour la patrie, 1914-1918 ».",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikimedia Commons, « Monument aux morts à Monceau-sur-Sambre » | https://commons.wikimedia.org/wiki/Category:Monument_aux_morts_%C3%A0_Monceau-sur-Sambre",
-        "verified": false,
+        "Source": "Ville de Charleroi, « Patrimoine et mémoire : à la découverte des monuments commémoratifs de Charleroi » (PDF, p. 33) | https://www.charleroi.be/assets/publications/Monuments-web.pdf\nWikimedia Commons, « Monument aux morts à Monceau-sur-Sambre » | https://commons.wikimedia.org/wiki/Category:Monument_aux_morts_%C3%A0_Monceau-sur-Sambre",
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
-        "mapsChecked": false,
-        "mapsHasPhoto": false,
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Monceau-sur-Sambre"
+        "Zone": "Monceau-sur-Sambre",
+        "maps_ref": "https://maps.app.goo.gl/ZpWypAns3YxcQWnQ7"
       }
     },
     {
