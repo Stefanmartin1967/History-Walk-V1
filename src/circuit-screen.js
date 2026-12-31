@@ -25,8 +25,8 @@
 import L from 'leaflet';
 import { trackRenderer } from './map.js';
 import { state } from './state.js';
-import { getPatrimonialName, isCategoryInName } from './data.js';
-import { getStepCategoryDisplay } from './poi-icons.js';
+import { getPatrimonialName } from './data.js';
+import { stepLine } from './step-line.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import {
     escapeHtml, getPoiId, getPoiProp, getZoneFromCoords, getRealDistance, getOrthodromicDistance,
@@ -326,15 +326,14 @@ export function mountCircuitScreen(host, opts) {
     // Les étapes : les mini-cartels de la page d'aujourd'hui.
     function renderSteps() {
         stepsEl.innerHTML = steps.map((feature, i) => {
-            const cat = getStepCategoryDisplay(feature);
             const visited = !!getPoiProp(feature, 'vu');
-            const showCat = !isCategoryInName(feature, cat.label);
+            const line = stepLine(feature);
             return `
                 <button type="button" class="cartel-step${visited ? ' is-done' : ''}" data-step="${i}">
                     ${stepNumHtml(i + 1, visited)}
                     <span class="cartel-step-body">
                         <span class="cartel-step-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</span>
-                        ${showCat ? `<span class="cartel-step-cat">${escapeHtml(cat.label)}</span>` : ''}
+                        ${line ? `<span class="cartel-step-cat">${escapeHtml(line)}</span>` : ''}
                     </span>
                     <span class="cartel-step-chev"><i data-lucide="chevron-right"></i></span>
                 </button>`;

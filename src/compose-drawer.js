@@ -20,8 +20,8 @@
 import L from 'leaflet';
 import Sortable from 'sortablejs';
 import { trackRenderer } from './map.js';
-import { getPatrimonialName, isCategoryInName } from './data.js';
-import { getStepCategoryDisplay } from './poi-icons.js';
+import { getPatrimonialName } from './data.js';
+import { stepLine } from './step-line.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { escapeHtml, getPoiId, getPoiProp } from './utils.js';
 import { stepNumHtml, stepMarkerIcon } from './step-number.js';
@@ -237,7 +237,7 @@ export function mountComposeDrawer(host, opts) {
 
     function stepHtml(feature, i) {
         const id = String(getPoiId(feature));
-        const cat = getStepCategoryDisplay(feature);
+        const line = stepLine(feature);
         const open = id === openId;
         const last = data.steps.length - 1;
         const visited = !!getPoiProp(feature, 'vu');
@@ -248,7 +248,7 @@ export function mountComposeDrawer(host, opts) {
                     ${stepNumHtml(i + 1, visited)}
                     <span class="cartel-step-body">
                         <span class="cartel-step-name" dir="auto">${escapeHtml(getPatrimonialName(feature))}</span>
-                        ${isCategoryInName(feature, cat.label) ? '' : `<span class="cartel-step-cat">${escapeHtml(cat.label)}</span>`}
+                        ${line ? `<span class="cartel-step-cat">${escapeHtml(line)}</span>` : ''}
                     </span>
                 </button>
                 <button type="button" class="cn-bin" data-act="remove" aria-label="Retirer l'étape ${i + 1}"><i data-lucide="trash-2"></i></button>

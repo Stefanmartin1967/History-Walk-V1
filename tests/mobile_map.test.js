@@ -254,6 +254,7 @@ vi.mock('../src/utils.js', async () => {
         getPoiProp: (f, k) => f?.properties?.[k],
         calculateDistance: real.calculateDistance,
         getZoneFromCoords: () => 'Midoun',
+        getDerivedZone: () => 'Midoun',
         getAccessPoint: () => null,
         getRealDistance: real.getRealDistance,
         getOrthodromicDistance: real.getOrthodromicDistance,

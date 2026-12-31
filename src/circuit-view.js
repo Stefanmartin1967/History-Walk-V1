@@ -1,34 +1,26 @@
 // circuit-view.js — V2 Onglet Circuit (consultation + création)
 import { DOM } from './ui-dom.js';
 import { openDetailsPanel } from './ui-details.js';
-import { getPatrimonialName, getPoiId, isCategoryInName } from './data.js';
+import { getPatrimonialName, getPoiId } from './data.js';
 import { state, setCurrentCircuit } from './state.js';
 import { getActiveDestinationCurrency } from './countries.js';
 import { sanitizeHTML, escapeXml, getPoiProp } from './utils.js';
 import { stripCircuitSignature } from './circuit-description.js';
 import { showToast } from './toast.js';
 import { createIcons, appIcons } from './lucide-icons.js';
-import { getStepCategoryDisplay } from './poi-icons.js';
+import { stepLine } from './step-line.js';
 import { draftStatusText } from './circuit-draft.js';
 import { stepNumHtml } from './step-number.js';
 import Sortable from 'sortablejs';
 
-// Catégorie d'étape : label via getStepCategoryDisplay (poi-icons.js), même
-// source que la carte et la légende (sous-types inclus). Affichée en eyebrow
-// sépia (.cartel-step-cat) SEULEMENT si absente du nom (isCategoryInName) — donc
-// un circuit de mosquées n'écrit pas « Mosquée » sur chaque « Mosquée X ».
-
-/** Le nom d'une étape, et sa catégorie quand le nom ne la dit pas. */
+/** Le nom d'une étape et, dessous, sa zone et sa catégorie (step-line.js). */
 function stepTexts(feature) {
-    const cat = getStepCategoryDisplay(feature);
-    // Catégorie affichée SEULEMENT si absente du nom (cf. isCategoryInName) : un
-    // circuit de mosquées n'affiche pas « Mosquée » sur chaque « Mosquée X ».
-    return { name: getPatrimonialName(feature), cat: isCategoryInName(feature, cat.label) ? '' : cat.label };
+    return { name: getPatrimonialName(feature), line: stepLine(feature) };
 }
 
-function stepBodyHtml({ name, cat }) {
+function stepBodyHtml({ name, line }) {
     return `<span class="cartel-step-name" dir="auto">${escapeXml(name)}</span>`
-        + (cat ? `<span class="cartel-step-cat">${escapeXml(cat)}</span>` : '');
+        + (line ? `<span class="cartel-step-cat">${escapeXml(line)}</span>` : '');
 }
 
 /**
@@ -44,7 +36,7 @@ export function refreshStepTexts(points) {
         if (!feature || !body) return;
         const texts = stepTexts(feature);
         if (body.querySelector('.cartel-step-name')?.textContent === String(texts.name)
-            && (body.querySelector('.cartel-step-cat')?.textContent || '') === texts.cat) return;
+            && (body.querySelector('.cartel-step-cat')?.textContent || '') === texts.line) return;
         body.innerHTML = sanitizeHTML(stepBodyHtml(texts));
         changed = true;
     });

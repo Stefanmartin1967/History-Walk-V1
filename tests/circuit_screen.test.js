@@ -51,6 +51,7 @@ vi.mock('../src/utils.js', async () => {
         getPoiId: (f) => f?.properties?.HW_ID,
         getPoiProp: (f, k) => f?.properties?.[k],
         getZoneFromCoords: () => 'Bou Melel',
+        getDerivedZone: () => 'Bou Melel',
         getRealDistance: () => 6900,
         getOrthodromicDistance: () => 4200,
     };
