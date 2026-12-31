@@ -1104,12 +1104,12 @@
         "osm_ref": "node/9025129346",
         "HW_ID": "HW-01M616BNDFFAGB6RZ380CDCD82",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle qui jouxte la ferme de la Tourelle, rue de Gosselies, à Wayaux.\nSelon la promenade « À travers les plaines » de la commune des Bons Villers, elle fut érigée peu après la Seconde Guerre mondiale à la demande de l'ancien agriculteur de la ferme, dont les chevaux avaient été tués par la foudre, et dédiée à saint Donat, protecteur contre la foudre.\nAppelée Chapelle Saint Donat sur Maps ; OpenStreetMap y indique une potale, sans nom.",
+        "description": "Chapelle qui jouxte la ferme de la Tourelle, rue de Gosselies, à Wayaux (Les Bons Villers).\nSelon la promenade « À travers les plaines » de la commune, elle a été érigée peu après la Seconde Guerre mondiale, à la demande de l'ancien agriculteur de la ferme, dont les chevaux avaient été tués par la foudre. Elle est donc dédiée à saint Donat, protecteur contre la foudre.\nLa même source fait remonter les bâtiments de la ferme au 17ᵉ siècle.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Commune des Bons Villers, « À travers les plaines. Promenade à Wayaux » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-wayaux.pdf/@@download/file/RV_001_Wayaux.pdf",
         "maps_ref": "https://maps.app.goo.gl/Rt6JLadMthb7fsVx5",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -1117,7 +1117,8 @@
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "Sous-type": "À porte",
-        "Zone": "Wayaux"
+        "Zone": "Wayaux",
+        "État": "En activité"
       }
     },
     {
@@ -1136,10 +1137,10 @@
         "HW_ID": "HW-01M616BNDY14Q9MABVQ4PWZ433",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle à l'angle de la rue Édouard Lacroix et de la rue de la Vallée, près de l'église de Wayaux.\nAppelée Chapelle Saint-Joseph sur OpenStreetMap et Maps ; OpenStreetMap y indique une potale.",
+        "description": "Chapelle à l'angle de la rue Édouard Lacroix et de la rue de la Vallée, à Wayaux (Les Bons Villers), à une centaine de mètres de l'église Sainte-Vierge.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -1860,7 +1861,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/TdSFLhx3XPKKAF6D7",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -1869,8 +1870,9 @@
         "jalelChecked": false,
         "Zone": "Pont-de-Loup",
         "Accès": "Intérieur visitable",
-        "description": "Église paroissiale de Pont-de-Loup, à Aiseau-Presles.\nSelon l'article Wikipédia consacré à Pont-de-Loup, elle a été construite en 1861 dans le style néo-gothique. Le même article indique que la tour romane du village est celle de l'ancienne église paroissiale, elle aussi dédiée à saint Clet.",
-        "Source": "Wikipédia, « Pont-de-Loup » | https://fr.wikipedia.org/wiki/Pont-de-Loup"
+        "description": "Église de Pont-de-Loup (Aiseau-Presles), place Ferrer.\nSelon Wikipédia, elle a été construite en 1861, dans le style néo-gothique. Elle conserve un chemin de croix du potier Lardinois, de Bouffioulx.\nToujours selon Wikipédia, elle est dédiée à saint Clet, ou Anaclet, comme l'ancienne église paroissiale, dont la nef a été détruite en 1861. Il en reste la tour romane, classée depuis 1992, à une centaine de mètres.\nL'unité pastorale annonce une messe chaque dimanche à 9h00.",
+        "Source": "Wikipédia, « Pont-de-Loup » | https://fr.wikipedia.org/wiki/Pont-de-Loup\nWikipédia, « Tour romane de Pont-de-Loup » | https://fr.wikipedia.org/wiki/Tour_romane_de_Pont-de-Loup\nUnité pastorale de Châtelet, « Célébrations dominicales » | https://upch.e-monsite.com/pages/cel/celebrations-dominicales.html",
+        "État": "En activité"
       }
     },
     {
@@ -4362,12 +4364,12 @@
         "HW_ID": "HW-01M616BS7E0W9PBYD1SB1RVWTC",
         "Sous-type": "Catholique",
         "Accès": "Intérieur visitable",
-        "description": "Église du village de Wayaux, rue de Gosselies, sur la place du village.\nSelon la promenade « À travers les plaines » de la commune des Bons Villers, l'église actuelle est une construction moderne de 1989, bâtie sur les ruines de l'ancienne église de 1874, dont l'ancien chœur est encore visible.",
+        "description": "Église de Wayaux (Les Bons Villers), sur la place du village.\nSelon la promenade « À travers les plaines » de la commune, c'est une construction moderne de 1989, bâtie sur les ruines de l'église de 1874, dont l'ancien chœur est encore visible.\nSelon un texte de présentation de la paroisse, l'ancienne église a été désaffectée en 1983. Les travaux de la nouvelle ont commencé le 9 mars 1989, la première messe y a été dite à Noël, et l'église a été inaugurée le 25 mars 1990. À l'intérieur, les statues de saint Guidon et de sainte Brigitte rappellent le passé agricole du village, celles de sainte Barbe et de saint Éloi le travail du charbon et du fer.\nWikipédia l'attribue à l'architecte Vassart.\nLa paroisse annonce une messe tous les dimanches à 8h00.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Commune des Bons Villers, « À travers les plaines. Promenade à Wayaux » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-wayaux.pdf/@@download/file/RV_001_Wayaux.pdf",
+        "Source": "Commune des Bons Villers, « À travers les plaines. Promenade à Wayaux » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-wayaux.pdf/@@download/file/RV_001_Wayaux.pdf\nUnité pastorale Saint Mutien-Marie, « La Maison » (PDF) | https://uprsmm.be/documents/Wayaux_la_maison_2017.pdf\nUnité pastorale Saint Mutien-Marie, « Horaire des messes » | https://uprsmm.be/celeb/messes.php\nWikipédia, « Wayaux » | https://fr.wikipedia.org/wiki/Wayaux",
         "maps_ref": "https://maps.app.goo.gl/w3c87yH3kYD9xZJG6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -4394,11 +4396,11 @@
         "HW_ID": "HW-01M616BS8976B9ZKRFPKW2HBMF",
         "Sous-type": "À grille",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue Édouard Lacroix, à l'angle du chemin des Prés des Fostys, à Wayaux.\nAppelée Chapelle-Calvaire sur Maps ; OpenStreetMap y indique une potale, sans nom. Sa dédicace reste à confirmer sur place.",
+        "description": "Chapelle de la rue Édouard Lacroix, à l'angle du chemin des Prés des Fostys, à Wayaux (Les Bons Villers).\nSa dédicace n'est pas connue : le nom de cette fiche reprend celui de la rue.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/VRcHqPc3iyVgbB2E7",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -13961,19 +13963,20 @@
         "HW_ID": "HW-01M6EV4TR3PNFQS7MQKPNTTVG3",
         "Sous-type": "Catholique",
         "État": "En activité",
-        "description": "Église paroissiale de Villers-Perwin, place Commandant Bultot.\nSelon l'Inventaire du patrimoine de Wallonie, cet édifice néo-gothique en briques a été construit en 1872 par l'architecte E. Tirou ; à l'arrière se trouve le caveau de la famille Dumont de Chassart, en pierre calcaire et de style néo-roman.\nSelon la promenade communale « L'Arbre de la Bruyère », elle abrite du mobilier provenant de l'abbaye de Villers-la-Ville ; ses cloches, enlevées par les Allemands en 1943, ont été remplacées en 1952.",
+        "description": "Église de Villers-Perwin (Les Bons Villers), place Commandant Bultot.\nSelon l'Inventaire du patrimoine de Wallonie, cet édifice néo-gothique en briques a été construit en 1872 par l'architecte E. Tirou. À l'arrière se trouve le caveau de la famille Dumont de Chassart, en pierre calcaire et de style néo-roman.\nSelon la promenade communale « L'Arbre de la Bruyère », elle abrite du mobilier provenant de l'abbaye de Villers-la-Ville. Ses cloches, enlevées par les Allemands en 1943, ont été remplacées en 1952.\nLe site Villers-en-Fête y signale aussi une Adoration des Mages du 17ᵉ siècle et une croix gothique du 16ᵉ siècle.\nLa paroisse annonce une messe tous les samedis à 18h00.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Inventaire du patrimoine immobilier culturel de Wallonie, fiche 52075-INV-0032-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52075-INV-0032-01\nCommune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf\nEgliseInfo, « Saint-Martin, Villers-Perwin » | https://www.egliseinfo.be/annuaire/Villers-Perwin",
+        "Source": "Inventaire du patrimoine immobilier culturel de Wallonie, fiche 52075-INV-0032-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52075-INV-0032-01\nCommune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf\nVillers-en-Fête, « Villers-Perwin, notre village » | https://villers-en-fete.be/le-village/\nUnité pastorale Saint Mutien-Marie, « Horaire des messes » | https://uprsmm.be/celeb/messes.php",
         "maps_ref": "https://maps.app.goo.gl/UiQPd5XWkv4pjkmT8",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Villers-Perwin"
+        "Zone": "Villers-Perwin",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -14183,12 +14186,12 @@
         "osm_ref": "way/202634251",
         "HW_ID": "HW-01M6EV4V7CT6KN1JCB68RF6Q8S",
         "Sous-type": "À porte",
-        "description": "Chapelle de Villers-Perwin, à la fourche de la rue du Warchais, face à la rue Dominique Seret.\nSelon la promenade communale « L'Arbre de la Bruyère », elle a été érigée vers 1760 par la famille de Rennette, en l'honneur de saint Hubert, patron des chasseurs.",
+        "description": "Chapelle de Villers-Perwin (Les Bons Villers), à la fourche de la rue du Warchais, face à la rue Dominique Seret.\nSelon la promenade communale « L'Arbre de la Bruyère », elle a été érigée vers 1760 par la famille de Renette, en l'honneur de saint Hubert, patron des chasseurs.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Commune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf",
+        "Source": "Commune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf\nVillers-en-Fête, « Villers-Perwin, notre village » | https://villers-en-fete.be/le-village/",
         "maps_ref": "https://maps.app.goo.gl/wAQpfgmNW2ZDwm598",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -14250,12 +14253,12 @@
         "HW_ID": "HW-01M6EV4VC2PQZEW2V277R8FYCF",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de Villers-Perwin, rue de l'Escaille, à l'angle du chemin de l'Ecolette.\nSelon la promenade communale « L'Arbre de la Bruyère », cette chapelle à toiture pentagonale a été construite vers 1872 par une famille du village ; son plan et son style s'inspirent librement de l'architecture religieuse russe.",
+        "description": "Chapelle de Villers-Perwin (Les Bons Villers), rue de l'Escaille, à l'angle du chemin de l'Ecolette.\nSelon la promenade communale « L'Arbre de la Bruyère », cette chapelle à toiture pentagonale a été construite vers 1872 par une famille du village ; son plan et son style s'inspirent librement de l'architecture religieuse russe.\nL'Inventaire du patrimoine de Wallonie la dit plutôt de style néo-gothique : une chapelle de plan carré, en briques rouges et noires, dont chaque face est coiffée d'un pignon triangulaire. Il signalait que son clocheton avait disparu et qu'elle était en réfection ; elle a aujourd'hui retrouvé un clocheton.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Commune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf",
+        "Source": "Commune des Bons Villers, « L'Arbre de la Bruyère. Promenade à Villers-Perwin » | https://www.les-bons-villers.be/loisirs/tourisme/balades-aux-bons-villers/5-promenades-familiales-et-patrimoniales/rv-001-villers-perwin.pdf/@@download/file/RV_001_Villers_Perwin.pdf\nInventaire du patrimoine culturel immobilier de Wallonie, fiche 52075-INV-0036-01 (document publié par la commune des Bons Villers) | https://www.les-bons-villers.be/ma-commune/services-communaux/environnement-et-ruralite-1/ruralite/programme-de-developpement-rural-1/une-analyse-des-caracteristiques-de-la-commune/annexes-1/8-ipic.pdf",
         "maps_ref": "https://maps.app.goo.gl/YenwoHW8taPc8nrD9",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -46979,17 +46982,19 @@
         "HW_ID": "HW-01M6PM2GR04393KYF807G6RH5Z",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de Mellet, sur la chaussée de Bruxelles.\nOpenStreetMap y indique une chapelle, sans nom. Sa dédicace reste à confirmer sur place.",
+        "description": "Chapelle de Mellet (Les Bons Villers), sur la chaussée de Bruxelles, dédiée à Notre-Dame Auxiliatrice.\nÀ ne pas confondre avec la chapelle de même dédicace située plus loin sur la chaussée, à Frasnes-lez-Gosselies, que l'Inventaire du patrimoine de Wallonie date de 1854.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Villers-Perwin"
+        "Zone": "Villers-Perwin",
+        "Source": "Inventaire du patrimoine culturel immobilier de Wallonie, fiche 52075-INV-0002-01 (document publié par la commune des Bons Villers) | https://www.les-bons-villers.be/ma-commune/services-communaux/environnement-et-ruralite-1/ruralite/programme-de-developpement-rural-1/une-analyse-des-caracteristiques-de-la-commune/annexes-1/8-ipic.pdf",
+        "maps_ref": "https://maps.app.goo.gl/moGr5ZzLH8p8xVMPA"
       }
     },
     {
@@ -51260,6 +51265,42 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01MB39JHSJE3T4QF5WHC3BHK9W_1798628335606.jpg"
         ],
         "Zone": "Nalinnes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.54361,
+          50.41823
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Tour romane (Pont-de-Loup)",
+        "Catégorie": "Site archéologique",
+        "État": "Vestiges partiels",
+        "Accès": "Extérieur seulement",
+        "description": "Tour de l'ancienne église paroissiale Saint-Clet de Pont-de-Loup (Aiseau-Presles), dans le cimetière, au bord de la Sambre.\nSa date varie selon les sources : fin du 11ᵉ siècle selon La Dernière Heure, fin du 12ᵉ ou début du 13ᵉ siècle selon l'article que Wikipédia lui consacre.\nSelon Wikipédia, l'église romane a été remplacée par une église gothique au 16ᵉ siècle, dont la nef a été détruite en 1861. La tour est classée depuis le 26 mars 1992.\nLa Dernière Heure rapporte qu'elle a servi de refuge aux paroissiens lors des troubles dans la région, et que sa toiture a été emportée par les tempêtes de janvier 1989.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Tour romane de Pont-de-Loup » | https://fr.wikipedia.org/wiki/Tour_romane_de_Pont-de-Loup\nLa Dernière Heure, « Les richesses de Pont-de-Loup » | https://www.dhnet.be/archives-journal/2003/08/25/les-richesses-de-pont-de-loup-R6TJZW56GFDG3O36FFM5BY3IVA/",
+        "osm_ref": "way/1115569167",
+        "maps_ref": "https://maps.app.goo.gl/nQ3X44uZ7oD6PBer9",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2026-12-31",
+        "mapsChecked": true,
+        "mapsHasPhoto": true,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB69EP7MPHJ4V2R7YEG2MJYN",
+        "accessPoint": [
+          4.544046,
+          50.4182597
+        ],
+        "Zone": "Pont-de-Loup"
       }
     }
   ]
