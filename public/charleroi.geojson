@@ -29,7 +29,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux martyrs (Charleroi)",
+        "Nom du site FR": "Monument aux martyrs",
         "Catégorie": "Monument",
         "osm_ref": "node/1392880410",
         "HW_ID": "HW-01M616BMT0WVS0MA2RAVJMWM45",
@@ -244,7 +244,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Hal (Jamioulx)",
+        "Nom du site FR": "Chapelle Notre-Dame de Hal",
         "Catégorie": "Chapelle",
         "osm_ref": "node/2656939245",
         "HW_ID": "HW-01M616BMXJEJSWK3CQWH025CNM",
@@ -276,7 +276,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Sainte-Barbe (Jamioulx)",
+        "Nom du site FR": "Chapelle Sainte-Barbe",
         "Catégorie": "Chapelle",
         "osm_ref": "node/2656939251",
         "HW_ID": "HW-01M616BMXWA4TJ47D9RKCECD2F",
@@ -324,7 +324,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Monceau-sur-Sambre)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/2702960978",
         "HW_ID": "HW-01M616BMYKCNWPMKKRQ5CD5022",
@@ -392,7 +392,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Calvaire (Trazegnies)",
+        "Nom du site FR": "Calvaire",
         "Catégorie": "Chapelle",
         "osm_ref": "node/3659503893",
         "HW_ID": "HW-01M616BMZPJSN8WDT9KR2NKZD1",
@@ -423,7 +423,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Trazegnies)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/3710786801",
         "HW_ID": "HW-01M616BN04AKDMMS18SX8S5EXN",
@@ -475,7 +475,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de la Salette (Trazegnies)",
+        "Nom du site FR": "Chapelle Notre-Dame de la Salette",
         "Catégorie": "Potale",
         "osm_ref": "node/3736515057",
         "HW_ID": "HW-01M616BN0XGT9N8XV9T8AAJ3CS",
@@ -1099,7 +1099,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Donat (Wayaux)",
+        "Nom du site FR": "Chapelle Saint-Donat",
         "Catégorie": "Chapelle",
         "osm_ref": "node/9025129346",
         "HW_ID": "HW-01M616BNDFFAGB6RZ380CDCD82",
@@ -1131,7 +1131,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Joseph (Wayaux)",
+        "Nom du site FR": "Chapelle Saint-Joseph",
         "Catégorie": "Chapelle",
         "osm_ref": "node/9025129463",
         "HW_ID": "HW-01M616BNDY14Q9MABVQ4PWZ433",
@@ -1161,7 +1161,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Ransart)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/9760184936",
         "HW_ID": "HW-01M616BNEE2DAJYSX8RJ30K3DA",
@@ -1457,7 +1457,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Stèle de la libération des camps (Ransart)",
+        "Nom du site FR": "Stèle de la libération des camps",
         "Catégorie": "Monument",
         "osm_ref": "node/12909273898",
         "HW_ID": "HW-01M616BNQMWHEM3G118NVCCA24",
@@ -1492,7 +1492,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Tour carrée (Acoz)",
+        "Nom du site FR": "Tour carrée",
         "Catégorie": "Site archéologique",
         "osm_ref": "node/14020680901",
         "HW_ID": "HW-01M616BNR9WQKMB7JS6GVFN98J",
@@ -1767,7 +1767,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-André (Jamioulx)",
+        "Nom du site FR": "Église Saint-André",
         "Catégorie": "Église",
         "osm_ref": "way/115877775",
         "HW_ID": "HW-01M616BP1ZSN7SZ3QKKAGZGGFP",
@@ -1993,7 +1993,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Pierre (Ransart)",
+        "Nom du site FR": "Église Saint-Pierre",
         "Catégorie": "Église",
         "osm_ref": "way/150038653",
         "HW_ID": "HW-01M616BP9RKAEFXTR209REP4JS",
@@ -2474,7 +2474,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Pierre (Montignies-sur-Sambre)",
+        "Nom du site FR": "Église Saint-Pierre",
         "Catégorie": "Église",
         "osm_ref": "way/218273125",
         "HW_ID": "HW-01M616BPTAFCEQFANX8N44P62T",
@@ -2603,7 +2603,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Pierre (Marchienne-au-Pont)",
+        "Nom du site FR": "Église Saint-Pierre",
         "Catégorie": "Église",
         "osm_ref": "way/238965573",
         "HW_ID": "HW-01M616BPYE7HFP2X856RFJAN1J",
@@ -2724,7 +2724,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Roch (Lodelinsart)",
+        "Nom du site FR": "Église Saint-Roch",
         "Catégorie": "Église",
         "osm_ref": "way/250509476",
         "HW_ID": "HW-01M616BQ32V84Z3Y62PF2770J4",
@@ -2827,7 +2827,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Antoine de Padoue (Charleroi)",
+        "Nom du site FR": "Église Saint-Antoine de Padoue",
         "Catégorie": "Église",
         "osm_ref": "way/255950599",
         "HW_ID": "HW-01M616BQ72DMZK225MWPD7JAKJ",
@@ -2868,7 +2868,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Grâce (Jamioulx)",
+        "Nom du site FR": "Chapelle Notre-Dame de Grâce",
         "Catégorie": "Chapelle",
         "osm_ref": "way/260209394",
         "HW_ID": "HW-01M616BQ7SN7PSEVB6DQSGGRM5",
@@ -2899,7 +2899,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Lourdes (Jamioulx)",
+        "Nom du site FR": "Chapelle Notre-Dame de Lourdes",
         "Catégorie": "Chapelle",
         "osm_ref": "way/260209395",
         "HW_ID": "HW-01M616BQ8GYH3R61C5PY1TS04Y",
@@ -2931,7 +2931,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Jamioulx)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "way/260209397",
         "HW_ID": "HW-01M616BQ99X7BX48AX709KPQMP",
@@ -3162,7 +3162,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Roch (Trazegnies)",
+        "Nom du site FR": "Chapelle Saint-Roch",
         "Catégorie": "Chapelle",
         "osm_ref": "way/361371603",
         "HW_ID": "HW-01M616BQK0Q8AC5F12R8FCREQ0",
@@ -3609,7 +3609,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle du Sacré-Cœur (Charleroi)",
+        "Nom du site FR": "Chapelle du Sacré-Cœur",
         "Catégorie": "Chapelle",
         "osm_ref": "way/575735788",
         "HW_ID": "HW-01M616BR71ED150ZM8QFWJ0VQR",
@@ -3886,7 +3886,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Remy (Dampremy)",
+        "Nom du site FR": "Église Saint-Remy",
         "Catégorie": "Église",
         "osm_ref": "way/666024304",
         "HW_ID": "HW-01M616BRJ6YYWDJB9RMF6AJ8BJ",
@@ -4358,7 +4358,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Sainte-Vierge (Wayaux)",
+        "Nom du site FR": "Église Sainte-Vierge",
         "Catégorie": "Église",
         "osm_ref": "way/975266540",
         "HW_ID": "HW-01M616BS7E0W9PBYD1SB1RVWTC",
@@ -4546,7 +4546,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Christophe (Charleroi)",
+        "Nom du site FR": "Église Saint-Christophe",
         "Catégorie": "Église",
         "osm_ref": "relation/15780121",
         "HW_ID": "HW-01M616BSF5BT9VJD3JTD75HCCM",
@@ -4983,7 +4983,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame au Bois (Jumet)",
+        "Nom du site FR": "Chapelle Notre-Dame au Bois",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1419011199",
         "HW_ID": "HW-01M616BT2RHF77SP30963CSKP6",
@@ -5069,7 +5069,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux prisonniers politiques (Charleroi)",
+        "Nom du site FR": "Monument aux prisonniers politiques",
         "Catégorie": "Monument",
         "Temps_minutes": 0,
         "Prix_TND": 0,
@@ -5176,7 +5176,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale de Notre-Dame des Sept Douleurs (Thuin)",
+        "Nom du site FR": "Potale de Notre-Dame des Sept Douleurs",
         "Catégorie": "Potale",
         "Accès": "Non visitable",
         "description": "Borne-potale au bord de l'allée du Calvaire, dans le Bois du Grand Bon Dieu, à Thuin.\nSelon le panneau d'information, ce petit édifice, connu à Thuin sous le nom de « chapelle Notre-Dame des Sept Douleurs », est une « borne-potale », comme on en trouve en Wallonie et dans le nord de la France : un socle portant une niche, ici en pierre de taille. La niche abrite d'ordinaire la statue d'un saint populaire ou une image de la Vierge ; celle de cette potale n'a laissé aucune trace.\nElle est dédiée à Notre-Dame des Sept Douleurs ; le panneau rappelle que ce titre de Marie renvoie aux sept douleurs que, selon les Évangiles, lui valut l'accompagnement de son Fils.\nDétruite en grande partie par des vandales à la fin du 20ᵉ siècle, elle a été reconstruite et restaurée en 2025 à l'initiative de l'asbl Thuin Petit Patrimoine (ThuPePa), avec le concours du Pôle de la pierre, à Soignies.\nSur place, une statuette occupe aujourd'hui la niche, derrière une grille.",
@@ -12417,7 +12417,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours (Mellet)",
+        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours",
         "Catégorie": "Chapelle",
         "osm_ref": "node/2418160689",
         "HW_ID": "HW-01M6EV4Q3999REQGSXYT16NV3H",
@@ -12487,7 +12487,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Tilly)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/2440359056",
         "HW_ID": "HW-01M6EV4Q90RMB7FNAG29MEME0X",
@@ -13661,7 +13661,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Martin (Aiseau)",
+        "Nom du site FR": "Église Saint-Martin",
         "Catégorie": "Église",
         "osm_ref": "way/86989715",
         "HW_ID": "HW-01M6EV4T3EPAA1TAW1TQCH7DYN",
@@ -13824,7 +13824,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Joseph (Roselies)",
+        "Nom du site FR": "Église Saint-Joseph",
         "Catégorie": "Église",
         "osm_ref": "way/117511949",
         "HW_ID": "HW-01M6EV4TEZWA8B519W9XHK6BBD",
@@ -13957,7 +13957,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Martin (Villers-Perwin)",
+        "Nom du site FR": "Église Saint-Martin",
         "Catégorie": "Église",
         "osm_ref": "way/133188324",
         "HW_ID": "HW-01M6EV4TR3PNFQS7MQKPNTTVG3",
@@ -14115,7 +14115,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Jacques (Villers-Perwin)",
+        "Nom du site FR": "Chapelle Saint-Jacques",
         "Catégorie": "Chapelle",
         "osm_ref": "way/202634216",
         "HW_ID": "HW-01M6EV4V4ND3HGXA0RRSDCKNFX",
@@ -14149,7 +14149,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale du Calvaire (Villers-Perwin)",
+        "Nom du site FR": "Potale du Calvaire",
         "Catégorie": "Potale",
         "osm_ref": "way/202634237",
         "HW_ID": "HW-01M6EV4V62ZW913A7429E7V963",
@@ -14181,7 +14181,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Hubert (Villers-Perwin)",
+        "Nom du site FR": "Chapelle Saint-Hubert",
         "Catégorie": "Chapelle",
         "osm_ref": "way/202634251",
         "HW_ID": "HW-01M6EV4V7CT6KN1JCB68RF6Q8S",
@@ -14248,7 +14248,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Lourdes (Villers-Perwin)",
+        "Nom du site FR": "Chapelle Notre-Dame de Lourdes",
         "Catégorie": "Chapelle",
         "osm_ref": "way/202634390",
         "HW_ID": "HW-01M6EV4VC2PQZEW2V277R8FYCF",
@@ -14279,7 +14279,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Remi (Presles)",
+        "Nom du site FR": "Église Saint-Remi",
         "Catégorie": "Église",
         "osm_ref": "way/215104775",
         "HW_ID": "HW-01M6EV4VDSQH5Z6H27Q4YR26MX",
@@ -15749,7 +15749,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours (Presles)",
+        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours",
         "Catégorie": "Chapelle",
         "osm_ref": "way/751626285",
         "HW_ID": "HW-01M6EV4ZPPX7RMM1XEWZQGE0YT",
@@ -15900,7 +15900,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Sainte-Wivine (Mellet)",
+        "Nom du site FR": "Chapelle Sainte-Wivine",
         "Catégorie": "Chapelle",
         "osm_ref": "way/968929900",
         "HW_ID": "HW-01M6EV501JHPJAT0FHX5Y854KJ",
@@ -16222,7 +16222,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Roch (Aiseau)",
+        "Nom du site FR": "Chapelle Saint-Roch",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1155641633",
         "HW_ID": "HW-01M6EV510SFM3R6MVHB11MRPF6",
@@ -16884,7 +16884,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Sclayn)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/880954692",
         "HW_ID": "HW-01M6EV52WSPTWJESS9J7F8SZ24",
@@ -18668,7 +18668,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale Saint-Hubert (Vezin)",
+        "Nom du site FR": "Potale Saint-Hubert",
         "Catégorie": "Potale",
         "osm_ref": "node/8150135169",
         "HW_ID": "HW-01M6EV58CMQPKAVAHYH5NQMGJS",
@@ -19790,7 +19790,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Monument aux morts (Vezin)",
+        "Nom du site FR": "Monument aux morts",
         "Catégorie": "Monument",
         "osm_ref": "node/11278255129",
         "HW_ID": "HW-01M6EV5C7KMGR19PJHPMBTNSHB",
@@ -19837,7 +19837,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Ancien calvaire (Sclayn)",
+        "Nom du site FR": "Ancien calvaire",
         "Catégorie": "Potale",
         "osm_ref": "node/11753355495",
         "HW_ID": "HW-01M6EV5CB83QB1ZS40CCM37VB3",
@@ -19903,7 +19903,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale Notre-Dame des sept douleurs (Vezin)",
+        "Nom du site FR": "Potale Notre-Dame des sept douleurs",
         "Catégorie": "Potale",
         "osm_ref": "node/11780364498",
         "HW_ID": "HW-01M6EV5CGXBBYG8F7T3MKDER61",
@@ -24624,7 +24624,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Martin (Vezin)",
+        "Nom du site FR": "Église Saint-Martin",
         "Catégorie": "Église",
         "osm_ref": "way/740831481",
         "HW_ID": "HW-01M6EV5WH7HP15NXHGYQ6Y6S5N",
@@ -25370,7 +25370,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Liesse (Bonneville)",
+        "Nom du site FR": "Chapelle Notre-Dame de Liesse",
         "Catégorie": "Chapelle",
         "osm_ref": "way/906618711",
         "HW_ID": "HW-01M6EV5YY29EMJZA7KWFBEER3E",
@@ -32305,7 +32305,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Nicolas (Nalinnes)",
+        "Nom du site FR": "Église Saint-Nicolas",
         "Catégorie": "Église",
         "osm_ref": "way/495011527",
         "HW_ID": "HW-01M6EV6TWYARPA1DW5W6HWW9PN",
@@ -46084,7 +46084,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Fiacre (Charleroi)",
+        "Nom du site FR": "Chapelle Saint-Fiacre",
         "Catégorie": "Chapelle",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
@@ -46879,7 +46879,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle du Saint-Sang (Monceau-sur-Sambre)",
+        "Nom du site FR": "Chapelle du Saint-Sang",
         "Catégorie": "Chapelle",
         "osm_ref": "way/854575844",
         "HW_ID": "HW-01M6PM2GAPF6Q9GNB4AM725NFY",
@@ -49913,7 +49913,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale Santa Maria (Vezin)",
+        "Nom du site FR": "Potale Santa Maria",
         "Catégorie": "Potale",
         "Accès": "Extérieur seulement",
         "description": "Potale de Vezin (Andenne).\nUne photographie publiée sur Wikimedia Commons montre, sous la niche, l'inscription latine « Sancta Maria ora pro nobis » (« Sainte Marie, priez pour nous »), encadrée par le millésime 1761, et le monogramme IHS sculpté au-dessus.",
@@ -49987,7 +49987,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale Saint-Hubert (Saint-Amand)",
+        "Nom du site FR": "Potale Saint-Hubert",
         "Catégorie": "Potale",
         "description": "Potale de Saint-Amand, à l'angle de la rue de Chassart et du chemin de l'Arbre de la Bruyère.\nSur place, l'inscription du fût indique qu'elle est dédiée à saint Hubert, patron des chasseurs, en l'an 1825. Le socle porte une seconde inscription : « 150e anniversaire Chassart Chassant 1811-1961 ».",
         "Temps_minutes": 0,
@@ -50020,7 +50020,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours (Villers-Perwin)",
+        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours",
         "Catégorie": "Chapelle",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
@@ -50056,7 +50056,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Saint-Eloy (Mellet)",
+        "Nom du site FR": "Chapelle Saint-Eloy",
         "Catégorie": "Chapelle",
         "Sous-type": "À grille",
         "Accès": "Extérieur seulement",
@@ -50093,7 +50093,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Potale du Sacré-Cœur (Villers-Perwin)",
+        "Nom du site FR": "Potale du Sacré-Cœur",
         "Catégorie": "Potale",
         "Accès": "Extérieur seulement",
         "description": "Potale de Villers-Perwin, rue du Calvaire.\nSur place, c'est un pilier en briques dont la niche grillée porte, gravées dans la pierre, les inscriptions « Sacré Cœur de Jésus » sur l'arc et « J'ai confiance en vous » en dessous.",
@@ -50234,7 +50234,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Arbre de la Liberté (Mellet)",
+        "Nom du site FR": "Arbre de la Liberté",
         "Catégorie": "Monument",
         "Sous-type": "Mémorial",
         "État": "Conservé",
@@ -50271,7 +50271,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Kiosque Coton (Charleroi)",
+        "Nom du site FR": "Kiosque Coton",
         "Catégorie": "Curiosité",
         "description": "Ancien kiosque à journaux de la rue de Marchienne, au pied des marches de l'église Saint-Antoine de Padoue, à Charleroi.\nSelon le site charleroi-decouverte.be, c'est le dernier des dix kiosques à journaux dessinés par l'architecte Léon Coton en 1936 et répartis dans la ville.\nSelon le site guides.archi, il a ensuite servi de point d'information pour les riverains, les commerces et les touristes. Le même site décrit un plan à douze côtés, des colonnes jaunes larges et des allèges en carrelage noir ; chaque façade pouvait s'ouvrir.\nSur place, le kiosque est fermé, volets baissés ; son enseigne porte encore les mentions « Kiosque L. Coton » et « Centre d'informations ».",
         "Temps_minutes": 0,
@@ -50307,7 +50307,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Notre-Dame des Affligés (Tilly)",
+        "Nom du site FR": "Église Notre-Dame des Affligés",
         "Catégorie": "Église",
         "Sous-type": "Catholique",
         "Temps_minutes": 0,
@@ -50687,7 +50687,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Sainte-Marie d'Oignies (Aiseau)",
+        "Nom du site FR": "Chapelle Sainte-Marie d'Oignies",
         "Catégorie": "Chapelle",
         "HW_ID": "HW-01MA4P7AA1JTA93WPE228XWJXS",
         "created_at": "2026-12-18T13:42:19.708Z",
@@ -50793,7 +50793,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame des Sept Douleurs (Aiseau)",
+        "Nom du site FR": "Chapelle Notre-Dame des Sept Douleurs",
         "Catégorie": "Chapelle",
         "HW_ID": "HW-01MA4QKWV8F16ER8FN79Q63Z3X",
         "created_at": "2026-12-18T14:06:40.485Z",
@@ -50908,7 +50908,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Église Saint-Martin (Trazegnies)",
+        "Nom du site FR": "Église Saint-Martin",
         "Catégorie": "Église",
         "Sous-type": "Catholique",
         "Accès": "Extérieur seulement",
@@ -50948,7 +50948,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Ancienne maison communale (Trazegnies)",
+        "Nom du site FR": "Ancienne maison communale",
         "Catégorie": "Édifice civil",
         "Sous-type": "Hôtel de ville",
         "État": "Conservé",
@@ -51063,7 +51063,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Sainte-Thérèse (Ransart)",
+        "Nom du site FR": "Chapelle Sainte-Thérèse",
         "Catégorie": "Chapelle",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
@@ -51278,7 +51278,7 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Tour romane (Pont-de-Loup)",
+        "Nom du site FR": "Tour romane",
         "Catégorie": "Site archéologique",
         "État": "Vestiges partiels",
         "Accès": "Extérieur seulement",
