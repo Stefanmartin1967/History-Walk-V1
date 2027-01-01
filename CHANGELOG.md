@@ -6,6 +6,8 @@
 
 ---
 
+- PLACER UN LIEU SUR SON OBJET OPENSTREETMAP (v3.7.716). Demande de Stefan (20/09 et 26/12/2026) : glisser le marqueur est difficile en ville. Dans l'éditeur, quand la fiche a sa référence OSM, un bouton écrit le centre de l'objet dans le champ des coordonnées : la distance s'affiche avant d'enregistrer, et vider le champ annule. Admin seulement, par Overpass : l'API d'openstreetmap.org est réservée à la modification de la carte.
+
 - LE MESSAGE D'ACCUEIL, UN TEXTE POUR LA WALLONIE (v3.7.715). « Avant de continuer » y parlait des mosquées de Djerba et des noms arabes. Les deux réserves (vérification, noms) suivent maintenant la destination ouverte ; Djerba garde les siennes. Texte validé par Stefan le 01/01/2027.
 
 - LES LIEUX À VALIDER, POUR L'ADMIN SEULEMENT (v3.7.714). Vu le 01/01/2027 en essayant la Wallonie par le lien d'essai : la carte montrait ses 2 565 lieux candidats, qu'un visiteur ne verra jamais (ils sont retirés à la publication). Hors admin, ils ne se montrent plus : carte, recherche, filtres, comptes, rattachement des photos.

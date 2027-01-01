@@ -285,6 +285,7 @@ body {
     font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     transition: background .15s, border-color .15s, color .15s;
 }
+.rich-maplink[hidden] { display: none; }
 .rich-maplink svg { width: 14px; height: 14px; color: var(--brand); stroke-width: 2.2; }
 .rich-maplink:hover { background: var(--surface-muted); border-color: var(--brand); color: var(--brand); }
 .rich-maplink:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
