@@ -215,7 +215,8 @@ function buildPoiKebabMenu({ hasPage, isMobile }) {
         </div>`;
 }
 
-export function buildDetailsPanelHtml(feature, circuitIndex) {
+/** @param {number} circuitCount circuits qui passent par ce lieu (PC) ; 0 : rien ne s'affiche */
+export function buildDetailsPanelHtml(feature, circuitIndex, circuitCount = 0) {
     const allProps = { ...feature.properties, ...feature.properties.userData };
     const poiName = getPatrimonialName(feature); // nom affiché = selon la langue choisie
     const inCircuit = circuitIndex !== null;
@@ -328,7 +329,8 @@ export function buildDetailsPanelHtml(feature, circuitIndex) {
             if (!state.isAdmin) return '';
             if (getAccessPointStatus(feature) !== 'failed') return '';
             return `<span class="cartel-status-item cartel-status-item--warn"><i data-lucide="flag"></i>À évaluer</span>`;
-        })()
+        })(),
+        circuitCount ? `<button type="button" class="cartel-status-item cartel-status-link" id="poi-in-circuits" title="Voir ${circuitCount > 1 ? 'ces circuits' : 'ce circuit'} dans « Mes Circuits »"><i data-lucide="route"></i>Dans ${circuitCount} circuit${circuitCount > 1 ? 's' : ''}</button>` : ''
     ].filter(Boolean);
     const statusHtml = statusItems.length
         ? `<div class="cartel-status">${statusItems.join('<span class="cartel-status-sep"></span>')}</div>`

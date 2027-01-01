@@ -332,6 +332,11 @@
 .cartel-status-item--brand  .dot { background: var(--brand); }
 .cartel-status-item--brand  svg  { color: var(--brand-ink); }
 .cartel-status-item--muted  .dot { background: var(--ink-faint); }
+/* « Dans 2 circuits » : le seul élément du statut qui se clique. */
+.cartel-status-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--filet-strong); text-underline-offset: 3px; }
+.cartel-status-link svg { color: var(--brand-ink); }
+.cartel-status-link:hover { color: var(--brand-ink); text-decoration-color: currentColor; }
+.cartel-status-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 2px; }
 .cartel-status-sep {
     width: var(--filet-width);
     height: 14px;

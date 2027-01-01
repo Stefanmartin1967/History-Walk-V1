@@ -1,4 +1,4 @@
-import { state, setCurrentFeatureId, setCurrentCircuitIndex, setPoiFilterFromSearch } from './state.js';
+import { state, setCurrentFeatureId, setCurrentCircuitIndex } from './state.js';
 import { getPoiId, getPatrimonialName, updatePoiData, updatePoiCoordinates } from './data.js';
 import { eventBus } from './events.js';
 import { speakText, followPlace } from './tts.js';
@@ -27,6 +27,7 @@ import { openWebSearch } from './web-search.js';
 import { setHeroPhoto } from './hero-photo.js';
 import { getPhotoFocus } from './photo-focus.js';
 import { attachHeroFraming, canFrameHero } from './hero-framing.js';
+import { countCircuitsOfPlace } from './circuit-list-service.js';
 import { attachFichePull, detachFichePull } from './fiche-pull.js';
 
 // Aide « ? » général de la fiche d'un lieu : le patron rend l'icône via createIcons.
@@ -592,6 +593,7 @@ function setupDetailsEventListeners(poiId) {
     setupKebab();
     setupEyebrowNav();
     setupHelpButton();
+    document.getElementById('poi-in-circuits')?.addEventListener('click', () => eventBus.emit('circuits:show-place', { poiId }));
 
     // --- Boutons "Voir sur Maps / OSM" (par coordonnées, cf. openPoiOnMap) ---
     // Les coordonnées sont copiées avant que la carte s'ouvre (copy-coords.js).
@@ -732,7 +734,7 @@ function setupDetailsEventListeners(poiId) {
 
 // --- OUVERTURE/FERMETURE ---
 
-export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = false, opts = {}) {
+export function openDetailsPanel(featureId, circuitIndex = null, opts = {}) {
     if (featureId === undefined || featureId < 0) return;
     if (!isMobileView()) eventBus.emit('map:close-popup');
 
@@ -751,10 +753,6 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
     if (isFreshOpen) mobileClose = isMobileView() && opts.onMobileClose ? opts.onMobileClose : null;
     if (isFreshOpen && isMobileView()) pushMobileLevel('p');
 
-    // Filtre POI sur la liste « Mes Circuits » : actif UNIQUEMENT quand
-    // l'ouverture vient de la searchbar (fromSearch=true). Un clic carte /
-    // marker / timeline (fromSearch=false) ne doit PAS filtrer les circuits.
-    setPoiFilterFromSearch(fromSearch);
     setCurrentFeatureId(featureId);
     setCurrentCircuitIndex(circuitIndex);
 
@@ -766,7 +764,8 @@ export function openDetailsPanel(featureId, circuitIndex = null, fromSearch = fa
     // Injection du HTML — révoque l'objectURL du hero précédent (évite leak).
     revokeHeroObjectUrl();
     const targetPanel = isMobileView() ? DOM.mobileMainContainer : DOM.detailsPanel;
-    const html = buildHTML(feature, circuitIndex);
+    // « Dans 2 circuits » : PC seulement, la liste filtrée par un lieu y vit.
+    const html = buildHTML(feature, circuitIndex, isMobileView() ? 0 : countCircuitsOfPlace(getPoiId(feature)));
     if (isMobileView()) {
         // Refonte étape 5 : buildHTML mobile retourne { header, body, footer }.
         // On rend dans les 3 slots du #mobile-container — plus de wrapper

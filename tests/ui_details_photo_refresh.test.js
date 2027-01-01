@@ -64,6 +64,7 @@ vi.mock('../src/lucide-icons.js', () => ({ createIcons: vi.fn(), appIcons: {} })
 vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 
 const buildHTMLMock = vi.fn(() => '<div class="poi-panel"></div>');
+vi.mock('../src/circuit-list-service.js', () => ({ countCircuitsOfPlace: () => 0 }));
 vi.mock('../src/templates.js', () => ({ buildDetailsPanelHtml: (...a) => buildHTMLMock(...a) }));
 
 vi.mock('../src/utils.js', () => ({ sanitizeHTML: vi.fn(s => s), openPoiOnMap: vi.fn() }));

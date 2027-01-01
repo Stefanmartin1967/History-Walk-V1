@@ -65,6 +65,7 @@ const buildHTMLMock = vi.fn((feature) => {
         </div>
     </div>`;
 });
+vi.mock('../src/circuit-list-service.js', () => ({ countCircuitsOfPlace: () => 0 }));
 vi.mock('../src/templates.js', () => ({ buildDetailsPanelHtml: (...a) => buildHTMLMock(...a) }));
 
 vi.mock('../src/utils.js', () => ({ sanitizeHTML: vi.fn(s => s), openPoiOnMap: vi.fn() }));

@@ -63,6 +63,7 @@ const buildHTMLMock = vi.fn((feature) => ({
     body: '<div class="poi-body"><div id="poi-hero" class="poi-hero is-empty"></div></div>',
     footer: '',
 }));
+vi.mock('../src/circuit-list-service.js', () => ({ countCircuitsOfPlace: () => 0 }));
 vi.mock('../src/templates.js', () => ({ buildDetailsPanelHtml: (...a) => buildHTMLMock(...a) }));
 
 vi.mock('../src/utils.js', () => ({ sanitizeHTML: vi.fn(s => s), openPoiOnMap: vi.fn() }));
@@ -124,7 +125,7 @@ beforeEach(() => {
 describe('la fiche venue de l\'aperçu de la nouvelle carte', () => {
     it('sa croix et sa poignée rendent la carte (onMobileClose), sans fermer la fiche elles-mêmes', () => {
         const onMobileClose = vi.fn();
-        openDetailsPanel(0, null, false, { onMobileClose });
+        openDetailsPanel(0, null, { onMobileClose });
         expect(grip()).not.toBeNull();
         closeBtn().click();
         grip().click();
@@ -134,7 +135,7 @@ describe('la fiche venue de l\'aperçu de la nouvelle carte', () => {
 
     it('fermée (le Back) : plus de poignée ; ouverte ensuite d\'ailleurs, la croix ferme la fiche', () => {
         const onMobileClose = vi.fn();
-        openDetailsPanel(0, null, false, { onMobileClose });
+        openDetailsPanel(0, null, { onMobileClose });
         closeDetailsPanel();
         expect(grip()).toBeNull();
         openDetailsPanel(1);

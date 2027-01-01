@@ -69,3 +69,19 @@ describe('fiche — section Description', () => {
         expect(fiche()).not.toContain('description-section');
     });
 });
+
+// « Dans 2 circuits » (01/01/2027) : remplace le filtre posé d'office par la recherche.
+describe('fiche — « Dans N circuits »', () => {
+    const avec = (n) => buildDetailsPanelHtml({
+        type: 'Feature', properties: { HW_ID: 'HW-TEST' }, geometry: { type: 'Point', coordinates: [10.9, 33.8] },
+    }, null, n);
+
+    it('un bouton, au singulier ou au pluriel', () => {
+        expect(avec(1)).toMatch(/id="poi-in-circuits"[^]*?Dans 1 circuit<\/button>/);
+        expect(avec(2)).toContain('Dans 2 circuits</button>');
+    });
+
+    it('dans aucun circuit : rien', () => {
+        expect(avec(0)).not.toContain('poi-in-circuits');
+    });
+});

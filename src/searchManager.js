@@ -155,7 +155,7 @@ function chooseZone(zone) {
     selectZone(zone);
 }
 
-/** Un lieu choisi : la carte y va, sa fiche s'ouvre, « Mes Circuits » se filtre. */
+/** Un lieu choisi : la carte y va et sa fiche s'ouvre. */
 function choosePlace(feature) {
     // Un circuit en création : le lieu se montre, on reste sur le circuit. Le
     // texte reste aussi : un clic dans le champ rouvre la liste.
@@ -171,9 +171,7 @@ function choosePlace(feature) {
     const index = state.loadedFeatures.findIndex((f) => getPoiId(f) === id);
     if (index < 0) return;
     const step = (state.currentCircuit || []).findIndex((f) => getPoiId(f) === id);
-    // Le 3e argument (fromSearch) garde poiFilterFromSearch : la liste des
-    // circuits affiche « Filtré par : [lieu] ».
-    openDetailsPanel(index, step !== -1 ? step : null, true);
+    openDetailsPanel(index, step !== -1 ? step : null);
 }
 
 function moveSelection(by) {
