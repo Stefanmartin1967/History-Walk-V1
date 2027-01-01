@@ -8,6 +8,7 @@
 
 import L from 'leaflet';
 import { state, setActiveFilters, POI_CATEGORIES } from './state.js';
+import { isHiddenCandidate } from './poi-visibility.js';
 import { getGroups, getGroupForCategory } from './taxonomy.js';
 import { applyFilters, getFilteredFeatures } from './data.js';
 import { renderZonePicker } from './zone-picker.js';
@@ -141,6 +142,7 @@ function getAvailableCategories() {
     if (state.loadedFeatures && state.loadedFeatures.length > 0) {
         const cats = new Set(
             state.loadedFeatures
+                .filter(f => !isHiddenCandidate(f))
                 .map(effectiveCategory)
                 .filter(c => c && c.trim() !== '')
         );

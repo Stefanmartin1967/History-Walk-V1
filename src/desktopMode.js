@@ -6,6 +6,7 @@ import { toggleCircuitCreationMode } from './ui-circuit-editor.js';
 import { map } from './map.js';
 import { addPoiFeature, getPoiId, updatePoiData } from './data.js';
 import { state } from './state.js';
+import { isHiddenCandidate } from './poi-visibility.js';
 import { saveAppState, savePoiData, getPoiPhotos, savePoiPhotos, getPendingAdminPhotos, setPendingAdminPhotos, getAllPoiPhotoHashes, getAllPendingAdminPhotoHashes } from './database.js';
 import { compressImage, generatePhotoId, PUBLISH_COMPRESSION, USER_COMPRESSION } from './photo-service.js';
 import { closeAllDropdowns } from './ui-utils.js';
@@ -128,7 +129,7 @@ export async function buildEnrichedClustersFromFiles(files, { extraHashes = null
     const gpsItems = validItems.filter(it => it.hasGps);
     const noGpsItems = validItems.filter(it => !it.hasGps);
 
-    const enrichedClusters = clusterPhotos(gpsItems, state.loadedFeatures, state.hiddenPoiIds);
+    const enrichedClusters = clusterPhotos(gpsItems, state.loadedFeatures.filter(f => !isHiddenCandidate(f)), state.hiddenPoiIds);
 
     // Photos SANS position : un seul groupe « Sans position » en bas, à rattacher.
     if (noGpsItems.length > 0) {

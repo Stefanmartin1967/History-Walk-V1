@@ -34,7 +34,7 @@ import { foldForSearch } from './text-search.js';
 import { computeVu, stampVisited } from './visited-state.js';
 import { isDescriptionVisible } from './description-visibility.js';
 import { getShownOfficialCircuits } from './circuit-visibility.js';
-import { isDeletedPoi, isHiddenUnconfirmed } from './poi-visibility.js';
+import { isDeletedPoi, isHiddenCandidate, isHiddenUnconfirmed } from './poi-visibility.js';
 import { keepValidFeatures } from './data-guard.js';
 
 // --- UTILITAIRES ---
@@ -469,6 +469,8 @@ export function passesUserFilters(feature, plannedSet = null) {
     // 'hide' = « lieux qu'il reste à documenter ». Admin-only comme la checklist.
     if (f.workPhotos === 'hide' && hasWorkPhotos(props)) return false;
     if (f.workPhotos === 'only' && !hasWorkPhotos(props)) return false;
+    // Candidat : jamais montré hors admin (poi-visibility.js).
+    if (isHiddenCandidate(feature)) return false;
     // Candidat « à curer » (réunif C1) : 'only' = file de tri (n'affiche que les candidats).
     if (f.candidate === 'hide' && isCandidate(feature)) return false;
     if (f.candidate === 'only' && !isCandidate(feature)) return false;
