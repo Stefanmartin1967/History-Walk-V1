@@ -18718,7 +18718,7 @@
         "description": "Monument aux héros coloniaux de Vezin (Andenne), place Palate.\nSelon l'historien Matthew G. Stanard, il honore trois hommes du village morts au Congo au service de Léopold II : le sergent-major Dieudonné Palate et les sous-lieutenants Joseph Hernotte et Ernest Poskin. Il répond à l'appel de la Ligue du souvenir congolais, qui écrivit en 1930 à plus de 500 communes pour que chacune honore ses « pionniers » morts en Afrique entre 1876 et 1908.\nSelon un dossier d'André Delforge conservé par la Ville d'Andenne, il a été inauguré le 13 septembre 1937 sur l'ancien cimetière du village. Le tailleur de pierre Camille Maniquet y a réemployé des pierres et des colonnes de l'ancienne église. L'étoile du sommet rappelle celle du drapeau congolais.\nSelon la Biographie coloniale belge, Palate, né à Vezin en 1868, fut tué en octobre 1895 près de Gandu, dans un combat contre des soldats congolais révoltés. La place a reçu son nom en 1935.\nLe monument porte les inscriptions « À ses héros coloniaux », « Palate - Hernotte - Poskin » et « La commune de Vezin reconnaissante ».",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Matthew G. Stanard, « The Leopard, the Lion, and the Cock. Colonial Memories and Monuments in Belgium », Leuven University Press, 2019, p. 237-238 (édition en accès libre, 2023) | https://doi.org/10.11116/9789461665218\nBiographie coloniale belge, tome II, 1951, « Palate (Dieudonné-Charles-Joseph) » | https://www.kaowarsom.be/documents/bbom/Tome_II/Palate.Dieudonne_Charles_Joseph.pdf\nMonument aux héros coloniaux, photographie d'Eebie, 7 novembre 2020 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Heros_Coloniaux_Vezin_Andenne.jpg",
+        "Source": "Matthew G. Stanard, « The Leopard, the Lion, and the Cock. Colonial Memories and Monuments in Belgium », Leuven University Press, 2019, p. 237-238 (édition en accès libre, 2023) | https://doi.org/10.11116/9789461665218\nBibliotheca Andana, « Monument à la gloire des coloniaux » | https://www.bibliotheca-andana.be/?page_id=194075\nBiographie coloniale belge, tome II, 1951, « Palate (Dieudonné-Charles-Joseph) » | https://www.kaowarsom.be/documents/bbom/Tome_II/Palate.Dieudonne_Charles_Joseph.pdf\nMonument aux héros coloniaux, photographie d'Eebie, 7 novembre 2020 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Heros_Coloniaux_Vezin_Andenne.jpg",
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -19816,7 +19816,7 @@
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
-        "mapsChecked": false,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "Zone": "Vezin",
@@ -20912,7 +20912,7 @@
         "osm_ref": "way/102597271",
         "HW_ID": "HW-01M6EV5FR5KXX1XZ816Q7GHCSR",
         "Sous-type": "Catholique",
-        "Accès": "",
+        "Accès": "Intérieur visitable",
         "description": "Église paroissiale de Ville-en-Warêt, village de l'ancienne commune de Vezin (Andenne).\nSelon la fiche de l'Institut royal du Patrimoine artistique (KIK-IRPA), elle a été construite en 1861, date inscrite au-dessus du portail, sur les plans de l'architecte Émile Coulon, dans un style néoclassique : trois nefs, un chevet semi-circulaire et un clocher en façade. La paroisse, attestée depuis le 17ᵉ siècle, a été supprimée à la Révolution et rétablie en 1848 ; l'ancienne église a été démolie en 1858.\nL'inventaire du patrimoine wallon la décrit en grès et calcaire. En 1975, il y signalait un bénitier du 16ᵉ siècle, orné de têtes d'ange, employé comme fonts baptismaux. L'IRPA et l'inventaire la nomment église Saint-Pierre.\nSelon l'article Wikipédia consacré à Ville-en-Waret, elle est entourée de son cimetière.\nLes paroisses de la Velaine y ont annoncé plusieurs offices de la Semaine sainte 2026.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
@@ -20925,7 +20925,8 @@
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Vezin"
+        "Zone": "Vezin",
+        "État": "En activité"
       }
     },
     {
@@ -24921,7 +24922,7 @@
         "Catégorie": "Chapelle",
         "osm_ref": "way/751414856",
         "HW_ID": "HW-01M6EV5XDHNYVH9J2JAF3EVRHE",
-        "description": "Chapelle du hameau de Somme, à Vezin (Andenne), rue de la Grange Bodart.\nSelon Marie Françoise Wilmet, autrice d'une « Petite Histoire de Vezin », elle fut érigée pour protéger les habitants de la peste. Un pèlerinage très populaire à saint Roch y avait lieu chaque année, le dimanche suivant le 15 août.\nL'année de sa construction n'est pas connue.",
+        "description": "Chapelle du hameau de Somme, à Vezin (Andenne), rue de la Grange Bodart.\nSelon Marie Françoise Wilmet, autrice d'une « Petite Histoire de Vezin », elle fut érigée pour protéger les habitants de la peste. Un pèlerinage populaire à saint Roch y avait lieu chaque année, le dimanche suivant le 15 août.\nL'année de sa construction n'est pas connue.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Bibliotheca Andana, « Petite Histoire de Vezin » | https://www.bibliotheca-andana.be/?p=248270",
