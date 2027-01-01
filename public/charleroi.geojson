@@ -5117,7 +5117,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "Source": "Thuin Petit Patrimoine (ThuPePa), panneau « Chapelle Saint-Léonard », relevé sur place le 1er novembre 2026 | https://qrco.de/bgMMBt",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
