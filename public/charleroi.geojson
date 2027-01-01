@@ -1492,21 +1492,25 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Tour carrée",
-        "Catégorie": "Site archéologique",
+        "Nom du site FR": "La Tourette",
+        "Catégorie": "Monument",
         "osm_ref": "node/14020680901",
         "HW_ID": "HW-01M616BNR9WQKMB7JS6GVFN98J",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "maps_ref": "https://maps.app.goo.gl/4NDKij8MWYuCZSPv9",
-        "Zone": "Acoz"
+        "Zone": "Acoz",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Tour carrée à créneaux, en pierre et en brique, au bord de la rue de Villers, à Acoz (Gerpinnes).\nSelon le blog d'histoire locale d'Acoz, les habitants l'appellent « La Tourette » ou « Tour Léonienne ». Elle est liée à la famille de Dorlodot, maîtres de forges dans le village au 19ᵉ siècle. L'arrêt de bus voisin porte le nom de « Tour Carrée ».\nUne photo la montre déjà en 1928, mais sa date de construction et son usage ne sont pas connus.\nÀ ne pas confondre avec la Tour octavienne, bâtie vers 1875 par l'écrivain Octave Pirmez et démolie en 1991, qui se trouvait ailleurs à Acoz.",
+        "Source": "Acozblog, « La croix près de \"La Tourette\" », 9 juillet 2018 | https://acozblog.com/2018/07/09/460/\nAcozblog, « La Tourette » (photo) | https://acozblog.com/la-tourette/\nAcozblog, « Tour octavienne » (démolition en 1991) | https://acozblog.com/tour-octavienne/\nInventaire du patrimoine wallon, « Tour octavienne », 52025-INV-0023-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52025-INV-0023-01\nCommune de Gerpinnes, « Acoz » (famille de Dorlodot) | https://www.gerpinnes.be/bouger-decouvrir/tourisme/nos-villages/acoz"
       }
     },
     {
@@ -5109,10 +5113,10 @@
         "Catégorie": "Chapelle",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle dédiée à saint Léonard, à Thuin.\nSelon le panneau d'information de la chapelle, une pierre gravée de son fronton la date de 1688 et l'attribue au frère Jacques Thomas, ermite de l'ermitage Saint-Antoine, établi en contrebas du Bois du Grand Bon Dieu, probablement au 16ᵉ siècle, et disparu en 1867. Ces ermites auraient largement contribué à la création de nombreux oratoires du bois et au pèlerinage à saint Léonard, objet d'une grande ferveur des années 1700 jusqu'aux lendemains de la Seconde Guerre mondiale.\nSaint Léonard, qui aurait vécu vers l'an 500 selon ses hagiographes, est le patron des prisonniers. Le panneau rapporte qu'il était aussi invoqué contre les rhumatismes et les névralgies, par les femmes enceintes, par les enfants de santé fragile et, jusqu'au début du 20ᵉ siècle, par les mineurs de fond ; la chapelle était remplie d'ex-voto, béquilles, cannes ou chaussures.\nVandalisée en 2015, elle a été entièrement restaurée en 2024-2025 à l'initiative de l'asbl Thuin Petit Patrimoine (ThuPePa).",
+        "description": "Petite chapelle du Bois du Grand Bon Dieu, à Thuin, dédiée à saint Léonard.\nSelon le panneau sur place, une pierre gravée du fronton indique que le frère Jacques Thomas l'a construite en 1688. Cet ermite vivait à l'ermitage Saint-Antoine, en contrebas du bois, qui a existé jusqu'en 1867.\nLe panneau rapporte qu'un pèlerinage à saint Léonard a attiré les fidèles des années 1700 jusqu'aux lendemains de la Seconde Guerre mondiale. Patron des prisonniers, le saint était aussi invoqué contre les rhumatismes et les névralgies, par les femmes enceintes, pour les enfants fragiles et par les mineurs de fond. Béquilles, cannes et chaussures offertes en remerciement remplissaient la chapelle.\nVandalisée en 2015, elle a été restaurée en 2024-2025 à l'initiative de l'association Thuin Petit Patrimoine (ThuPePa).",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Panneau d'information de la chapelle (ThuPePa), relevé sur place le 1er novembre 2026 | https://qrco.de/bgMMBt",
+        "Source": "Thuin Petit Patrimoine (ThuPePa), panneau « Chapelle Saint-Léonard », relevé sur place le 1er novembre 2026 | https://qrco.de/bgMMBt",
         "verified": false,
         "introuvableCarte": false,
         "descriptionPublic": true,
@@ -5147,15 +5151,15 @@
         "Catégorie": "Chapelle",
         "Sous-type": "À grille",
         "Accès": "Extérieur seulement",
-        "description": "Calvaire à Thuin, au bout de l'allée forestière qui porte son nom.\nSelon le panneau d'information du calvaire, l'édifice a la forme traditionnelle d'une chapelle ouverte en façade, sur deux niveaux, qui correspondent aux deux dernières stations d'un chemin de croix aujourd'hui disparu : la Crucifixion et la Mise au tombeau. La date inscrite au centre du fronton est 1725.\nLa Crucifixion comptait à l'origine quatre personnages : le Christ en croix, la Vierge Marie, saint Jean et sainte Marie-Madeleine ; seul le Christ, de style baroque et du 18ᵉ siècle, est encore en place. La Mise au tombeau réunit le Christ étendu sur un socle, la Vierge soutenue par saint Jean, trois saintes femmes, Nicodème et Joseph d'Arimathie ; le panneau date ces œuvres du 16ᵉ siècle et les rattache à une production populaire régionale inspirée du maniérisme.\nL'ensemble a été entièrement restauré en 2024-2025 à l'initiative de l'asbl Thuin Petit Patrimoine (ThuPePa).",
+        "description": "Calvaire en forme de chapelle ouverte, au bout de l'allée du même nom, dans le Bois du Grand Bon Dieu, à Thuin. Le fronton porte une inscription en latin et la date de 1725, en chiffres romains.\nSelon le panneau sur place, ses deux niveaux correspondent aux deux dernières stations d'un chemin de croix aujourd'hui disparu.\nEn haut, la Crucifixion comptait quatre personnages. Seul reste le Christ en croix, de style baroque, du 18ᵉ siècle.\nEn bas, la Mise au tombeau montre le Christ étendu, la Vierge soutenue par saint Jean, trois saintes femmes, Nicodème et Joseph d'Arimathie. Le panneau date ces statues du 16ᵉ siècle : elles seraient donc plus anciennes que le calvaire.\nL'ensemble a été restauré en 2024-2025 à l'initiative de l'association Thuin Petit Patrimoine (ThuPePa).",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Panneau d'information du calvaire (ThuPePa), relevé sur place le 1er novembre 2026 | https://qrco.de/bgMM9W",
-        "verified": false,
+        "Source": "Thuin Petit Patrimoine (ThuPePa), panneau « Calvaire du Bois du Grand Bon Dieu », relevé sur place le 1er novembre 2026 | https://qrco.de/bgMM9W",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M6C03E77FMBC6G6CD4G5W31A",
@@ -5163,7 +5167,8 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6C03E77FMBC6G6CD4G5W31A_1793551643346.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6C03E77FMBC6G6CD4G5W31A_1793551645289.jpg"
         ],
-        "Zone": "Thuin"
+        "Zone": "Thuin",
+        "osmCheckedDate": "2027-01-01"
       }
     },
     {
@@ -5178,16 +5183,16 @@
       "properties": {
         "Nom du site FR": "Potale de Notre-Dame des Sept Douleurs",
         "Catégorie": "Potale",
-        "Accès": "Non visitable",
-        "description": "Borne-potale au bord de l'allée du Calvaire, dans le Bois du Grand Bon Dieu, à Thuin.\nSelon le panneau d'information, ce petit édifice, connu à Thuin sous le nom de « chapelle Notre-Dame des Sept Douleurs », est une « borne-potale », comme on en trouve en Wallonie et dans le nord de la France : un socle portant une niche, ici en pierre de taille. La niche abrite d'ordinaire la statue d'un saint populaire ou une image de la Vierge ; celle de cette potale n'a laissé aucune trace.\nElle est dédiée à Notre-Dame des Sept Douleurs ; le panneau rappelle que ce titre de Marie renvoie aux sept douleurs que, selon les Évangiles, lui valut l'accompagnement de son Fils.\nDétruite en grande partie par des vandales à la fin du 20ᵉ siècle, elle a été reconstruite et restaurée en 2025 à l'initiative de l'asbl Thuin Petit Patrimoine (ThuPePa), avec le concours du Pôle de la pierre, à Soignies.\nSur place, une statuette occupe aujourd'hui la niche, derrière une grille.",
+        "Accès": "Extérieur seulement",
+        "description": "Potale en pierre de taille, au bord de l'allée du Calvaire, dans le Bois du Grand Bon Dieu, à Thuin.\nSelon le panneau sur place, les habitants l'appellent « chapelle Notre-Dame des Sept Douleurs », mais il s'agit d'une borne-potale : une niche posée sur un socle. Son nom rappelle les sept douleurs que la Vierge a connues en accompagnant son Fils.\nDétruite en grande partie par des vandales à la fin du 20ᵉ siècle, elle a été reconstruite et restaurée en 2025 à l'initiative de l'association Thuin Petit Patrimoine (ThuPePa), avec l'aide du Pôle de la pierre de Soignies.\nIl ne reste aucune trace de la sculpture d'origine. En novembre 2026, une autre statue occupait la niche, derrière une grille.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Panneau d'information de la potale (ThuPePa) et observation sur place, le 1er novembre 2026 | https://qrco.de/bgKIb5",
-        "verified": false,
+        "Source": "Thuin Petit Patrimoine (ThuPePa), panneau « Potale de Notre-Dame des Sept Douleurs », relevé sur place le 1er novembre 2026 | https://qrco.de/bgKIb5",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M6C1B2C5J3BCCSWR1M7E7Q03",
@@ -5198,7 +5203,8 @@
         "photos": [
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6C1B2C5J3BCCSWR1M7E7Q03_1793552920463.jpg"
         ],
-        "Zone": "Thuin"
+        "Zone": "Thuin",
+        "osmCheckedDate": "2027-01-01"
       }
     },
     {
@@ -5218,7 +5224,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "osm_ref": "way/1046317426",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -5231,7 +5237,10 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EDV5WTA1TMRVKKW2FRDERG_1793633141579.jpg",
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6EDV5WTA1TMRVKKW2FRDERG_1793633143215.jpg"
         ],
-        "Zone": "Ragnies"
+        "Zone": "Ragnies",
+        "État": "En activité",
+        "description": "Petite chapelle blanche à grille, au bord de la rue du Pré d'Alne, à Ragnies (Thuin). Une plaque au-dessus de l'entrée porte l'inscription « Chapelle Saint-Donat ».\nSelon l'office du tourisme du Brabant wallon, saint Donat est traditionnellement invoqué pour protéger les maisons et les récoltes des orages.\nLa date de construction de la chapelle n'est pas connue.",
+        "Source": "Destination Brabant wallon, « Chapelle Saint-Donat » (Genappe), pour le rôle du saint | https://www.destinationbw.be/en/fiche/discovery-and-recreation/chapelle-saint-donat-genappe_TFOALD-1H-03EH-0001/"
       }
     },
     {
@@ -21751,12 +21760,12 @@
         "osm_ref": "way/241682033",
         "HW_ID": "HW-01M6EV5JEP4AZVD69Z9CX7J0XG",
         "Sous-type": "Catholique",
-        "description": "Église paroissiale du village de Bonneville (Andenne), entourée de l'ancien cimetière.\nSelon l'Inventaire du patrimoine immobilier culturel de Wallonie, l'édifice date de la seconde moitié du 11ᵉ siècle : une tour à l'ouest et une nef de quatre travées avec bas-côtés. La nef a été prolongée de deux travées vers l'est en 1865 ; le chœur à trois pans, du 18ᵉ siècle, a probablement été démonté et reconstruit. Le portail de la tour porte la date de 1712 sur sa clé. L'église a été restaurée en 1963-1964 par l'architecte R. Bastin, et ses vitraux sont de L.-M. Londot (1963).\nLe même inventaire signale à l'intérieur une Pietà populaire du milieu du 16ᵉ siècle, un saint Hubert d'environ 1700, un saint Donat du 18ᵉ siècle, un tronc gothique en pierre bleue et, dans le collatéral sud, la dalle funéraire Renaissance de Jean de Namur, mort en 1569.\nLa fiche de l'église sur Cirkwi rapporte qu'il s'agissait probablement, au départ, d'une simple chapelle dépendant de la paroisse de Sclayn et dédiée à saint Jean-Baptiste, et que le vocable de saint Firmin ne devient officiel qu'au 19ᵉ siècle. Elle précise que Jean de Namur, propriétaire de la cense de Dhuy, était un fils illégitime du comte de Namur.\nL'église est classée comme monument, et l'ensemble qu'elle forme avec la place et les cimetières anciens et modernes comme site.",
+        "description": "Église paroissiale du village de Bonneville (Andenne), entourée de l'ancien cimetière.\nSelon l'inventaire du patrimoine wallon, sa tour et une partie de sa nef datent de la seconde moitié du 11ᵉ siècle. La nef a été allongée de deux travées en 1865. Le portail porte la date de 1712. L'église a été restaurée en 1963-1964 par l'architecte R. Bastin, et ses vitraux sont de L.-M. Londot.\nÀ l'intérieur, l'inventaire signale une Pietà du milieu du 16ᵉ siècle et la dalle funéraire de Jean de Namur, mort en 1569. Selon Andenne Tourisme, il était un fils illégitime du comte de Namur.\nL'église était d'abord dédiée à saint Jean-Baptiste. Selon le livre « Bonneville - Regards sur un village », la tradition raconte qu'au 17ᵉ siècle, un fragment de relique de saint Firmin apporté au château provoqua des miracles. Une confrérie Saint-Firmin fut créée le 26 septembre 1642.\nL'église est classée comme monument, et ses abords comme site.\nSelon Andenne Tourisme, elle est ouverte du 15 juin au 15 septembre, le dimanche de 10h à 12h et de 14h à 18h. Une messe y est annoncée le dimanche à 11h en janvier 2027.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Inventaire du patrimoine immobilier culturel de Wallonie (AWaP), « Église paroissiale Saint-Firmin » | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/92003-INV-0060-01\nCirkwi, « Eglise Saint-Firmin de Bonneville » | https://www.cirkwi.com/fr/point-interet/1920391-eglise-saint-firmin-de-bonneville\nWikipédia, « Liste du patrimoine immobilier classé d'Andenne » | https://fr.wikipedia.org/wiki/Liste_du_patrimoine_immobilier_class%C3%A9_d%27Andenne\nHoraires : EgliseInfo, « Saint-Firmin à Bonneville », messes mises à jour le 3 novembre 2026 | https://www.egliseinfo.be/lieu/53/bonneville/saint-firmin",
+        "Source": "Inventaire du patrimoine wallon, « Église paroissiale Saint-Firmin », 92003-INV-0060-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/92003-INV-0060-01\nAndenne Tourisme, « Eglise Saint-Firmin de Bonneville » | https://www.andennetourisme.be/poi/eglise-saint-firmin-de-bonneville/\n« Bonneville - Regards sur un village », 2001, p. 40 (Bibliotheca Andana) | https://www.bibliotheca-andana.be/wp-content/uploads/2017/12/Saint-Firmin.pdf\nWikipédia, « Liste du patrimoine immobilier classé d'Andenne » | https://fr.wikipedia.org/wiki/Liste_du_patrimoine_immobilier_class%C3%A9_d%27Andenne\nEgliseInfo, « Saint-Firmin à Bonneville », messes mises à jour le 28 décembre 2026 | https://www.egliseinfo.be/lieu/53/bonneville/saint-firmin",
         "Horaires": "Messe le dimanche à 11h00.",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -21764,7 +21773,9 @@
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "maps_ref": "https://maps.app.goo.gl/6wQ95AwtHhDZB3wQA",
-        "Zone": "Bonneville"
+        "Zone": "Bonneville",
+        "État": "En activité",
+        "Accès": "Intérieur visitable"
       }
     },
     {
@@ -21784,12 +21795,12 @@
         "Sous-type": "Château résidentiel",
         "État": "Conservé",
         "Accès": "Extérieur seulement",
-        "description": "Château du village de Bonneville (Andenne), au sud de l'église, précédé d'un parc.\nSelon l'Inventaire du patrimoine immobilier culturel de Wallonie, c'est un ensemble en L flanqué de trois tours d'angle carrées, principalement du 17ᵉ siècle. L'aile est, qui comprend l'entrée, en serait le point de départ : elle faisait sans doute partie de l'ancienne ferme ou cense de Jandrenne, citée dès 1350, puis en 1617 lors de sa vente à Jacques Zualart. Au-dessus de la porte, une pierre de remploi aux initiales de ce conseiller de Namur porte la date de 1622. Les Zualart auraient ensuite bâti, vers le milieu du 17ᵉ siècle, la grande aile nord en brique et pierre bleue, entre deux tours d'angle.\nL'article Wikipédia consacré au château, qui ne cite pas de source, rapporte que le fils de Jacques de Zualart se ruine en poursuivant la construction, et que son principal créancier, le chevalier Jean-Hubert de Tignée, devient vers 1690 seigneur de Bonneville. Le château n'aurait plus été vendu depuis et appartient toujours à ses descendants.\nLes façades et toitures des parties anciennes sont classées comme monument, et l'ensemble formé par le château et ses abords comme site.",
+        "description": "Château du village de Bonneville (Andenne), au sud de l'église Saint-Firmin.\nSelon l'inventaire du patrimoine wallon, c'est un ensemble en L, avec trois tours d'angle carrées, principalement du 17ᵉ siècle. Sa grande aile nord est en brique et pierre bleue.\nÀ l'origine, c'était une ferme, la cense de Jandren. Selon une histoire du château parue en 1982, Jacques Zualart, deux fois bourgmestre de Namur, l'acheta en 1617. Son fils Tilman voulut en faire un château. Il emprunta tant qu'il mourut dans la misère, sans avoir terminé les travaux. Jean-Hubert de Tignée, qui avait racheté une partie de ses dettes, devint seigneur de Bonneville en 1692 et acheva les constructions.\nDepuis la rue, à droite du portail d'entrée, des pierres d'angle dessinent encore une tour plus ancienne. C'est peut-être celle que cite un texte de 1538.\nLes façades et toitures des parties anciennes sont classées comme monument, et le château et ses abords comme site. C'est une propriété privée.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Inventaire du patrimoine immobilier culturel de Wallonie (AWaP), « Château de Bonneville » | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/92003-INV-0062-01\nWikipédia, « Château de Bonneville (Belgique) » | https://fr.wikipedia.org/wiki/Ch%C3%A2teau_de_Bonneville_(Belgique)\nWikipédia, « Liste du patrimoine immobilier classé d'Andenne » | https://fr.wikipedia.org/wiki/Liste_du_patrimoine_immobilier_class%C3%A9_d%27Andenne",
+        "Source": "Inventaire du patrimoine wallon, « Château de Bonneville », 92003-INV-0062-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/92003-INV-0062-01\nT. Bouvy Coupery de Saint-Georges et Marie-Noëlle Lamarche, « Histoire du Château de Bonneville », La Maison d'Hier et d'Aujourd'hui, n° 53, mars 1982, p. 42-71 (Bibliotheca Andana) | https://www.bibliotheca-andana.be/wp-content/uploads/2019/06/Bonneville.pdf\nWikipédia, « Liste du patrimoine immobilier classé d'Andenne » | https://fr.wikipedia.org/wiki/Liste_du_patrimoine_immobilier_class%C3%A9_d%27Andenne",
         "maps_ref": "https://maps.app.goo.gl/nLKzxJdU27DTSGqe6",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -24239,25 +24250,26 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours (Bonneville)",
+        "Nom du site FR": "Chapelle Notre-Dame de Bon Secours",
         "Catégorie": "Chapelle",
         "osm_ref": "way/665022017",
         "HW_ID": "HW-01M6EV5V3C8GNE47YP6NJDVQH7",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la campagne de Bonneville (Andenne), au lieu-dit Fond d'el Côre, à la croisée de quatre chemins, entourée de grands tilleuls.\nSelon l'Office du tourisme d'Andenne, deux frères l'ont érigée en 1850 en signe de reconnaissance : surpris ici par un violent orage alors qu'ils passaient en carriole, ils virent leurs chevaux s'emballer, et le timon, en se brisant net, arrêta le chariot. L'office cite l'inscription de la clé de l'arc : « Notre Dame de Bonsecours priez pour nous 1850 ».\nElle est aussi appelée chapelle du Fond d'el Côre, et le circuit de l'office signale son point de vue.",
+        "description": "Chapelle en pleine campagne, entre Thon-Samson et Bonneville (Andenne), entourée de grands tilleuls. On l'appelle aussi chapelle du Fond d'el Côre.\nSelon Andenne Tourisme, deux frères passaient ici en carriole en 1850 quand un violent orage éclata. Leurs chevaux, effrayés, s'emballèrent. Le timon se brisa net, ce qui arrêta la voiture et leur sauva sans doute la vie. En remerciement, ils bâtirent cette chapelle à la Vierge.\nAu-dessus de la porte, on lit : « Notre-Dame de Bon Secours priez pour nous 1850 ».\nElle se trouve sur le Parcours du Trou Perdu, une balade balisée d'Andenne.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Office du tourisme d'Andenne, « Parcours du Trou Perdu » (Cirkwi, mis à jour le 22 juin 2025) | https://www.cirkwi.com/fr/circuit/385372-parcours-du-trou-perdu",
+        "Source": "Andenne Tourisme, « Chapelle Notre-Dame du Bon Secours (dite Chapelle du Fond d'el Côre) » | https://www.andennetourisme.be/poi/la-chapelle-du-fond-del-core/\nOffice du tourisme d'Andenne, « Parcours du Trou Perdu » (Cirkwi, mis à jour le 22 juin 2025) | https://www.cirkwi.com/fr/circuit/385372-parcours-du-trou-perdu",
         "maps_ref": "https://maps.app.goo.gl/mZ2hxw7jMDU7pxQBA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Thon-Samson"
+        "Zone": "Thon-Samson",
+        "État": "En activité"
       }
     },
     {
@@ -25302,10 +25314,10 @@
         "Catégorie": "Château",
         "osm_ref": "way/871992553",
         "HW_ID": "HW-01M6EV5YP3BARA4DS8XGMMKGA9",
-        "description": "Château accolé à une ferme, à Landenne (Andenne), appelé aussi château Collignon.\nSelon une étude de Norbert Lona, conservée par la Bibliotheca Andana, Charles Collignon acquit les terres vers 1840-1845 et y construisit la ferme. Vers 1855, il y accola un château pour loger sa famille. Il se lança aussi dans l'extraction de minerai de fer dans le bois voisin.\nD'après la même étude, le château était inoccupé dès avant la Première Guerre mondiale. Il servit de cantonnement et d'hôpital allemand pendant ce conflit, puis de camp scout jusqu'en 1950. En 1973, il tombait lentement en ruine.\nSelon le groupe d'action locale Meuse@Campagnes, le domaine fut vendu en 1985 ; après de longs travaux, le château et d'anciennes étables sont devenus un hébergement pour groupes, avec une ferme pédagogique.",
+        "description": "Château accolé à une ferme, à Landenne (Andenne), appelé aussi château Collignon.\nSelon une étude de Norbert Lona, conservée par la Bibliotheca Andana, Charles Collignon acquit les terres vers 1840-1845 et y construisit la ferme. Vers 1855, il y accola un château pour loger sa famille. Il se lança aussi dans l'extraction de minerai de fer dans le bois voisin.\nD'après la même étude, le château était inoccupé dès avant la Première Guerre mondiale. Il servit de cantonnement et d'hôpital allemand pendant ce conflit, puis de camp scout jusqu'en 1950. En 1973, il tombait lentement en ruine.\nSelon le site de la Ferme du Chant d'Oiseaux, il a été rénové en 2000, après un siècle d'abandon. Il se loue aujourd'hui à des groupes et à des classes ; la ferme pédagogique voisine accueille des enfants depuis 1992.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Bibliotheca Andana, « Château Collignon ou du Chant d'Oiseaux » (Landenne) | https://www.bibliotheca-andana.be/?page_id=139008\nNorbert Lona, étude manuscrite sur le château Collignon (Bibliotheca Andana) | https://www.bibliotheca-andana.be/wp-content/uploads/2013/06/etude-chateau-collignon.pdf\nGAL Meuse@Campagnes, « La Ferme du Chant d'Oiseaux », 2021 | https://www.cirkwi.com/fr/point-interet/831040-paysage-la-ferme-du-chant-d-oiseaux",
+        "Source": "Bibliotheca Andana, « Château Collignon ou du Chant d'Oiseaux » (Landenne) | https://www.bibliotheca-andana.be/?page_id=139008\nNorbert Lona, étude manuscrite sur le château Collignon (Bibliotheca Andana) | https://www.bibliotheca-andana.be/wp-content/uploads/2013/06/etude-chateau-collignon.pdf\nFerme du Chant d'Oiseaux, « Hébergements », consulté le 1er janvier 2027 | http://ferme-pedagogique.net/hebergementalaferme.html\nFerme du Chant d'Oiseaux, présentation de la ferme, consulté le 1er janvier 2027 | http://ferme-pedagogique.net/quisommesnous.html",
         "maps_ref": "https://maps.app.goo.gl/mQ1aApgRjBkPw3vb6",
         "verified": true,
         "introuvableCarte": false,
@@ -25334,11 +25346,11 @@
         "Catégorie": "Vestige industriel",
         "osm_ref": "way/890885962",
         "HW_ID": "HW-01M6EV5YR1N4WNJGN03REQH4SY",
-        "description": "Base d'une cheminée de l'ancienne mine Saint-Remy, à Landenne (Andenne).\nSelon la légende d'une photographie publiée sur Wikimedia Commons, la concession date de 1854 : on y a extrait du plomb et du zinc à partir de 1860, puis du minerai de fer à partir de 1885, à plus de 223 m de profondeur.\nOpenStreetMap indique aussi, à une vingtaine de mètres, l'emplacement du puits de mine, ou bure, aujourd'hui disparu, et un terril. Le vestige de cheminée borde un chemin de la Balade du Chant d'Oiseaux.",
+        "description": "Base en briques d'une cheminée de l'ancienne mine Saint-Remy, dans un bois de Landenne (Andenne), au bord d'un chemin de la Balade du Chant d'Oiseaux.\nLa cheminée était encore debout en mars 2006, sur des photographies de la Bibliotheca Andana. En mars 2009, il n'en restait que la base.\nLa concession fut accordée le 20 décembre 1854 à Eugène et Charles Collignon. Selon une étude sur les gisements de fer de la région d'Andenne, le puits Saint-Remy, commencé en 1860, servit d'abord à extraire du plomb et du zinc. Approfondi, il atteignit le minerai de fer en 1885, à 233 m de profondeur.\nEn 1963, un ancien mineur racontait son travail au journal La Vie Mosane : la descente par groupes de six, la lueur d'une bougie ou d'une lampe à carbure, et les chevaux qui tiraient les wagonnets sous terre jusqu'à la gare de Sclaigneaux. Selon le même article, neuf ouvriers furent noyés par un coup d'eau le 23 septembre 1893, et la mine ne survécut pas à la Première Guerre mondiale.\nRestez sur le chemin : d'anciens puits se trouvent dans le bois.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Ancien puits de la mine Saint-Remy, photographie d'Eebie, 22 octobre 2020 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Puits_de_la_mine_Saint_Remy_Landenne_Andenne.jpg\nBase de cheminée de la mine Saint-Remy, photographie d'Eebie, 22 octobre 2020 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Vestige_de_chemin%C3%A9e_de_la_mine_de_fer_Bure_Saint-Remy_Landenne_Andenne.jpg\nOpenStreetMap, « Ancien bure Saint-Remy » (puits) | https://www.openstreetmap.org/node/8026484623\nOpenStreetMap, « Terril du puits Saint-Rémy » | https://www.openstreetmap.org/way/871992578",
-        "verified": false,
+        "Source": "Bibliotheca Andana, « Bure Saint Remy », photographies du 23 mars 2006 | https://www.bibliotheca-andana.be/?page_id=316975\nBibliotheca Andana, « Landenne Puits de la mine Saint Remy » (Norbert Lona) | https://www.bibliotheca-andana.be/?p=140281\n« L'exploitation des gisements de fer de la région d'Andenne », 2010, p. 334 (Bibliotheca Andana) | https://www.bibliotheca-andana.be/wp-content/uploads/2020/01/2010-AndenneFer-Geosciences-a.pdf\nLa Vie Mosane, « Les Mines de fer de Petit-Warêt », 16 novembre 1963, p. 3 | https://www.bibliotheca-andana.be/wp-content/uploads/2010/07/18e-ann%C3%A9e-n%C2%B0853-16-novembre-1963.pdf\nBase de cheminée de la mine Saint-Remy, photographie d'Eebie, 22 octobre 2020 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Vestige_de_chemin%C3%A9e_de_la_mine_de_fer_Bure_Saint-Remy_Landenne_Andenne.jpg",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -25401,11 +25413,11 @@
         "Catégorie": "Chapelle",
         "osm_ref": "way/906618711",
         "HW_ID": "HW-01M6EV5YY29EMJZA7KWFBEER3E",
-        "description": "Chapelle du quartier de Rouvroy, à l'une des entrées du village de Bonneville (Andenne).\nSelon un article de La Dernière Heure, c'est un lieu de dévotion populaire érigé en 1844, où les habitants venaient prier pour que les accouchements se passent bien. L'association Qualité-Village-Wallonie indique qu'elle est inscrite à l'Inventaire du patrimoine immobilier culturel de Wallonie.\nLa même association rapporte que la dernière propriétaire connue est morte en 1959 sans héritier, et que la Ville d'Andenne a pris possession de la chapelle en mai 2021. Avec le comité de village Bonn'Vie Initiatives, elle en a entrepris la restauration : en juillet 2021, un chantier de pionniers scouts a renouvelé le badigeon à la chaux de la maçonnerie en briques ; le clocheton et la toiture restaient à restaurer.",
+        "description": "Chapelle en brique chaulée et pierre bleue, à un carrefour du quartier de Rouvroy, à l'entrée de Bonneville (Andenne).\nSelon Andenne Tourisme, la clé de la porte indique l'année 1844 et l'inscription « Souvenir de Chles Timsonet ». Charles Timsonet, qui aurait habité une petite ferme voisine, l'aurait construite en l'honneur des demoiselles Schellinx, filles d'un notaire.\nSelon le journal La Dernière Heure, les habitants y priaient pour que les accouchements se passent bien.\nSelon l'association Qualité-Village-Wallonie, la dernière propriétaire connue est morte en 1959, sans héritier connu. La Ville d'Andenne a pris possession de la chapelle en mai 2021. En juillet, dix jeunes scouts ont refait le badigeon à la chaux, lors d'un chantier mené avec le comité du village. Le clocheton et la toiture restaient alors à restaurer.\nEn août 2026, l'entrée était fermée par des planches.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Qualité-Village-Wallonie, « Restauration de la chapelle N-D de Liesse à Bonneville (Andenne) » | https://qvw.be/fr%7Crestauration-de-la-chapelle-n-d-de-liesse-a-bonneville-andenne.html\nLa DH, « Les pios en mode réno », 7 juillet 2021 | https://www.dhnet.be/archives-journal/2021/07/07/les-pios-en-mode-reno-RHWL7RG6ZFGQNF7QPF5BG3UWPI/",
-        "verified": false,
+        "Source": "Andenne Tourisme, « Chapelle Notre-Dame de Liesse » | https://www.andennetourisme.be/poi/chapelle-notre-dame-de-liesse/\nInventaire du patrimoine wallon, « Chapelle Notre-Dame de Liesse », 92003-INV-0065-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/92003-INV-0065-01\nQualité-Village-Wallonie, « Restauration de la chapelle N-D de Liesse à Bonneville (Andenne) » | https://qvw.be/fr%7Crestauration-de-la-chapelle-n-d-de-liesse-a-bonneville-andenne.html\nLa DH, « Les pios en mode réno », 7 juillet 2021 | https://www.dhnet.be/archives-journal/2021/07/07/les-pios-en-mode-reno-RHWL7RG6ZFGQNF7QPF5BG3UWPI/",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -25553,23 +25565,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle (Place Félix Moinnil)",
+        "Nom du site FR": "Chapelle Sainte-Philomène et Saint-Valentin",
         "Catégorie": "Chapelle",
         "osm_ref": "way/919392239",
         "HW_ID": "HW-01M6EV5ZFVNETZPE4T1JYFJ7G7",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Petite chapelle de la place Félix Moinnil, à Petit-Waret (Andenne).\nAucune dédicace n'a été trouvée : le nom de cette fiche reprend celui de la place.",
+        "description": "Petite chapelle en briques de la place Félix Moinnil, à Petit-Warêt (Andenne), dédiée à sainte Philomène et à saint Valentin.\nSelon Andenne Tourisme, sa construction fut financée en 1900 par un habitant du village, Lambert Smetz. Sa fille Louise, âgée de six ans, posa la première pierre.\nSelon Norbert Lona, dans un commentaire publié par la Bibliotheca Andana, on l'appelait aussi chapelle du « Bas du Baty ». Des neuvaines y étaient organisées : neuf personnes s'y rendaient neuf jours de suite. On y demandait notamment la guérison des enfants atteints de « fièvre lente », et l'on invoquait les deux saints avant une opération importante.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Landenne"
+        "Zone": "Landenne",
+        "Source": "Andenne Tourisme, « Chapelle Sainte-Philomène et Saint-Valentin » | https://www.andennetourisme.be/poi/chapelle-sainte-philomene-et-saint-valentin/\nBibliotheca Andana, « Landenne Place Félix Moinnil », photographie d'août 1959 et commentaire de Norbert Lona | https://www.bibliotheca-andana.be/?p=142765"
       }
     },
     {
@@ -48286,11 +48299,11 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Chapelle (Samson)",
+        "Nom du site FR": "Chapelle (Voie ferrée)",
         "Catégorie": "Chapelle",
         "osm_ref": "way/1424148971",
         "HW_ID": "HW-01M6PM2RBN5K60CYBAQTTMEW1A",
-        "description": "Petite chapelle de Samson (Thon-Samson, Andenne), entre la voie ferrée et les champs du bord de Meuse.\nOpenStreetMap y indique une chapelle, sans nom. Son existence, sa dédicace et son accès à pied restent à confirmer sur place.",
+        "description": "Petit bâtiment isolé à Namêche (Andenne), entre la voie ferrée et les champs du bord de Meuse, signalé comme une chapelle.\nSon usage, sa dédicace et son accès à pied restent à confirmer sur place.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": false,
@@ -48817,21 +48830,24 @@
         ]
       },
       "properties": {
-        "Nom du site FR": "Calvaire Monom",
+        "Nom du site FR": "Calvaire Monnom",
         "Catégorie": "Chapelle",
         "osm_ref": "way/837396762",
         "HW_ID": "HW-01M6PM2VQKTT4FBPSRNTT93A6V",
-        "description": "",
+        "description": "Chapelle à grille en briques peintes en blanc, à l'angle de la rue Nicolas Monnom et de la rue Blégissart, à Nalinnes (Ham-sur-Heure-Nalinnes).\nSelon l'inventaire du patrimoine wallon, ce « Calvaire Monnom » est une chapelle de style néo-classique construite en 1839 par Nicolas Monnom. L'entrée arrondie est entourée de pierre calcaire. Au-dessus, le pignon est creusé d'une petite niche et porte une croix en fer forgé.\nElle est inscrite à l'inventaire comme monument et était en bon état en 2023.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
-        "mapsChecked": false,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Nalinnes"
+        "Zone": "Nalinnes",
+        "Sous-type": "À grille",
+        "Accès": "Extérieur seulement",
+        "Source": "Inventaire du patrimoine wallon, « Chapelle Monnom », 56086-INV-0089-02 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/56086-INV-0089-02"
       }
     },
     {
