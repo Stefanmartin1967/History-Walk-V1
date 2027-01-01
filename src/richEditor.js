@@ -8,7 +8,8 @@ import { getPoiId, updatePoiCoordinates, updatePoiData } from './data.js';
 import { eventBus } from './events.js';
 import { copyCoordsForMap } from './copy-coords.js';
 import { readPastedCoords } from './coords-paste.js';
-import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone } from './utils.js';
+import { osmObjectPosition } from './osm-object-position.js';
+import { getZoneFromCoords, openCoordsOnMap, isCandidate, normalizeOsmRef, osmObjectUrl, mapsPlaceUrl, isOsmChecked, isMapsChecked, isInJalelDirectoryScope, formatPhone, calculateDistance } from './utils.js';
 import { addPoiFeature } from './data.js';
 import { saveAppState } from './database.js';
 import { persistPoiEdit, isCustomPoi, keepChangedFields, stripAdminOnlyFields } from './poi-persistence.js';
@@ -69,6 +70,7 @@ const DOM_IDS = {
     },
     COORDS: 'rich-poi-coords',
     COORDS_SAYS: 'rich-poi-coords-says',
+    ON_OSM: 'btn-rich-on-osm',
     NAV_CONTROLS: 'rich-poi-nav-controls',
     VERIFIED: 'rich-poi-verified',
     MAP_MISSING: 'rich-poi-mapmissing',
@@ -328,6 +330,7 @@ const RICH_POI_BODY_HTML = `
         <div class="rich-poi-coords-row">
             <label for="rich-poi-coords">ou coller des coordonnées</label>
             <input type="text" id="rich-poi-coords" class="editable-input" placeholder="33.818887, 10.789256" autocomplete="off" spellcheck="false" aria-describedby="rich-poi-coords-says">
+            <button id="btn-rich-on-osm" class="rich-maplink" type="button" title="Placer le lieu au centre de son objet OpenStreetMap" hidden><i data-lucide="crosshair"></i>Placer sur l'objet OSM</button>
             <p id="rich-poi-coords-says" class="rich-poi-coords-says" role="status"></p>
         </div>
     </div>
@@ -658,6 +661,58 @@ function handleCoordsInput() {
     field.setAttribute('aria-invalid', String(!empty && !coords));
 }
 
+// « Placer sur l'objet OSM » : admin, et seulement si la fiche a sa référence.
+function syncOnOsmButton() {
+    const btn = document.getElementById(DOM_IDS.ON_OSM);
+    if (btn) btn.hidden = !state.isAdmin || !normalizeOsmRef(getValue(DOM_IDS.INPUTS.OSM_REF));
+}
+
+// Écrit la position de l'objet OSM dans le champ des coordonnées : le reste suit
+// comme pour un collage (distance annoncée, refus à plus de 10 km, et vider le
+// champ remet la position d'avant).
+async function handlePlaceOnOsm() {
+    const btn = document.getElementById(DOM_IDS.ON_OSM);
+    const field = document.getElementById(DOM_IDS.COORDS);
+    const says = document.getElementById(DOM_IDS.COORDS_SAYS);
+    const ref = normalizeOsmRef(getValue(DOM_IDS.INPUTS.OSM_REF));
+    if (!btn || !field || !says || !ref) return;
+    const poiId = currentFeatureId;
+    const typed = field.value;
+    btn.disabled = true;
+    says.classList.remove('is-error');
+    says.textContent = 'Recherche de l\'objet sur OpenStreetMap…';
+    let position = null;
+    let problem = '';
+    try {
+        position = await osmObjectPosition(ref);
+        if (!position) problem = 'Objet introuvable sur OpenStreetMap : supprimé, ou référence erronée.';
+    } catch (e) {
+        console.warn('[richEditor] position de l\'objet OSM indisponible', e);
+        problem = 'OpenStreetMap ne répond pas. Réessayez dans une minute.';
+    }
+    btn.disabled = false;
+    // Fenêtre fermée, autre lieu ouvert, référence ou coordonnées changées entre-temps.
+    if (!field.isConnected || currentFeatureId !== poiId || field.value !== typed
+        || normalizeOsmRef(getValue(DOM_IDS.INPUTS.OSM_REF)) !== ref) {
+        if (field.isConnected) handleCoordsInput();
+        return;
+    }
+    if (problem) {
+        says.textContent = problem;
+        says.classList.add('is-error');
+        return;
+    }
+    // Déjà dessus : ne rien changer, un déplacement même infime ferait republier
+    // les circuits du lieu.
+    const here = getCurrentEditorCoords();
+    if (here && calculateDistance(here.lat, here.lng, position.lat, position.lng) < 1) {
+        says.textContent = 'Le lieu est déjà sur son objet OpenStreetMap.';
+        return;
+    }
+    field.value = `${position.lat}, ${position.lng}`;
+    handleCoordsInput();
+}
+
 async function handleMove() {
     // Migration V2 : on suspend la modale (cachée + détachée du système V2).
     // Indispensable car showConfirm ouvre une modale V2 par-dessus, et le
@@ -787,6 +842,7 @@ function bindModalEvents() {
     // Move Marker
     document.getElementById(DOM_IDS.BTNS.MOVE)?.addEventListener('click', handleMove);
     document.getElementById(DOM_IDS.COORDS)?.addEventListener('input', handleCoordsInput);
+    document.getElementById(DOM_IDS.ON_OSM)?.addEventListener('click', handlePlaceOnOsm);
 
     // Google : le nom et le quartier SAISIS (pas ceux enregistrés) — marche donc
     // pendant un renommage et en création. Même requête que la fiche (web-search.js).
@@ -1433,6 +1489,7 @@ function syncCheckedFromRef(refInputId, switchId, isValidRef, hintText) {
 }
 
 function syncAllCheckedFromRefs() {
+    syncOnOsmButton();
     syncCheckedFromRef(DOM_IDS.INPUTS.OSM_REF, DOM_IDS.OSM_CHECKED,
         (v) => !!normalizeOsmRef(v),
         'Impliqué par l’objet OSM renseigné — videz le champ pour reprendre la main');
