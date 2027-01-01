@@ -5,6 +5,11 @@
 // non classé — cf. way-types.js). En consultation et côté visiteurs, il reste
 // bleu : rien de ceci n'est publié.
 //
+// Admin seulement (01/01/2027) : le serveur public d'Overpass est réservé à la
+// communauté OSM et déconseillé aux applis grand public. Un visiteur ne lui envoie
+// rien : son tracé reste bleu, sans bouton « Voies ». Les kilomètres par type de
+// voie du panneau « Itinéraire » viennent de BRouter (route-stats.js) et restent.
+//
 // Deux points d'entrée :
 //   • le tracé enregistré : map.js signale chaque tracé bleu dessiné
 //     ('circuit:realtrack-drawn') ; on pose par-dessus un calque coloré et on
@@ -136,7 +141,7 @@ function renderOverlay() {
 
 function onRealTrackDrawn(polyline) {
     clearOverlay();
-    if (!polyline || !inCreation() || state.routePanelOpen) return;
+    if (!state.isAdmin || !polyline || !inCreation() || state.routePanelOpen) return;
     _base = polyline;
     polyline.once('remove', () => { if (_base === polyline) clearOverlay(); });
     renderOverlay();
@@ -173,6 +178,7 @@ function paintZoneWays(group, parts) {
  * redessine à leur arrivée.
  */
 export function paintZoneWaysLoading(group, parts, onReady) {
+    if (!state.isAdmin) return;
     const { ways, cover } = indexes();
     const { runs, meters } = classifyParts(parts, ways, cover);
     if (meters.pending) requestCoverage(runs, onReady);

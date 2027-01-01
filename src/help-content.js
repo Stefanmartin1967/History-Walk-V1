@@ -412,8 +412,7 @@ export const GUIDE_CIRCUIT = {
                 variantes passent par vos points : la variante choisie suit tout de suite ;
                 les autres se mettent à jour en arrière-plan avec BRouter de ce PC, ou affichent
                 <strong>« Pas à jour »</strong> avec brouter.de <span class="help-muted">(bouton
-                « Recalculer »)</span>. <strong>« Voies »</strong> montre toutes les voies autour,
-                <strong>« Calque »</strong> ajoute une trace GPX en fond, et la liste des passages
+                « Recalculer »)</span>. <strong>« Calque »</strong> ajoute une trace GPX en fond, et la liste des passages
                 dit quels points chacun porte <span class="help-muted">(× pour les
                 retirer)</span>.</p>
                 <p><strong>« Ajouter un lieu »</strong>, à côté, change le rôle du clic : cliquez un
@@ -442,10 +441,6 @@ export const GUIDE_CIRCUIT = {
                 points sont enregistrés ensemble. <strong>« Annuler »</strong> ne touche pas au tracé enregistré ; les étapes ajoutées ou retirées, elles, le restent. La variante retenue est rappelée sous le tracé, avec le moteur :
                 <strong>BRouter de ce PC</strong> s'il tourne sur votre ordinateur, sinon
                 <strong>brouter.de</strong>.</p>
-                <p>Le tracé se colore selon le <strong>type de voie</strong> : route, rue, piste,
-                sentier ou non classé <span class="help-muted">(voies d'OpenStreetMap)</span>. La
-                carte du tracé donne les kilomètres de chacun. Ces couleurs ne servent qu'à la
-                création : en consultation, le tracé reste bleu.</p>
                 <p class="help-muted">« Enregistrer » <span class="help-muted">(ou « Enregistrer
                 avec … » dans le panneau)</span> enregistre le circuit avec son tracé et ses points
                 de passage.</p>`,

@@ -283,6 +283,8 @@
     font: inherit; font-size: 12.5px; font-weight: var(--weight-semibold); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     cursor: pointer; white-space: nowrap;
 }
+/* Visiteur : sans « Voies », « Calque » reste seul sur sa ligne. */
+.pp-tool:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .pp-tool:hover { background: var(--on-brand-strong); }
 .pp-tool:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .pp-tool.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
