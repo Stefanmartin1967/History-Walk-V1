@@ -668,11 +668,11 @@ describe('« Fiche », puis retour à la carte', () => {
     it('« Fiche » ouvre la fiche par-dessus l\'aperçu et ferme la carte (PR 6)', () => {
         const back = vi.spyOn(history, 'back').mockImplementation(() => {});
         openFiche();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
         // Sa croix : le Back, qui rend la carte avec l'aperçu.
-        h.openDetailsPanel.mock.calls.at(-1)[3].onMobileClose();
+        h.openDetailsPanel.mock.calls.at(-1)[2].onMobileClose();
         expect(back).toHaveBeenCalledTimes(1);
         back.mockRestore();
     });
@@ -858,7 +858,7 @@ describe('un lieu choisi dans la recherche', () => {
         choosePlace('C');
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, { onMobileClose: expect.any(Function) });
         expect(mm.getResumeMobileMap()).toBe('fiche');
         setHash('#sheet'); // le Back depuis la fiche : l'aperçu revient, la recherche attend dessous
         mm.resumeMobileMap();
@@ -1168,7 +1168,7 @@ describe('le dock pendant l\'essai', () => {
         expect(mm.isMobileMapActive()).toBe(true);
         // Enregistré : la fiche du lieu se pose sur la carte.
         h.createPlace.mock.calls[0][3].onCreated(7);
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
         mm.resumeMobileMap();
@@ -2302,7 +2302,7 @@ describe('l\'écran d\'un circuit', () => {
         stepBtn(1).click();
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         setHash('#sheet'); // le Back depuis la fiche : l'aperçu de l'étape revient
         mm.resumeMobileMap();
@@ -2944,7 +2944,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
         stepMarker('Lieu B').click();
         setHash('#sheet');
         $('#pv-fiche').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(1, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
         h.flyTo.mockClear();
@@ -3009,7 +3009,7 @@ describe('le suivi sur la même carte (PR 5)', () => {
         expect(h.createPlace.mock.calls[0][3].terrain).toEqual({ circuit: { id: 'c1', name: 'Circuit c1', nextStep: null } });
         expect($('.mmap-ui').classList.contains('is-follow')).toBe(true);
         h.createPlace.mock.calls[0][3].onCreated(7);
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(7, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
         expect(mm.getResumeMobileMap()).toBe('fiche');
     });
@@ -3241,7 +3241,7 @@ describe('l\'aperçu, début de la fiche, et son bouton selon le moment (PR 6)',
         placeMarker('C').click();
         setHash('#sheet');
         $('#pv-close').click();
-        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, false, { onMobileClose: expect.any(Function) });
+        expect(h.openDetailsPanel).toHaveBeenCalledWith(2, null, { onMobileClose: expect.any(Function) });
         expect(mm.isMobileMapActive()).toBe(false);
     });
 

@@ -1,7 +1,7 @@
 ﻿// state.js
 import { getCategoryLabels } from './taxonomy.js';
 
-export const APP_VERSION = '3.7.716'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
+export const APP_VERSION = '3.7.717'; // Historique des livraisons -> voir CHANGELOG.md (a la racine)
 // Plafond TECHNIQUE, pas une règle éditoriale (15 → 30 le 05/11/2026, Charleroi :
 // lieux urbains serrés, 15 lieux ≈ 3 km). Ce qui le borne : le QR de partage mobile
 // (?import= liste chaque id, ~1 000 caractères à 30 lieux) et le tracé (une requête
@@ -70,10 +70,6 @@ export const state = {
     // applyCircuitMode lit ce flag pour forcer data-mode='create' même si
     // activeCircuitId est set.
     editingMode: false,
-    // Filtre POI sur la liste des circuits (Mes Circuits) : true uniquement
-    // quand la searchbar a sélectionné un POI. Un clic carte sur un POI ne
-    // doit PAS activer ce filtre (juste ouvrir la fiche POI).
-    poiFilterFromSearch: false,
     orthodromicPolyline: null,
     realTrackPolyline: null,
     // Routing in-app niveau 2 — focus mode (PR2). État de SESSION uniquement,
@@ -366,10 +362,6 @@ export function setActiveCircuitId(id) {
 
 export function setEditingMode(value) {
     state.editingMode = value === true;
-}
-
-export function setPoiFilterFromSearch(value) {
-    state.poiFilterFromSearch = value === true;
 }
 
 export function setOrthodromicPolyline(polyline) {

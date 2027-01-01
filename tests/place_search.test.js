@@ -156,7 +156,7 @@ describe('la liste sous le champ', () => {
         type('eglise');
         key('Enter');
         expect(h.focusPlace).toHaveBeenLastCalledWith('martin');
-        expect(h.openDetailsPanel).toHaveBeenLastCalledWith(0, null, true);
+        expect(h.openDetailsPanel).toHaveBeenLastCalledWith(0, null);
         expect(input().value).toBe('');
         type('eglise');
         key('ArrowDown'); key('ArrowDown');

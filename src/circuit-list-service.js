@@ -35,6 +35,16 @@ export function formatUnseenLabel(circuit) {
 }
 
 /**
+ * Dans combien de circuits de la liste ce lieu se trouve-t-il ? Ceux que
+ * « Mes Circuits » montre sans filtre (ni supprimés, ni cachés).
+ * @param {string} poiId
+ * @returns {number}
+ */
+export function countCircuitsOfPlace(poiId) {
+    return getProcessedCircuits('date_desc', false, null, poiId).length;
+}
+
+/**
  * Returns a processed list of circuits ready for display (Merged, Filtered, Sorted, Enriched).
  * Used by both PC (Sidebar) and Mobile (Full View) to ensure consistency.
  *

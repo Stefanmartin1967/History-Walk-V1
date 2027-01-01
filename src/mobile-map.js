@@ -1081,7 +1081,7 @@ function exitToFiche(poiId) {
     if (index < 0) { showToast('Fiche introuvable.', 'error'); return; }
     keepAutoSheet();
     leaveMapFor('fiche', poiId);
-    openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+    openDetailsPanel(index, null, { onMobileClose: () => history.back() });
 }
 
 // Le niveau sous l'entrée de l'aperçu.
@@ -2320,7 +2320,7 @@ async function addPlace() {
         onCreated: (index) => {
             if (!_active) return;
             leaveMapFor('fiche');
-            openDetailsPanel(index, null, false, { onMobileClose: () => history.back() });
+            openDetailsPanel(index, null, { onMobileClose: () => history.back() });
         },
     });
 }

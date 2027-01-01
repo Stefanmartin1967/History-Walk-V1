@@ -56,8 +56,10 @@ let filterMinKm        = 0;
 let filterMaxKm        = DIST_MAX_KM;
 let searchQuery        = '';
 let filterOpen         = false;
-let explorerPoiFilterActive = true;
-let explorerLastPoiId = null;
+// Lieu dont on montre les circuits, choisi sur sa fiche (« Dans 2 circuits »).
+// Jamais posé d'office : une recherche filtrait la liste sans qu'on le voie
+// (Stefan, 01/01/2027).
+let placeFilterId = null;
 
 // ─── Init ─────────────────────────────────────────────────────────────────
 export function initCircuitListUI() {
@@ -71,6 +73,7 @@ export function initCircuitListUI() {
         if (document.getElementById('explorer-list')) renderAll();
     });
     eventBus.on('ui:render-explorer-list', () => renderAll());
+    eventBus.on('circuits:show-place', ({ poiId }) => showCircuitsOfPlace(poiId));
     // Le bouton seul : redessiner la barre ferait perdre la recherche en cours.
     eventBus.on('circuit:draft-changed', () => {
         const btn = document.getElementById('mc-btn-new');
@@ -554,7 +557,7 @@ function toggleFilterPanel() {
 }
 
 // ─── Reset ────────────────────────────────────────────────────────────────
-function resetAllFilters() {
+function clearListFilters() {
     filterTypeOfficial = false;
     filterTypeVerified = false;
     filterTypeResto    = false;
@@ -562,10 +565,22 @@ function resetAllFilters() {
     filterVisibility   = 'visible';
     filterMinKm        = 0;
     filterMaxKm        = DIST_MAX_KM;
-    currentSort        = 'proximity_asc';
     searchQuery        = '';
-    // Reset aussi le filtre POI (chip "Filtré par X")
-    explorerPoiFilterActive = false;
+}
+
+// Les circuits d'un lieu : tous ceux que sa fiche annonce, donc sans les filtres
+// posés avant.
+function showCircuitsOfPlace(poiId) {
+    clearListFilters();
+    placeFilterId = poiId;
+    renderAll();
+    switchSidebarTab('explorer');
+}
+
+function resetAllFilters() {
+    clearListFilters();
+    currentSort   = 'proximity_asc';
+    placeFilterId = null;
     if (state.activeFilters) {
         setActiveFilters({ ...state.activeFilters, zone: null });
     }
@@ -601,24 +616,11 @@ export function renderExplorerList() {
 
     if (!document.getElementById('mc-search-input')) renderToolbar();
 
-    const globalZoneFilter = (state.activeFilters && state.activeFilters.zone) || null;
-
-    // Filtre POI courant (chip dynamique "Filtré par : [POI]")
-    let filterPoiId = null;
-    let currentPoiFeature = null;
-    let currentPoiId = null;
-    if (state.currentFeatureId !== null && state.loadedFeatures[state.currentFeatureId]) {
-        currentPoiFeature = state.loadedFeatures[state.currentFeatureId];
-        currentPoiId = getPoiId(currentPoiFeature);
-    }
-    if (currentPoiId !== explorerLastPoiId) {
-        // Activer le filtre UNIQUEMENT si le changement de POI courant vient
-        // de la searchbar (state.poiFilterFromSearch). Un clic carte sur un
-        // POI ne doit pas filtrer les circuits — décision Stefan 04/05/2026.
-        explorerPoiFilterActive = state.poiFilterFromSearch === true;
-        explorerLastPoiId = currentPoiId;
-    }
-    if (currentPoiId && explorerPoiFilterActive) filterPoiId = currentPoiId;
+    // Filtre par lieu (bandeau « Filtré par … »). Un circuit qui passe par le lieu
+    // peut partir d'une autre zone : le filtre Zone de la carte ne joue pas ici.
+    const filterPlace = placeFilterId ? state.loadedFeatures.find(f => getPoiId(f) === placeFilterId) : null;
+    const filterPoiId = filterPlace ? placeFilterId : null;
+    const globalZoneFilter = (!filterPoiId && state.activeFilters?.zone) || null;
 
     // Tri base : verified_first → on délègue 'proximity_asc' au service puis on
     // post-reorder pour mettre les vérifiés en tête.
@@ -683,8 +685,8 @@ export function renderExplorerList() {
     listContainer.innerHTML = '';
 
     // Chip POI courant (dismissable)
-    if (filterPoiId && currentPoiFeature) {
-        const poiName = getPatrimonialName(currentPoiFeature);
+    if (filterPoiId) {
+        const poiName = getPatrimonialName(filterPlace);
         const chip = document.createElement('div');
         chip.className = 'mc-poi-chip';
         chip.innerHTML = `
@@ -696,7 +698,7 @@ export function renderExplorerList() {
         `;
         chip.querySelector('.clear')?.addEventListener('click', (e) => {
             e.stopPropagation();
-            explorerPoiFilterActive = false;
+            placeFilterId = null;
             renderExplorerList();
         });
         listContainer.appendChild(chip);
@@ -710,13 +712,13 @@ export function renderExplorerList() {
         const hasActiveFilters = listFilters || !!filterPoiId || !!globalZoneFilter;
         // Le lieu est le seul filtre : sa croix suffit. « Tout réinitialiser » ferait
         // plus que ça sans le dire (tri, zone de la carte ; Stefan, 26/12/2026).
-        const onlyPlace = !!filterPoiId && !listFilters && !globalZoneFilter;
+        const onlyPlace = !!filterPoiId && !listFilters;
         // La zone est le seul filtre : on le dit, et on propose de l'enlever, elle.
-        const onlyZone = !!globalZoneFilter && !listFilters && !filterPoiId;
+        const onlyZone = !!globalZoneFilter && !listFilters;
         const km = getZoneAroundKm();
         const zoneHint = globalZoneFilter ? `${km ? `à moins de ${String(km).replace('.', ',')} km de` : 'dans'} la zone <strong>${escapeXml(globalZoneFilter)}</strong>` : '';
-        const hint = filterPoiId && currentPoiFeature
-            ? `Aucun circuit ne contient <strong>${escapeXml(getPatrimonialName(currentPoiFeature))}</strong>${zoneHint && ` ${zoneHint}`}. Retire le filtre pour tout voir.`
+        const hint = onlyPlace
+            ? `Aucun circuit ne contient <strong>${escapeXml(getPatrimonialName(filterPlace))}</strong>. Retire le filtre pour tout voir.`
             : onlyZone ? `Aucun circuit ${zoneHint}.` : pickEmptyHint();
         const empty = document.createElement('div');
         empty.className = 'va-empty';

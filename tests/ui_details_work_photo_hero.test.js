@@ -60,6 +60,7 @@ vi.mock('../src/toast.js', () => ({ showToast: vi.fn() }));
 
 // Le hero seul suffit : c'est lui qu'on clique. Les autres bindings de la fiche
 // sortent tout seuls quand leur élément n'existe pas.
+vi.mock('../src/circuit-list-service.js', () => ({ countCircuitsOfPlace: () => 0 }));
 vi.mock('../src/templates.js', () => ({
     buildDetailsPanelHtml: () => `
         <div class="poi-hero is-empty is-clickable" id="poi-hero"

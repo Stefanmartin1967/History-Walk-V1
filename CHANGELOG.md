@@ -6,6 +6,8 @@
 
 ---
 
+- « DANS 2 CIRCUITS » SUR LA FICHE D'UN LIEU, PC (v3.7.717). Chercher un lieu filtrait « Mes Circuits » d'office (24 circuits, puis 1), sans qu'on le voie depuis la fiche. Le filtre se pose maintenant d'un clic sur la fiche, avec le même bandeau, et aussi pour un lieu ouvert depuis la carte. Il montre tous les circuits annoncés : les filtres posés avant s'effacent. Validé par Stefan le 01/01/2027.
+
 - PLACER UN LIEU SUR SON OBJET OPENSTREETMAP (v3.7.716). Demande de Stefan (20/09 et 26/12/2026) : glisser le marqueur est difficile en ville. Dans l'éditeur, quand la fiche a sa référence OSM, un bouton écrit le centre de l'objet dans le champ des coordonnées : la distance s'affiche avant d'enregistrer, et vider le champ annule. Admin seulement, par Overpass : l'API d'openstreetmap.org est réservée à la modification de la carte.
 
 - LE MESSAGE D'ACCUEIL, UN TEXTE POUR LA WALLONIE (v3.7.715). « Avant de continuer » y parlait des mosquées de Djerba et des noms arabes. Les deux réserves (vérification, noms) suivent maintenant la destination ouverte ; Djerba garde les siennes. Texte validé par Stefan le 01/01/2027.
