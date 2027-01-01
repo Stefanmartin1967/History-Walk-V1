@@ -18,6 +18,7 @@ import { GITHUB_OWNER, GITHUB_REPO, GITHUB_PATHS, PERSONAL_KEYS } from './config
 import { showToast } from './toast.js';
 import { getTestedSteps, rememberTestedSteps, stepsInvalidateVerified, pushTestedToGitHub } from './tested-sync.js';
 import { staysOnPath } from './passage-measure.js';
+import { showsTestedCircuitsOnly } from './circuit-visibility.js';
 import { showConfirm, showAlert } from './modal.js';
 import { assertGeojsonBaseCurrent, uploadGeojsonGuarded, StaleBaseError } from './publish-base.js';
 import { fetchRepoFile } from './repo-read.js';
@@ -1109,6 +1110,8 @@ async function publishChanges() {
                 const toWalkAgain = [];
                 // Circuits non publiés : leur nom (= leur fichier GPX) est déjà pris.
                 const blockedByName = [];
+                // Circuits non publiés : l'admin a préféré ne pas les cacher aux visiteurs.
+                const keptPending = [];
                 let openCircuitPublished = false;
 
                 for (const c of circuitChanges) {
@@ -1185,6 +1188,18 @@ async function publishChanges() {
                                     added: local.poiIds.filter(p => !before.has(String(p))),
                                 });
                             } else {
+                                // Destination qui ne montre que ses circuits testés : sans
+                                // son badge, celui-ci disparaît chez les visiteurs. Demandé
+                                // avant tout envoi ; refusé, il reste en attente.
+                                if (isTested && showsTestedCircuitsOnly() && !(await showConfirm(
+                                    'Circuit à remarcher',
+                                    `« ${escapeXml(name)} » passe maintenant ailleurs : il perdra « Vérifié » et les visiteurs ne le verront plus, jusqu'à ce que vous le marquiez de nouveau « fait ».`,
+                                    'Publier quand même',
+                                    'Garder en attente'
+                                ))) {
+                                    keptPending.push(name);
+                                    continue;
+                                }
                                 if (isTested) unverified.push(cid);
                                 if (isDone) toWalkAgain.push({ id: cid, name });
                             }
@@ -1232,6 +1247,10 @@ async function publishChanges() {
                 if (blockedByName.length > 0) {
                     const liste = blockedByName.map(n => `« ${n} »`).join(', ');
                     showToast(`Non publié${blockedByName.length > 1 ? 's' : ''} : ${liste} — un autre circuit porte déjà ce nom. Renommez-le, puis republiez.`, 'warning', 10000);
+                }
+
+                if (keptPending.length > 0) {
+                    showToast(`Resté en attente : ${keptPending.map(n => `« ${n} »`).join(', ')}. La version en ligne ne change pas.`, 'info', 8000);
                 }
 
                 // 4. Commit de l'index mis à jour (cohérence immédiate).

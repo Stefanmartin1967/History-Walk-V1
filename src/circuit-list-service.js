@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { getPoiId } from './data.js';
 import { isCircuitCompleted } from './circuit.js';
+import { getShownOfficialCircuits } from './circuit-visibility.js';
 import { getZoneFromCoords, getRealDistance, getOrthodromicDistance, getPoiProp } from './utils.js';
 import { isNearZone } from './zone-around.js';
 import { isInZone } from './zones.js';
@@ -67,7 +68,7 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
         passesVisibility = (c) => !isHidden(c);
     }
 
-    const officialCircuits = (state.officialCircuits || []).filter(passesVisibility);
+    const officialCircuits = getShownOfficialCircuits().filter(passesVisibility);
     const localCircuits = (state.myCircuits || []).filter(c => {
         if (c.isDeleted) return false;
 
@@ -209,7 +210,7 @@ export function getProcessedCircuits(sortMode = 'date_desc', filterTodo = false,
  */
 export function getAvailableZonesFromCircuits() {
     // 1. Get Base List (Official + Local Unique)
-    const officialCircuits = state.officialCircuits || [];
+    const officialCircuits = getShownOfficialCircuits();
     const localCircuits = (state.myCircuits || []).filter(c => {
         if (c.isDeleted) return false;
         if (c.isOfficial) return false;

@@ -61,6 +61,7 @@
       "circuitsFile": "circuits/charleroi.json",
       "zonesFile": "charleroi-zones.geojson",
       "photosRepo": "heripia-photos-charleroi",
+      "testedCircuitsOnly": true,
       "territoryOsmId": 90348,
       "bounds": [
         [

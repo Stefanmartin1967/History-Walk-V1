@@ -795,7 +795,9 @@ export const GUIDE_MES_CIRCUITS = {
                 <ul class="help-list">
                     <li><strong>OFFICIEL</strong> : édité par l'équipe Heripia.</li>
                     <li><strong>VÉRIFIÉ</strong> : sous-ensemble des officiels que l'équipe
-                        Heripia a <strong>testés à pied</strong>.</li>
+                        Heripia a <strong>testés à pied</strong>. Dans certaines destinations
+                        <span class="help-muted">(la Wallonie)</span>, seuls ceux-là sont
+                        proposés.</li>
                     <li><strong>Vos circuits</strong> : ceux que vous créez, sans badge.</li>
                 </ul>
                 <p class="help-muted">Le badge <strong>Resto</strong> repère les circuits qui

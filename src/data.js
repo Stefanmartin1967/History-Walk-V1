@@ -33,6 +33,7 @@ import { getCurrentPatrimonialLang } from './patrimonial-names.js';
 import { foldForSearch } from './text-search.js';
 import { computeVu, stampVisited } from './visited-state.js';
 import { isDescriptionVisible } from './description-visibility.js';
+import { getShownOfficialCircuits } from './circuit-visibility.js';
 import { isDeletedPoi, isHiddenUnconfirmed } from './poi-visibility.js';
 import { keepValidFeatures } from './data-guard.js';
 
@@ -390,12 +391,12 @@ export async function displayGeoJSON(geoJSON, mapId) {
  * @param {string} poiId - HW_ID du POI
  * @returns {number} - Nombre de circuits actifs contenant ce POI
  */
-// Circuits ACTIFS = officiels non cachés + perso non supprimés non cachés.
+// Circuits ACTIFS = officiels montrés ici (circuit-visibility.js) et non cachés + perso non supprimés non cachés.
 // Source unique pour computePlanifieCounter et buildPlannedPoiSet (P4).
 function getActiveCircuits() {
     const hidden = state.hiddenCircuitIds || [];
     const isHidden = (c) => hidden.includes(String(c.id));
-    const activeOfficial = (state.officialCircuits || []).filter(c => !isHidden(c));
+    const activeOfficial = getShownOfficialCircuits().filter(c => !isHidden(c));
     const activePerso = (state.myCircuits || []).filter(c => !c.isDeleted && !isHidden(c));
     return [...activeOfficial, ...activePerso];
 }

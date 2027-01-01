@@ -174,6 +174,7 @@ import {
 import { loadCircuitById, autoCircuitNameFor, isAutoNameOf } from './circuit.js';
 import { saveTracedCircuit } from './circuit-actions.js';
 import { getActiveCircuit, circuitHasTrace, findCircuitById } from './circuit-lookup.js';
+import { getShownOfficialCircuits } from './circuit-visibility.js';
 import { circuitWaypointsFor, savedToBySeg } from './circuit-waypoints.js';
 import { detectInAppBrowser } from './in-app-browser.js';
 import { createWalkTracker, formatDistance } from './walk-progress.js';
@@ -2548,7 +2549,7 @@ function refreshHere() {
     _drawer.render({
         circuits: _here,
         total: _circuits.length,
-        hasAny: (state.officialCircuits?.length || 0) + (state.myCircuits?.length || 0) > 0,
+        hasAny: getShownOfficialCircuits().length + (state.myCircuits?.length || 0) > 0,
         filters: getActiveCircuitFilters(),
         emptyHint: circuitsEmptyHint(),
     });
