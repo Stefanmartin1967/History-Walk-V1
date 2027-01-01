@@ -46069,8 +46069,8 @@
         "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
-        "osmChecked": false,
-        "mapsChecked": false,
+        "osmChecked": true,
+        "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M6HCQEKFXX9G5SWTPHN00W9V",
@@ -46083,7 +46083,8 @@
         ],
         "Zone": "Presles",
         "Source": "Observation sur place, le 16 mars 2025",
-        "État": "En activité"
+        "État": "En activité",
+        "osmCheckedDate": "2027-01-01"
       }
     },
     {
