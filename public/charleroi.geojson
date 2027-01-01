@@ -12986,11 +12986,11 @@
         "Catégorie": "Vestige industriel",
         "osm_ref": "node/6958907673",
         "HW_ID": "HW-01M6EV4RD4CZYJMMBPMGX0CCVK",
-        "description": "Ancien puits de charbonnage du quartier d'Oignies, à Aiseau-Presles.\nSelon l'article Wikipédia consacré à Aiseau, le charbon y était extrait par deux puits, l'un à Oignies, le puits Saint-Henry, l'autre à Ménonry ; ces puits, bétonnés, restent visibles.\nOpenStreetMap le donne pour le siège n° 5 d'Oignies, exploité de 1890 à 1955.",
+        "description": "Ancien puits de charbonnage du quartier d'Oignies, à Aiseau (Aiseau-Presles).\nLes Annales des mines de Belgique le citent comme le siège n° 5 (St-Henri) des Charbonnages Réunis de Roton-Farciennes et Oignies-Aiseau. En 1904, elles signalent la découverte de troncs d'arbres fossiles au niveau de 320 mètres de ce puits.\nSelon Wikipédia, il a été fermé en 1958. Le puits, bétonné, est toujours visible.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau",
-        "verified": false,
+        "Source": "Annales des mines de Belgique, 1904, « Charbonnage d'Oignies-Aiseau, à Aiseau : Rencontre de troncs d'arbres houillers » | https://biblio.naturalsciences.be/rbins-publications/annales-des-mines-de-belgiques/1904%20ADM/1904-3p-549-565.pdf\nAnnales des mines de Belgique, « Tableau des mines de houille en activité en Belgique au 1er janvier 1955 » | https://biblio.naturalsciences.be/rbins-publications/annales-des-mines-de-belgiques/1955%20ADM/1955-3-477.pdf\nWikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -13830,18 +13830,19 @@
         "HW_ID": "HW-01M6EV4TEZWA8B519W9XHK6BBD",
         "Sous-type": "Catholique",
         "Accès": "Intérieur visitable",
-        "description": "Église du village de Roselies, à Aiseau-Presles.\nSelon l'article Wikipédia consacré à Roselies, elle a été bâtie de 1872 à 1873, puis restaurée au début du 20ᵉ siècle par l'architecte Simon, dans le style néo-roman.",
+        "description": "Église de Roselies (Aiseau-Presles), rue François Dimanche.\nSelon le diocèse de Tournai, elle a été construite en 1872-1873 pour les ouvriers des charbonnages et de la métallurgie, trop éloignés de l'église de Presles. La première pierre porte la date du 10 mai 1872. Une plaque, à l'arrière du bâtiment, rappelle que le comte d'Oultremont a donné le terrain.\nLe diocèse la dit de style gothique, L'Avenir de style néo-roman. Selon Wikipédia, elle a été restaurée dans ce second style au début du 20ᵉ siècle, par l'architecte Simon.\nToujours selon le diocèse, le curé de la paroisse, l'abbé Polard, et une dizaine d'otages ont été fusillés au début de la guerre 14-18. Un médaillon le représente dans le vitrail derrière l'autel.\nL'unité pastorale annonce une messe le samedi à 18h15.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Roselies » | https://fr.wikipedia.org/wiki/Roselies",
-        "verified": false,
+        "Source": "Diocèse de Tournai, « Roselies : 150 ans de l'église Saint-Joseph » | https://diocese-tournai.be/events/roselies-150-ans-de-leglise-saint-joseph/\nL'Avenir, « L'église Saint-Joseph fête ses 150 ans » | https://www.lavenir.net/regions/basse-sambre/aiseau-presles/2022/04/30/leglise-saint-joseph-fete-ses-150-ans-F53MCUGKUNDBLIHOEEICCEXWSU/\nWikipédia, « Roselies » | https://fr.wikipedia.org/wiki/Roselies\nUnité pastorale de Châtelet, « Célébrations dominicales » | https://upch.e-monsite.com/pages/cel/celebrations-dominicales.html",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "Zone": "Roselies"
+        "Zone": "Roselies",
+        "maps_ref": "https://maps.app.goo.gl/JGzukMGCTLEEXr9g7"
       }
     },
     {
@@ -13863,16 +13864,17 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/78zTRaMzqdgaQvsAA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "description": "Église du hameau d'Oignies, à Aiseau-Presles, à 200 m de l'ancien prieuré d'Oignies.\nSelon l'article Wikipédia consacré à Aiseau, c'est un édifice néo-roman, construit en 1909 par l'architecte Simon.\nDes photographies prises en 2024 pour Wikimedia Commons montrent, au-dessus d'une porte, une inscription latine qui dédie l'édifice à sainte Marie d'Oignies. Selon leur auteur, l'église abrite un reliquaire de la sainte, dont le socle porte « Les pèlerins et les paroissiens reconnaissants - 1914-1918 ». Elle conserve aussi le reliquaire de Jacques de Vitry, chanoine d'Oignies devenu évêque et cardinal, mort à Rome en 1240, selon la plaque qui l'accompagne.",
-        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nInscription au-dessus d'une porte, photographie de Jmh2o, 8 septembre 2024 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Oignies_(Aiseau-Presles)_-_%C3%A9glise_Sainte-Marie-d%27Oignies_-_2024-09-08_-_03.jpg\nReliquaire de Marie d'Oignies, photographie de Jmh2o, 8 septembre 2024 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Oignies_(Aiseau-Presles)_-_%C3%A9glise_Sainte-Marie-d%27Oignies_-_reliquaire_de_Marie_d%27Oignies_-_2024-09-08_-_01.jpg\nReliquaire et plaque de Jacques de Vitry, photographie de Jmh2o, 8 septembre 2024 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Oignies_(Aiseau-Presles)_-_%C3%A9glise_Sainte-Marie-d%27Oignies_-_reliquaire_de_Jacques_de_Vitry_-_2024-09-08_-_01.jpg",
-        "Zone": "Aiseau"
+        "description": "Église du quartier d'Oignies, à Aiseau (Aiseau-Presles), à 200 m de l'ancien prieuré d'Oignies.\nSelon Wikipédia, c'est un édifice néo-roman construit en 1909 par l'architecte Simon. Au-dessus d'une porte, une inscription latine la dédie à sainte Marie d'Oignies.\nElle abrite le Centre d'Interprétation du Proto-Béguinisme à Oignies (CIPO), consacré aux origines des béguines et à Marie d'Oignies, considérée comme la première d'entre elles. Selon CM Tourisme, la visite est libre et gratuite, de 10h à 17h ; les jours ne sont pas précisés et il est conseillé de réserver.\nSelon Access-i, l'église conserve les reliques de Marie d'Oignies et les restes de Jacques de Vitry, évêque et cardinal mort à Rome en 1240. Selon La Dernière Heure, ces restes lui ont été confiés en 1970. Ils y sont revenus en 2019, après quatre ans de recherches qui n'ont pas permis de les identifier avec une certitude absolue.\nL'unité pastorale annonce une messe le dimanche à 9h.",
+        "Source": "Wikipédia, « Aiseau » | https://fr.wikipedia.org/wiki/Aiseau\nCM Tourisme, « Centre d'Interprétation du Proto-Béguinisme à Oignies (CIPO) » | https://www.cm-tourisme.be/fr/a/centre-dinterpretation-du-proto-beguinisme-a-oignies-cipo\nAccess-i, « Centre d'Interprétation du Proto-béguinisme à Oignies » | https://access-i.be/je-recherche/centre-dinterpretation-du-proto-beguinisme-a-oignies/\nLa Dernière Heure, « Ré-inhumation de l'évêque Jacques de Vitry à l'église Sainte-Marie d'Oignies » | https://www.dhnet.be/regions/namur/2019/04/28/re-inhumation-de-leveque-jacques-de-vitry-a-leglise-sainte-marie-doignies-3HQQZIBSUVEILLMLYBCTSOS6TE/\nUnité pastorale de Châtelet, « Célébrations dominicales » | https://upch.e-monsite.com/pages/cel/celebrations-dominicales.html\nInscription au-dessus d'une porte, photographie de Jmh2o, 8 septembre 2024 (Wikimedia Commons, CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Oignies_(Aiseau-Presles)_-_%C3%A9glise_Sainte-Marie-d%27Oignies_-_2024-09-08_-_03.jpg\nInventaire du patrimoine wallon, fiche 52074-INV-0010-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52074-INV-0010-01",
+        "Zone": "Aiseau",
+        "État": "En activité"
       }
     },
     {
@@ -14286,7 +14288,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/kqpWgXvEGEKd161cA",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -14295,9 +14297,10 @@
         "jalelChecked": false,
         "Sous-type": "Catholique",
         "Accès": "Intérieur visitable",
-        "description": "Église paroissiale de Presles, à Aiseau-Presles, attenante au château des comtes d'Oultremont.\nSelon le site de l'unité pastorale de Châtelet, une charte de 1202 mentionne déjà un curé à Presles. L'église actuelle a été bâtie à l'emplacement de l'ancienne, lors de la construction du nouveau château peu après 1851, avec une participation du comte Charles d'Oultremont ; son porche porte la date de 1864, qui serait celle de la fin des travaux.\nD'inspiration néo-classique, elle compte une nef de cinq travées bordée de bas-côtés ; une tribune, dans le chœur, permet à la famille d'Oultremont d'assister aux offices. À gauche de la nef, la chapelle funéraire de la famille, dédiée à Notre-Dame de la Salette, a été construite d'après des plans approuvés en 1869.\nLe même site signale des fonts baptismaux du 16ᵉ siècle, une statue de saint Roch du 17ᵉ siècle et un ostensoir en argent de Charles de Nalinnes, de Dinant, offert en 1742 par le baron de Lierneux et la population.",
-        "Source": "Unité pastorale de Châtelet, « Eglise Saint-Remi, Presles » | https://upch.e-monsite.com/pages/eglise-saint-remi-presles.html",
-        "Zone": "Presles"
+        "description": "Église paroissiale de Presles (Aiseau-Presles), attenante au château des comtes d'Oultremont.\nSelon l'unité pastorale de Châtelet, un curé est déjà cité à Presles en 1202. La construction de l'église actuelle, à l'emplacement de l'ancienne, est autorisée en 1854, et le comte d'Oultremont en paie une partie. Le porche porte la date de 1864, sans doute celle de la fin des travaux ; Wikipédia donne 1874.\nD'inspiration néo-classique, elle a une nef de cinq travées et des bas-côtés. Dans le chœur, une tribune permet à la famille d'Oultremont de suivre les offices. Sa chapelle funéraire, à gauche de la nef, a été réalisée par l'architecte Devigne, sur des plans approuvés en 1869.\nL'église conserve la pierre tombale du curé Alexis-Joseph Zoude, mort en 1774, seule dalle gardée de l'ancien édifice, et un ostensoir en argent offert en 1742.\nL'unité pastorale annonce une messe le dimanche à 9h15.",
+        "Source": "Unité pastorale de Châtelet, « Eglise Saint-Remi, Presles » | https://upch.e-monsite.com/pages/eglise-saint-remi-presles.html\nUnité pastorale de Châtelet, « Célébrations dominicales » | https://upch.e-monsite.com/pages/cel/celebrations-dominicales.html\nWikipédia, « Presles (Hainaut) » | https://fr.wikipedia.org/wiki/Presles_(Hainaut)",
+        "Zone": "Presles",
+        "État": "En activité"
       }
     },
     {
@@ -14311,21 +14314,24 @@
       },
       "properties": {
         "Nom du site FR": "Moulin du Parc",
-        "Catégorie": "Curiosité",
+        "Catégorie": "Vestige industriel",
         "osm_ref": "way/215104798",
         "HW_ID": "HW-01M6EV4VFFC0Y4AHT23ZPQ9NJE",
-        "description": "Ancien moulin à eau du parc du château de Presles, à Aiseau-Presles.\nSelon la base de données des moulins Molenecho's, ce moulin à grain, aussi appelé moulin de Presles, a été bâti vers 1850 par le comte Charles d'Oultremont, après la démolition de l'ancien moulin banal du village. OpenStreetMap le date pour sa part du 18ᵉ siècle. Les datations varient selon les sources.\nToujours selon Molenecho's, il a cessé de moudre peu avant la Première Guerre mondiale. Ses bâtiments ont ensuite été transformés en scierie, et sa roue a entraîné une turbine qui fournissait l'électricité de la scierie et l'éclairage du château ; la roue a depuis été retirée.\nLe bâtiment n'est pas accessible au public, selon la même source.",
+        "description": "Ancien moulin à eau, dans le parc du château de Presles (Aiseau-Presles).\nSelon l'inventaire du patrimoine wallon, il remonte au 18ᵉ siècle et a été remanié au 19ᵉ siècle. Selon la base de données Molenecho's, il a plutôt été bâti vers 1850 par le comte Charles d'Oultremont, après la démolition de l'ancien moulin banal du village.\nToujours selon Molenecho's, ce moulin à farine s'est arrêté peu avant la guerre 14-18. Il est ensuite devenu une scierie. Sa roue entraînait alors une turbine, qui donnait du courant à la scierie et éclairait le château ; elle a été retirée depuis.\nLe moulin ne se visite pas.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Molenecho's, « Moulin du Parc, Moulin de Presles » | https://www.molenechos.org/molen.php?nummer=1986",
-        "verified": false,
+        "Source": "Inventaire du patrimoine wallon, fiche 52074-INV-0038-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52074-INV-0038-01\nMolenecho's, « Moulin du Parc, Moulin de Presles » | https://www.molenechos.org/molen.php?nummer=1986",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
-        "Zone": "Presles"
+        "Zone": "Presles",
+        "Sous-type": "Moulin",
+        "État": "Conservé",
+        "Accès": "Non visitable"
       }
     },
     {
@@ -15595,14 +15601,14 @@
       },
       "properties": {
         "Nom du site FR": "Prieuré d'Oignies",
-        "Catégorie": "Taxi",
+        "Catégorie": "Édifice civil",
         "osm_ref": "way/737342421",
         "HW_ID": "HW-01M6EV4Z8WDE9HT57AFM5MK0E9",
-        "description": "Ancien prieuré de chanoines réguliers de saint Augustin, au bord de la Sambre, dans le hameau d'Oignies, à Aiseau-Presles ; on l'appelle souvent abbaye d'Oignies.\nSelon l'article Wikipédia qui lui est consacré, quatre frères venus de Walcourt s'installent en 1187 avec leur mère veuve près d'une ancienne chapelle Saint-Nicolas, et leur prieuré est reconnu en 1192 par l'ordre des chanoines de saint Augustin. L'un d'eux, Hugues, resté laïc, deviendra un orfèvre renommé sous le nom d'Hugo d'Oignies. Les reliques de la béguine Marie d'Oignies, morte sur place en 1213, attirent de nombreux pèlerins.\nÀ son apogée au 17ᵉ siècle, le prieuré reconstruit certains bâtiments en style néo-classique. Il est supprimé en 1796. En 1836, le nouveau propriétaire démolit le cloître et l'église, dont le mobilier est dispersé ; une partie se trouve aujourd'hui à l'église Saint-Christophe de Charleroi. De 1838 à 1956, le site est occupé par la glacerie Sainte-Marie d'Oignies, puis transformé en logements.\nLe site est classé au patrimoine wallon depuis 1975. Selon le même article, une restauration est en cours depuis 2020 pour transformer les bâtiments, dont les façades sont classées, en maison de repos et de soins.",
+        "description": "Ancien prieuré de chanoines de saint Augustin, près de la Sambre, dans le quartier d'Oignies, à Aiseau (Aiseau-Presles). On l'appelle souvent abbaye d'Oignies.\nSelon Wikipédia, quatre frères venus de Walcourt s'installent ici en 1187 avec leur mère, près d'une chapelle Saint-Nicolas. Leur prieuré est reconnu en 1192. L'un d'eux devient un orfèvre renommé, sous le nom d'Hugo d'Oignies. La béguine Marie d'Oignies y meurt en 1213 et ses reliques attirent les pèlerins.\nLe prieuré est à son apogée au 17ᵉ siècle, puis supprimé en 1796. En 1836, un nouveau propriétaire démolit le cloître et l'église. Une partie du mobilier se trouve aujourd'hui à l'église Saint-Christophe de Charleroi. Une glacerie occupe ensuite le site à partir de 1838, puis les bâtiments servent de logements. Le site est classé depuis 1975.\nSelon L'Avenir, les bâtiments sont transformés depuis 2022 en maison de repos pour 85 personnes. En novembre 2026, les premiers résidents étaient attendus au début de 2027.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "Source": "Wikipédia, « Prieuré d'Oignies » | https://fr.wikipedia.org/wiki/Prieur%C3%A9_d%27Oignies",
-        "verified": false,
+        "Source": "Wikipédia, « Prieuré d'Oignies » | https://fr.wikipedia.org/wiki/Prieur%C3%A9_d%27Oignies\nL'Avenir, « Quel visage aura l'abbaye d'Oignies transformée en maison de repos ? » | https://www.lavenir.net/regions/basse-sambre/aiseau-presles/2026/11/03/quel-visage-aura-labbaye-doignies-transformee-en-maison-de-repos-visite-en-prelude-a-louverture-debut-2027-7QSU5X7HJVFXRL4O2SNFALGXDM/",
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
@@ -15610,7 +15616,9 @@
         "mapsHasPhoto": true,
         "jalelChecked": false,
         "maps_ref": "https://maps.app.goo.gl/RqhKkKL14WLL8mqZ6",
-        "Zone": "Aiseau"
+        "Zone": "Aiseau",
+        "État": "Reconverti",
+        "Accès": "Extérieur seulement"
       }
     },
     {
@@ -15758,15 +15766,17 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "maps_ref": "https://maps.app.goo.gl/stRDQe5U2Jfycqk99",
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": true,
         "mapsChecked": true,
         "mapsHasPhoto": true,
         "jalelChecked": false,
-        "description": "Chapelle dédiée à Notre-Dame de Bon Secours, à Aiseau-Presles.",
-        "Zone": "Presles"
+        "description": "Chapelle de Presles (Aiseau-Presles), rue Notre Dame de Bon Secours.\nSelon l'inventaire du patrimoine wallon, cette petite chapelle en brique et pierre, au plan en forme de croix, est désaffectée. Elle est intégrée au mur qui entoure le parc du château de Presles.",
+        "Zone": "Presles",
+        "État": "Désaffecté",
+        "Source": "Inventaire du patrimoine wallon, fiche 52074-INV-0039-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52074-INV-0039-01"
       }
     },
     {
@@ -46023,10 +46033,10 @@
         "Catégorie": "Chapelle",
         "Sous-type": "À grille",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue de la Rochelle, à Aiseau-Presles.\nAucune dédicace n'a été trouvée : le nom de cette fiche reprend celui de la rue.\nSur place, une grille ferme l'entrée ; deux statues occupent l'intérieur.",
+        "description": "Chapelle en brique de la rue de la Rochelle, à Presles (Aiseau-Presles).\nSa dédicace n'est pas connue : le nom de cette fiche reprend celui de la rue.\nÀ travers la grille, on voit deux statues. Celle de la niche, au fond, porte un chapeau et un bâton. L'autre, sur un socle, représente une religieuse tenant un chapelet.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
         "descriptionPublic": true,
         "osmChecked": false,
@@ -46042,7 +46052,8 @@
           "https://stefanmartin1967.github.io/heripia-photos-charleroi/photos/poi_HW-01M6HCQEKFXX9G5SWTPHN00W9V_1793733482554.jpg"
         ],
         "Zone": "Presles",
-        "Source": "Observation sur place, le 16 mars 2025"
+        "Source": "Observation sur place, le 16 mars 2025",
+        "État": "En activité"
       }
     },
     {
@@ -46059,19 +46070,20 @@
         "Catégorie": "Chapelle",
         "Sous-type": "À porte",
         "Accès": "Extérieur seulement",
-        "description": "Chapelle de la rue Jules Destrée, à Aiseau-Presles.\nAucune dédicace n'a été trouvée : le nom de cette fiche reprend celui de la rue.",
+        "description": "Chapelle de la rue Jules Destrée, à Roselies (Aiseau-Presles), au coin de la place du 74ième.\nSa dédicace n'est pas connue : le nom de cette fiche reprend celui de la rue.\nSelon Wikipédia, la place porte le nom du 74ᵉ régiment d'infanterie de Rouen, engagé dans les combats de Roselies du 21 au 23 août 1914.",
         "Temps_minutes": 0,
         "Prix_TND": 0,
-        "verified": false,
+        "verified": true,
         "introuvableCarte": false,
-        "descriptionPublic": false,
+        "descriptionPublic": true,
         "osmChecked": true,
         "osmCheckedDate": "2026-11-04",
         "mapsChecked": true,
-        "mapsHasPhoto": true,
+        "mapsHasPhoto": false,
         "jalelChecked": false,
         "HW_ID": "HW-01M6KQ1MY4XSVKFZJCVQG5NWST",
-        "Zone": "Roselies"
+        "Zone": "Roselies",
+        "Source": "Wikipédia, « Roselies » | https://fr.wikipedia.org/wiki/Roselies"
       }
     },
     {
@@ -51302,6 +51314,42 @@
           50.4182597
         ],
         "Zone": "Pont-de-Loup"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.579322,
+          50.390115
+        ]
+      },
+      "properties": {
+        "Nom du site FR": "Château de Presles",
+        "Catégorie": "Château",
+        "Sous-type": "Château résidentiel",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
+        "description": "Château de la famille d'Oultremont, à Presles (Aiseau-Presles), attenant à l'église Saint-Remi.\nSelon Wikipédia, Herman de Lierneux rachète le château en 1625, et la famille d'Oultremont en hérite par la suite. Elle le fait reconstruire en 1851 par l'architecte Alphonse Balat. Le peintre François Stroobant l'orne de fresques en 1859-1860. Selon l'inventaire du patrimoine wallon, il repose sur les bases d'un château plus ancien, et un mur de onze kilomètres entoure le domaine.\nDes parties du parc sont classées, avec les grottes du Docteur, de l'Ossuaire et des Nutons.\nLe château est privé. Selon la RTBF, son parc ouvre au public chaque année, à la saison des jonquilles ; en 2026, c'était du 14 au 29 mars. On le visite à pied, en restant sur les chemins ; la cueillette et les chiens sont interdits.",
+        "Temps_minutes": 0,
+        "Prix_TND": 0,
+        "Source": "Wikipédia, « Château de Presles (Belgique) » | https://fr.wikipedia.org/wiki/Ch%C3%A2teau_de_Presles_(Belgique)\nWikipédia, « Presles (Hainaut) » | https://fr.wikipedia.org/wiki/Presles_(Hainaut)\nWikipédia, « Liste du patrimoine immobilier classé d'Aiseau-Presles » | https://fr.wikipedia.org/wiki/Liste_du_patrimoine_immobilier_class%C3%A9_d%27Aiseau-Presles\nRTBF, « Le parc du château de Presles ouvert au public, à la découverte des jonquilles » | https://www.rtbf.be/article/le-parc-du-chateau-de-presles-ouvert-au-public-a-la-decouverte-des-jonquilles-11694349\nInventaire du patrimoine wallon, fiche 52074-INV-0039-01 | https://inventairepatrimoine.wallonie.be/fr/inventaire-regional-du-patrimoine/fiche/52074-INV-0039-01",
+        "osm_ref": "way/215104781",
+        "verified": true,
+        "introuvableCarte": false,
+        "descriptionPublic": true,
+        "osmChecked": true,
+        "osmCheckedDate": "2027-01-01",
+        "mapsChecked": true,
+        "mapsHasPhoto": false,
+        "jalelChecked": false,
+        "HW_ID": "HW-01MB86MDWPMA6FA35K82ZMF7WS",
+        "accessPoint": [
+          4.5795774,
+          50.3900766
+        ],
+        "Zone": "Presles"
       }
     }
   ]
