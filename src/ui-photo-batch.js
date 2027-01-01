@@ -12,6 +12,7 @@ import { openWebSearch } from './web-search.js';
 import { getSearchResults } from './search.js';
 import { createIcons, appIcons } from './lucide-icons.js';
 import { state } from './state.js';
+import { isHiddenCandidate } from './poi-visibility.js';
 import {
     savePoiPhotos,
     setPendingAdminPhotos,
@@ -662,6 +663,7 @@ function getNearbyPoiCandidates(cluster, radius = 300) {
     state.loadedFeatures.forEach(feature => {
         const pId = getPoiId(feature);
         if (state.hiddenPoiIds && state.hiddenPoiIds.includes(pId)) return;
+        if (isHiddenCandidate(feature)) return;
         if (!feature.geometry || !feature.geometry.coordinates) return;
         const [fLng, fLat] = feature.geometry.coordinates;
         const dist = calculateDistance(center.lat, center.lng, fLat, fLng);

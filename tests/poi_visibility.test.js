@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../src/state.js', () => ({ state: { hiddenPoiIds: [], activeFilters: {} } }));
 
 import { state } from '../src/state.js';
-import { isDeletedPoi, isHiddenUnconfirmed, isShownToUser } from '../src/poi-visibility.js';
+import { isDeletedPoi, isHiddenCandidate, isHiddenUnconfirmed, isShownToUser } from '../src/poi-visibility.js';
 
 const place = (id, props = {}, userData) => ({
     type: 'Feature',
@@ -15,6 +15,7 @@ const place = (id, props = {}, userData) => ({
 });
 
 beforeEach(() => {
+    state.isAdmin = false;
     state.hiddenPoiIds = [];
     state.activeFilters = { introuvableCarte: 'hide' };
 });
@@ -47,6 +48,22 @@ describe('isHiddenUnconfirmed', () => {
         expect(isHiddenUnconfirmed(place('HW-A', { introuvableCarte: true }))).toBe(false);
         state.activeFilters = { introuvableCarte: 'only' };
         expect(isHiddenUnconfirmed(place('HW-A', { introuvableCarte: true }))).toBe(false);
+    });
+});
+
+describe('isHiddenCandidate', () => {
+    it('candidat à valider : caché hors admin, montré à l\'admin', () => {
+        const c = place('HW-A', { candidate: true });
+        expect(isHiddenCandidate(c)).toBe(true);
+        expect(isShownToUser(c)).toBe(false);
+        state.isAdmin = true;
+        expect(isHiddenCandidate(c)).toBe(false);
+        expect(isShownToUser(c)).toBe(true);
+    });
+
+    it('candidat validé (overlay) ou lieu ordinaire : montré', () => {
+        expect(isHiddenCandidate(place('HW-A', { candidate: true }, { candidate: false }))).toBe(false);
+        expect(isHiddenCandidate(place('HW-B'))).toBe(false);
     });
 });
 

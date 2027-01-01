@@ -6,6 +6,8 @@
 
 ---
 
+- LES LIEUX À VALIDER, POUR L'ADMIN SEULEMENT (v3.7.714). Vu le 01/01/2027 en essayant la Wallonie par le lien d'essai : la carte montrait ses 2 565 lieux candidats, qu'un visiteur ne verra jamais (ils sont retirés à la publication). Hors admin, ils ne se montrent plus : carte, recherche, filtres, comptes, rattachement des photos.
+
 - EN WALLONIE, LES CIRCUITS TESTÉS SEULEMENT (v3.7.713). Décidé par Stefan le 01/01/2027 : un visiteur n'y voit que les circuits marqués « fait » par l'admin, dans la liste, la recherche et les comptes ; les autres restent publiés et apparaissent dès qu'ils sont testés. Réglage par destination (`testedCircuitsOnly` dans destinations.json) ; Djerba montre toujours tous les siens. Le lien d'essai les montre tous : on peut marcher un nouveau circuit déconnecté de l'admin. À la publication, Heripia prévient si un circuit modifié doit perdre « Vérifié » et donc disparaître chez les visiteurs ; on peut le garder en attente.
 
 - LES TYPES DE VOIE, POUR L'ADMIN SEULEMENT (v3.7.712). Décidé par Stefan le 01/01/2027 : le serveur public d'Overpass est réservé à la communauté OSM et déconseillé aux applis grand public. Quand un visiteur trace un circuit sur PC, Heripia ne lui demande plus rien : son tracé reste bleu et le bouton « Voies » disparaît. Il garde les kilomètres par type de voie dans le panneau « Itinéraire », qui viennent de BRouter. Aide et page Confidentialité mises à jour. Rien ne change pour l'admin.
