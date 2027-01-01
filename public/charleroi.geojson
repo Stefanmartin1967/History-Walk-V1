@@ -46075,7 +46075,7 @@
         "Temps_minutes": 0,
         "Prix_TND": 0,
         "verified": true,
-        "introuvableCarte": false,
+        "introuvableCarte": true,
         "descriptionPublic": true,
         "osmChecked": true,
         "osmCheckedDate": "2026-11-04",
