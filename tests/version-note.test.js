@@ -22,7 +22,7 @@ let showVersionNoteIfNeeded;
 
 beforeEach(async () => {
     localStorage.clear();
-    h.opened = []; h.resolve = null; h.state.isAdmin = false; h.mobile = false;
+    h.opened = []; h.resolve = null; h.state.isAdmin = false; h.state.currentMapId = 'djerba'; h.mobile = false;
     linkNow.mockClear();
     document.body.innerHTML = '';
     ({ showVersionNoteIfNeeded } = await import('../src/version-note.js'));
@@ -84,6 +84,29 @@ describe('showVersionNoteIfNeeded — contenu', () => {
     it('titre « Avant de continuer »', () => {
         showVersionNoteIfNeeded();
         expect(h.opened[0].title).toBe('Avant de continuer');
+    });
+    it('Wallonie : son propre texte, sans mosquées ni noms arabes, le reste inchangé', () => {
+        h.state.currentMapId = 'charleroi';
+        const b = body();
+        expect(b).toContain('patrimoine wallon');
+        expect(b).toContain('Chapelle (Rue du Centre)');
+        expect(b).not.toMatch(/mosqu|arabe|Djerba/i);
+        expect(b).toContain('Vos données restent sur cet appareil');
+        expect(b).toContain('ouvrez un circuit');
+    });
+    it('Wallonie sur téléphone : « Pour commencer » du téléphone', () => {
+        h.state.currentMapId = 'charleroi';
+        h.mobile = true;
+        const b = body();
+        expect(b).toContain('touchez un circuit dans la liste');
+        expect(b).not.toContain('ouvrez un circuit');
+        expect(b).toContain('patrimoine wallon');
+    });
+    it('Djerba et une destination sans texte à elle : le texte de Djerba', () => {
+        expect(body()).toContain('liste des mosquées de Djerba');
+        h.state.currentMapId = 'hammamet';
+        h.opened = [];
+        expect(body()).toContain('liste des mosquées de Djerba');
     });
     it('annonce la phase d’amélioration et les deux réserves sur les données', () => {
         const b = body();

@@ -26,8 +26,11 @@ const NOTE_VERSION = 2; // 2 : « Vos données restent sur cet appareil » (sync
 
 const NOTE_TITLE = 'Avant de continuer';
 
-const NOTE_BODY = `
-    <p>Heripia est encore en phase d'amélioration.</p>
+// Les deux réserves sur les données (vérification, noms) dépendent du lieu :
+// celles de Djerba parlent de mosquées et de noms arabes. Une destination sans
+// texte à elle garde celui de Djerba. NOTE_VERSION reste commune : la note
+// fermée dans une destination ne revient pas dans l'autre.
+const DEFAULT_RESERVES = `
     <p><strong>Chaque site patrimonial a été vérifié sur Google Maps ou
     OpenStreetMap</strong> ; pour les mosquées, la liste des mosquées de Djerba
     sur Wikipédia a aussi servi. Depuis la fiche d'un lieu, vous pouvez l'ouvrir
@@ -35,9 +38,30 @@ const NOTE_BODY = `
     <p><strong>Le nom affiché peut être imprécis.</strong> Google Maps et
     OpenStreetMap se contredisent parfois, et la transcription d'un nom arabe
     en français varie selon les sources.</p>
+`;
+
+// Texte validé par Stefan le 01/01/2027.
+const RESERVES_BY_DESTINATION = {
+    charleroi: `
+    <p><strong>Chaque lieu a été vérifié sur Google Maps ou OpenStreetMap.</strong>
+    Les descriptions s'appuient surtout sur l'inventaire du patrimoine wallon, les
+    sites des communes et Wikipédia ; la source est indiquée sous le texte. Depuis
+    la fiche d'un lieu, vous pouvez l'ouvrir directement sur Google Maps ou
+    OpenStreetMap.</p>
+    <p><strong>Le nom affiché peut varier.</strong> Un même lieu porte parfois
+    plusieurs noms selon les sources. Quand aucun nom n'est connu, Heripia indique
+    la rue : « Chapelle (Rue du Centre) ».</p>
+`,
+};
+
+function noteBody() {
+    return `
+    <p>Heripia est encore en phase d'amélioration.</p>
+    ${RESERVES_BY_DESTINATION[state.currentMapId] || DEFAULT_RESERVES}
     <p><strong>Pour commencer :</strong> ouvrez un circuit, ou cherchez un lieu
     par son nom.</p>
 `;
+}
 
 // Sur le téléphone, qui s'ouvre sur la carte (PR 8 de la carte du téléphone),
 // « Pour commencer » montre où toucher (texte validé par Stefan le 08/12/2026).
@@ -89,9 +113,10 @@ export function showVersionNoteIfNeeded() {
     // Admin : pas de proposition Google (ses données suivent par GitHub).
     const offerGoogle = !state.isAdmin && !inApp;
     const extra = inApp ? inAppParagraph(inApp) : (offerGoogle ? SYNC_PARAGRAPH : '');
+    const note = noteBody();
     const base = isMobileView()
-        ? NOTE_BODY.replace(/<p><strong>Pour commencer[\s\S]*?<\/p>/, () => PHONE_START)
-        : NOTE_BODY;
+        ? note.replace(/<p><strong>Pour commencer[\s\S]*?<\/p>/, () => PHONE_START)
+        : note;
     const body = extra
         ? base.replace('<p><strong>Pour commencer', () => `${extra}<p><strong>Pour commencer`)
         : base;
