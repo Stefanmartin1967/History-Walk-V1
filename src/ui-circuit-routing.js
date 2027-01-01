@@ -304,9 +304,8 @@ function phoneHintHtml() {
         </p>`;
 }
 
-// Ligne de résumé des types de voie (création, PC) : une entrée par catégorie
-// présente, puis l'état de la requête Overpass (l'échec : admin seulement, cf.
-// wayTypesStatus). Les passages restés en ligne droite ont leur propre entrée. Vide tant qu'aucun tracé n'est coloré.
+// Ligne de résumé des types de voie (création, PC, admin seulement) : une entrée
+// par catégorie présente, puis l'état de la requête Overpass. Les passages restés en ligne droite ont leur propre entrée. Vide tant qu'aucun tracé n'est coloré.
 const WAY_SUMMARY = [...WAY_CATEGORIES, { key: 'droite', label: 'Ligne droite' }];
 const WAY_MIN_M = 50; // en dessous, « 0,0 km » : on n'affiche pas
 
@@ -322,7 +321,7 @@ function wayTypesHtml() {
         </ul>`
         : '';
     let msg = '';
-    const status = wayTypesStatus(v, state.isAdmin);
+    const status = wayTypesStatus(v);
     if (status === 'loading') {
         msg = `<p class="trace-ways-msg"><i data-lucide="loader-circle" class="trace-ways-spin"></i>
             ${typed ? 'Types du passage modifié en cours de chargement…' : 'Types de voie en cours de chargement…'}</p>`;

@@ -853,7 +853,7 @@ function buildPanel() {
                     <div class="pp-tools">
                         <button class="pp-tool" type="button" data-act="add" aria-pressed="true"><i data-lucide="crosshair"></i>Poser un point</button>
                         <button class="pp-tool" type="button" data-act="place" aria-pressed="false"><i data-lucide="map-pin-plus"></i>Ajouter un lieu</button>
-                        <button class="pp-tool" type="button" data-act="ways" aria-pressed="true"><i data-lucide="route"></i>Voies</button>
+                        ${state.isAdmin ? '<button class="pp-tool" type="button" data-act="ways" aria-pressed="true"><i data-lucide="route"></i>Voies</button>' : ''}
                         <button class="pp-tool" type="button" data-act="layer" title="Ajouter un calque de référence (GPX guide)"><i data-lucide="layers"></i>Calque</button>
                     </div>
                     <p class="pp-hint"></p>
@@ -1154,6 +1154,7 @@ function renderPoints() {
     p.querySelector('.pp-count').textContent = nPts ? plural(nPts, 'point', 'points') : 'aucun';
     const tool = (act, on) => {
         const b = p.querySelector(`[data-act="${act}"]`);
+        if (!b) return; // « Voies » : admin seulement
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', String(on));
     };

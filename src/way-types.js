@@ -230,17 +230,13 @@ export function formatKm(m) {
 /**
  * Message d'état des types de voie à afficher sous le tracé.
  *
- * L'échec n'est montré qu'à l'admin : les types de voie sont un confort de
- * création, et un utilisateur n'a pas de clé overpass.ch — il dépend du serveur
- * public, souvent saturé. Lui afficher « indisponibles — Réessayer » signale une
- * panne qu'il ne peut pas réparer ; son tracé reste simplement bleu (10/11/2026).
+ * Sans vue (visiteur : pas de types de voie, cf. circuit-way-types.js), rien.
  *
  * @param {{loading?: boolean, error?: boolean}|null} view État de la requête (wayTypesView).
- * @param {boolean} isAdmin Session admin.
  * @returns {'loading'|'error'|null}
  */
-export function wayTypesStatus(view, isAdmin) {
+export function wayTypesStatus(view) {
     if (view?.loading) return 'loading';
-    if (view?.error && isAdmin) return 'error';
+    if (view?.error) return 'error';
     return null;
 }
