@@ -1,6 +1,7 @@
-// trial-access.js — le lien d'essai : voir les destinations pas encore publiées
-// sans être admin (Stefan, 28/12/2026 : essayer la Wallonie sur un iPhone sans
-// s'y connecter en admin).
+// trial-access.js — le lien d'essai : voir ce qui n'est pas encore public sans
+// être admin. Les destinations pas encore publiées (Stefan, 28/12/2026 : essayer
+// la Wallonie sur un iPhone sans s'y connecter en admin) et, depuis le
+// 01/01/2027, les circuits pas encore testés (circuit-visibility.js).
 //
 // ?essai=<mot> ouvert une fois : l'appareil s'en souvient. ?essai=fin : il
 // l'oublie. Seule l'empreinte du mot est ici, le dépôt étant public. Ce n'est

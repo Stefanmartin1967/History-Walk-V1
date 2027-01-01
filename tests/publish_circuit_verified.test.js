@@ -114,6 +114,7 @@ vi.mock('../src/admin-diff-engine.js', () => ({
 import { publishChanges } from '../src/admin-control-center.js';
 import { diffData } from '../src/admin-diff-engine.js';
 import { eventBus } from '../src/events.js';
+import { showConfirm } from '../src/modal.js';
 
 const INDEX_PATH = 'public/circuits/djerba.json';
 const TESTED_PATH = 'public/circuits/tested_djerba.json';
@@ -217,6 +218,45 @@ describe("publishChanges — badge « Vérifié » d'un circuit modifié", () =>
 
         expect(h.mockState.testedCircuits.C1).toBe(true);
         expect(testedUpload()).toBeUndefined();
+    });
+});
+
+describe('publishChanges — destination qui ne montre que ses circuits testés', () => {
+    const warned = () => showConfirm.mock.calls.some(c => c[0] === 'Circuit à remarcher');
+    const only = () => { h.mockState.destinations = { maps: { djerba: { testedCircuitsOnly: true } } }; };
+    afterEach(() => { delete h.mockState.destinations; });
+
+    it('badge qui va tomber : prévenu ; accepté, le circuit part', async () => {
+        only();
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'] });
+
+        await publishChanges();
+
+        expect(warned()).toBe(true);
+        expect(testedUpload()).toBeTruthy();
+    });
+
+    it('refusé : rien du circuit ne part, le badge et « Fait » restent', async () => {
+        only();
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'], done: true });
+        showConfirm.mockImplementation(async (titre) => titre !== 'Circuit à remarcher');
+
+        await publishChanges();
+        showConfirm.mockImplementation(async () => true);
+
+        expect(h.uploadFileToGitHub.mock.calls.some(c => String(c[4]).startsWith('public/circuits/'))).toBe(false);
+        expect(h.mockState.testedCircuits.C1).toBe(true);
+        expect(h.setDone).not.toHaveBeenCalled();
+    });
+
+    it('ailleurs, ou même chemin : pas de question', async () => {
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'] });
+        await publishChanges();
+        only();
+        setup({ published: ['A', 'B'], edited: ['A', 'X', 'B'], oldTrack: SAME_PATH });
+        await publishChanges();
+
+        expect(warned()).toBe(false);
     });
 });
 
