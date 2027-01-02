@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Heripia 3.7.717" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+    <metadata>
+        <name>Boucle autour d&apos;Église Saint-Martin via Lieu inconnu</name>
+        <desc>Circuit généré par Heripia — heripia.com</desc>
+        <link href="https://heripia.com/">
+            <text>Heripia [HW-ID:HW-01MBAR1677YKA8VGPSM7Y8BJAW]</text>
+        </link>
+    </metadata>
+    <wpt lat="50.4903982" lon="4.4286022">
+      <name>Église Saint-Martin</name>
+      <desc></desc>
+    </wpt>
+    <wpt lat="50.4893984" lon="4.430256">
+      <name>Lieu inconnu</name>
+      <desc></desc>
+    </wpt>
+    <wpt lat="50.4892027" lon="4.4291188">
+      <name>Lieu inconnu</name>
+      <desc></desc>
+    </wpt>
+    <wpt lat="50.4847768" lon="4.4313382">
+      <name>Lieu inconnu</name>
+      <desc></desc>
+    </wpt>
+    <wpt lat="50.485757" lon="4.4229224">
+      <name>Terre al danse</name>
+      <desc></desc>
+    </wpt>
+    <wpt lat="50.4903982" lon="4.4286022">
+      <name>Église Saint-Martin</name>
+      <desc></desc>
+    </wpt><trk><name>Boucle autour d&apos;Église Saint-Martin via Lieu inconnu</name><desc><![CDATA[Circuit généré par Heripia — heripia.com]]></desc><trkseg><trkpt lat="50.490312" lon="4.428661"/>
+      <trkpt lat="50.490409" lon="4.428995"/>
+      <trkpt lat="50.490378" lon="4.429031"/>
+      <trkpt lat="50.490164" lon="4.429342"/>
+      <trkpt lat="50.489777" lon="4.429747"/>
+      <trkpt lat="50.489514" lon="4.430046"/>
+      <trkpt lat="50.489477" lon="4.430076"/>
+      <trkpt lat="50.489419" lon="4.430072"/>
+      <trkpt lat="50.489371" lon="4.43004"/>
+      <trkpt lat="50.489338" lon="4.430237"/>
+      <trkpt lat="50.489338" lon="4.430237"/>
+      <trkpt lat="50.489371" lon="4.43004"/>
+      <trkpt lat="50.489304" lon="4.429936"/>
+      <trkpt lat="50.489088" lon="4.429208"/>
+      <trkpt lat="50.489045" lon="4.429047"/>
+      <trkpt lat="50.489156" lon="4.428987"/>
+      <trkpt lat="50.489045" lon="4.429047"/>
+      <trkpt lat="50.488948" lon="4.429068"/>
+      <trkpt lat="50.488308" lon="4.429258"/>
+      <trkpt lat="50.488185" lon="4.429284"/>
+      <trkpt lat="50.487671" lon="4.429436"/>
+      <trkpt lat="50.487425" lon="4.429509"/>
+      <trkpt lat="50.487255" lon="4.429569"/>
+      <trkpt lat="50.486967" lon="4.429706"/>
+      <trkpt lat="50.486846" lon="4.429765"/>
+      <trkpt lat="50.486668" lon="4.429819"/>
+      <trkpt lat="50.486525" lon="4.429806"/>
+      <trkpt lat="50.48651" lon="4.429879"/>
+      <trkpt lat="50.48651" lon="4.430048"/>
+      <trkpt lat="50.486528" lon="4.430454"/>
+      <trkpt lat="50.486549" lon="4.430966"/>
+      <trkpt lat="50.48655" lon="4.43102"/>
+      <trkpt lat="50.486558" lon="4.431395"/>
+      <trkpt lat="50.486562" lon="4.431569"/>
+      <trkpt lat="50.485109" lon="4.431491"/>
+      <trkpt lat="50.484853" lon="4.431477"/>
+      <trkpt lat="50.484793" lon="4.431492"/>
+      <trkpt lat="50.484781" lon="4.431496"/>
+      <trkpt lat="50.484594" lon="4.431498"/>
+      <trkpt lat="50.484396" lon="4.431773"/>
+      <trkpt lat="50.483751" lon="4.432472"/>
+      <trkpt lat="50.483288" lon="4.433016"/>
+      <trkpt lat="50.483004" lon="4.43341"/>
+      <trkpt lat="50.482476" lon="4.433917"/>
+      <trkpt lat="50.482293" lon="4.43441"/>
+      <trkpt lat="50.482091" lon="4.435005"/>
+      <trkpt lat="50.482043" lon="4.435147"/>
+      <trkpt lat="50.481651" lon="4.435827"/>
+      <trkpt lat="50.481625" lon="4.435856"/>
+      <trkpt lat="50.480803" lon="4.436808"/>
+      <trkpt lat="50.48017" lon="4.43472"/>
+      <trkpt lat="50.47952" lon="4.432841"/>
+      <trkpt lat="50.479325" lon="4.432278"/>
+      <trkpt lat="50.479549" lon="4.432071"/>
+      <trkpt lat="50.479759" lon="4.432006"/>
+      <trkpt lat="50.479853" lon="4.432173"/>
+      <trkpt lat="50.479898" lon="4.432431"/>
+      <trkpt lat="50.480174" lon="4.433232"/>
+      <trkpt lat="50.480165" lon="4.433205"/>
+      <trkpt lat="50.48071" lon="4.432746"/>
+      <trkpt lat="50.481974" lon="4.432434"/>
+      <trkpt lat="50.482497" lon="4.432092"/>
+      <trkpt lat="50.482691" lon="4.431932"/>
+      <trkpt lat="50.482709" lon="4.431777"/>
+      <trkpt lat="50.482706" lon="4.431674"/>
+      <trkpt lat="50.482697" lon="4.431247"/>
+      <trkpt lat="50.482622" lon="4.431248"/>
+      <trkpt lat="50.482623" lon="4.429892"/>
+      <trkpt lat="50.481179" lon="4.43005"/>
+      <trkpt lat="50.48105" lon="4.430065"/>
+      <trkpt lat="50.480305" lon="4.43014"/>
+      <trkpt lat="50.479718" lon="4.430291"/>
+      <trkpt lat="50.479088" lon="4.430503"/>
+      <trkpt lat="50.479004" lon="4.430531"/>
+      <trkpt lat="50.478763" lon="4.430613"/>
+      <trkpt lat="50.478737" lon="4.430539"/>
+      <trkpt lat="50.47871" lon="4.430426"/>
+      <trkpt lat="50.478666" lon="4.430321"/>
+      <trkpt lat="50.478519" lon="4.429887"/>
+      <trkpt lat="50.478505" lon="4.42977"/>
+      <trkpt lat="50.478522" lon="4.429674"/>
+      <trkpt lat="50.478595" lon="4.429444"/>
+      <trkpt lat="50.478837" lon="4.428683"/>
+      <trkpt lat="50.478847" lon="4.428447"/>
+      <trkpt lat="50.478838" lon="4.427985"/>
+      <trkpt lat="50.478823" lon="4.427896"/>
+      <trkpt lat="50.478799" lon="4.427811"/>
+      <trkpt lat="50.478755" lon="4.427713"/>
+      <trkpt lat="50.478701" lon="4.427561"/>
+      <trkpt lat="50.478638" lon="4.427336"/>
+      <trkpt lat="50.478134" lon="4.424298"/>
+      <trkpt lat="50.478073" lon="4.424036"/>
+      <trkpt lat="50.478037" lon="4.423948"/>
+      <trkpt lat="50.479106" lon="4.423007"/>
+      <trkpt lat="50.479432" lon="4.422726"/>
+      <trkpt lat="50.479606" lon="4.423499"/>
+      <trkpt lat="50.479689" lon="4.423668"/>
+      <trkpt lat="50.479924" lon="4.42385"/>
+      <trkpt lat="50.480226" lon="4.424135"/>
+      <trkpt lat="50.480313" lon="4.42428"/>
+      <trkpt lat="50.4804" lon="4.424424"/>
+      <trkpt lat="50.48058" lon="4.42396"/>
+      <trkpt lat="50.480709" lon="4.423552"/>
+      <trkpt lat="50.481032" lon="4.422597"/>
+      <trkpt lat="50.481116" lon="4.422537"/>
+      <trkpt lat="50.481159" lon="4.422507"/>
+      <trkpt lat="50.481886" lon="4.422293"/>
+      <trkpt lat="50.482464" lon="4.422207"/>
+      <trkpt lat="50.482769" lon="4.422224"/>
+      <trkpt lat="50.483319" lon="4.422374"/>
+      <trkpt lat="50.483994" lon="4.42267"/>
+      <trkpt lat="50.484008" lon="4.422677"/>
+      <trkpt lat="50.484881" lon="4.423181"/>
+      <trkpt lat="50.485275" lon="4.423365"/>
+      <trkpt lat="50.485547" lon="4.423045"/>
+      <trkpt lat="50.485729" lon="4.422856"/>
+      <trkpt lat="50.486131" lon="4.422443"/>
+      <trkpt lat="50.486237" lon="4.422306"/>
+      <trkpt lat="50.486438" lon="4.421867"/>
+      <trkpt lat="50.486541" lon="4.421745"/>
+      <trkpt lat="50.486597" lon="4.421701"/>
+      <trkpt lat="50.487143" lon="4.421412"/>
+      <trkpt lat="50.487717" lon="4.421089"/>
+      <trkpt lat="50.487752" lon="4.421049"/>
+      <trkpt lat="50.487922" lon="4.42077"/>
+      <trkpt lat="50.487966" lon="4.420708"/>
+      <trkpt lat="50.488222" lon="4.420438"/>
+      <trkpt lat="50.488557" lon="4.420997"/>
+      <trkpt lat="50.48903" lon="4.42235"/>
+      <trkpt lat="50.489134" lon="4.422904"/>
+      <trkpt lat="50.489296" lon="4.424135"/>
+      <trkpt lat="50.489516" lon="4.424975"/>
+      <trkpt lat="50.489617" lon="4.425565"/>
+      <trkpt lat="50.489796" lon="4.425834"/>
+      <trkpt lat="50.490103" lon="4.426282"/>
+      <trkpt lat="50.490005" lon="4.426448"/>
+      <trkpt lat="50.49022" lon="4.426785"/>
+      <trkpt lat="50.490134" lon="4.426945"/>
+      <trkpt lat="50.490172" lon="4.427152"/>
+      <trkpt lat="50.490279" lon="4.427665"/>
+      <trkpt lat="50.490299" lon="4.42777"/>
+      <trkpt lat="50.490326" lon="4.427898"/>
+      <trkpt lat="50.490248" lon="4.427955"/>
+      <trkpt lat="50.490261" lon="4.427998"/>
+      <trkpt lat="50.490257" lon="4.428081"/>
+      <trkpt lat="50.490237" lon="4.428147"/>
+      <trkpt lat="50.490186" lon="4.428208"/>
+      <trkpt lat="50.490214" lon="4.428302"/>
+      <trkpt lat="50.490241" lon="4.428415"/>
+      <trkpt lat="50.490312" lon="4.428661"/></trkseg></trk></gpx>
