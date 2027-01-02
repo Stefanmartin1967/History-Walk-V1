@@ -537,5 +537,83 @@
         ]
       }
     }
+  },
+  {
+    "id": "HW-01MBAR1677YKA8VGPSM7Y8BJAW",
+    "name": "Boucle autour d'Église Saint-Martin via Lieu inconnu",
+    "file": "charleroi/Boucle autour d'Église Saint-Martin via Lieu inconnu.gpx",
+    "description": "",
+    "distance": "5.5 km",
+    "isOfficial": true,
+    "hasRealTrack": true,
+    "zone": "Thiméon",
+    "poiIds": [
+      "HW-01M616BQ07Q82FEHD8QTP6PVZP",
+      "HW-01M616BSJJPHGRAZYD234BJ0QW",
+      "HW-01M616BNJFRZ9K7ZG37ZF7CRPG",
+      "HW-01M616BSK7XBTSR7NCFYHJ53XY",
+      "HW-01M6PM2GYN2G6AEDB7TC76PRA9",
+      "HW-01M616BQ07Q82FEHD8QTP6PVZP"
+    ],
+    "trackHash": "150-00672aa4",
+    "stepsHash": "6-edc4851d",
+    "ascend": 49,
+    "routing": {
+      "variant": "rues",
+      "avoid": true,
+      "weight": 100
+    },
+    "waypoints": {
+      "ids": [
+        "HW-01M616BQ07Q82FEHD8QTP6PVZP",
+        "HW-01M616BSJJPHGRAZYD234BJ0QW",
+        "HW-01M616BNJFRZ9K7ZG37ZF7CRPG",
+        "HW-01M616BSK7XBTSR7NCFYHJ53XY",
+        "HW-01M6PM2GYN2G6AEDB7TC76PRA9",
+        "HW-01M616BQ07Q82FEHD8QTP6PVZP"
+      ],
+      "passages": {
+        "HW-01M616BNJFRZ9K7ZG37ZF7CRPG>HW-01M616BSK7XBTSR7NCFYHJ53XY#0": [
+          [
+            50.48767,
+            4.42942
+          ],
+          [
+            50.486971,
+            4.429725
+          ]
+        ],
+        "HW-01M616BSK7XBTSR7NCFYHJ53XY>HW-01M6PM2GYN2G6AEDB7TC76PRA9#0": [
+          [
+            50.481598,
+            4.435799
+          ],
+          [
+            50.479525,
+            4.432838
+          ],
+          [
+            50.482684,
+            4.431677
+          ],
+          [
+            50.481181,
+            4.430095
+          ],
+          [
+            50.478582,
+            4.429434
+          ],
+          [
+            50.481121,
+            4.422553
+          ],
+          [
+            50.483994,
+            4.422675
+          ]
+        ]
+      }
+    }
   }
 ]
