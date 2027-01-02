@@ -1332,6 +1332,9 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
+        "Sous-type": "Aux morts",
+        "État": "Conservé",
+        "Accès": "Extérieur seulement",
         "Zone": "Thiméon"
       }
     },
@@ -4735,6 +4738,7 @@
         "mapsChecked": true,
         "mapsHasPhoto": false,
         "jalelChecked": false,
+        "État": "En activité",
         "Zone": "Thiméon"
       }
     },
